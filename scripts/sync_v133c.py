@@ -18,7 +18,7 @@ TP_SRC = ROOT / "work_gameplay" / "datapack" / "douluo_teleport"
 RP_SRC = ROOT / "work_gameplay" / "resourcepack" / "Douluo_Gameplay"
 JAR_SRC = ROOT / "work_uimod" / "build" / "libs" / "douluo-ui-1.17.2.jar"
 QUEST_SRC = ROOT / "work_gameplay" / "ftbquests" / "quests" / "chapters"
-DOC_ROOT = ROOT / "斗罗大陆_V1.3.3完整说明文档.md"
+DOC_ROOT = ROOT / "斗罗大陆_V1.3.4完整说明文档.md"
 WORK_DIST_ZIP = ROOT / "work_gameplay" / "dist" / "Douluo_Gameplay.zip"
 
 TS = time.strftime("%Y%m%d_%H%M%S")
