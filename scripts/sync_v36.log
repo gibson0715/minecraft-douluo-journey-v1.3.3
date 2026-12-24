@@ -1,0 +1,25 @@
+BACKUP: D:\Users\32088\桌面\mc\work_gameplay\backup\pre_v127_sync_20261222_201513
+DP -> profile_save D:\Program Files (x86)\mcAppData\profiles\斗罗大陆\saves\斗罗大陆\datapacks\douluo_gameplay
+ZIP: D:\Program Files (x86)\mcAppData\profiles\斗罗大陆\resourcepacks\Douluo_Gameplay.zip 7532270
+DP -> dist_save D:\Users\32088\桌面\mc\渐渐的斗罗之旅1.10测试版\saves\斗罗大陆\datapacks\douluo_gameplay
+ZIP: D:\Users\32088\桌面\mc\渐渐的斗罗之旅1.10测试版\resourcepacks\Douluo_Gameplay.zip 7532270
+DP -> server_test D:\Users\32088\桌面\mc\work_gameplay\server_test\world\datapacks\douluo_gameplay
+ZIP: D:\Users\32088\桌面\mc\work_gameplay\server_test\Douluo_Gameplay.zip 7532270
+DP -> gen6_world D:\Users\32088\桌面\mc\work_gen6\world\datapacks\douluo_gameplay
+ZIP: D:\Users\32088\桌面\mc\work_gen6\world\resourcepacks\Douluo_Gameplay.zip 7532270
+ZIP: D:\Users\32088\桌面\mc\work_gameplay\dist\Douluo_Gameplay.zip 7532270
+JAR -> D:\Program Files (x86)\mcAppData\profiles\斗罗大陆\mods\douluo-ui-1.13.0.jar 313804
+JAR -> D:\Users\32088\桌面\mc\渐渐的斗罗之旅1.10测试版\mods\douluo-ui-1.13.0.jar 313804
+JAR -> D:\Users\32088\桌面\mc\work_gameplay\server_test\mods\douluo-ui-1.13.0.jar 313804
+FILE -> D:\Program Files (x86)\mcAppData\profiles\斗罗大陆\saves\斗罗大陆\datapacks\douluo_teleport\data\douluo\functions\shalu\tick.mcfunction
+FILE -> D:\Program Files (x86)\mcAppData\profiles\斗罗大陆\saves\斗罗大陆\datapacks\douluo_teleport\data\douluo\functions\shalu\setup.mcfunction
+FILE -> D:\Users\32088\桌面\mc\渐渐的斗罗之旅1.10测试版\saves\斗罗大陆\datapacks\douluo_teleport\data\douluo\functions\shalu\tick.mcfunction
+FILE -> D:\Users\32088\桌面\mc\渐渐的斗罗之旅1.10测试版\saves\斗罗大陆\datapacks\douluo_teleport\data\douluo\functions\shalu\setup.mcfunction
+FILE -> D:\Users\32088\桌面\mc\work_gameplay\server_test\world\datapacks\douluo_teleport\data\douluo\functions\shalu\tick.mcfunction
+FILE -> D:\Users\32088\桌面\mc\work_gameplay\server_test\world\datapacks\douluo_teleport\data\douluo\functions\shalu\setup.mcfunction
+FILE -> D:\Users\32088\桌面\mc\work_gen6\world\datapacks\douluo_teleport\data\douluo\functions\shalu\tick.mcfunction
+FILE -> D:\Users\32088\桌面\mc\work_gen6\world\datapacks\douluo_teleport\data\douluo\functions\shalu\setup.mcfunction
+FILE -> D:\Program Files (x86)\mcAppData\profiles\斗罗大陆\config\ftbquests\quests\chapters\douluo_shalu.snbt
+FILE -> D:\Users\32088\桌面\mc\渐渐的斗罗之旅1.10测试版\config\ftbquests\quests\chapters\douluo_shalu.snbt
+FILE -> D:\Users\32088\桌面\mc\work_gameplay\server_test\config\ftbquests\quests\chapters\douluo_shalu.snbt
+done

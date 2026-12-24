@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3005,display:{Name:'{"text":"第五魂技·凤凰流星雨","italic":false,"color":"red"}',Lore:['{"text":"邪火凤凰 · 魂技 5/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 14 秒","italic":false,"color":"gray"}']}} 1

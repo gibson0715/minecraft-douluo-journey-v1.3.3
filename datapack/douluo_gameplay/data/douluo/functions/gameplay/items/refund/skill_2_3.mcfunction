@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3003,display:{Name:'{"text":"第三魂技·龙之怒","italic":false,"color":"red"}',Lore:['{"text":"蓝电霸王龙 · 魂技 3/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 6 秒","italic":false,"color":"gray"}']}} 1

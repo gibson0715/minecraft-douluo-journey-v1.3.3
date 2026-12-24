@@ -1,0 +1,13 @@
+execute if score #arena dl_arena_boss matches 1 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_titan_ape,tag=!dl_boss_armed_titan_ape] add dl_boss_armed_titan_ape
+execute if score #arena dl_arena_boss matches 2 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_azure_bull_python,tag=!dl_boss_armed_azure_bull_python] add dl_boss_armed_azure_bull_python
+execute if score #arena dl_arena_boss matches 3 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_ice_scorpion,tag=!dl_boss_armed_ice_scorpion] add dl_boss_armed_ice_scorpion
+execute if score #arena dl_arena_boss matches 4 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_deep_sea_whale,tag=!dl_boss_armed_deep_sea_whale] add dl_boss_armed_deep_sea_whale
+execute if score #arena dl_arena_boss matches 5 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_hu_lie_na,tag=!dl_boss_armed_hu_lie_na] add dl_boss_armed_hu_lie_na
+execute if score #arena dl_arena_boss matches 6 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_xie_yue,tag=!dl_boss_armed_xie_yue] add dl_boss_armed_xie_yue
+execute if score #arena dl_arena_boss matches 7 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_yan,tag=!dl_boss_armed_yan] add dl_boss_armed_yan
+execute if score #arena dl_arena_boss matches 8 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_gu_rong,tag=!dl_boss_armed_gu_rong] add dl_boss_armed_gu_rong
+execute if score #arena dl_arena_boss matches 9 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_tang_hao,tag=!dl_boss_armed_tang_hao] add dl_boss_armed_tang_hao
+execute if score #arena dl_arena_boss matches 10 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_bo_sai_xi,tag=!dl_boss_armed_bo_sai_xi] add dl_boss_armed_bo_sai_xi
+execute if score #arena dl_arena_boss matches 11 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_tang_chen,tag=!dl_boss_armed_tang_chen] add dl_boss_armed_tang_chen
+execute if score #arena dl_arena_boss matches 12 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_tang_san,tag=!dl_boss_armed_tang_san] add dl_boss_armed_tang_san
+execute if score #arena dl_arena_boss matches 13 in douluo:boss_arena run tag @e[type=minecraft:marker,tag=dl_boss_anchor_bi_dong,tag=!dl_boss_armed_bi_dong] add dl_boss_armed_bi_dong

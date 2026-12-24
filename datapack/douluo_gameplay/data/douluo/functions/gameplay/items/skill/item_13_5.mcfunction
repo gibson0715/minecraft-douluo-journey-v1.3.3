@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3005,display:{Name:'{"text":"第五魂技·攻击增幅·五曰攻","italic":false,"color":"light_purple"}',Lore:['{"text":"七宝琉璃塔 · 魂技 5/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 14 秒","italic":false,"color":"gray"}']}} 1

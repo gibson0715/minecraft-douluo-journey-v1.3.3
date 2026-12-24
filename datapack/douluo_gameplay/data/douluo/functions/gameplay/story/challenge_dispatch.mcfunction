@@ -1,0 +1,13 @@
+execute if score @s dl_trigger matches 92 run function douluo:gameplay/boss/arena_try_bi_dong
+execute if score @s dl_trigger matches 91 run function douluo:gameplay/boss/arena_try_tang_san
+execute if score @s dl_trigger matches 88 run function douluo:gameplay/boss/arena_try_tang_hao
+execute if score @s dl_trigger matches 89 run function douluo:gameplay/boss/arena_try_bo_sai_xi
+execute if score @s dl_trigger matches 84 run function douluo:gameplay/boss/arena_try_hu_lie_na
+execute if score @s dl_trigger matches 85 run function douluo:gameplay/boss/arena_try_xie_yue
+execute if score @s dl_trigger matches 86 run function douluo:gameplay/boss/arena_try_yan
+execute if score @s dl_trigger matches 87 run function douluo:gameplay/boss/arena_try_gu_rong
+execute if score @s dl_trigger matches 90 run function douluo:gameplay/boss/arena_try_tang_chen
+execute if score @s dl_trigger matches 80 run function douluo:gameplay/boss/arena_try_titan_ape
+execute if score @s dl_trigger matches 81 run function douluo:gameplay/boss/arena_try_azure_bull_python
+execute if score @s dl_trigger matches 82 run function douluo:gameplay/boss/arena_try_ice_scorpion
+execute if score @s dl_trigger matches 83 run function douluo:gameplay/boss/arena_try_deep_sea_whale

@@ -1,0 +1,16 @@
+execute if score @s dl_wuhun matches 1 run function douluo:gameplay/skills/w1_s9
+execute if score @s dl_wuhun matches 2 run function douluo:gameplay/skills/w2_s9
+execute if score @s dl_wuhun matches 3 run function douluo:gameplay/skills/w3_s9
+execute if score @s dl_wuhun matches 4 run function douluo:gameplay/skills/w4_s9
+execute if score @s dl_wuhun matches 5 run function douluo:gameplay/skills/w5_s9
+execute if score @s dl_wuhun matches 6 run function douluo:gameplay/skills/w6_s9
+execute if score @s dl_wuhun matches 7 run function douluo:gameplay/skills/w7_s9
+execute if score @s dl_wuhun matches 8 run function douluo:gameplay/skills/w8_s9
+execute if score @s dl_wuhun matches 9 run function douluo:gameplay/skills/w9_s9
+execute if score @s dl_wuhun matches 10 run function douluo:gameplay/skills/w10_s9
+execute if score @s dl_wuhun matches 11 run function douluo:gameplay/skills/w11_s9
+execute if score @s dl_wuhun matches 12 run function douluo:gameplay/skills/w12_s9
+execute if score @s dl_wuhun matches 13 run function douluo:gameplay/skills/w13_s9
+execute if score @s dl_wuhun matches 14 run function douluo:gameplay/skills/w14_s9
+execute if score @s dl_wuhun matches 15 run function douluo:gameplay/skills/w15_s9
+execute if score @s dl_wuhun matches 16 run function douluo:gameplay/skills/w16_s9

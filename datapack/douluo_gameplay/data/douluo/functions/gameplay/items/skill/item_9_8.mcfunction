@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3008,display:{Name:'{"text":"第八魂技·幽冥千影·鬼步","italic":false,"color":"aqua"}',Lore:['{"text":"幽冥灵猫 · 魂技 8/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 24 秒","italic":false,"color":"gray"}']}} 1

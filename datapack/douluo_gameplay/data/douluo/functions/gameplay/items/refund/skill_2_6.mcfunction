@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3006,display:{Name:'{"text":"第六魂技·雷龙吐息","italic":false,"color":"red"}',Lore:['{"text":"蓝电霸王龙 · 魂技 6/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 17 秒","italic":false,"color":"gray"}']}} 1

@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3002,display:{Name:'{"text":"第二魂技·凤凰啸天击","italic":false,"color":"red"}',Lore:['{"text":"邪火凤凰 · 魂技 2/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 4 秒","italic":false,"color":"gray"}']}} 1

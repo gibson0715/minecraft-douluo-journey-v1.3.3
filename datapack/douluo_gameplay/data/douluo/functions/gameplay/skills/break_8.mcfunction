@@ -1,0 +1,16 @@
+execute if score @s dl_wuhun matches 1 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 2 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 3 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 4 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 5 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 6 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 7 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 8 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 9 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 10 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 11 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 12 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 13 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 14 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 15 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}
+execute if score @s dl_wuhun matches 16 at @s anchored eyes positioned ^ ^ ^9 run summon minecraft:marker ~ ~ ~ {Tags:["dl_break_cast","dl_break_slot8"]}

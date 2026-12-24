@@ -1,0 +1,10 @@
+execute if score @s dl_trigger matches 100 run function douluo:gameplay/story/service_xiao_wu
+execute if score @s dl_trigger matches 101 run function douluo:gameplay/story/service_yu_xiaogang
+execute if score @s dl_trigger matches 102 run function douluo:gameplay/story/service_oscar
+execute if score @s dl_trigger matches 103 run function douluo:gameplay/story/service_ning_rongrong
+execute if score @s dl_trigger matches 104 run function douluo:gameplay/story/service_du_gu_bo
+execute if score @s dl_trigger matches 105 run function douluo:gameplay/story/service_qian_renxue
+execute if score @s dl_trigger matches 106 run function douluo:gameplay/story/service_chen_xin
+execute if score @s dl_trigger matches 107 run function douluo:gameplay/story/service_dai_mubai
+execute if score @s dl_trigger matches 108 run function douluo:gameplay/story/service_zhu_zhuqing
+execute if score @s dl_trigger matches 109 run function douluo:gameplay/story/service_ma_hongjun

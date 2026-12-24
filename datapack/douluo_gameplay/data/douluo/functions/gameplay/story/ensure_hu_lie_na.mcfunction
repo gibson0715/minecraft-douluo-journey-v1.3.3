@@ -1,0 +1,14 @@
+execute in minecraft:overworld positioned 3578 72 1041 as @e[type=minecraft:marker,tag=dl_story_hu_lie_na,sort=nearest,limit=1] run tag @s add dl_keep_v16_hu_lie_na
+execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=dl_story_hu_lie_na,tag=!dl_keep_v16_hu_lie_na]
+execute in minecraft:overworld run tag @e[type=minecraft:marker,tag=dl_keep_v16_hu_lie_na,tag=dl_story_hu_lie_na] remove dl_keep_v16_hu_lie_na
+execute in minecraft:overworld positioned 3578 72 1041 as @e[type=minecraft:item_display,tag=dl_story_model_hu_lie_na,sort=nearest,limit=1] run tag @s add dl_keep_v16_hu_lie_na
+execute in minecraft:overworld run kill @e[type=minecraft:item_display,tag=dl_story_model_hu_lie_na,tag=!dl_keep_v16_hu_lie_na]
+execute in minecraft:overworld run tag @e[type=minecraft:item_display,tag=dl_keep_v16_hu_lie_na,tag=dl_story_model_hu_lie_na] remove dl_keep_v16_hu_lie_na
+execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_hu_lie_na,limit=1] item.tag.CustomModelData set value 7012
+execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_hu_lie_na,limit=1] transformation.scale set value [0.93f,0.93f,0.93f]
+execute in minecraft:overworld positioned 3578 72 1041 as @e[type=minecraft:text_display,tag=dl_story_name_hu_lie_na,sort=nearest,limit=1] run tag @s add dl_keep_v16_hu_lie_na
+execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=dl_story_name_hu_lie_na,tag=!dl_keep_v16_hu_lie_na]
+execute in minecraft:overworld run tag @e[type=minecraft:text_display,tag=dl_keep_v16_hu_lie_na,tag=dl_story_name_hu_lie_na] remove dl_keep_v16_hu_lie_na
+execute in minecraft:overworld positioned 3578 72 1041 unless entity @e[type=minecraft:marker,tag=dl_story_hu_lie_na,tag=dl_v15,distance=..10] run summon minecraft:marker ~ ~ ~ {Tags:["dl_story_npc","dl_story_hu_lie_na","dl_v15"]}
+execute in minecraft:overworld positioned 3578 72 1041 unless entity @e[type=minecraft:item_display,tag=dl_story_model_hu_lie_na,tag=dl_v15,distance=..24] run summon minecraft:item_display 3578 72.47 1041 {Tags:["dl_story_model","dl_story_model_hu_lie_na","dl_v15"],item:{id:"minecraft:amethyst_shard",Count:1b,tag:{CustomModelData:7012}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[0.93f,0.93f,0.93f]},view_range:32.0f}
+execute in minecraft:overworld positioned 3578 72 1041 unless entity @e[type=minecraft:text_display,tag=dl_story_name_hu_lie_na,tag=dl_v15,distance=..24] run summon minecraft:text_display 3578 74.18 1041 {Tags:["dl_story_name","dl_story_name_hu_lie_na","dl_v15"],billboard:"center",alignment:"center",default_background:0b,background:0,shadow:1b,see_through:0b,view_range:32.0f,text:'{"text":"胡列娜","color":"gold","bold":true,"extra":[{"text":"\\n武魂殿黄金一代·妖狐","color":"gray","bold":false}]}'}

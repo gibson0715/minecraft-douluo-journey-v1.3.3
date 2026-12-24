@@ -1,0 +1,37 @@
+[01:12:54] [Server thread/INFO]: [Not Secure] [Server] @@C_START
+[01:12:54] [Server thread/INFO]: Killed 13 entities
+[01:12:55] [Server thread/INFO]: Bot[local] logged in with entity id 41 at (0.5, 26.0, 0.5)
+[01:12:57] [Server thread/INFO]: [Not Secure] [Server] @@SNAP AFTER_CLEAN
+[01:12:57] [Server thread/INFO]: [Not Secure] [Server] HAS_BEAST
+[01:12:57] [Server thread/INFO]: ��7�������� has the following entity data: '{"text":"��7��������"}'
+[01:12:57] [Server thread/INFO]: ��7�������� has the following entity data: '{"text":"��7��������"}'
+[01:12:57] [Server thread/INFO]: ��7��ڤ�� has the following entity data: '{"text":"��7��ڤ��"}'
+[01:12:57] [Server thread/INFO]: ��7�������� has the following entity data: [9.895104020117744d, 26.0d, -5.682602615500454d]
+[01:12:57] [Server thread/INFO]: ��7�������� has the following entity data: [2.7144936279776015d, 26.0d, -0.12219973529043276d]
+[01:12:57] [Server thread/INFO]: ��7��ڤ�� has the following entity data: [22.271286280983528d, 26.0d, -2.939483709921812d]
+[01:12:57] [Server thread/INFO]: [Not Secure] [Server] @@SNAP T0
+[01:12:58] [Server thread/INFO]: [Not Secure] [Server] HAS_BEAST
+[01:12:58] [Server thread/INFO]: ��7�������� has the following entity data: '{"text":"��7��������"}'
+[01:12:58] [Server thread/INFO]: ��7�������� has the following entity data: '{"text":"��7��������"}'
+[01:12:58] [Server thread/INFO]: ��7��ڤ�� has the following entity data: '{"text":"��7��ڤ��"}'
+[01:12:58] [Server thread/INFO]: ��5�����צ�� has the following entity data: '{"text":"��5�����צ��"}'
+[01:12:58] [Server thread/INFO]: ��7�������� has the following entity data: [9.717078981825184d, 26.0d, -5.347922085299582d]
+[01:12:58] [Server thread/INFO]: ��7�������� has the following entity data: [2.3426200841979616d, 26.0d, -0.08799810602819941d]
+[01:12:58] [Server thread/INFO]: ��7��ڤ�� has the following entity data: [22.21862800496633d, 26.0d, -2.9475812426855934d]
+[01:12:58] [Server thread/INFO]: ��5�����צ�� has the following entity data: [0.5d, 26.0d, 1.5d]
+[01:12:58] [Server thread/INFO]: [Not Secure] [Server] @@SNAP T1
+[01:12:59] [Server thread/INFO]: [Not Secure] [Server] HAS_BEAST
+[01:12:59] [Server thread/INFO]: ��7�������� has the following entity data: '{"text":"��7��������"}'
+[01:12:59] [Server thread/INFO]: ��7�������� has the following entity data: '{"text":"��7��������"}'
+[01:12:59] [Server thread/INFO]: ��7��ڤ�� has the following entity data: '{"text":"��7��ڤ��"}'
+[01:12:59] [Server thread/INFO]: ��5�����צ�� has the following entity data: '{"text":"��5�����צ��"}'
+[01:12:59] [Server thread/INFO]: ��7�������� has the following entity data: [9.462757460808373d, 26.0d, -4.869807009855512d]
+[01:12:59] [Server thread/INFO]: ��7�������� has the following entity data: [2.0305538734504123d, 26.0d, -0.22920311111788041d]
+[01:12:59] [Server thread/INFO]: ��7��ڤ�� has the following entity data: [22.119408095495977d, 26.0d, -3.425184070568127d]
+[01:12:59] [Server thread/INFO]: ��5�����צ�� has the following entity data: [0.5767285996631977d, 26.0d, 1.735513959414936d]
+[01:12:59] [Server thread/INFO]: [Not Secure] [Server] @@SNAP T2
+[01:13:00] [Server thread/INFO]: [Not Secure] [Server] HAS_BEAST
+[01:13:00] [Server thread/INFO]: ��7�������� has the following entity data: '{"text":"��7��������"}'
+[01:13:00] [Server thread/INFO]: ��7�������� has the following entity data: '{"text":"��7��������"}'
+[01:13:00] [Server thread/INFO]: ��7��ڤ�� has the following entity data: '{"text":"��7��ڤ��"}'
+[01:13:00] [Server thread/INFO]: ��5�����צ�� has the following entity data: '{"text":"��5�����צ��"}'

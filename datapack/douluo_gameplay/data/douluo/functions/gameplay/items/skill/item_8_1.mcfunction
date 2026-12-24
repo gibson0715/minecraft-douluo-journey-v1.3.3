@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3001,display:{Name:'{"text":"第一魂技·毒牙噬咬","italic":false,"color":"green"}',Lore:['{"text":"碧磷蛇皇 · 魂技 1/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 2 秒","italic":false,"color":"gray"}']}} 1

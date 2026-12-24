@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3006,display:{Name:'{"text":"第六魂技·无敌金身","italic":false,"color":"aqua"}',Lore:['{"text":"柔骨兔 · 魂技 6/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 17 秒","italic":false,"color":"gray"}']}} 1

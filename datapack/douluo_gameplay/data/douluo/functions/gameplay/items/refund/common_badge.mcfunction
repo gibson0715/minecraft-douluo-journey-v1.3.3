@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:2211,display:{Name:'{"text":"魂师徽章","italic":false,"color":"gold"}',Lore:['{"text":"右键：快速修炼，提升魂力","italic":false,"color":"gray"}','{"text":"按 C：打开魂师面板","italic":false,"color":"gray"}']}} 1

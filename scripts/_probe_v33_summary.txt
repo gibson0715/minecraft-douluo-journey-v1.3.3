@@ -1,0 +1,52 @@
+started 22.0
+exit 0
+
+===== KEY SUMMARY =====
+T1 parsed: 160 / 160
+T1 bad_cost: 0 []
+T1 bad_cd: 0 []
+T1 missing: []
+T2 health loss (HP): {'W1S1': 188.92, 'W1S4': 386.04, 'W1S5': 459.96, 'W1S7': 685.83, 'W1S10': 1024.0, 'W7S10': 893.22, 'W13S10': 295.69, 'W4S10': 1024.0, 'W2S1': 188.92, 'W8S9': 778.24, 'W9S10': 993.84, 'W11S5': 488.71, 'W14S10': 353.19, 'W15S10': 262.84}
+  W1S1: base_max=46 expect≈188.9 observed=188.92
+  W1S4: base_max=94 expect≈386.0 observed=386.04
+  W1S5: base_max=112 expect≈460.0 observed=459.96
+  W1S7: base_max=167 expect≈685.8 observed=685.83
+  W1S10: base_max=268.5 expect≈1102.7 observed=1024.0
+  W7S10: base_max=217.5 expect≈893.2 observed=893.22
+  W13S10: base_max=72 expect≈295.7 observed=295.69
+  W4S10: base_max=270 expect≈1108.8 observed=1024.0
+  W2S1: base_max=46 expect≈188.9 observed=188.92
+  W8S9: base_max=189.5 expect≈778.2 observed=778.24
+  W9S10: base_max=242 expect≈993.8 observed=993.84
+  W11S5: base_max=119 expect≈488.7 observed=488.71
+  W14S10: base_max=86 expect≈353.2 observed=353.19
+  W15S10: base_max=64 expect≈262.8 observed=262.84
+T2_EFF W1S10 BOT: [('health_boost', 5, 76), ('absorption', 6, 386), ('strength', 5, 386), ('resistance', 4, 386)]
+T2_EFF W7S10 BOT: [('health_boost', 5, 79), ('slowness', 5, 191), ('weakness', 5, 191), ('absorption', 6, 386), ('resistance', 4, 386), ('regeneration', 5, 386), ('poison', 5, 191)]
+T2_EFF W7S10 COW: [('slowness', 5, 224), ('weakness', 5, 189), ('poison', 5, 189)]
+T2_EFF W13S10 BOT: [('health_boost', 5, 385), ('absorption', 7, 385), ('strength', 5, 385), ('resistance', 5, 385), ('regeneration', 5, 385), ('fire_resistance', 1, 385), ('speed', 5, 385)]
+T2_EFF W13S10 COW: [('slowness', 5, 223), ('glowing', 1, 183)]
+T3_REMAIN_FX 0
+T3_REMAIN_BREAK_MARKERS 0
+ERR Failed to load function: 0 []
+ERR Couldn't parse: 0 []
+ERR Unknown or incomplete command: 0 []
+ERR Invalid command: 0 []
+ERR Failed to execute: 0 []
+ERR Mixin apply error: 0 []
+ERR InvalidMixinException: 0 []
+ERR MixinTransformerError: 0 []
+ERR Exception: 6 ['com.mojang.authlib.exceptions.AuthenticationUnavailableException: Cannot contact authentication server', 'Caused by: java.net.SocketTimeoutException: Connect timed out']
+
+===== LOG ERRORS =====
+[15:09:02] [Yggdrasil Key Fetcher/ERROR]: Failed to request yggdrasil public key
+com.mojang.authlib.exceptions.AuthenticationUnavailableException: Cannot contact authentication server
+Caused by: java.net.SocketTimeoutException: Connect timed out
+[15:09:14] [e4mc_minecraft-init/ERROR]: Uncaught exception in thread "e4mc_minecraft-init"
+java.lang.RuntimeException: java.lang.UnsatisfiedLinkError: failed to load the required native library
+Caused by: java.lang.ExceptionInInitializerError
+Caused by: java.lang.RuntimeException: java.net.ConnectException: Connection timed out: connect
+Caused by: java.net.ConnectException: Connection timed out: connect
+[15:11:21] [Server thread/INFO]: Test failed
+[15:11:21] [Server thread/INFO]: Test failed
+total lines: 2865

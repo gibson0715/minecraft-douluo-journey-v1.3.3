@@ -1,0 +1,1 @@
+{"criteria":{"granted":{"trigger":"minecraft:changed_dimension","conditions":{"to":"douluo:slaughter_city"}}},"rewards":{"function":"douluo:gameplay/shalu/on_enter"}}

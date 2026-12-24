@@ -1,0 +1,81 @@
+D:\Users\32088\桌面\mc\work_gameplay\scripts\probe_v26.py:196: SyntaxWarning: invalid escape sequence '\d'
+  or "error" in l.lower() and "Error" not in l[:5] or "Exception" in l or "has -?\d+ \[dl_probe\]" in l \
+started 27.0
+exit 0
+
+===== SUMMARY =====
+[01:06:10] [Yggdrasil Key Fetcher/ERROR]: Failed to request yggdrasil public key
+com.mojang.authlib.exceptions.AuthenticationUnavailableException: Cannot contact authentication server
+Caused by: java.net.SocketTimeoutException: Connect timed out
+[01:06:18] [Server thread/INFO]: [Not Secure] [Server] @@T1_BEGIN
+[01:06:20] [Server thread/INFO]: [Not Secure] [Server] @@T1_END
+[01:06:20] [Server thread/INFO]: [Not Secure] [Server] @@T2_BEGIN
+[01:06:21] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_LOOT_TABLE
+[01:06:21] [Server thread/INFO]: ��7�������� has the following entity data: "douluo:entities/beast_mandala_snake"
+[01:06:21] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_BOT_HP_0S
+[01:06:22] [Server thread/INFO]: Bot has the following entity data: 23.499998f
+[01:06:27] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_BOT_HP_5S
+[01:06:27] [Server thread/INFO]: Bot has the following entity data: 24.499998f
+[01:06:32] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_BOT_HP_10S
+[01:06:32] [Server thread/INFO]: Bot has the following entity data: 25.499998f
+[01:06:33] [Server thread/INFO]: [Not Secure] [Server] @@CNT T2_BEAST
+[01:06:33] [Server thread/INFO]: [Not Secure] [Server] @@T2_END
+[01:06:34] [Server thread/INFO]: [Not Secure] [Server] @@T3_BEGIN
+[01:06:42] [Server thread/INFO]: [Not Secure] [Server] @@GET T3_BOT_HP_7S
+[01:06:42] [Server thread/INFO]: Bot has the following entity data: 25.499998f
+[01:06:43] [Server thread/INFO]: [Not Secure] [Server] @@T3_END
+[01:06:43] [Server thread/INFO]: [Not Secure] [Server] @@T4_BEGIN
+[01:06:48] [Server thread/INFO]: [Not Secure] [Server] @@GET T4_BOT_HP_BEFORE_HIT
+[01:06:48] [Server thread/INFO]: Bot has the following entity data: 38.0f
+[01:06:57] [Server thread/INFO]: [Not Secure] [Server] @@GET T4_BOT_HP_AFTER_HIT
+[01:06:57] [Server thread/INFO]: Bot has the following entity data: 29.449232f
+[01:06:57] [Server thread/INFO]: [Not Secure] [Server] @@T4_END
+[01:06:57] [Server thread/INFO]: [Not Secure] [Server] @@T5_BEGIN
+[01:07:01] [Server thread/INFO]: [Not Secure] [Server] @@CNT T5_ITEMS
+[01:07:02] [Server thread/INFO]: [Not Secure] [Server] @@CNT T5_RING_2101
+[01:07:02] [Server thread/INFO]: [Not Secure] [Server] @@CNT T5_XP_ORBS
+[01:07:03] [Server thread/INFO]: [Not Secure] [Server] @@T5_END
+[01:07:03] [Server thread/INFO]: [Not Secure] [Server] @@T6_BEGIN
+[01:07:12] [Server thread/INFO]: [Not Secure] [Server] @@CNT T6_ZOMBIE_LEFT
+[01:07:13] [Server thread/INFO]: [Not Secure] [Server] @@CNT T6_VILLAGER_LEFT
+[01:07:14] [Server thread/INFO]: [Not Secure] [Server] @@T6_END
+[01:07:14] [Server thread/INFO]: [Not Secure] [Server] @@T7_BEGIN
+[01:07:23] [Server thread/INFO]: [Not Secure] [Server] @@CNT T7_BOSS
+[01:07:24] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_BOSS_TYPE
+[01:07:24] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_BOSS_HP
+[01:07:25] [Server thread/INFO]: ̩̹��Գ has the following entity data: 340.0f
+[01:07:25] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_BOT_HP_PRE
+[01:07:25] [Server thread/INFO]: Bot has the following entity data: 36.8f
+[01:07:25] [Server thread/INFO]: [Not Secure] [Server] @@CNT T7_FX_0
+[01:07:26] [Server thread/INFO]: [Not Secure] [Server] @@P 0
+[01:07:27] [Server thread/INFO]: [Not Secure] [Server] @@P 1
+[01:07:27] [Server thread/INFO]: [Not Secure] [Server] @@P 2
+[01:07:28] [Server thread/INFO]: [Not Secure] [Server] @@P 3
+[01:07:28] [Server thread/INFO]: [Not Secure] [Server] @@P 4
+[01:07:29] [Server thread/INFO]: [Not Secure] [Server] @@CNT T7_FX_4
+[01:07:29] [Server thread/INFO]: [Not Secure] [Server] @@P 5
+[01:07:30] [Server thread/INFO]: [Not Secure] [Server] @@P 6
+[01:07:30] [Server thread/INFO]: [Not Secure] [Server] @@P 7
+[01:07:31] [Server thread/INFO]: [Not Secure] [Server] @@P 8
+[01:07:31] [Server thread/INFO]: [Not Secure] [Server] @@P 9
+[01:07:32] [Server thread/INFO]: [Not Secure] [Server] @@CNT T7_FX_9
+[01:07:33] [Server thread/INFO]: [Not Secure] [Server] @@P 10
+[01:07:33] [Server thread/INFO]: [Not Secure] [Server] @@P 11
+[01:07:34] [Server thread/INFO]: [Not Secure] [Server] @@P 12
+[01:07:34] [Server thread/INFO]: [Not Secure] [Server] @@P 13
+[01:07:35] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_BOT_HP_POST
+[01:07:35] [Server thread/INFO]: Bot has the following entity data: 34.243694f
+[01:07:35] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_MODEL
+[01:07:35] [Server thread/INFO]: Item Display has the following entity data: [0.5d, 34.53d, 0.2000000000000348d]
+[01:07:36] [Server thread/INFO]: [Not Secure] [Server] @@T7_INV
+[01:07:36] [Server thread/INFO]: Bot has the following entity data: [{Slot: 0b, id: "minecraft:snowball", Count: 16b, tag: {CustomModelData: 2201, display: {Lore: ['{"text":"���޴�½ͨ�û���","italic":false,"color":"gray"}', '{"text":"�����������̶Ӵ�ʹ��","italic":false,"color":"gray"}'], Name: '{"text":"����","italic":false,"color":"gold"}'}}}, {Slot: 1b, id: "minecraft:magma_cream", Count: 6b}, {Slot: 2b, id: "minecraft:
+[01:07:37] [Server thread/INFO]: [Not Secure] [Server] @@T7_END
+
+===== KEY CHECKS =====
+has 2101 ring drop: False
+has 2105 ring in inventory: True
+startup mixin errors: 0
+datapack load errors: 0
+command failures: 0
+mixins error lines: 0
+MobEntityMixin error lines: 0

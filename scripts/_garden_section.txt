@@ -1,0 +1,108 @@
+# ---------- 冰火两仪眼药园（中心 56,56，范围 32..80，49×49 开阔庭院） ----------
+    b.fill(33, YF, 33, 79, YF, 79, "minecraft:grass_block")
+    # 外墙 + 立柱
+    for i in range(32, 81):
+        for (x, z) in [(i, 32), (i, 80), (32, i), (80, i)]:
+            if x == 32 and 55 <= z <= 57:
+                continue  # 西门（3 格宽）
+            if x <= 56 and z <= 56:
+                blk = "minecraft:mossy_stone_bricks" if (x + z) % 3 else "minecraft:stone_bricks"
+            elif x >= 60 and z >= 60:
+                blk = "minecraft:red_nether_bricks" if (x + z) % 3 else "minecraft:polished_blackstone_bricks"
+            else:
+                blk = "minecraft:stone_bricks" if (x + z) % 2 else "minecraft:mossy_stone_bricks"
+            for y in range(YS, -13):
+                b.set(x, y, z, blk)
+    for p in range(32, 81, 8):
+        for (x, z) in [(p, 32), (p, 80), (32, p), (80, p)]:
+            if x == 32 and 53 <= z <= 59:
+                continue
+            b.fill(x, YS, z, x, -10, z, "minecraft:polished_blackstone" if x >= 56 and z >= 56 else "minecraft:dark_oak_log")
+            b.set(x, -9, z, "minecraft:sea_lantern" if (x + z) % 16 else "minecraft:glowstone")
+    # 药园西门牌楼
+    for z in (54, 58):
+        b.fill(32, YS, z, 32, -9, z, "minecraft:dark_oak_log")
+        b.set(32, -8, z, "minecraft:sea_lantern")
+    b.fill(32, -8, 53, 32, -8, 59, "minecraft:dark_oak_planks")
+    garden_text = '{"text":"冰 火 两 仪 眼","color":"aqua","bold":true}'
+    b.summon(f'minecraft:text_display 31.4 -7.0 56 {{Tags:["dl_tm_decor"],text:\'{garden_text}\',billboard:"center",alignment:"center",background:0,shadow:1b,see_through:0b,view_range:64.0f}}')
+
+    # 冰火泉眼（中心 56,56，半径 9）
+    for dx in range(-10, 11):
+        for dz in range(-10, 11):
+            r = math.sqrt(dx * dx + dz * dz)
+            x, z = 56 + dx, 56 + dz
+            if r <= 9.0:
+                if dx < 0:
+                    b.set(x, YF, z, "minecraft:water")
+                elif dx > 0:
+                    pattern = (dx * 3 + dz * 5) % 7
+                    blk = ["minecraft:orange_concrete", "minecraft:red_concrete", "minecraft:yellow_concrete",
+                           "minecraft:magma_block", "minecraft:shroomlight", "minecraft:orange_concrete",
+                           "minecraft:honey_block"][pattern]
+                    b.set(x, YF, z, blk)
+                else:
+                    b.set(x, YF, z, "minecraft:sea_lantern" if dz % 2 == 0 else "minecraft:polished_diorite")
+            elif r <= 10.3:
+                if dx < 0:
+                    blk = rnd.choice(["minecraft:packed_ice", "minecraft:blue_ice", "minecraft:ice",
+                                      "minecraft:snow_block", "minecraft:packed_ice"])
+                elif dx > 0:
+                    blk = rnd.choice(["minecraft:magma_block", "minecraft:glowstone", "minecraft:red_nether_bricks",
+                                      "minecraft:shroomlight", "minecraft:blackstone"])
+                else:
+                    blk = "minecraft:polished_diorite" if dz % 2 else "minecraft:sea_lantern"
+                b.set(x, YF, z, blk)
+
+    # 四角药圃与展示仙草（远离泉眼，外圈留出足够走位空间）
+    def patch(x1, z1, x2, z2, blocks, flowers):
+        for x in range(x1, x2 + 1):
+            for z in range(z1, z2 + 1):
+                b.set(x, YF, z, rnd.choice(blocks))
+                if rnd.random() < 0.16:
+                    b.set(x, YS, z, rnd.choice(flowers))
+
+    patch(35, 35, 42, 42, ["minecraft:snow_block", "minecraft:packed_ice", "minecraft:grass_block", "minecraft:ice"],
+          ["minecraft:blue_orchid", "minecraft:cornflower", "minecraft:lily_of_the_valley"])
+    patch(70, 35, 77, 42, ["minecraft:crimson_nylium", "minecraft:netherrack", "minecraft:blackstone", "minecraft:grass_block"],
+          ["minecraft:crimson_roots", "minecraft:orange_tulip", "minecraft:poppy"])
+    patch(35, 70, 42, 77, ["minecraft:grass_block", "minecraft:prismarine", "minecraft:dark_prismarine", "minecraft:oak_leaves"],
+          ["minecraft:blue_orchid", "minecraft:lily_of_the_valley", "minecraft:cornflower"])
+    patch(70, 70, 77, 77, ["minecraft:grass_block", "minecraft:yellow_concrete", "minecraft:glowstone", "minecraft:honey_block"],
+          ["minecraft:dandelion", "minecraft:orange_tulip", "minecraft:poppy"])
+
+    for (px, pz, ped, cmd) in [(38, 38, "minecraft:packed_ice", 2331), (74, 38, "minecraft:red_nether_bricks", 2332),
+                               (38, 74, "minecraft:prismarine_bricks", 2333), (74, 74, "minecraft:gold_block", 2334),
+                               (68, 45, "minecraft:chiseled_quartz_block", 2220)]:
+        b.set(px, YS, pz, ped)
+        nbt_item = '{id:"minecraft:snowball",Count:1b,tag:{CustomModelData:%d}}' % cmd
+        b.summon(f'minecraft:item_display {px + 0.5} -14.55 {pz + 0.5} {{Tags:["dl_tm_decor"],item:{nbt_item},transformation:{{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.25f,1.25f,1.25f]}},view_range:32.0f}}')
+    # 普通药草展示（西南侧空地）
+    b.set(44, YS, 68, "minecraft:mossy_stone_bricks")
+    b.summon('minecraft:item_display 44.5 -14.55 68.5 {Tags:["dl_tm_decor"],item:{id:"minecraft:snowball",Count:1b,tag:{CustomModelData:2330}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.1f,1.1f,1.1f]},view_range:32.0f}')
+
+    # 独孤博草庐药亭（东侧 x 69..78, z 48..59）
+    b.fill(69, YF, 48, 78, YF, 59, "minecraft:dark_oak_planks")
+    for (x, z) in [(69, 48), (78, 48), (69, 59), (78, 59), (73, 48), (73, 59)]:
+        b.fill(x, YS, z, x, -11, z, "minecraft:dark_oak_log")
+    b.fill(68, -10, 47, 79, -10, 60, "minecraft:dark_oak_planks")
+    for x in range(68, 80):
+        b.set(x, -10, 47, "minecraft:dark_oak_slab[type=bottom]")
+        b.set(x, -10, 60, "minecraft:dark_oak_slab[type=bottom]")
+    for z in range(47, 61):
+        b.set(68, -10, z, "minecraft:dark_oak_slab[type=bottom]")
+        b.set(79, -10, z, "minecraft:dark_oak_slab[type=bottom]")
+    b.set(72, YS, 52, "minecraft:brewing_stand")
+    b.set(73, YS, 52, "minecraft:barrel")
+    b.set(74, YS, 52, "minecraft:cauldron")
+    b.set(75, YS, 52, "minecraft:crafting_table")
+    b.set(71, YS, 56, "minecraft:lantern")
+    b.set(74, YS, 56, "minecraft:oak_slab[type=top]")
+    b.set(74, YS + 1, 56, "minecraft:potion")
+    b.set(75, YS + 1, 56, "minecraft:potion")
+    # 药园外圈花架（东墙内侧）
+    for z in range(42, 62, 5):
+        if 48 <= z <= 59:
+            continue
+        b.fill(78, YS, z, 78, -12, z, "minecraft:dark_oak_log")
+        b.set(78, -13, z, "minecraft:oak_leaves")

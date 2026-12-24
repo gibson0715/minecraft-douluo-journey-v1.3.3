@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3004,display:{Name:'{"text":"第四魂技·极品香肠盛宴","italic":false,"color":"gold"}',Lore:['{"text":"香肠 · 魂技 4/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 10 秒","italic":false,"color":"gray"}']}} 1

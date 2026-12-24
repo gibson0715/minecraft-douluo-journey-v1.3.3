@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3005,display:{Name:'{"text":"第五魂技·震地波","italic":false,"color":"red"}',Lore:['{"text":"昊天锤 · 魂技 5/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 14 秒","italic":false,"color":"gray"}']}} 1

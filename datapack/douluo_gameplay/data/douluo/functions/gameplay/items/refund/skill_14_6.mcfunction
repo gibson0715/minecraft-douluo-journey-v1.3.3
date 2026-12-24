@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3006,display:{Name:'{"text":"第六魂技·镜花水月","italic":false,"color":"light_purple"}',Lore:['{"text":"九心海棠 · 魂技 6/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 17 秒","italic":false,"color":"gray"}']}} 1

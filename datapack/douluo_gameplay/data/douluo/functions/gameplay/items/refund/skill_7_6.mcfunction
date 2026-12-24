@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3006,display:{Name:'{"text":"第六魂技·蓝银邪魔镜之灭","italic":false,"color":"green"}',Lore:['{"text":"蓝银皇 · 魂技 6/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 17 秒","italic":false,"color":"gray"}']}} 1

@@ -1,0 +1,9 @@
+execute if score @s dl_rings matches 1.. run function douluo:gameplay/items/skill/give_3_1
+execute if score @s dl_rings matches 2.. run function douluo:gameplay/items/skill/give_3_2
+execute if score @s dl_rings matches 3.. run function douluo:gameplay/items/skill/give_3_3
+execute if score @s dl_rings matches 4.. run function douluo:gameplay/items/skill/give_3_4
+execute if score @s dl_rings matches 5.. run function douluo:gameplay/items/skill/give_3_5
+execute if score @s dl_rings matches 6.. run function douluo:gameplay/items/skill/give_3_6
+execute if score @s dl_rings matches 7.. run function douluo:gameplay/items/skill/give_3_7
+execute if score @s dl_rings matches 8.. run function douluo:gameplay/items/skill/give_3_8
+execute if score @s dl_rings matches 9.. run function douluo:gameplay/items/skill/give_3_9

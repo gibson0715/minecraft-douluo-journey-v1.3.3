@@ -1,0 +1,75 @@
+server started: True in 20.0 s
+main thread responsive: True
+OK   no datapack/quest load errors
+OK   no advancement load errors
+OK   BOT_ALIVE
+OK   GUIDE_TUTORIAL_AWAKE | v37bot → [新手引导 · 武魂觉醒] 目标：右键使用背包中的「武魂觉醒石」，选择方向并觉醒武魂 | 地点：任意地点 · 背包物品 | 无坐标目标 | 进度：尚未觉醒
+OK   GUIDE_TUTORIAL_CULTIVATE | v37bot → [新手引导 · 修炼] 目标：按 C 打开魂师面板，修炼至 10 级 | 地点：任意安全处 · 按 C 修炼 | 无坐标目标 | 进度：当前 Lv.5 / 10
+OK   GUIDE_TUTORIAL_FIRST_RING | v37bot → [新手引导 · 第一魂环] 目标：在星斗大森林外围击杀低阶魂兽并吸收第一魂环 | 地点：星斗大森林外围 · 星斗小镇 | 坐标：712,67,-56 | 维度：minecraft:overworld | 进度：魂力 Lv.10 · 尚未吸收魂环
+OK   GUIDE_STORY_0 | v37bot → [主线 · 序章] 目标：到圣魂村找村长老杰克，开启主线《蚀魂暗线》 | 地点：圣魂村 · 村口 | 坐标：-1825,66,542 | 维度：minecraft:overworld | 进度：也可到酒馆找血玛丽开启
+OK   GUIDE_STORY_1 | v37bot → [主线 · 第一章 血信] 目标：到圣魂村村口老树下找信使阿七，接过染血密函 | 地点：圣魂村 · 村口老树 | 坐标：-1819,66,540 | 维度：minecraft:overworld | 进度：第一章 · 血信
+OK   GUIDE_STORY_2A | v37bot → [主线 · 第二章 暗鳞名单] 目标：带着染血密函到诺丁城找守夜人霍安解读 | 地点：诺丁城 · 守夜人霍安 | 坐标：-2085,68,253 | 维度：minecraft:overworld | 进度：密函待解读
+OK   GUIDE_STORY_2B | v37bot → [主线 · 第二章 暗鳞名单] 目标：在诺丁城霍安处选择密函抄本的去向 | 地点：诺丁城 · 守夜人霍安 | 坐标：-2085,68,253 | 维度：minecraft:overworld | 进度：选择将影响后续剧情
+OK   GUIDE_STORY_3 | v37bot → [主线 · 第二章 星湖异动] 目标：到星斗小镇找采药姑娘阿萝，打听湖畔异动 | 地点：星斗大森林 · 星斗小镇 | 坐标：714,67,-56 | 维度：minecraft:overworld | 进度：第二章 · 星湖异动
+OK   GUIDE_STORY_4 | v37bot → [主线 · 第二章 湖畔营地] 目标：到星斗湖找守林人石伯，接取清剿委托 | 地点：星斗大森林 · 中心湖 | 坐标：1966,71,424 | 维度：minecraft:overworld | 进度：第二章 · 湖畔营地
+OK   GUIDE_STORY_5 | v37bot → [主线 · 第二章 湖畔营地] 目标：与石伯对话后清剿 3 名蚀魂卫 | 地点：星斗湖 · 湖畔营地 | 坐标：1966,71,424 | 维度：minecraft:overworld | 进度：清剿目标：3 名蚀魂卫
+OK   GUIDE_STORY_6 | v37bot → [主线 · 第二章 湖畔营地] 目标：回星斗湖向守林人石伯复命 | 地点：星斗大森林 · 中心湖 | 坐标：1966,71,424 | 维度：minecraft:overworld | 进度：清剿完成 · 待复命
+OK   GUIDE_STORY_7 | v37bot → [主线 · 第三章 天斗暗潮] 目标：到天斗城找禁卫统领秦岳，了解魂师失踪案 | 地点：天斗城 · 禁卫统领秦岳 | 坐标：1353,72,-1680 | 维度：minecraft:overworld | 进度：第三章 · 天斗暗潮
+OK   GUIDE_STORY_8A | v37bot → [主线 · 第三章 药庐失窃] 目标：到七宝琉璃宗药庐找侍女青禾，了解药庐失窃案 | 地点：七宝琉璃宗 · 药庐 | 坐标：598,84,-1693 | 维度：minecraft:overworld | 进度：第三章 · 药庐失窃
+OK   GUIDE_STORY_8B | v37bot → [主线 · 第三章 药庐失窃] 目标：在七宝琉璃宗药庐选择失窃证据的去向 | 地点：七宝琉璃宗 · 药庐 | 坐标：598,84,-1693 | 维度：minecraft:overworld | 进度：选择将影响后续剧情
+OK   GUIDE_STORY_9 | v37bot → [主线 · 第四章 教皇殿的阴影] 目标：到武魂城找档案官沈墨，核对尘封卷宗 | 地点：武魂城 · 档案官沈墨 | 坐标：3572,72,1046 | 维度：minecraft:overworld | 进度：第四章 · 教皇殿的阴影
+OK   GUIDE_STORY_10 | v37bot → [主线 · 第四章 真相揭示] 目标：到武魂城教皇殿找扫地老仆陈伯，追问当年真相 | 地点：武魂城 · 教皇殿 | 坐标：3589,101,896 | 维度：minecraft:overworld | 进度：第四章 · 真相揭示
+OK   GUIDE_STORY_11 | v37bot → [主线 · 第四章 择路] 目标：在教皇殿陈伯处选择你要走的道路 | 地点：武魂城 · 教皇殿 | 坐标：3589,101,896 | 维度：minecraft:overworld | 进度：四条道路 · 选择永久生效
+OK   GUIDE_STORY_12_CROSSDIM | v37bot → [主线 · 终章 腥红之核] 目标：到杀戮之都黑市找密探影七 | 地点：杀戮之都 · 黑市 | 坐标：-244,40,257 | 维度：douluo:slaughter_city | 进度：终章 · 腥红之核
+OK   GUIDE_SHALU_WINS_0 | v37bot → [支线 · 杀戮之都百胜] 目标：找地狱杀戮场司仪挑战，累计 100 胜 | 地点：杀戮之都 · 地狱杀戮场 | 坐标：0,40,36 | 维度：douluo:slaughter_city | 进度：胜场 0 / 100
+OK   GUIDE_SHALU_WINS_37 | v37bot → [支线 · 杀戮之都百胜] 目标：找地狱杀戮场司仪挑战，累计 100 胜 | 地点：杀戮之都 · 地狱杀戮场 | 坐标：0,40,36 | 维度：douluo:slaughter_city | 进度：胜场 37 / 100
+OK   ADV_SHALU_HUNDRED
+OK   GUIDE_SHALU_AWAKEN | v37bot → [支线 · 杀神领域觉醒] 目标：前往杀神祭坛，挑战杀戮之王唐晨 | 地点：杀戮之都 · 杀神祭坛 | 坐标：0,18,-1250 | 维度：douluo:slaughter_city | 进度：已获杀神领域 · 待觉醒
+OK   ADV_KILLING_DOMAIN_AWAKEN
+OK   GUIDE_SHALU_DONE_FALLBACK_STORY3 | v37bot → [主线 · 第二章 星湖异动] 目标：到星斗小镇找采药姑娘阿萝，打听湖畔异动 | 地点：星斗大森林 · 星斗小镇 | 坐标：714,67,-56 | 维度：minecraft:overworld | 进度：第二章 · 星湖异动
+OK   GUIDE_ENDGAME_LV69 | v37bot → [神位传承 · 海神九考] 目标：先按 C 修炼至 70 级，再前往海神岛接受海神九考 | 地点：任意安全处 · 按 C 修炼 | 无坐标目标 | 进度：当前 Lv.69 / 70
+OK   GUIDE_ENDGAME_SEAGOD_START | v37bot → [神位传承 · 海神九考] 目标：到海神岛海神殿找大祭司波塞西，接受海神九考 | 地点：海神岛 · 海神殿 | 坐标：-3850,118,229 | 维度：minecraft:overworld | 进度：魂力 Lv.70 · 已达开启条件
+OK   SEAGOD_START_SCORE1
+OK   ADV_SEAGOD_START
+OK   stage1 tag
+OK   GUIDE_SEAGOD_T1 | v37bot → [海神九考 · 第1考 海神之光] 目标：沿重压天梯登上顶端平台，通过海神之光 | 地点：海神领域 · 重压天梯 | 坐标：5,13,18 | 维度：douluo:seagod_realm | 进度：海神亲和力 0%
+OK   ADV_SEAGOD_TRIAL1
+OK   GUIDE_SEAGOD_T2 | v37bot → [海神九考 · 第2考 环形封锁] 目标：穿越环形水道，抵达终点平台（不可伤害魔魂大白鲨） | 地点：海神领域 · 环形水道 | 坐标：-30,-19,3 | 维度：douluo:seagod_realm | 进度：海神亲和力 5%
+OK   stage2 tag
+OK   ADV_SEAGOD_TRIAL2
+OK   stage3 tag
+OK   GUIDE_SEAGOD_T3_PROGRESS | v37bot → [海神九考 · 第3考 潮汐炼体] 目标：站在沉银柱平台 6 格内，累计坚持 60 秒 | 地点：海神领域 · 沉银柱 | 坐标：0,-19,-36 | 维度：douluo:seagod_realm | 进度：潮汐炼体 17 / 60 秒
+OK   ADV_SEAGOD_TRIAL3
+OK   stage4 tag
+OK   t4 boss spawned
+OK   GUIDE_SEAGOD_T4 | v37bot → [海神九考 · 第4考 巅峰鲨鲸之战] 目标：协助魔魂大白鲨，击败邪魔虎鲸王幻影（6000 血） | 地点：海神领域 · 鲨鲸战场 | 坐标：36,-19,-4 | 维度：douluo:seagod_realm | 进度：海神亲和力 25%
+OK   ADV_SEAGOD_TRIAL4
+OK   stage5 tag
+OK   guardian 1 spawned
+OK   GUIDE_SEAGOD_T5 | v37bot → [海神九考 · 第5考 七圣柱守护者] 目标：依次击败七位圣柱守护者 | 地点：海神领域 · 七圣柱广场 | 坐标：0,-20,-11 | 维度：douluo:seagod_realm | 进度：已击败 0 / 7 位
+OK   ADV_SEAGOD_TRIAL5
+OK   stage6 tag
+OK   bosai projection spawned
+OK   GUIDE_SEAGOD_T6_PROGRESS | v37bot → [海神九考 · 第6考 坚持一炷香] 目标：在波塞西投影的攻击下坚持 60 秒 | 地点：海神领域 · 一炷香高台 | 坐标：-36,-19,-24 | 维度：douluo:seagod_realm | 进度：已坚持 17 / 60 秒
+OK   ADV_SEAGOD_TRIAL6
+OK   stage7 tag
+OK   GUIDE_SEAGOD_T7 | v37bot → [海神九考 · 第7考 拔出海神三叉戟] 目标：靠近中央祭坛，点击聊天按钮拔出海神三叉戟 | 地点：海神领域 · 中央祭坛 | 坐标：0,-20,7 | 维度：douluo:seagod_realm | 进度：海神亲和力 70%
+OK   SEAGOD_T7_SCORE8
+OK   ADV_SEAGOD_TRIAL7
+OK   stage8 tag
+OK   GUIDE_SEAGOD_T8_NEED_LV90 | v37bot → [海神九考 · 第8考 九环·全魂骨·复活陪伴者] 目标：先按 C 修炼至 90 级，再吸收第九魂环 | 地点：任意安全处 · 按 C 修炼 | 无坐标目标 | 进度：九环前置：Lv.85 / 90 · 8 / 9 环
+OK   GUIDE_SEAGOD_T8_NEED_RINGS | v37bot → [海神九考 · 第8考 九环·全魂骨·复活陪伴者] 目标：吸收魂环至九环（可到猎魂森林核心区猎取万年魂环） | 地点：猎魂森林核心区 | 坐标：-1252,66,-232 | 维度：minecraft:overworld | 进度：九环前置：当前 8 / 9 环
+OK   GUIDE_SEAGOD_T8_NEED_BONE | v37bot → [海神九考 · 第8考 九环·全魂骨·复活陪伴者] 目标：收集 5 枚魂骨碎片，右键锻造并融合魂骨（至少 1 块） | 地点：背包 · 魂骨锻造与融合 | 无坐标目标 | 进度：九环已备 · 魂骨 0 / 1
+OK   GUIDE_SEAGOD_T8_READY | v37bot → [海神九考 · 第8考 九环·全魂骨·复活陪伴者] 目标：前往水池码头，击败深海魔鲸王·神考幻影（8000 血） | 地点：海神领域 · 第八考水池 | 坐标：0,-19,36 | 维度：douluo:seagod_realm | 进度：九环与魂骨已备 · 海神亲和力 85%
+OK   t8 boss spawned
+OK   ADV_SEAGOD_TRIAL8
+OK   stage9 tag
+OK   GUIDE_SEAGOD_T9_PROGRESS0 | v37bot → [海神九考 · 第9考 七情考验] 目标：渡过七情考验，完成海神神位传承 | 地点：海神领域 · 七情祭坛 | 坐标：0,-20,7 | 维度：douluo:seagod_realm | 进度：七情进度 0 / 7
+OK   GUIDE_SEAGOD_T9_PROGRESS3 | v37bot → [海神九考 · 第9考 七情考验] 目标：渡过七情考验，完成海神神位传承 | 地点：海神领域 · 七情祭坛 | 坐标：0,-20,7 | 维度：douluo:seagod_realm | 进度：七情进度 3 / 7
+OK   ADV_SEAGOD_TRIAL9
+OK   SEAGOD_GOD_SCORE1
+OK   GUIDE_ENDGAME_NEED_SHALU | v37bot → [支线 · 杀戮之都百胜] 目标：到杀戮之都入口小镇酒馆找血玛丽，进入杀戮之都并累计 100 胜 | 地点：杀戮之都入口 · 血玛丽酒馆 | 坐标：1138,88,-3007 | 维度：minecraft:overworld | 进度：胜场 0 / 100
+OK   GUIDE_ENDGAME_NEED_AWAKEN | v37bot → [支线 · 杀神领域觉醒] 目标：到杀神祭坛挑战杀戮之王唐晨，觉醒杀神领域 | 地点：杀戮之都 · 杀神祭坛 | 坐标：0,18,-1250 | 维度：douluo:slaughter_city | 进度：已获杀神领域 · 待觉醒
+OK   GUIDE_ENDGAME_FREE | v37bot → [旅程 · 自由探索] 目标：主线、海神神位与杀神领域均已达成，可自由探索斗罗大陆 | 地点：斗罗大陆 · 13 位 Boss 与魂兽核心区 | 无坐标目标 | 进度：全部主线目标已完成
+OK   no command execution errors in log
+FAILURES: 0

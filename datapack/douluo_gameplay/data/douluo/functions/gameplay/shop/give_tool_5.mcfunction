@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:2454,display:{Name:'{"text":"二十四桥明月夜","italic":false,"color":"#ffd86a"}',Lore:['{"text":"魂导器 · 存储空间 +100 格","italic":false,"color":"gray"}','{"text":"传奇魂导器，二十四桥明月相映，内藏一百格空间。","italic":false,"color":"gray"}','{"text":"在背包界面（E）左键魂导器槽位安装","italic":false,"color":"gray"}']}}

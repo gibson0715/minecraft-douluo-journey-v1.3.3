@@ -1,0 +1,11 @@
+execute unless score @s dl_story_choice1 matches 1 run tellraw @s {"text":"老周摆摆手：“史莱克不收无名之礼。你先把该交的东西交到该交的人手里。”","color":"gray","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 1 unless score @s dl_story matches 3.. run tellraw @s {"text":"老周：“你先把眼前的事办完，再谈谢礼。”","color":"gray","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 1 if score @s dl_story matches 3.. if entity @s[tag=dl_gift_story_shrek] run tellraw @s {"text":"这份礼物已经领取过了。","color":"gray","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 1 if score @s dl_story matches 3.. unless entity @s[tag=dl_gift_story_shrek] run tellraw @s {"text":"===== 史莱克门卫·老周 =====","color":"gold","bold":true,"italic":false}
+execute if score @s dl_story_choice1 matches 1 if score @s dl_story matches 3.. unless entity @s[tag=dl_gift_story_shrek] run tellraw @s {"text":"老周从门房里摸出一袋金魂币塞给你：“院长吩咐的，别声张。”","color":"green","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 1 if score @s dl_story matches 3.. unless entity @s[tag=dl_gift_story_shrek] run tellraw @s {"text":"【获得】金魂币×30、疗伤药×2","color":"yellow","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 1 if score @s dl_story matches 3.. unless entity @s[tag=dl_gift_story_shrek] run scoreboard players add @s dl_gold 30
+execute if score @s dl_story_choice1 matches 1 if score @s dl_story matches 3.. unless entity @s[tag=dl_gift_story_shrek] run give @s minecraft:snowball{CustomModelData:2215,display:{Name:'{"text":"疗伤药","italic":false,"color":"red"}',Lore:['{"text":"右键饮下：恢复大量生命并清除中毒与凋零","italic":false,"color":"gray"}']}} 2
+execute if score @s dl_story_choice1 matches 1 if score @s dl_story matches 3.. unless entity @s[tag=dl_gift_story_shrek] run tag @s add dl_gift_story_shrek
+execute if score @s dl_story_choice1 matches 1 if score @s dl_story matches 3.. unless entity @s[tag=dl_gift_story_shrek] run playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 1 1.2
+tellraw @s [{"text":"[查看主线进度]","color":"aqua","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 15"},"hoverEvent":{"action":"show_text","contents":{"text":"查看《蚀魂暗线》当前阶段与下一步目标","italic":false}}}]

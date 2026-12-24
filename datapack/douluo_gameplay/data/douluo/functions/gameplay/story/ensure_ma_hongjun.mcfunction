@@ -1,0 +1,14 @@
+execute in minecraft:overworld positioned -492 68 657 as @e[type=minecraft:marker,tag=dl_story_ma_hongjun,sort=nearest,limit=1] run tag @s add dl_keep_v16_ma_hongjun
+execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=dl_story_ma_hongjun,tag=!dl_keep_v16_ma_hongjun]
+execute in minecraft:overworld run tag @e[type=minecraft:marker,tag=dl_keep_v16_ma_hongjun,tag=dl_story_ma_hongjun] remove dl_keep_v16_ma_hongjun
+execute in minecraft:overworld positioned -492 68 657 as @e[type=minecraft:item_display,tag=dl_story_model_ma_hongjun,sort=nearest,limit=1] run tag @s add dl_keep_v16_ma_hongjun
+execute in minecraft:overworld run kill @e[type=minecraft:item_display,tag=dl_story_model_ma_hongjun,tag=!dl_keep_v16_ma_hongjun]
+execute in minecraft:overworld run tag @e[type=minecraft:item_display,tag=dl_keep_v16_ma_hongjun,tag=dl_story_model_ma_hongjun] remove dl_keep_v16_ma_hongjun
+execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_ma_hongjun,limit=1] item.tag.CustomModelData set value 7008
+execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_ma_hongjun,limit=1] transformation.scale set value [0.98f,0.98f,0.98f]
+execute in minecraft:overworld positioned -492 68 657 as @e[type=minecraft:text_display,tag=dl_story_name_ma_hongjun,sort=nearest,limit=1] run tag @s add dl_keep_v16_ma_hongjun
+execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=dl_story_name_ma_hongjun,tag=!dl_keep_v16_ma_hongjun]
+execute in minecraft:overworld run tag @e[type=minecraft:text_display,tag=dl_keep_v16_ma_hongjun,tag=dl_story_name_ma_hongjun] remove dl_keep_v16_ma_hongjun
+execute in minecraft:overworld positioned -492 68 657 unless entity @e[type=minecraft:marker,tag=dl_story_ma_hongjun,tag=dl_v15,distance=..10] run summon minecraft:marker ~ ~ ~ {Tags:["dl_story_npc","dl_story_ma_hongjun","dl_v15"]}
+execute in minecraft:overworld positioned -492 68 657 unless entity @e[type=minecraft:item_display,tag=dl_story_model_ma_hongjun,tag=dl_v15,distance=..24] run summon minecraft:item_display -492 68.49 657 {Tags:["dl_story_model","dl_story_model_ma_hongjun","dl_v15"],item:{id:"minecraft:amethyst_shard",Count:1b,tag:{CustomModelData:7008}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[0.98f,0.98f,0.98f]},view_range:32.0f}
+execute in minecraft:overworld positioned -492 68 657 unless entity @e[type=minecraft:text_display,tag=dl_story_name_ma_hongjun,tag=dl_v15,distance=..24] run summon minecraft:text_display -492 70.19 657 {Tags:["dl_story_name","dl_story_name_ma_hongjun","dl_v15"],billboard:"center",alignment:"center",default_background:0b,background:0,shadow:1b,see_through:0b,view_range:32.0f,text:'{"text":"马红俊","color":"gold","bold":true,"extra":[{"text":"\\n史莱克七怪·邪火凤凰","color":"gray","bold":false}]}'}

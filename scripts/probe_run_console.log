@@ -1,0 +1,88 @@
+server started: True in 23.5 s
+main thread responsive: True
+OK   no datapack function parse errors
+OK   DIM_LOADED
+OK   MARKER_T1_TOP
+OK   MARKER_T2_END
+OK   MARKER_T3_PILLAR
+OK   MARKER_ALTAR
+OK   TRIDENT_DISPLAY_BUILT
+>>> player v36bot spawn
+   | [20:10:52] [Server thread/INFO]: v36bot[local] logged in with entity id 1007 at (0.0, 101.0, 0.0)
+   | [20:10:52] [Server thread/INFO]: v36bot joined the game
+OK   GLOBAL_TICK_RUNNING
+OK   BOT_ALIVE
+OK   CHEAT_RESET_ZERO
+OK   START_SCORE1
+OK   START_IN_REALM
+OK   stage1 tag
+OK   stage1 slowness II
+OK   T1_PASS_SCORE2
+OK   T1_AFF5
+OK   stage2 tag
+OK   T2_SEA_BEAST_DOLPHIN
+OK   T2_PASS_SCORE3
+OK   T2_AFF10
+OK   stage3 tag
+OK   T3_PASS_SCORE4
+OK   T3_AFF25
+OK   stage4 tag
+OK   t4 boss spawned
+OK   t4 boss hp 6000
+OK   T4_PASS_SCORE5
+OK   T4_AFF35
+OK   stage5 tag
+OK   guardian 1 spawned
+OK   T5_PASS_SCORE6
+OK   T5_AFF50
+OK   T5_NO_EXTRA_GUARDIAN
+OK   stage6 tag
+OK   bosai projection spawned
+WARN bosai hp parse: [20:11:25] [Server thread/INFO]: ������������ͶӰ has the following entity data: 65536.0f
+OK   T6_PASS_SCORE7
+OK   T6_AFF70
+OK   T6_BOSAI_CLEANED
+OK   stage7 tag
+OK   T7_TRIDENT_DISPLAY
+OK   T7_PASS_SCORE8
+OK   T7_AFF85
+OK   T7_TRIDENT_ITEM
+OK   T7_DISPLAY_REMOVED
+OK   stage8 tag
+DBG stage8 rings=9 bone=1
+DBG stage8 tags wait/ready: False True
+OK   t8 boss spawned
+OK   t8 boss hp 8000
+OK   T8_PASS_SCORE9
+OK   T8_AFF115
+OK   stage9 tag
+OK   T9_GOD_SCORE10
+OK   T9_AFF115
+OK   T9_GOD_SCORE1
+OK   T9_TAGS
+OK   T9_RINGYR1_51000
+OK   T9_BLESSING_EFFECTS_1
+OK   T9_BLESSING_EFFECTS (water_breathing/night_vision/strength/resistance)
+OK   T9_REWARDS (heart 1, 4 armor, 300 gold, 20 crystal, 4 bone)
+OK   trial9_show guarded after god
+OK   SHALU_HUNDRED_TAG
+OK   KILLING_DOMAIN zombie weakness+slowness (base)
+OK   KILLING_DOMAIN self speed
+OK   SHALU_AWAKENED_TAG
+OK   KILLING_DOMAIN awakened range16 weakness II
+OK   CHEAT_JUMP3
+OK   CHEAT_JUMP3_AFF10
+OK   CHEAT_CLEAR_DOMAIN
+OK   XD_CENTER
+OK   XD_INSIDE
+OK   XD_OUTSIDE
+OK   HUNT_SOUL
+OK   LUORI
+OK   ROYAL
+OK   BEAST_ZONE_NON_OVERWORLD
+>>> execute positioned 1984 90 422 run douluo_beast zone
+   | [20:12:00] [Server thread/INFO]: ��b������̬��������eWILD ��7[Ⱥϵ minecraft:plains]��FOREST_CORE �����������ϣ�FOREST_OUTER/WILD ǧ��ⶥ��NONE �����ɣ�
+>>> execute positioned 0 100 0 run douluo_beast zone
+   | [20:12:01] [Server thread/INFO]: ��b������̬��������eWILD ��7[Ⱥϵ minecraft:plains]��FOREST_CORE �����������ϣ�FOREST_OUTER/WILD ǧ��ⶥ��NONE �����ɣ�
+OK   no command execution errors in log
+FAILURES: 0

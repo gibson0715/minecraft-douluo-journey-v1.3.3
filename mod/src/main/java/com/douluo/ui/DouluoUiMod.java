@@ -1,0 +1,1023 @@
+package com.douluo.ui;
+
+import io.netty.buffer.Unpooled;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MarkerEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardPlayerScore;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.world.Difficulty;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Douluo UI mod - server side.
+ * <p>
+ * Responsibilities:
+ * 1) Protect all named Douluo regions / structures / non-overworld dimensions from player block breaking.
+ * 2) Process "dl_break_cast" markers spawned by the datapack skill functions, carving terrain craters
+ *    whose size scales with the skill slot tier, strictly only in vanilla overworld wilderness.
+ */
+public class DouluoUiMod implements ModInitializer {
+    public static final String PROTECTED_NAMESPACE = "douluo";
+    private static final Map<UUID, Long> LAST_WARN_MS = new HashMap<>();
+    private static final Map<UUID, Long> MELEE_NEXT_MS = new HashMap<>();
+    /** v34 性能：缓存每名玩家上次发送的魂师面板数值与 Boss 血条签名，未变化时不再每 5 tick 重发数据包。 */
+    private static final Map<UUID, int[]> LAST_STATS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, String> LAST_BOSS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** v12 器武魂重击音效（原版与资源包音效） */
+    private static final net.minecraft.sound.SoundEvent SOUND_METAL =
+            net.minecraft.sound.SoundEvent.of(new Identifier("douluo", "skill_metal"));
+    private static final net.minecraft.sound.SoundEvent SOUND_CAST =
+            net.minecraft.sound.SoundEvent.of(new Identifier("douluo", "skill_cast"));
+
+    /** 服务端 -> 客户端同步魂师面板/HUD 数值的自定义通道。 */
+    public static final Identifier STATS_CHANNEL = new Identifier("douluoui", "stats");
+    /** v1.3.3：服务端 -> 客户端 已受理施法事件（实体 id / 武魂 id / 槽位），驱动 playerAnimator 动作与纯粒子表现。 */
+    public static final Identifier CAST_CHANNEL = new Identifier("douluoui", "skill_cast");
+    /** v21：服务端 -> 客户端 对话框界面通道（把原聊天栏可点交互替换成 DialogScreen 面板）。 */
+    public static final Identifier DIALOG_CHANNEL = new Identifier("douluoui", "dialog");
+    /** v26：服务端 -> 客户端 Boss 血条同步通道（最近存活的 dl_boss 实体 id + 名字，-1 表示无）。 */
+    public static final Identifier BOSS_CHANNEL = new Identifier("douluoui", "boss");
+    /** v27：客户端加入后主动发来的 UI 握手包（通道 douluoui:ui_hello）。 */
+    public static final Identifier UI_HELLO_CHANNEL = new Identifier("douluoui", "ui_hello");
+    /** v32：客户端 -> 服务端 设置/清除荣耀封号（字符串，空串表示清除）。 */
+    public static final Identifier HONOR_SET_CHANNEL = new Identifier("douluoui", "honor_set");
+    /** v32：服务端 -> 客户端 在线玩家荣耀封号表（UUID + 前缀），用于头顶称号牌渲染。 */
+    public static final Identifier HONOR_SYNC_CHANNEL = new Identifier("douluoui", "honor_sync");
+    /** v37：服务端 -> 客户端 当前唯一任务指引（目标 / 地点 / 坐标 / 进度），显示在左上角小地图下方。 */
+    public static final Identifier QUEST_CHANNEL = new Identifier("douluoui", "quest");
+    /** v1.3.0：客户端 -> 服务端 唐门工坊制作请求（int recipeId）。 */
+    public static final Identifier WORKSHOP_CHANNEL = new Identifier("douluoui", "workshop_craft");
+    /** v1.3.1：客户端 -> 服务端 释放选定魂骨的魂骨技（int part 0..5；旧版空包则自动选最高品质）。 */
+    public static final Identifier SOULBONE_CAST_CHANNEL = new Identifier("douluoui", "soulbone_cast");
+    /** v1.3.0 金币栏/魂导器/商城：客户端 -> 服务端 魂导器槽位点击（int action：0 安装 1 打开 2 卸下）。 */
+    public static final Identifier TOOL_SLOT_CHANNEL = new Identifier("douluoui", "tool_slot");
+    /** v1.3.0：客户端 -> 服务端 魂导器存储界面操作（int action, int index, boolean half）。 */
+    public static final Identifier TOOL_ACTION_CHANNEL = new Identifier("douluoui", "tool_action");
+    /** v1.3.0：服务端 -> 客户端 魂导器存储同步（int tier, [int capacity, Nbt Items]）。 */
+    public static final Identifier TOOL_SYNC_CHANNEL = new Identifier("douluoui", "tool_sync");
+    /** v1.3.0：服务端 -> 客户端 打开商城界面（string shopId）。 */
+    public static final Identifier SHOP_OPEN_CHANNEL = new Identifier("douluoui", "shop_open");
+    /** v1.3.0：客户端 -> 服务端 商城购买（int goodsId, int qty）。 */
+    public static final Identifier SHOP_BUY_CHANNEL = new Identifier("douluoui", "shop_buy");
+    /** v27：已握手确认装有本模组 UI 的玩家 UUID；之后下发给客户端的所有 UI 包都据此判断，不再只依赖 canSend。 */
+    private static final Set<UUID> UI_CLIENTS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** v27：该玩家是否能接收本模组的 UI 包（握手成功 或 Fabric canSend 任一为真）。 */
+    public static boolean hasUiClient(ServerPlayerEntity player) {
+        if (player == null) {
+            return false;
+        }
+        if (UI_CLIENTS.contains(player.getUuid())) {
+            return true;
+        }
+        try {
+            return ServerPlayNetworking.canSend(player, STATS_CHANNEL);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** 同步字段顺序，必须与客户端 ScoreUtil.STAT_NAMES 完全一致。 */
+    private static final String[] STAT_NAMES = {
+            "dl_power", "dl_realm", "dl_wuhun", "dl_awakened", "dl_rings",
+            "dl_mana", "dl_mana_max", "dl_xtg", "dl_cd_meditate",
+            "dl_cd_skill1", "dl_cd_skill2", "dl_cd_skill3", "dl_cd_skill4",
+            "dl_exp", "dl_exp_need", "dl_cap",
+            // v27 魂环年份 / 来源魂兽 / 魂环加成（与客户端 ScoreUtil.STAT_NAMES 同序）
+            "dl_ring_bonus",
+            "dl_ringyr1", "dl_ringyr2", "dl_ringyr3", "dl_ringyr4", "dl_ringyr5",
+            "dl_ringyr6", "dl_ringyr7", "dl_ringyr8", "dl_ringyr9",
+            "dl_ringsp1", "dl_ringsp2", "dl_ringsp3", "dl_ringsp4", "dl_ringsp5",
+            "dl_ringsp6", "dl_ringsp7", "dl_ringsp8", "dl_ringsp9",
+            // v1.3.0 魂骨六部位品质/属性、生活职业、仙草与唐门被动、唐门剧情/采集冷却（与客户端 ScoreUtil.STAT_NAMES 同序）
+            "dl_sb_q0", "dl_sb_q1", "dl_sb_q2", "dl_sb_q3", "dl_sb_q4", "dl_sb_q5",
+            "dl_sb_a0", "dl_sb_a1", "dl_sb_a2", "dl_sb_a3", "dl_sb_a4", "dl_sb_a5",
+            "dl_forge_lv", "dl_forge_exp", "dl_alch_lv", "dl_alch_exp",
+            "dl_herb_mask", "dl_tm_passive", "dl_tm_story", "dl_tm_harvest",
+            // v1.3.0 金币栏余额与魂导器档位（与客户端 ScoreUtil.STAT_NAMES 同序）
+            "dl_gold", "dl_tool",
+            // v1.3.3 战力（C 面板显示）与 5~10 魂技冷却（与客户端 ScoreUtil.STAT_NAMES 同序）
+            "dl_combat_power",
+            "dl_cd_skill5", "dl_cd_skill6", "dl_cd_skill7", "dl_cd_skill8", "dl_cd_skill9", "dl_cd_skill10"
+    };
+
+    @Override
+    public void onInitialize() {
+        // v13 魂兽生态管理器（自然生成 / 替换原版生物 / douluo_beast 命令）
+        SoulBeastManager.init();
+        // v37：任务指引状态机与只读调试命令 /douluo_guide
+        QuestGuideManager.init();
+
+        // v26：击杀魂兽额外掉落经验（按年限 10 → 120）
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> SoulBeastManager.onDeath(entity, source));
+
+        // v13 Boss 战场维度：禁止放置/改动方块（破坏判定已由 isProtected 拦截）
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            if (world.isClient || hand != Hand.MAIN_HAND || !(world instanceof ServerWorld sw)) {
+                return ActionResult.PASS;
+            }
+            if ("douluo:boss_arena".equals(sw.getRegistryKey().getValue().toString())) {
+                if (player instanceof ServerPlayerEntity sp) {
+                    sp.sendMessageToClient(Text.literal("§cBoss 战场受法则保护：挑战期间不可破坏或放置方块"), true);
+                }
+                return ActionResult.FAIL;
+            }
+            return ActionResult.PASS;
+        });
+
+        // v15 器武魂手持武器：右键拦截，防止召唤出的武魂武器被当成雪球投掷消耗
+        // v1.3.0 魂骨/魂骨匣/仙草/秘籍/暗器/秘境令：模组直接接管右键（两端都返回 success 阻止投掷雪球）
+        UseItemCallback.EVENT.register((player, world, hand) -> {
+            ItemStack held = player.getStackInHand(hand);
+            if (WuhunManager.isWuhunWeapon(held)) {
+                return TypedActionResult.fail(held);
+            }
+            if (hand == Hand.MAIN_HAND) {
+                int cmd = CustomItems.cmdOf(held);
+                if (CustomItems.isModHandled(cmd)) {
+                    if (world.isClient) {
+                        return TypedActionResult.success(held);
+                    }
+                    if (player instanceof ServerPlayerEntity sp) {
+                        try {
+                            TangmenManager.handleUse(sp, held);
+                        } catch (Throwable t) {
+                            sp.sendMessage(Text.literal("§c物品使用失败：" + t.getClass().getSimpleName()), true);
+                        }
+                    }
+                    return TypedActionResult.success(held);
+                }
+            }
+            return TypedActionResult.pass(held);
+        });
+
+        // v1.3.0 唐门工坊制作请求
+        ServerPlayNetworking.registerGlobalReceiver(WORKSHOP_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            int recipeId = -1;
+            try {
+                if (buf.isReadable()) {
+                    recipeId = buf.readInt();
+                }
+            } catch (Throwable ignored) {
+            }
+            final int id = recipeId;
+            if (player != null && id >= 0) {
+                server.execute(() -> {
+                    try {
+                        ProfessionManager.craft(server, player, id);
+                    } catch (Throwable ignored) {
+                    }
+                });
+            }
+        });
+
+        // v1.3.1 魂骨技侧栏：长按 B 呼出、滚轮选择部位后松开释放，附带选中的部位编号（0..5）
+        ServerPlayNetworking.registerGlobalReceiver(SOULBONE_CAST_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            int selectedPart = -1;
+            try {
+                if (buf != null && buf.isReadable()) {
+                    selectedPart = buf.readInt();
+                }
+            } catch (Throwable ignored) {
+            }
+            final int part = selectedPart;
+            if (player != null) {
+                server.execute(() -> {
+                    try {
+                        SoulBoneManager.castSelected(server, player, part);
+                    } catch (Throwable ignored) {
+                    }
+                });
+            }
+        });
+
+        // v1.3.0 背包界面魂导器槽位点击
+        ServerPlayNetworking.registerGlobalReceiver(TOOL_SLOT_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            int action = 0;
+            try {
+                if (buf.isReadable()) action = buf.readInt();
+            } catch (Throwable ignored) {
+            }
+            final int act = action;
+            if (player != null) {
+                server.execute(() -> {
+                    try {
+                        SoulToolManager.handleSlotPacket(server, player, act);
+                    } catch (Throwable ignored) {
+                    }
+                });
+            }
+        });
+
+        // v1.3.0 魂导器存储界面操作
+        ServerPlayNetworking.registerGlobalReceiver(TOOL_ACTION_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            int action = -1;
+            int index = -1;
+            boolean half = false;
+            try {
+                if (buf.isReadable()) action = buf.readInt();
+                if (buf.isReadable()) index = buf.readInt();
+                if (buf.isReadable()) half = buf.readBoolean();
+            } catch (Throwable ignored) {
+            }
+            final int a = action;
+            final int idx = index;
+            final boolean h = half;
+            if (player != null) {
+                server.execute(() -> {
+                    try {
+                        SoulToolManager.handleActionPacket(server, player, a, idx, h);
+                    } catch (Throwable ignored) {
+                    }
+                });
+            }
+        });
+
+        // v1.3.0 商城购买
+        ServerPlayNetworking.registerGlobalReceiver(SHOP_BUY_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            int goodsId = -1;
+            int qty = 1;
+            try {
+                if (buf.isReadable()) goodsId = buf.readInt();
+                if (buf.isReadable()) qty = buf.readInt();
+            } catch (Throwable ignored) {
+            }
+            final int gid = goodsId;
+            final int q = qty;
+            if (player != null && gid > 0) {
+                server.execute(() -> {
+                    try {
+                        ShopManager.handleBuy(server, player, gid, q);
+                    } catch (Throwable ignored) {
+                    }
+                });
+            }
+        });
+
+        // v1.3.0 商城命令：/douluo_shop mats | tools
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                dispatcher.register(net.minecraft.server.command.CommandManager.literal("douluo_shop")
+                        .executes(ctx -> {
+                            ServerPlayerEntity sp = ctx.getSource().getPlayer();
+                            if (sp != null) ShopManager.openShop(ctx.getSource().getServer(), sp, ShopData.SHOP_MATS);
+                            return 1;
+                        })
+                        .then(net.minecraft.server.command.CommandManager.literal("mats").executes(ctx -> {
+                            ServerPlayerEntity sp = ctx.getSource().getPlayer();
+                            if (sp != null) ShopManager.openShop(ctx.getSource().getServer(), sp, ShopData.SHOP_MATS);
+                            return 1;
+                        }))
+                        .then(net.minecraft.server.command.CommandManager.literal("tools").executes(ctx -> {
+                            ServerPlayerEntity sp = ctx.getSource().getPlayer();
+                            if (sp != null) ShopManager.openShop(ctx.getSource().getServer(), sp, ShopData.SHOP_TOOLS);
+                            return 1;
+                        }))));
+        if (Boolean.getBoolean("douluo.v1302.debug")) {
+            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+                dispatcher.register(net.minecraft.server.command.CommandManager.literal("douluobuy")
+                        .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                .then(net.minecraft.server.command.CommandManager.argument("goods", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+                                        .then(net.minecraft.server.command.CommandManager.argument("qty", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, ShopData.MAX_QTY))
+                                                .executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int g = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "goods");
+                                                    int q = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "qty");
+                                                    return ShopManager.handleBuy(ctx.getSource().getServer(), target, g, q) ? 1 : 0;
+                                                })))));
+                dispatcher.register(net.minecraft.server.command.CommandManager.literal("douluogold")
+                        .then(net.minecraft.server.command.CommandManager.literal("add")
+                                .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                        .then(net.minecraft.server.command.CommandManager.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100000000))
+                                                .executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "amount");
+                                                    CurrencyManager.addGold(ctx.getSource().getServer(), target, n);
+                                                    return 1;
+                                                }))))
+                        .then(net.minecraft.server.command.CommandManager.literal("set")
+                                .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                        .then(net.minecraft.server.command.CommandManager.argument("amount", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100000000))
+                                                .executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "amount");
+                                                    SoulBoneManager.setScore(ctx.getSource().getServer(), target, CurrencyManager.SCORE_GOLD, n);
+                                                    return 1;
+                                                })))));
+                dispatcher.register(net.minecraft.server.command.CommandManager.literal("douluotool")
+                        .then(net.minecraft.server.command.CommandManager.literal("install")
+                                .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                        .then(net.minecraft.server.command.CommandManager.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, SoulToolData.TIERS))
+                                                .executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int tier = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "tier");
+                                                    SoulToolManager.debugInstall(ctx.getSource().getServer(), target, tier);
+                                                    return 1;
+                                                }))))
+                        .then(net.minecraft.server.command.CommandManager.literal("uninstall")
+                                .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                        .executes(ctx -> {
+                                            ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                            SoulToolManager.uninstall(ctx.getSource().getServer(), target);
+                                            return 1;
+                                        })))
+                        .then(net.minecraft.server.command.CommandManager.literal("deposit")
+                                .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                        .then(net.minecraft.server.command.CommandManager.argument("slot", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 40))
+                                                .executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int slot = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "slot");
+                                                    return SoulToolManager.deposit(ctx.getSource().getServer(), target, slot, false) ? 1 : 0;
+                                                })
+                                                .then(net.minecraft.server.command.CommandManager.literal("half").executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int slot = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "slot");
+                                                    return SoulToolManager.deposit(ctx.getSource().getServer(), target, slot, true) ? 1 : 0;
+                                                })))))
+                        .then(net.minecraft.server.command.CommandManager.literal("withdraw")
+                                .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                        .then(net.minecraft.server.command.CommandManager.argument("slot", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 200))
+                                                .executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int slot = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "slot");
+                                                    return SoulToolManager.withdraw(ctx.getSource().getServer(), target, slot, false) ? 1 : 0;
+                                                })
+                                                .then(net.minecraft.server.command.CommandManager.literal("half").executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int slot = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "slot");
+                                                    return SoulToolManager.withdraw(ctx.getSource().getServer(), target, slot, true) ? 1 : 0;
+                                                })))))
+                        .then(net.minecraft.server.command.CommandManager.literal("takeall")
+                                .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                        .executes(ctx -> {
+                                            ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                            return SoulToolManager.withdrawAll(ctx.getSource().getServer(), target) > 0 ? 1 : 0;
+                                        })))
+                        .then(net.minecraft.server.command.CommandManager.literal("info")
+                                .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                        .executes(ctx -> {
+                                            ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                            ctx.getSource().sendFeedback(() -> Text.literal("[魂导器] "
+                                                    + SoulToolManager.debugInfo(ctx.getSource().getServer(), target)), false);
+                                            return 1;
+                                        }))));
+            });
+        }
+
+        // v15 退服/停服时归还被临时替换的主手物品，防止吞物品
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            try {
+                WuhunManager.restore(handler.player);
+            } catch (Exception ignored) {
+            }
+            try {
+                SoulToolManager.onDisconnect(handler.player);
+            } catch (Exception ignored) {
+            }
+            try {
+                UI_CLIENTS.remove(handler.player.getUuid());
+                LAST_STATS.remove(handler.player.getUuid());
+                LAST_BOSS.remove(handler.player.getUuid());
+                QuestGuideManager.forget(handler.player.getUuid());
+                HonorTitleManager.forget(handler.player.getUuid());
+                SoulBoneManager.clear(handler.player.getUuid());
+                TangmenManager.clear(handler.player.getUuid());
+            } catch (Exception ignored) {
+            }
+        });
+
+        // v27：客户端 UI 握手（客户端一进服就会发 ui_hello；收到即记下 UUID，之后的 UI 包不再受 canSend 影响）
+        ServerPlayNetworking.registerGlobalReceiver(UI_HELLO_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            try {
+                if (buf.isReadable()) {
+                    buf.readString(64);
+                }
+            } catch (Throwable ignored) {
+            }
+            try {
+                if (player != null) {
+                    UI_CLIENTS.add(player.getUuid());
+                }
+            } catch (Throwable ignored) {
+            }
+        });
+
+        // v32：接收客户端封号界面提交的封号（服务端二次校验等级/魂环/格式后保存并广播）
+        ServerPlayNetworking.registerGlobalReceiver(HONOR_SET_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            String raw = "";
+            try {
+                if (buf.isReadable()) {
+                    raw = buf.readString(32);
+                }
+            } catch (Throwable ignored) {
+            }
+            final String value = raw;
+            if (player != null) {
+                server.execute(() -> HonorTitleManager.handleSet(server, player, value));
+            }
+        });
+
+        // 1) Region protection for player mining / breaking blocks
+        PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
+            if (!(world instanceof ServerWorld serverWorld)) {
+                return true;
+            }
+            if (!isProtected(serverWorld, pos)) {
+                return true;
+            }
+            if (player instanceof ServerPlayerEntity serverPlayer) {
+                long now = System.currentTimeMillis();
+                Long last = LAST_WARN_MS.get(serverPlayer.getUuid());
+                if (last == null || now - last > 1500L) {
+                    LAST_WARN_MS.put(serverPlayer.getUuid(), now);
+                    serverPlayer.sendMessageToClient(
+                            Text.literal("§c区域保护：此处的地形与建筑不可破坏（只有离开区域进入野外才可破坏）"),
+                            true);
+                }
+            }
+            return false;
+        });
+
+        // 2) 器武魂近战：手持昊天锤 / 七杀剑武魂印记左键轻击，潜行+左键重击；伤害随魂力成长
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (world.isClient || hand != Hand.MAIN_HAND || !(player instanceof ServerPlayerEntity sp)) {
+                return ActionResult.PASS;
+            }
+            ItemStack stack = sp.getMainHandStack();
+            int markCmd = readMarkCmd(stack);
+            if (markCmd < 1001 || markCmd > 1016) {
+                return ActionResult.PASS;
+            }
+            int wid = markCmd - 1000;
+            // 仅器武魂（1 昊天锤、5 七杀剑）作为手持武器；其余武魂保持右键武魂机制
+            if (wid != 1 && wid != 5) {
+                return ActionResult.PASS;
+            }
+            if (!(entity instanceof LivingEntity target) || !isValidMeleeTarget(target)) {
+                return ActionResult.PASS;
+            }
+            MinecraftServer server = sp.getServer();
+            if (server == null) {
+                return ActionResult.PASS;
+            }
+            Scoreboard sb = server.getScoreboard();
+            int awakened = GrowthManager.readScore(sb, sp, "dl_awakened");
+            int ownWuhun = GrowthManager.readScore(sb, sp, "dl_wuhun");
+            if (awakened != 1 || ownWuhun != wid) {
+                return ActionResult.PASS;
+            }
+            long now = System.currentTimeMillis();
+            // v12：左键轻击（快）；潜行+左键重击（慢、伤害更高、附带范围震荡、击退与更强动作/音效）
+            boolean heavy = sp.isSneaking();
+            long cooldownMs = heavy ? (wid == 1 ? 1250L : 900L) : (wid == 1 ? 620L : 330L);
+            Long next = MELEE_NEXT_MS.get(sp.getUuid());
+            if (next != null && now < next) {
+                return ActionResult.CONSUME;
+            }
+            MELEE_NEXT_MS.put(sp.getUuid(), now + cooldownMs);
+
+            int power = Math.max(0, GrowthManager.readScore(sb, sp, "dl_power"));
+            double base = wid == 1 ? 6.5 : 5.2;
+            double raw = base + power * (wid == 1 ? 0.42 : 0.36);
+            if (heavy) {
+                double heavyScale = (wid == 1 ? 1.95 : 1.80) * (1.0 + Math.min(0.35, power * 0.004));
+                raw *= heavyScale;
+            }
+            float damage = (float) raw;
+            boolean ok = target.damage(world.getDamageSources().playerAttack(sp), damage);
+            if (ok) {
+                Vec3d dir = target.getPos().subtract(sp.getPos());
+                Vec3d flat = new Vec3d(dir.x, 0, dir.z);
+                if (flat.lengthSquared() > 1e-4) {
+                    flat = flat.normalize();
+                }
+                if (heavy) {
+                    // 重击主动作：服务端广播挥手，让周围玩家也看到完整攻击动作
+                    sp.swingHand(Hand.MAIN_HAND);
+                    if (wid == 1) {
+                        // 昊天锤重击：巨力抡砸，强击退 + 重度震荡减速
+                        target.addVelocity(flat.x * 1.20, 0.55, flat.z * 1.20);
+                        target.velocityModified = true;
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1));
+                    } else {
+                        // 七杀剑重击：蓄势横斩，中幅击退 + 短暂迟滞
+                        target.addVelocity(flat.x * 0.60, 0.24, flat.z * 0.60);
+                        target.velocityModified = true;
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 0));
+                    }
+                    // 重击范围震荡：对目标周围 2.4 格内其他敌人造成 55% 溅射伤害与击退
+                    List<LivingEntity> splash = world.getEntitiesByClass(LivingEntity.class,
+                            target.getBoundingBox().expand(2.4, 1.3, 2.4),
+                            e -> e != target && isValidMeleeTarget(e));
+                    for (LivingEntity other : splash) {
+                        boolean hit = other.damage(world.getDamageSources().playerAttack(sp), damage * 0.55f);
+                        if (hit) {
+                            Vec3d od = other.getPos().subtract(sp.getPos());
+                            Vec3d of = new Vec3d(od.x, 0, od.z);
+                            if (of.lengthSquared() > 1e-4) {
+                                of = of.normalize();
+                            }
+                            other.addVelocity(of.x * (wid == 1 ? 0.85 : 0.48), wid == 1 ? 0.32 : 0.16,
+                                    of.z * (wid == 1 ? 0.85 : 0.48));
+                            other.velocityModified = true;
+                        }
+                    }
+                    SkillFxManager.onMeleeHeavy(sp, wid, target, power);
+                    world.playSound(null, target.getX(), target.getY() + target.getHeight() * 0.5, target.getZ(),
+                            wid == 1 ? SOUND_METAL : SOUND_CAST,
+                            net.minecraft.sound.SoundCategory.PLAYERS, 1.0f, wid == 1 ? 0.92f : 0.80f);
+                    world.playSound(null, target.getX(), target.getY() + target.getHeight() * 0.5, target.getZ(),
+                            net.minecraft.sound.SoundEvents.ENTITY_GENERIC_EXPLODE,
+                            net.minecraft.sound.SoundCategory.PLAYERS, 0.55f, 1.55f);
+                } else {
+                    if (wid == 1) {
+                        // 昊天锤轻击：短促击退 + 短暂减速震荡
+                        target.addVelocity(flat.x * 0.75, 0.32, flat.z * 0.75);
+                        target.velocityModified = true;
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 0));
+                    } else {
+                        // 七杀剑轻击：利落剑气，额外小幅击退
+                        target.addVelocity(flat.x * 0.25, 0.1, flat.z * 0.25);
+                        target.velocityModified = true;
+                    }
+                    SkillFxManager.onMeleeHit(sp, wid, target);
+                    world.playSound(null, target.getX(), target.getY() + target.getHeight() * 0.5, target.getZ(),
+                            wid == 1 ? net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_STRONG
+                                    : net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP,
+                            net.minecraft.sound.SoundCategory.PLAYERS, 0.60f, wid == 1 ? 0.92f : 1.15f);
+                }
+            }
+            return ActionResult.CONSUME;
+        });
+
+        // 3) 服务端循环：区域保护破坏标记 + 属性成长/飞行 + 实体特效 + 数值同步
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            // v27：推进“毒属性”自定义毒伤（蛛类魂兽对原版中毒免疫，需每秒补魔法毒伤）
+            try {
+                RingMeta.tickPoison(server);
+            } catch (Throwable ignored) {
+            }
+            // v16：魂兽/Boss 全是 Monster 类实体，和平难度会被原版立刻清空；这里独立于其他模块兜底维持普通难度
+            try {
+                ServerWorld ow = server.getOverworld();
+                if (ow != null && ow.getDifficulty() == Difficulty.PEACEFUL) {
+                    server.setDifficulty(Difficulty.NORMAL, true);
+                }
+            } catch (Exception ignored) {
+            }
+            // v19 性能：dl_break_cast 突破标记扫描改为每 5 tick 一次，且只扫“在线玩家周围 96 格盒子”
+            // （原来每 tick 对 5 个世界各做一次全量 MARKER 扫描，是 v18 卡顿的帮凶之一）
+            if (server.getTicks() % 5 == 0) {
+                for (ServerPlayerEntity pl : server.getPlayerManager().getPlayerList()) {
+                    if (!(pl.getWorld() instanceof ServerWorld world)) {
+                        continue;
+                    }
+                    List<MarkerEntity> markers;
+                    try {
+                        markers = world.getEntitiesByClass(MarkerEntity.class,
+                                pl.getBoundingBox().expand(96.0, 48.0, 96.0),
+                                marker -> marker.getCommandTags().contains("dl_break_cast"));
+                    } catch (Exception ex) {
+                        continue;
+                    }
+                    for (MarkerEntity marker : markers) {
+                        try {
+                            if (!marker.isRemoved()) {
+                                processBreakMarker(world, marker);
+                            }
+                        } catch (Exception ignored) {
+                        } finally {
+                            marker.discard();
+                        }
+                    }
+                }
+            }
+            try {
+                GrowthManager.tick(server);
+                SoulBoneManager.tick(server);   // v1.3.0：魂骨/仙草/唐门被动属性汇总与旧魂骨迁移
+                CombatPowerManager.tick(server); // v1.3.2：战力系统（每秒写入 dl_combat_power）
+                ProfessionManager.tick(server); // v1.3.0：生活职业默认 1 级初始化
+                CurrencyManager.tick(server);   // v1.3.0：金魂币金币栏（旧金魂币物品自动入账）
+            try {
+                SoulToolManager.tick(server); // v1.3.0：魂导器数据批量落盘（每 20 tick）
+            } catch (Throwable ignored) {
+            }
+                SkillFxManager.tick(server);
+                SoulBeastManager.tick(server);
+                WuhunManager.tick(server);
+                SoulRingManager.tick(server); // v20：武魂开启期间常驻显示魂环（按 dl_ring1..9 的年限配色）
+                DialogBridge.tick(server);    // v21：把“聊天栏可点交互”整段打包成 UI 对话框发给客户端
+            } catch (Exception ignored) {
+                // 单个 tick 的视觉/属性异常不影响服务端主循环
+            }
+            try {
+                // v17：Boss 专属动作 / 魂技演出引擎（独立 try，异常不影响上面的基础模块）
+                BossSkillManager.tick(server);
+            } catch (Exception ignored) {
+            }
+            if (server.getTicks() % 5 == 0) {
+                syncStats(server);
+                // v26 性能：Boss 血条同步降为每 10 tick 一次（0.5s），且只检索 MobEntity，减少 128 格盒检索开销
+                if (server.getTicks() % 10 == 0) {
+                    try {
+                        syncBoss(server);
+                    } catch (Exception ignored) {
+                    }
+                    try {
+                        // v37：任务指引差分同步（状态变化才下发）
+                        QuestGuideManager.tick(server);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            // v32：荣耀封号表同步（每 20 tick 广播一次；封号变更时立即广播）
+            try {
+                HonorTitleManager.tick(server);
+                GodManager.tick(server);
+            } catch (Throwable ignored) {
+            }
+        });
+
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            try {
+                HonorTitleManager.onServerStarted(server);
+            } catch (Throwable ignored) {
+            }
+            try {
+                SoulToolManager.onServerStarted(server);
+            } catch (Throwable ignored) {
+            }
+            try {
+                SkillFxManager.clearAll(server);
+            } catch (Exception ignored) {
+            }
+            try {
+                BossSkillManager.clearAll(server);
+            } catch (Exception ignored) {
+            }
+            try {
+                SoulRingManager.clearAll(server);
+            } catch (Exception ignored) {
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            LAST_STATS.clear();
+            LAST_BOSS.clear();
+            QuestGuideManager.clearAll();
+            try {
+                SoulToolManager.onServerStopping(server);
+            } catch (Throwable ignored) {
+            }
+            try {
+                HonorTitleManager.onServerStopping(server);
+            } catch (Throwable ignored) {
+            }
+            try {
+                for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+                    WuhunManager.restore(p);
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                SkillFxManager.clearAll(server);
+            } catch (Exception ignored) {
+            }
+            try {
+                BossSkillManager.clearAll(server);
+            } catch (Exception ignored) {
+            }
+            try {
+                SoulRingManager.clearAll(server);
+            } catch (Exception ignored) {
+            }
+        });
+
+        // v32：仅在服务端调试（-Ddouluo.title.debug=true）时注册的封号测试命令，方便探针验证存档/资格校验。
+        if (Boolean.getBoolean("douluo.title.debug")) {
+            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                    dispatcher.register(net.minecraft.server.command.CommandManager.literal("douluotitle")
+                            .then(net.minecraft.server.command.CommandManager.literal("set")
+                                    .then(net.minecraft.server.command.CommandManager.argument("player",
+                                                    net.minecraft.command.argument.EntityArgumentType.player())
+                                            .then(net.minecraft.server.command.CommandManager.argument("title",
+                                                            com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                                    .executes(ctx -> {
+                                                        ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                        String title = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "title");
+                                                        return HonorTitleManager.handleSet(ctx.getSource().getServer(), target, title) ? 1 : 0;
+                                                    }))))
+                            .then(net.minecraft.server.command.CommandManager.literal("clear")
+                                    .then(net.minecraft.server.command.CommandManager.argument("player",
+                                                    net.minecraft.command.argument.EntityArgumentType.player())
+                                            .executes(ctx -> {
+                                                ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                return HonorTitleManager.handleSet(ctx.getSource().getServer(), target, "") ? 1 : 0;
+                                            })))));
+        }
+    }
+
+    /** 器武魂近战可攻击目标过滤：排除玩家、盔甲架、村民与斗罗 NPC。 */
+    private static boolean isValidMeleeTarget(LivingEntity target) {
+        return !target.isSpectator()
+                && !(target instanceof PlayerEntity)
+                && !(target instanceof ArmorStandEntity)
+                && !(target instanceof VillagerEntity)
+                && !target.getCommandTags().contains("dl_npc");
+    }
+
+    private static int readMarkCmd(ItemStack stack) {
+        if (stack == null || stack.isEmpty() || !stack.hasNbt()) {
+            return 0;
+        }
+        return stack.getNbt() != null && stack.getNbt().contains("CustomModelData")
+                ? stack.getNbt().getInt("CustomModelData") : 0;
+    }
+
+    /** 把每名在线玩家的魂师数值打包发给安装了本模组的客户端（dummy 计分板默认不会同步给客户端）。 */
+    private static void syncStats(MinecraftServer server) {
+        Scoreboard scoreboard = server.getScoreboard();
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (!hasUiClient(player)) {
+                continue;
+            }
+            int[] values = new int[STAT_NAMES.length];
+            for (int i = 0; i < STAT_NAMES.length; i++) {
+                values[i] = readScore(scoreboard, player, STAT_NAMES[i]);
+            }
+            int[] prev = LAST_STATS.get(player.getUuid());
+            if (prev != null && Arrays.equals(prev, values)) {
+                continue;
+            }
+            PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+            for (int v : values) {
+                buf.writeInt(v);
+            }
+            ServerPlayNetworking.send(player, STATS_CHANNEL, buf);
+            LAST_STATS.put(player.getUuid(), values);
+        }
+    }
+
+    /** v26：把玩家附近最近存活的 Boss 载体（带 dl_boss 标签的 LivingEntity）id 与名字下发给客户端顶部血条。 */
+    private static void syncBoss(MinecraftServer server) {
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (!hasUiClient(player)) {
+                continue;
+            }
+            if (!(player.getWorld() instanceof ServerWorld world)) {
+                continue;
+            }
+            net.minecraft.entity.mob.MobEntity best = null;
+            double bestSq = 128.0 * 128.0;
+            List<net.minecraft.entity.mob.MobEntity> cands = world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class,
+                    player.getBoundingBox().expand(128.0, 64.0, 128.0),
+                    e -> e.isAlive() && !e.isRemoved() && e.getCommandTags().contains("dl_boss"));
+            for (net.minecraft.entity.mob.MobEntity e : cands) {
+                double d = e.squaredDistanceTo(player);
+                if (d < bestSq) {
+                    bestSq = d;
+                    best = e;
+                }
+            }
+            int bestId = best == null ? -1 : best.getId();
+            String bestName = best == null ? "" : best.getDisplayName().getString();
+            String sig = bestId + "\u0000" + bestName;
+            if (sig.equals(LAST_BOSS.get(player.getUuid()))) {
+                continue;
+            }
+            PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+            buf.writeInt(bestId);
+            buf.writeString(bestName, 96);
+            ServerPlayNetworking.send(player, BOSS_CHANNEL, buf);
+            LAST_BOSS.put(player.getUuid(), sig);
+        }
+    }
+
+    private static int readScore(Scoreboard scoreboard, ServerPlayerEntity player, String objectiveName) {
+        ScoreboardObjective objective = scoreboard.getObjective(objectiveName);
+        if (objective == null) {
+            return 0;
+        }
+        ScoreboardPlayerScore score = scoreboard.getPlayerScore(player.getName().getString(), objective);
+        return score == null ? 0 : score.getScore();
+    }
+
+    /**
+     * Protected = every non-overworld dimension, plus every overworld biome in the "douluo" namespace
+     * (all cities, villages, academies, forests, lakes, islands and special region biomes).
+     * Vanilla overworld biomes outside these regions are wilderness and destructible.
+     */
+    public static boolean isProtected(ServerWorld world, BlockPos pos) {
+        if (!world.getRegistryKey().equals(World.OVERWORLD)) {
+            return true;
+        }
+        Optional<RegistryKey<Biome>> biomeKey = world.getBiome(pos).getKey();
+        if (biomeKey.isEmpty()) {
+            return true;
+        }
+        return PROTECTED_NAMESPACE.equals(biomeKey.get().getValue().getNamespace());
+    }
+
+    private static void processBreakMarker(ServerWorld world, MarkerEntity marker) {
+        Set<String> tags = marker.getCommandTags();
+        int slot = 0;
+        for (int i = 1; i <= 10; i++) {
+            if (tags.contains("dl_break_slot" + i)) {
+                slot = i;
+                break;
+            }
+        }
+        if (slot == 0) {
+            return;
+        }
+        if (!world.getRegistryKey().equals(World.OVERWORLD)) {
+            return;
+        }
+        BlockPos center = marker.getBlockPos();
+        if (isProtected(world, center)) {
+            return;
+        }
+
+        // Skill tier -> crater radius / depth (higher tier = stronger destruction)
+        float radius;
+        int depth;
+        switch (slot) {
+            case 1 -> {
+                radius = 2.0f;
+                depth = 1;
+            }
+            case 2 -> {
+                radius = 2.8f;
+                depth = 2;
+            }
+            case 3 -> {
+                radius = 3.6f;
+                depth = 2;
+            }
+            case 4 -> {
+                radius = 5.0f;
+                depth = 3;
+            }
+            // v29：第 5~10 槽扩展魂技，威力与破坏范围逐级提升
+            case 5 -> {
+                radius = 5.6f;
+                depth = 3;
+            }
+            case 6 -> {
+                radius = 6.2f;
+                depth = 3;
+            }
+            case 7 -> {
+                radius = 6.8f;
+                depth = 4;
+            }
+            case 8 -> {
+                radius = 7.4f;
+                depth = 4;
+            }
+            case 9 -> {
+                radius = 8.0f;
+                depth = 5;
+            }
+            default -> {
+                radius = 8.8f;
+                depth = 5;
+            }
+        }
+
+        int topY = (int) Math.floor(marker.getY() - 0.05);
+        int baseX = center.getX();
+        int baseZ = center.getZ();
+        int r = (int) Math.ceil(radius);
+        double radiusSq = radius * radius;
+        // 远处（6~11 格）的破坏标记可能悬在高坡/树冠上方，下探深度随槽位放宽
+        int scanLimit = 16 + slot * 4;
+
+        BlockPos.Mutable cursor = new BlockPos.Mutable();
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                double distSq = (double) dx * dx + (double) dz * dz;
+                if (distSq > radiusSq) {
+                    continue;
+                }
+                double falloff = Math.sqrt(Math.max(0.0, 1.0 - distSq / radiusSq));
+                int steps = (int) Math.floor(depth * falloff + 0.35);
+                if (steps <= 0) {
+                    continue;
+                }
+                // Find the impact surface below the aimed marker (skip up to 16 blocks of air/fluid).
+                int surfaceY = topY;
+                boolean foundSurface = false;
+                for (int scan = 0; scan < scanLimit; scan++) {
+                    cursor.set(baseX + dx, surfaceY, baseZ + dz);
+                    if (isProtected(world, cursor)) {
+                        break;
+                    }
+                    BlockState scanState = world.getBlockState(cursor);
+                    if (isNaturalTerrain(scanState)) {
+                        foundSurface = true;
+                        break;
+                    }
+                    if (!scanState.isAir() && scanState.getFluidState().isEmpty()) {
+                        // Hit a man-made or non-terrain block first: leave this column untouched.
+                        break;
+                    }
+                    surfaceY--;
+                }
+                if (!foundSurface) {
+                    continue;
+                }
+                for (int s = 0; s < steps; s++) {
+                    cursor.set(baseX + dx, surfaceY - s, baseZ + dz);
+                    if (isProtected(world, cursor)) {
+                        continue;
+                    }
+                    BlockState state = world.getBlockState(cursor);
+                    if (!isNaturalTerrain(state)) {
+                        continue;
+                    }
+                    // No drops: skills reshape wilderness terrain without becoming an ore/item farm.
+                    world.breakBlock(cursor, false);
+                }
+            }
+        }
+    }
+
+    private static boolean isNaturalTerrain(BlockState state) {
+        Block block = state.getBlock();
+        if (block == Blocks.AIR || block == Blocks.CAVE_AIR || block == Blocks.VOID_AIR
+                || block == Blocks.WATER || block == Blocks.LAVA) {
+            return false;
+        }
+        return state.isIn(BlockTags.DIRT)
+                || state.isIn(BlockTags.BASE_STONE_OVERWORLD)
+                || state.isIn(BlockTags.STONE_ORE_REPLACEABLES)
+                || state.isIn(BlockTags.DEEPSLATE_ORE_REPLACEABLES)
+                || state.isIn(BlockTags.SAND)
+                || state.isIn(BlockTags.LOGS)
+                || state.isIn(BlockTags.LEAVES)
+                || state.isIn(BlockTags.ICE)
+                || state.isIn(BlockTags.SNOW)
+                || state.isIn(BlockTags.SMALL_FLOWERS)
+                || state.isIn(BlockTags.TALL_FLOWERS)
+                || block == Blocks.GRAVEL
+                || block == Blocks.CLAY
+                || block == Blocks.TERRACOTTA
+                || block == Blocks.MUD
+                || block == Blocks.SOUL_SAND
+                || block == Blocks.SOUL_SOIL
+                || block == Blocks.MOSS_BLOCK
+                || block == Blocks.DRIPSTONE_BLOCK
+                || block == Blocks.POINTED_DRIPSTONE
+                || block == Blocks.CALCITE
+                || block == Blocks.SNOW_BLOCK
+                || block == Blocks.POWDER_SNOW
+                || block == Blocks.PACKED_ICE
+                || block == Blocks.BLUE_ICE
+                || block == Blocks.MYCELIUM
+                || block == Blocks.BROWN_MUSHROOM_BLOCK
+                || block == Blocks.RED_MUSHROOM_BLOCK;
+    }
+}

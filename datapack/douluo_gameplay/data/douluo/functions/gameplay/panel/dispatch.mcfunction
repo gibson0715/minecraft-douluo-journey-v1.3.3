@@ -1,0 +1,16 @@
+execute if score @s dl_wuhun matches 1 run function douluo:gameplay/panel/w1
+execute if score @s dl_wuhun matches 2 run function douluo:gameplay/panel/w2
+execute if score @s dl_wuhun matches 3 run function douluo:gameplay/panel/w3
+execute if score @s dl_wuhun matches 4 run function douluo:gameplay/panel/w4
+execute if score @s dl_wuhun matches 5 run function douluo:gameplay/panel/w5
+execute if score @s dl_wuhun matches 6 run function douluo:gameplay/panel/w6
+execute if score @s dl_wuhun matches 7 run function douluo:gameplay/panel/w7
+execute if score @s dl_wuhun matches 8 run function douluo:gameplay/panel/w8
+execute if score @s dl_wuhun matches 9 run function douluo:gameplay/panel/w9
+execute if score @s dl_wuhun matches 10 run function douluo:gameplay/panel/w10
+execute if score @s dl_wuhun matches 11 run function douluo:gameplay/panel/w11
+execute if score @s dl_wuhun matches 12 run function douluo:gameplay/panel/w12
+execute if score @s dl_wuhun matches 13 run function douluo:gameplay/panel/w13
+execute if score @s dl_wuhun matches 14 run function douluo:gameplay/panel/w14
+execute if score @s dl_wuhun matches 15 run function douluo:gameplay/panel/w15
+execute if score @s dl_wuhun matches 16 run function douluo:gameplay/panel/w16

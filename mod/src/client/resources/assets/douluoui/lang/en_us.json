@@ -1,0 +1,19 @@
+{
+  "key.categories.douluoui": "Douluo",
+  "key.douluoui.panel": "Open Soul Master Panel",
+  "key.douluoui.skill1": "Cast Skill 1",
+  "key.douluoui.skill2": "Cast Skill 2",
+  "key.douluoui.skill3": "Cast Skill 3",
+  "key.douluoui.skill4": "Cast Skill 4",
+  "key.douluoui.skill5": "Cast Skill 5",
+  "key.douluoui.skill6": "Cast Skill 6",
+  "key.douluoui.skill7": "Cast Skill 7",
+  "key.douluoui.skill8": "Cast Skill 8",
+  "key.douluoui.skill9": "Cast Skill 9",
+  "key.douluoui.skill10": "Cast Skill 10 (Divine)",
+  "key.douluoui.wheel": "Hold to Open Skill Wheel",
+  "key.douluoui.wuhun": "Toggle Martial Soul / Ring",
+  "key.douluoui.dialog": "Reopen Last Dialog",
+  "key.douluoui.quest": "Toggle Quest Guide HUD",
+  "key.douluoui.soulbone": "Hold to Open Soul Bone Wheel"
+}

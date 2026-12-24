@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:2221,display:{Name:'{"text":"悬赏令","italic":false,"color":"gold"}',Lore:['{"text":"右键接取悬赏：讨伐指定数量的敌人","italic":false,"color":"gray"}','{"text":"完成后自动发放魂币与魂环结晶","italic":false,"color":"gray"}']}} 1

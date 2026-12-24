@@ -1,0 +1,34 @@
+started 21.5
+exit 0
+do_titan_ape          HP=8500 MAX=0 expect=8500 BAD
+do_azure_bull_python  HP=0 MAX=0 expect=9000 BAD
+do_ice_scorpion       HP=0 MAX=0 expect=11500 BAD
+do_deep_sea_whale     HP=14000 MAX=0 expect=14000 BAD
+do_hu_lie_na          HP=7000 MAX=0 expect=7000 BAD
+do_xie_yue            HP=7500 MAX=0 expect=7500 BAD
+do_yan                HP=0 MAX=0 expect=6500 BAD
+do_gu_rong            HP=0 MAX=0 expect=13000 BAD
+do_tang_hao           HP=0 MAX=0 expect=18000 BAD
+do_bo_sai_xi          HP=21500 MAX=0 expect=21500 BAD
+do_tang_chen          HP=27500 MAX=0 expect=27500 BAD
+do_tang_san           HP=10500 MAX=0 expect=10500 BAD
+do_bi_dong            HP=0 MAX=0 expect=23000 BAD
+spawn_titan_ape          HP=0 MAX=0 expect=8500 BAD
+spawn_azure_bull_python  HP=0 MAX=0 expect=9000 BAD
+spawn_ice_scorpion       HP=11500 MAX=0 expect=11500 BAD
+spawn_deep_sea_whale     HP=14000 MAX=0 expect=14000 BAD
+spawn_hu_lie_na          HP=7000 MAX=0 expect=7000 BAD
+spawn_xie_yue            HP=0 MAX=0 expect=7500 BAD
+spawn_yan                HP=0 MAX=0 expect=6500 BAD
+spawn_gu_rong            HP=0 MAX=0 expect=13000 BAD
+spawn_tang_hao           HP=18000 MAX=0 expect=18000 BAD
+spawn_bo_sai_xi          HP=21500 MAX=0 expect=21500 BAD
+spawn_tang_chen          HP=27500 MAX=0 expect=27500 BAD
+spawn_tang_san           HP=0 MAX=0 expect=10500 BAD
+spawn_bi_dong            HP=0 MAX=0 expect=23000 BAD
+exec ready: True
+bad: 26 [('do_', 'titan_ape', 8500, 0, 8500), ('do_', 'azure_bull_python', 0, 0, 9000), ('do_', 'ice_scorpion', 0, 0, 11500), ('do_', 'deep_sea_whale', 14000, 0, 14000), ('do_', 'hu_lie_na', 7000, 0, 7000)]
+errors: {'Failed to load function': 0, "Couldn't parse": 0, 'Unknown or incomplete command': 0, 'Invalid command': 0, 'Failed to execute': 0, 'Mixin apply error': 0, 'InvalidMixinException': 0}
+mod line: ['- douluoui 1.12.0']
+total lines: 342
+RESULT: FAIL

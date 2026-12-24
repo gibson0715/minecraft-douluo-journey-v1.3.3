@@ -1,0 +1,160 @@
+(1, 1) DMG:35/magic/r3.9/@f5.6 | DMG:12.5/mob_attack/r7.3/@self | EFF:ENEMY7.3/slowness/3/4s | EFF:ENEMY7.3/weakness/1/4s
+(1, 2) EFF:SELF/resistance/3/14s | EFF:SELF/absorption/4/14s | EFF:SELF/slowness/1/4s | EFF:ENEMY8.6/slowness/2/5s
+(1, 3) DMG:10/player_attack/r7.7/@self | DMG:12.5/mob_attack/r8.8/@self | DMG:15/magic/r9.9/@self | DMG:17.5/player_attack/r10.9/@self | EFF:ENEMY10.9/slowness/3/6s | LAUNCH:r8.8/1.0b
+(1, 4) DMG:75/player_attack/r16.7/@self | DMG:25/magic/r10.4/@self | EFF:ENEMY16.7/slowness/3/8s | EFF:ENEMY16.7/weakness/2/8s | EFF:SELF/strength/3/12s | EFF:SELF/resistance/3/12s | EFF:SELF/absorption/4/12s | LAUNCH:r13.1/1.6b
+(1, 5) DMG:18/player_attack/r7.5/@self | DMG:10/mob_attack/r4.2/@self | EFF:ENEMY7.5/slowness/3/6s | EFF:ENEMY7.5/weakness/2/5s | LAUNCH:r6.0/0.8b
+(1, 6) DMG:8/player_attack/r2.2/@f2.6 | DMG:9/player_attack/r2.4/@f4.4 | DMG:10/player_attack/r2.6/@f6.2 | DMG:11/player_attack/r2.8/@f8.0 | DMG:12/player_attack/r3.0/@f9.8 | EFF:ENEMY8.0/slowness/3/7s | EFF:SELF/strength/2/10s
+(1, 7) EFF:SELF/strength/4/16s | EFF:SELF/resistance/3/16s | EFF:SELF/absorption/5/16s | EFF:SELF/speed/2/14s | DMG:24/player_attack/r8.5/@self | EFF:ENEMY8.5/slowness/4/8s | LAUNCH:r7.0/1.4b
+(1, 8) DMG:30/player_attack/r4.2/@f6.0 | DMG:16/mob_attack/r9.0/@self | EFF:ENEMY9.0/slowness/4/10s | EFF:ENEMY9.0/weakness/3/10s | EFF:SELF/absorption/4/12s | LAUNCH:r8.0/1.5b
+(1, 9) DMG:16/player_attack/r3.2/@f4.0 | DMG:18/player_attack/r3.6/@f8.0 | DMG:20/player_attack/r4.0/@f12.0 | DMG:12/player_attack/r6.5/@self | EFF:ENEMY10.0/slowness/4/8s | EFF:ENEMY10.0/glowing/1/10s | EFF:SELF/strength/3/12s
+(1, 10) DMG:42/player_attack/r14.0/@self | DMG:26/player_attack/r5.0/@f7.0 | EFF:ENEMY14.0/slowness/5/12s | EFF:ENEMY14.0/weakness/3/10s | EFF:ENEMY14.0/glowing/1/12s | EFF:SELF/strength/4/18s | EFF:SELF/resistance/4/18s | EFF:SELF/absorption/5/18s | LAUNCH:r10.0/2.0b
+(2, 1) DASH:5.2b | DMG:27.5/magic/r4.5/@f3.9 | DMG:12.5/magic/r8.1/@self | EFF:ENEMY8.1/slowness/2/4s
+(2, 2) DMG:22.5/magic/r3.3/@f8.8 | DMG:32.5/magic/r4.5/@f17.5 | EFF:ENEMY18.5/slowness/3/5s | EFF:ENEMY18.5/glowing/1/8s
+(2, 3) EFF:SELF/strength/2/12s | EFF:SELF/speed/3/12s | EFF:SELF/resistance/1/12s | DMG:30/magic/r11.3/@self | EFF:ENEMY11.3/slowness/2/4s
+(2, 4) DMG:40/magic/r11.3/@self | DMG:35/lightning_bolt/r15.8/@self | AEC:@f9.6/r3.60/5s/effs[('2', '1', '100'), ('18', '0', '100')] | EFF:SELF/strength/3/14s | EFF:SELF/speed/2/14s | EFF:SELF/resistance/2/14s | AEC:@f9.6/r3.60/5s/effs[('24', '0', '100')]
+(2, 5) DMG:14/player_attack/r2.4/@f5.0 | DMG:18/player_attack/r3.0/@f10.5 | EFF:ENEMY10.5/slowness/3/5s | EFF:ENEMY10.5/glowing/1/8s
+(2, 6) DMG:12/player_attack/r1.8/@f5.0 | DMG:16/player_attack/r2.2/@f9.0 | DMG:20/player_attack/r2.6/@f13.0 | EFF:ENEMY13.0/weakness/2/6s | EFF:ENEMY13.0/slowness/3/5s
+(2, 7) DASH:2b | DMG:22/player_attack/r7.0/@self | EFF:ENEMY7.0/slowness/3/6s | EFF:ENEMY7.0/weakness/2/6s | EFF:SELF/strength/2/12s | EFF:SELF/speed/3/12s
+(2, 8) DMG:18/player_attack/r3.0/@f5.0 | DMG:22/player_attack/r3.4/@f9.0 | DMG:26/player_attack/r3.8/@f13.0 | EFF:ENEMY13.0/glowing/1/10s | EFF:ENEMY13.0/slowness/4/6s | AEC:@f6.0/r3.60/4s/effs[('24', '0', '80'), ('2', '1', '80')]
+(2, 9) DMG:30/player_attack/r10.0/@self | DMG:24/player_attack/r4.5/@f8.0 | EFF:ENEMY10.0/slowness/4/10s | EFF:ENEMY10.0/weakness/3/8s | EFF:ENEMY10.0/glowing/1/12s | EFF:SELF/resistance/3/14s | EFF:SELF/speed/3/14s
+(2, 10) DMG:34/player_attack/r12.0/@self | DMG:22/player_attack/r4.0/@f6.0 | DMG:26/player_attack/r4.2/@f11.0 | EFF:ENEMY12.0/slowness/5/12s | EFF:ENEMY12.0/weakness/4/10s | EFF:ENEMY12.0/glowing/1/14s | EFF:SELF/strength/4/18s | EFF:SELF/speed/4/18s | EFF:SELF/resistance/3/18s | EFF:SELF/absorption/4/18s | LAUNCH:r9.0/1.2b
+(3, 1) DMG:20/on_fire/r3/@f8.8 | DMG:22.5/on_fire/r3.3/@f17.5 | EFF:ENEMY18.5/slowness/2/4s
+(3, 2) SELFTP:tp @s ^ ^4.2 ^-1.0 | EFF:SELF/slow_falling/1/8s | EFF:SELF/fire_resistance/1/10s | DMG:35/on_fire/r10.4/@self | DMG:12.5/magic/r6/@f14
+(3, 3) EFF:SELF/instant_health/3/1s | EFF:SELF/regeneration/3/10s | EFF:SELF/fire_resistance/1/24s | EFF:SELF/absorption/3/12s | CLR:@s/wither | CLR:@s/poison | AEC:@f8.8/r3.40/6s/effs[('2', '1', '40')]
+(3, 4) DMG:50/on_fire/r14/@self | DMG:20/magic/r8.6/@self | AEC:@f8.8/r4.20/7s/effs[('2', '1', '80'), ('18', '0', '80')] | EFF:SELF/fire_resistance/1/20s | EFF:SELF/regeneration/2/12s | EFF:SELF/absorption/3/12s
+(3, 5) DMG:9/on_fire/r3.0/@f4.0 | DMG:10/on_fire/r3.2/@f7.0 | DMG:12/on_fire/r3.4/@f10.0 | EFF:ENEMY10.0/slowness/3/5s
+(3, 6) DASH:4b | DMG:16/on_fire/r2.6/@f4.0 | DMG:20/on_fire/r2.8/@f9.0 | EFF:ENEMY9.0/slowness/2/5s | EFF:ENEMY9.0/glowing/1/6s
+(3, 7) EFF:SELF/slow_falling/1/14s | EFF:SELF/speed/3/14s | EFF:SELF/strength/3/12s | EFF:SELF/absorption/3/12s | DMG:20/player_attack/r6.5/@self | DMG:8/on_fire/r6.5/@self | EFF:ENEMY6.5/slowness/3/6s
+(3, 8) DMG:28/player_attack/r9.5/@self | DMG:20/in_fire/r4.0/@f8.0 | EFF:ENEMY9.5/slowness/4/8s | EFF:ENEMY9.5/weakness/2/6s | EFF:SELF/fire_resistance/1/16s
+(3, 9) AEC:@f4.0/r4.80/6s/effs[('2', '2', '120'), ('18', '1', '120')] | DMG:26/on_fire/r9.5/@self | DMG:12/player_attack/r9.5/@self | EFF:ENEMY9.5/slowness/4/8s | EFF:SELF/regeneration/3/12s | EFF:SELF/speed/3/12s
+(3, 10) DMG:38/on_fire/r14.0/@self | DMG:26/in_fire/r5.0/@f8.0 | EFF:ENEMY14.0/slowness/5/12s | EFF:ENEMY14.0/weakness/3/10s | EFF:ENEMY14.0/glowing/1/12s | EFF:SELF/regeneration/4/18s | EFF:SELF/absorption/5/18s | EFF:SELF/resistance/3/18s | EFF:SELF/fire_resistance/1/20s | EFF:SELF/strength/4/18s
+(4, 1) DMG:20/magic/r2.7/@f7 | DMG:27.5/magic/r3.6/@f15.8 | DMG:30/magic/r4.2/@f24 | EFF:ENEMY25.7/glowing/1/10s
+(4, 2) EFF:SELF/absorption/4/14s | EFF:SELF/resistance/3/14s | EFF:SELF/health_boost/2/10s | CLR:@s/slowness | CLR:@s/weakness
+(4, 3) EFF:SELF/strength/3/14s | EFF:SELF/speed/2/14s | EFF:SELF/resistance/2/14s | EFF:SELF/health_boost/3/12s | EFF:ENEMY12.2/weakness/2/8s | EFF:ENEMY12.2/slowness/2/6s
+(4, 4) DMG:60/player_attack/r15.8/@self | DMG:20/magic/r10.4/@self | EFF:ENEMY15.8/slowness/3/6s | EFF:ENEMY15.8/weakness/2/6s
+(4, 5) EFF:SELF/strength/4/16s | EFF:SELF/speed/3/16s | EFF:SELF/resistance/3/16s | EFF:SELF/absorption/4/16s | DMG:24/player_attack/r7.5/@self | EFF:ENEMY7.5/slowness/3/5s
+(4, 6) DASH:3b | DMG:18/player_attack/r3.0/@f4.0 | DMG:22/player_attack/r3.4/@f8.0 | EFF:ENEMY8.0/slowness/3/6s | EFF:ENEMY8.0/weakness/2/6s
+(4, 7) EFF:SELF/strength/5/16s | EFF:SELF/resistance/4/16s | EFF:SELF/speed/3/14s | EFF:SELF/absorption/5/16s | DMG:26/player_attack/r8.5/@self | EFF:ENEMY8.5/slowness/4/8s | LAUNCH:r7.0/1.2b
+(4, 8) AEC:@f4.0/r4.60/6s/effs[('18', '1', '120'), ('2', '2', '120')] | DMG:24/player_attack/r9.0/@self | DMG:10/mob_attack/r5.0/@self | EFF:ENEMY9.0/weakness/3/8s | EFF:SELF/strength/3/12s
+(4, 9) DMG:30/player_attack/r10.0/@self | EFF:ENEMY10.0/weakness/3/10s | EFF:ENEMY10.0/slowness/4/8s | EFF:ENEMY10.0/glowing/1/10s | EFF:SELF/resistance/3/12s | LAUNCH:r8.0/1.0b
+(4, 10) DMG:44/player_attack/r14.0/@self | DMG:28/player_attack/r5.0/@f7.0 | EFF:ENEMY14.0/slowness/5/12s | EFF:ENEMY14.0/weakness/4/10s | EFF:ENEMY14.0/blindness/1/4s | EFF:ENEMY14.0/glowing/1/12s | EFF:SELF/strength/4/18s | EFF:SELF/resistance/4/18s | EFF:SELF/absorption/5/18s | EFF:SELF/speed/3/18s | LAUNCH:r10.0/1.6b
+(5, 1) DMG:32.5/magic/r5.1/@f5.2 | DMG:10/player_attack/r8.1/@self | EFF:ENEMY8.1/wither/1/4s | EFF:ENEMY8.1/slowness/2/4s
+(5, 2) DMG:20/magic/r3.9/@f10.5 | DMG:27.5/magic/r4.5/@f17.5 | EFF:ENEMY18.5/slowness/2/4s | EFF:ENEMY18.5/wither/1/3s
+(5, 3) EFF:SELF/speed/3/12s | EFF:SELF/strength/2/12s | EFF:SELF/absorption/3/12s | DMG:25/magic/r2.7/@f12.2 | DMG:30/player_attack/r3.8/@f22.8 | EFF:ENEMY23.9/glowing/1/10s
+(5, 4) DMG:50/player_attack/r14/@self | DMG:20/magic/r8.8/@self | EFF:ENEMY14/wither/2/6s | EFF:ENEMY14/slowness/3/6s | EFF:SELF/speed/3/12s | EFF:SELF/strength/2/12s | EFF:SELF/resistance/2/12s | AEC:@f8.8/r4.00/6s/effs[('2', '1', '60')]
+(5, 5) DMG:20/player_attack/r7.0/@self | DMG:16/player_attack/r3.2/@f6.0 | DMG:18/player_attack/r3.6/@f11.0 | EFF:ENEMY11.0/slowness/3/5s
+(5, 6) DMG:20/player_attack/r11.0/@self | DMG:24/player_attack/r5.0/@f8.0 | DMG:16/player_attack/r4.0/@f14.0 | EFF:ENEMY11.0/slowness/4/8s | EFF:ENEMY11.0/weakness/2/6s
+(5, 7) EFF:SELF/strength/4/16s | EFF:SELF/speed/3/14s | EFF:SELF/resistance/3/14s | EFF:SELF/absorption/4/14s | DASH:3b | DMG:28/player_attack/r9.0/@self | EFF:ENEMY9.0/slowness/3/7s
+(5, 8) DMG:24/player_attack/r4.0/@f6.0 | DMG:28/player_attack/r4.6/@f11.0 | DMG:22/player_attack/r4.2/@f16.0 | EFF:ENEMY11.0/slowness/3/8s | EFF:ENEMY11.0/weakness/2/6s
+(5, 9) DMG:28/player_attack/r10.5/@self | DMG:30/player_attack/r4.0/@f9.0 | EFF:ENEMY10.5/wither/2/6s | EFF:ENEMY10.5/slowness/4/8s | EFF:SELF/strength/3/12s
+(5, 10) DMG:20/player_attack/r15.0/@self | DMG:26/player_attack/r4.0/@f5.0 | DMG:34/player_attack/r5.2/@f10.0 | AEC:@f5.0/r4.60/6s/effs[('2', '2', '120'), ('18', '1', '120')] | EFF:ENEMY12.0/slowness/5/10s | EFF:SELF/strength/5/18s | EFF:SELF/speed/4/18s | EFF:SELF/resistance/4/18s | EFF:SELF/absorption/5/18s | LAUNCH:r8.0/1.4b
+(6, 1) DMG:27.5/magic/r5.1/@f5.6 | DMG:10/magic/r9.1/@self | EFF:ENEMY9.1/glowing/1/8s | EFF:ENEMY9.1/weakness/1/4s
+(6, 2) EFF:SELF/slow_falling/1/20s | EFF:SELF/speed/3/12s | EFF:SELF/jump_boost/3/12s | CLR:@s/slowness | CLR:@s/weakness | DASH:7b
+(6, 3) EFF:TEAM16.7/instant_health/2/1s | EFF:TEAM16.7/regeneration/2/8s | CLR:@a/poison | CLR:@a/wither | CLR:@a/blindness | CLR:@a/weakness | DMG:25/magic/r14/@self | EFF:ENEMY14/glowing/1/10s | EFF:ENEMY14/weakness/2/6s
+(6, 4) EFF:TEAM18.5/instant_health/3/1s | EFF:TEAM18.5/regeneration/3/10s | EFF:TEAM18.5/resistance/3/12s | EFF:TEAM18.5/absorption/4/12s | CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | DMG:50/magic/r15.8/@self | EFF:ENEMY15.8/glowing/1/12s | EFF:ENEMY15.8/weakness/2/8s | EFF:ENEMY15.8/slowness/2/6s
+(6, 5) DMG:16/player_attack/r2.6/@f5.0 | DMG:20/player_attack/r3.2/@f11.0 | EFF:ENEMY11.0/glowing/1/10s | EFF:ENEMY11.0/slowness/3/5s
+(6, 6) DMG:22/player_attack/r8.5/@self | EFF:ENEMY8.5/weakness/3/8s | EFF:ENEMY8.5/slowness/3/6s | EFF:ENEMY8.5/glowing/1/10s | EFF:SELF/resistance/2/12s
+(6, 7) DMG:18/player_attack/r8.0/@self | EFF:ENEMY8.0/glowing/1/10s | EFF:ENEMY8.0/slowness/3/6s | EFF:SELF/speed/4/14s | EFF:SELF/strength/3/14s | EFF:SELF/resistance/3/14s | EFF:SELF/absorption/3/12s
+(6, 8) AEC:@f4.0/r4.80/6s/effs[('24', '0', '120'), ('2', '2', '120')] | DMG:24/player_attack/r9.5/@self | EFF:ENEMY9.5/glowing/1/10s | EFF:ENEMY9.5/weakness/3/8s | EFF:TEAM10/regeneration/3/10s | EFF:TEAM10/absorption/4/12s
+(6, 9) DMG:28/player_attack/r11.0/@self | DMG:24/player_attack/r4.2/@f8.0 | EFF:ENEMY11.0/slowness/4/10s | EFF:ENEMY11.0/weakness/3/8s | EFF:ENEMY11.0/glowing/1/12s | EFF:SELF/strength/3/14s
+(6, 10) DMG:42/player_attack/r15.0/@self | DMG:30/player_attack/r5.2/@f9.0 | EFF:ENEMY15.0/slowness/5/12s | EFF:ENEMY15.0/weakness/4/10s | EFF:ENEMY15.0/glowing/1/14s | EFF:ENEMY15.0/blindness/1/4s | EFF:SELF/strength/4/18s | EFF:SELF/resistance/4/18s | EFF:SELF/absorption/5/18s | EFF:SELF/regeneration/4/18s | EFF:SELF/speed/3/18s
+(7, 1) DMG:17.5/magic/r14/@self | EFF:ENEMY14/slowness/5/7s | EFF:ENEMY14/weakness/2/5s | PULL:r14/0.8b | PULL:r14/0.8b
+(7, 2) DMG:22.5/magic/r5.7/@f8.8 | EFF:ENEMY16.3/slowness/7/9s | EFF:ENEMY16.3/weakness/2/7s | EFF:ENEMY16.3/poison/2/7s | EFF:ENEMY16.3/glowing/1/9s
+(7, 3) DMG:27.5/player_attack/r2.4/@f8.8 | DMG:37.5/player_attack/r3.6/@f19.2 | EFF:ENEMY20.3/weakness/2/6s | EFF:ENEMY20.3/slowness/3/5s | PULL:r20.3/0.9b
+(7, 4) DMG:45/magic/r16.7/@self | EFF:ENEMY16.7/slowness/7/10s | EFF:ENEMY16.7/poison/3/10s | EFF:ENEMY16.7/weakness/2/8s | AEC:@f8.8/r4.20/8s/effs[('2', '2', '60'), ('19', '1', '40')] | EFF:SELF/regeneration/2/12s | EFF:SELF/absorption/3/12s
+(7, 5) DMG:16/player_attack/r3.0/@f4.0 | DMG:18/player_attack/r3.4/@f8.0 | EFF:ENEMY8.0/slowness/4/8s | LAUNCH:r7.0/1.0b
+(7, 6) DMG:20/player_attack/r3.2/@f6.0 | DMG:12/player_attack/r8.0/@self | EFF:ENEMY8.0/weakness/3/8s | EFF:ENEMY8.0/slowness/3/8s | EFF:SELF/absorption/3/10s
+(7, 7) PULL:r9.0/1.6b | PULL:r9.0/1.6b | PULL:r9.0/1.6b | DMG:18/player_attack/r9.0/@self | EFF:ENEMY9.0/slowness/5/10s | EFF:ENEMY9.0/weakness/2/6s | EFF:SELF/resistance/3/10s
+(7, 8) DMG:16/player_attack/r3.2/@f5.0 | DMG:22/player_attack/r3.8/@f10.0 | DMG:18/player_attack/r8.5/@self | EFF:ENEMY10.0/slowness/4/8s | EFF:ENEMY10.0/weakness/2/6s
+(7, 9) DMG:20/player_attack/r10.0/@self | EFF:ENEMY10.0/slowness/6/12s | EFF:ENEMY10.0/weakness/3/10s | EFF:ENEMY10.0/wither/2/5s | EFF:SELF/resistance/4/14s | EFF:SELF/regeneration/3/12s | PULL:r10.0/1.0b | PULL:r10.0/1.0b
+(7, 10) AEC:@f4.0/r5.50/8s/effs[('2', '3', '160'), ('18', '1', '160'), ('19', '1', '160')] | DMG:36/player_attack/r13.0/@self | DMG:12/player_attack/r13.0/@self | EFF:ENEMY13.0/slowness/5/12s | EFF:SELF/absorption/5/18s | EFF:SELF/resistance/4/18s | EFF:SELF/regeneration/4/18s | EFF:TEAM9/regeneration/3/10s | EFF:TEAM9/resistance/2/10s
+(8, 1) DMG:22.5/magic/r3.6/@f4.5 | DMG:12.5/magic/r7.3/@self | EFF:ENEMY7.7/poison/3/8s | EFF:ENEMY7.7/slowness/2/5s
+(8, 2) DMG:12.5/magic/r6.3/@f8.8 | AEC:@f9.6/r4.20/8s/effs[('19', '2', '160'), ('2', '1', '160'), ('18', '0', '160')] | EFF:ENEMY16.7/poison/2/4s
+(8, 3) DMG:20/magic/r14.9/@self | EFF:ENEMY14.9/weakness/3/10s | EFF:ENEMY14.9/slowness/4/7s | EFF:ENEMY14.9/poison/2/6s | EFF:SELF/speed/2/10s | EFF:SELF/resistance/2/10s
+(8, 4) DMG:50/magic/r16.7/@self | EFF:ENEMY16.7/poison/4/12s | EFF:ENEMY16.7/wither/2/8s | EFF:ENEMY16.7/slowness/3/9s | AEC:@f6.1/r4.80/8s/effs[('19', '2', '60'), ('2', '1', '60')] | EFF:SELF/resistance/2/12s | EFF:SELF/regeneration/2/10s
+(8, 5) EFF:SELF/absorption/5/16s | EFF:SELF/resistance/4/16s | EFF:SELF/regeneration/3/12s | DMG:10/player_attack/r5.5/@self | EFF:ENEMY6.5/poison/3/8s | EFF:ENEMY6.5/slowness/3/6s
+(8, 6) AEC:@f4.0/r4.80/6s/effs[('9', '1', '120'), ('15', '0', '80'), ('19', '2', '120'), ('2', '2', '120')] | DMG:14/player_attack/r8.0/@self | EFF:ENEMY9.0/poison/4/10s
+(8, 7) DMG:20/player_attack/r8.5/@self | EFF:ENEMY8.5/poison/5/12s | EFF:ENEMY8.5/wither/2/6s | EFF:ENEMY8.5/slowness/4/8s | AEC:@f4.0/r4.20/5s/effs[('19', '3', '100'), ('2', '1', '100')]
+(8, 8) EFF:ENEMY9.5/slowness/7/10s | EFF:ENEMY9.5/weakness/3/8s | EFF:ENEMY9.5/glowing/1/10s | EFF:ENEMY9.5/poison/4/12s | DMG:18/player_attack/r9.0/@self | EFF:SELF/speed/3/10s
+(8, 9) DMG:18/player_attack/r3.2/@f4.0 | DMG:22/player_attack/r4.0/@f9.0 | DMG:26/player_attack/r4.4/@f14.0 | EFF:ENEMY14.0/poison/5/12s | EFF:ENEMY14.0/wither/3/8s | EFF:ENEMY14.0/slowness/4/8s
+(8, 10) AEC:@f4.0/r5.50/8s/effs[('19', '4', '160'), ('20', '2', '160'), ('2', '3', '160'), ('18', '2', '160')] | DMG:30/player_attack/r13.0/@self | EFF:ENEMY13.0/poison/6/14s | EFF:ENEMY13.0/wither/4/10s | EFF:ENEMY13.0/slowness/5/10s | EFF:SELF/absorption/5/18s | EFF:SELF/resistance/4/18s | EFF:SELF/regeneration/3/18s
+(9, 1) DASH:10.5b | DMG:27.5/player_attack/r8.1/@self | EFF:ENEMY8.1/weakness/2/5s | EFF:ENEMY8.1/slowness/2/4s | EFF:SELF/speed/2/6s
+(9, 2) DMG:10/player_attack/r7.3/@self | DMG:10/mob_attack/r7.3/@self | DMG:10/magic/r8.1/@self | DMG:10/player_attack/r8.1/@self | DMG:10/magic/r9.1/@self | EFF:SELF/speed/3/8s
+(9, 3) DASH:14b | DMG:37.5/magic/r6.3/@f2.6 | EFF:ENEMY10.4/wither/1/4s | EFF:ENEMY10.4/blindness/1/4s | EFF:ENEMY10.4/slowness/2/4s
+(9, 4) EFF:SELF/invisibility/1/5s | EFF:SELF/speed/4/14s | EFF:SELF/jump_boost/3/12s | EFF:SELF/absorption/3/10s | DMG:55/player_attack/r14/@self | DMG:20/magic/r8.6/@self | EFF:ENEMY14/weakness/2/8s | EFF:ENEMY14/blindness/1/5s
+(9, 5) DASH:4b | EFF:SELF/speed/4/14s | EFF:SELF/strength/3/12s | DMG:22/player_attack/r6.0/@self | EFF:ENEMY6.0/slowness/3/5s
+(9, 6) EFF:SELF/speed/3/12s | DMG:12/player_attack/r7.5/@self | DMG:12/player_attack/r7.5/@self | DMG:12/player_attack/r7.5/@self | EFF:ENEMY7.5/blindness/1/5s | EFF:ENEMY7.5/slowness/4/6s
+(9, 7) EFF:SELF/strength/4/14s | EFF:SELF/speed/5/14s | EFF:SELF/jump_boost/4/14s | EFF:SELF/absorption/4/12s | DMG:24/player_attack/r7.5/@self | EFF:ENEMY7.5/slowness/3/6s
+(9, 8) DASH:7b | DMG:14/player_attack/r8.5/@self | DMG:20/player_attack/r3.6/@f7.0 | EFF:ENEMY8.5/blindness/1/6s | EFF:ENEMY8.5/slowness/4/8s | EFF:SELF/speed/4/12s
+(9, 9) DMG:16/player_attack/r8.5/@self | DMG:16/player_attack/r9.0/@self | DMG:18/player_attack/r9.5/@self | EFF:ENEMY9.5/slowness/5/10s | EFF:ENEMY9.5/wither/2/5s | LAUNCH:r7.0/1.0b
+(9, 10) DMG:40/player_attack/r14.0/@self | DMG:28/player_attack/r5.0/@f8.0 | EFF:ENEMY14.0/slowness/5/12s | EFF:ENEMY14.0/weakness/3/8s | EFF:ENEMY14.0/blindness/1/5s | EFF:SELF/strength/4/18s | EFF:SELF/speed/5/18s | EFF:SELF/absorption/5/18s | EFF:SELF/resistance/3/18s
+(10, 1) DMG:15/magic/r2.1/@f5.2 | DMG:17.5/magic/r2.4/@f10.5 | DMG:22.5/magic/r3.3/@f17.5 | EFF:ENEMY18.5/slowness/2/4s
+(10, 2) EFF:SELF/absorption/4/13s | EFF:SELF/resistance/3/13s | EFF:SELF/regeneration/2/8s | CLR:@s/poison | CLR:@s/wither
+(10, 3) EFF:TEAM14.9/strength/2/10s | EFF:TEAM14.9/speed/2/10s | EFF:TEAM14.9/regeneration/2/8s | DMG:22.5/magic/r14/@self | EFF:ENEMY14/slowness/3/6s | EFF:ENEMY14/weakness/2/6s
+(10, 4) EFF:TEAM16.7/instant_health/3/1s | EFF:TEAM16.7/absorption/4/14s | EFF:TEAM16.7/strength/2/12s | EFF:TEAM16.7/speed/2/12s | EFF:TEAM16.7/regeneration/3/10s | DMG:45/magic/r15.8/@self | EFF:ENEMY15.8/slowness/3/8s | EFF:ENEMY15.8/weakness/2/8s
+(10, 5) DMG:16/player_attack/r3.0/@f5.0 | DMG:20/player_attack/r3.4/@f10.0 | EFF:ENEMY10.0/slowness/4/6s | EFF:ENEMY10.0/weakness/2/6s | EFF:SELF/strength/3/12s
+(10, 6) DMG:20/player_attack/r8.5/@self | EFF:ENEMY8.5/slowness/4/8s | EFF:ENEMY8.5/glowing/1/10s | AEC:@f3.0/r4.20/5s/effs[('2', '1', '100')]
+(10, 7) DMG:18/player_attack/r3.0/@f4.0 | DMG:22/player_attack/r4.0/@f9.0 | DMG:26/player_attack/r4.4/@f14.0 | EFF:ENEMY14.0/glowing/1/10s | EFF:ENEMY14.0/weakness/3/8s | EFF:SELF/resistance/3/12s
+(10, 8) DMG:26/player_attack/r10.5/@self | DMG:12/player_attack/r10.5/@self | EFF:ENEMY10.5/weakness/3/10s | EFF:ENEMY10.5/slowness/4/10s | EFF:ENEMY10.5/wither/2/6s
+(10, 9) AEC:@f4.0/r5.20/6s/effs[('2', '5', '120'), ('18', '2', '120'), ('24', '0', '120')] | DMG:24/player_attack/r11.0/@self | EFF:ENEMY11.0/slowness/6/10s | EFF:SELF/speed/3/12s | EFF:SELF/strength/3/12s
+(10, 10) DMG:42/player_attack/r14.0/@self | DMG:30/player_attack/r5.2/@f9.0 | EFF:ENEMY14.0/slowness/5/12s | EFF:ENEMY14.0/weakness/4/10s | EFF:ENEMY14.0/glowing/1/14s | EFF:SELF/strength/4/18s | EFF:SELF/resistance/4/18s | EFF:SELF/absorption/5/18s | EFF:SELF/regeneration/3/18s
+(11, 1) DMG:15/magic/r14/@self | EFF:ENEMY14/slowness/6/8s | EFF:ENEMY14/poison/2/5s | EFF:ENEMY14/weakness/2/5s | PULL:r14/0.9b | PULL:r14/0.9b
+(11, 2) DMG:22.5/magic/r2.2/@f8.8 | DMG:32.5/magic/r3.4/@f19.2 | EFF:ENEMY20.3/poison/4/10s | EFF:ENEMY20.3/slowness/3/6s
+(11, 3) DMG:27.5/magic/r14.9/@self | EFF:ENEMY14.9/poison/4/10s | EFF:ENEMY14.9/slowness/4/8s | EFF:ENEMY14.9/weakness/3/8s | AEC:@f8.8/r4.20/7s/effs[('19', '1', '40'), ('2', '1', '40')] | EFF:SELF/absorption/3/12s | EFF:SELF/resistance/2/10s
+(11, 4) DMG:50/magic/r16.7/@self | EFF:ENEMY18.5/poison/5/12s | EFF:ENEMY18.5/wither/3/8s | EFF:ENEMY18.5/slowness/5/10s | EFF:ENEMY18.5/blindness/1/5s | EFF:ENEMY18.5/weakness/3/8s | EFF:SELF/absorption/4/12s | EFF:SELF/resistance/2/12s
+(11, 5) AEC:@f4.0/r4.80/6s/effs[('19', '3', '120'), ('20', '1', '120'), ('2', '2', '120')] | DMG:16/player_attack/r8.5/@self | EFF:ENEMY9.0/poison/5/12s
+(11, 6) DASH:4b | DMG:20/player_attack/r3.0/@f4.0 | DMG:22/player_attack/r8.0/@self | EFF:ENEMY8.0/poison/4/10s | EFF:ENEMY8.0/slowness/3/6s
+(11, 7) DMG:18/player_attack/r3.0/@f4.0 | DMG:24/player_attack/r3.4/@f9.0 | EFF:ENEMY9.0/wither/3/6s | EFF:ENEMY9.0/poison/5/12s | EFF:SELF/regeneration/4/8s
+(11, 8) DMG:14/player_attack/r9.0/@self | DMG:14/player_attack/r9.5/@self | DMG:16/player_attack/r10.0/@self | EFF:ENEMY10.0/poison/5/12s | EFF:ENEMY10.0/slowness/4/8s | EFF:SELF/speed/3/12s
+(11, 9) EFF:SELF/resistance/5/14s | EFF:SELF/absorption/6/16s | EFF:SELF/regeneration/5/14s | EFF:SELF/fire_resistance/1/16s | DMG:20/player_attack/r9.5/@self | EFF:ENEMY9.5/poison/5/12s | EFF:ENEMY9.5/wither/3/8s
+(11, 10) DMG:44/player_attack/r14.0/@self | DMG:30/player_attack/r5.2/@f8.0 | EFF:ENEMY14.0/poison/6/14s | EFF:ENEMY14.0/wither/4/10s | EFF:ENEMY14.0/slowness/5/12s | EFF:ENEMY14.0/blindness/1/5s | EFF:SELF/strength/4/18s | EFF:SELF/resistance/4/18s | EFF:SELF/absorption/5/18s | EFF:SELF/regeneration/4/18s
+(12, 1) DMG:25/magic/r3.9/@f4.5 | EFF:ENEMY7.7/blindness/1/5s | EFF:ENEMY7.7/weakness/2/5s
+(12, 2) EFF:SELF/invisibility/1/8s | EFF:SELF/speed/3/12s | EFF:SELF/slow_falling/1/10s | EFF:ENEMY8.6/weakness/2/6s | EFF:ENEMY8.6/blindness/1/4s | DASH:7b
+(12, 3) DMG:20/magic/r3.3/@f7 | DMG:30/magic/r4.2/@f15.8 | EFF:ENEMY16.7/blindness/1/6s | EFF:ENEMY16.7/wither/2/4s | EFF:ENEMY16.7/levitation/2/2s
+(12, 4) EFF:SELF/invisibility/1/4s | EFF:SELF/speed/3/12s | EFF:SELF/resistance/2/12s | DMG:50/magic/r15.8/@self | EFF:ENEMY15.8/blindness/1/8s | EFF:ENEMY15.8/wither/3/8s | EFF:ENEMY15.8/weakness/3/8s | EFF:ENEMY15.8/levitation/1/2s
+(12, 5) PULL:r8.0/1.3b | PULL:r8.0/1.3b | DMG:24/player_attack/r7.5/@self | EFF:ENEMY8.0/slowness/4/8s | EFF:ENEMY8.0/weakness/3/6s | EFF:ENEMY8.0/blindness/1/4s
+(12, 6) DMG:18/player_attack/r3.2/@f5.0 | DMG:24/player_attack/r3.8/@f10.0 | EFF:ENEMY10.0/wither/3/6s | EFF:ENEMY10.0/slowness/4/8s | EFF:ENEMY10.0/blindness/1/5s
+(12, 7) AEC:@f4.0/r4.60/6s/effs[('2', '4', '120'), ('18', '1', '120')] | DMG:20/player_attack/r9.0/@self | EFF:ENEMY9.0/slowness/5/10s | PULL:r9.0/1.2b | PULL:r9.0/1.2b
+(12, 8) EFF:SELF/invisibility/1/4s | EFF:SELF/speed/3/12s | DMG:12/player_attack/r8.5/@self | DMG:12/player_attack/r9.0/@self | DMG:14/player_attack/r9.5/@self | EFF:ENEMY9.5/blindness/1/6s | EFF:ENEMY9.5/wither/3/6s | EFF:ENEMY9.5/weakness/3/8s
+(12, 9) DMG:32/player_attack/r10.5/@self | EFF:ENEMY10.5/wither/4/10s | EFF:ENEMY10.5/slowness/5/10s | EFF:ENEMY10.5/blindness/1/6s | PULL:r10.0/1.0b | PULL:r10.0/1.0b
+(12, 10) DMG:42/player_attack/r14.0/@self | DMG:28/player_attack/r5.2/@f9.0 | EFF:ENEMY14.0/wither/5/12s | EFF:ENEMY14.0/slowness/5/12s | EFF:ENEMY14.0/blindness/1/6s | EFF:ENEMY14.0/weakness/3/10s | EFF:SELF/resistance/4/18s | EFF:SELF/absorption/5/18s | EFF:SELF/strength/4/18s | EFF:SELF/speed/4/18s
+(13, 1) EFF:TEAM18.5/strength/3/14s
+(13, 2) EFF:TEAM18.5/speed/4/14s | EFF:TEAM18.5/jump_boost/3/14s
+(13, 3) EFF:TEAM18.5/resistance/3/14s | EFF:TEAM18.5/absorption/4/14s
+(13, 4) EFF:TEAM22.1/strength/3/16s | EFF:TEAM22.1/speed/3/16s | EFF:TEAM22.1/resistance/3/16s | EFF:TEAM22.1/absorption/5/16s | EFF:TEAM22.1/regeneration/3/14s
+(13, 5) EFF:TEAM12/strength/4/16s
+(13, 6) EFF:TEAM12/strength/3/16s | EFF:TEAM12/speed/3/16s | EFF:TEAM12/resistance/3/16s | EFF:TEAM12/regeneration/3/16s
+(13, 7) EFF:TEAM14/strength/4/18s | EFF:TEAM14/speed/4/18s | EFF:TEAM14/resistance/4/18s | EFF:TEAM14/absorption/5/18s | EFF:TEAM14/regeneration/4/18s
+(13, 8) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM12/resistance/5/18s | EFF:TEAM12/absorption/6/18s | EFF:TEAM12/fire_resistance/1/18s
+(13, 9) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM12/resistance/6/16s | EFF:TEAM12/absorption/7/16s | EFF:TEAM12/regeneration/5/16s | EFF:TEAM12/strength/4/16s | EFF:TEAM12/speed/4/16s
+(13, 10) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM16/strength/5/20s | EFF:TEAM16/speed/5/20s | EFF:TEAM16/resistance/5/20s | EFF:TEAM16/absorption/7/20s | EFF:TEAM16/regeneration/5/20s | EFF:TEAM16/health_boost/5/20s | EFF:TEAM16/fire_resistance/1/20s | DMG:16/magic/r9.0/@self | EFF:ENEMY9.0/glowing/1/10s | EFF:ENEMY9.0/slowness/3/6s
+(14, 1) EFF:TEAM16.7/instant_health/2/1s | EFF:TEAM16.7/regeneration/2/7s
+(14, 2) EFF:TEAM14.9/instant_health/4/1s | EFF:TEAM14.9/health_boost/3/10s | EFF:TEAM14.9/regeneration/3/8s
+(14, 3) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM18.5/absorption/4/12s | EFF:TEAM18.5/speed/2/10s | EFF:TEAM18.5/regeneration/2/8s
+(14, 4) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM20.3/instant_health/3/1s | EFF:TEAM20.3/regeneration/3/12s | EFF:TEAM20.3/resistance/3/12s | EFF:TEAM20.3/absorption/5/14s | EFF:TEAM20.3/health_boost/4/12s
+(14, 5) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM11/absorption/5/14s | EFF:TEAM11/resistance/3/14s | EFF:TEAM11/regeneration/3/12s
+(14, 6) EFF:TEAM10/invisibility/1/8s | EFF:TEAM10/speed/3/10s | EFF:TEAM10/regeneration/3/10s | EFF:TEAM10/resistance/2/10s | DMG:14/magic/r6.5/@self | EFF:ENEMY6.5/slowness/4/8s | EFF:ENEMY6.5/weakness/2/8s | EFF:ENEMY6.5/glowing/1/10s
+(14, 7) DMG:20/magic/r8.5/@self | DMG:18/magic/r3.6/@f8.0 | EFF:ENEMY8.5/slowness/4/8s | EFF:ENEMY8.5/weakness/3/8s | EFF:TEAM10/regeneration/3/10s
+(14, 8) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM12/instant_health/4/1s | EFF:TEAM12/regeneration/4/14s | EFF:TEAM12/health_boost/4/14s | EFF:TEAM12/absorption/5/14s | EFF:TEAM12/resistance/3/14s | DMG:16/magic/r9.0/@self | EFF:ENEMY9.0/slowness/4/8s
+(14, 9) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM14/instant_health/5/1s | EFF:TEAM14/regeneration/5/16s | EFF:TEAM14/resistance/5/16s | EFF:TEAM14/absorption/6/16s | EFF:TEAM14/speed/3/14s | DMG:22/magic/r10.0/@self | EFF:ENEMY10.0/slowness/5/10s | EFF:ENEMY10.0/weakness/3/8s
+(14, 10) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM16/instant_health/6/1s | EFF:TEAM16/regeneration/6/20s | EFF:TEAM16/resistance/6/20s | EFF:TEAM16/absorption/8/20s | EFF:TEAM16/health_boost/6/20s | EFF:TEAM16/strength/3/16s | EFF:TEAM16/speed/3/16s | DMG:24/magic/r11.0/@self | EFF:ENEMY11.0/slowness/5/12s | EFF:ENEMY11.0/weakness/4/10s | EFF:ENEMY11.0/glowing/1/12s
+(15, 1) EFF:TEAM14.9/instant_health/2/1s | EFF:TEAM14.9/saturation/3/1s
+(15, 2) CLR:@a/poison | CLR:@a/wither | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/weakness | EFF:TEAM16.7/regeneration/2/8s | EFF:TEAM16.7/saturation/2/1s
+(15, 3) EFF:TEAM16.7/strength/3/12s | EFF:TEAM16.7/speed/3/12s | EFF:TEAM16.7/jump_boost/3/12s | EFF:TEAM16.7/absorption/2/12s
+(15, 4) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM18.5/instant_health/4/1s | EFF:TEAM18.5/saturation/5/1s | EFF:TEAM18.5/regeneration/3/12s | EFF:TEAM18.5/absorption/4/12s | EFF:TEAM18.5/strength/3/12s | EFF:TEAM18.5/speed/2/12s | EFF:TEAM18.5/resistance/2/12s
+(15, 5) EFF:TEAM10/slow_falling/1/20s | EFF:TEAM10/speed/4/18s | EFF:TEAM10/jump_boost/4/18s
+(15, 6) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM10/strength/4/16s | EFF:TEAM10/speed/4/16s | EFF:TEAM10/absorption/5/16s | EFF:TEAM10/regeneration/3/12s
+(15, 7) EFF:TEAM12/strength/4/16s | EFF:TEAM12/resistance/4/16s | EFF:TEAM12/speed/3/16s | EFF:TEAM12/absorption/5/16s | EFF:TEAM12/regeneration/3/14s | DMG:16/magic/r8.0/@self | EFF:ENEMY8.0/glowing/1/10s
+(15, 8) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM12/resistance/5/18s | EFF:TEAM12/absorption/6/18s | EFF:TEAM12/regeneration/5/18s | EFF:TEAM12/health_boost/5/18s
+(15, 9) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM12/resistance/6/18s | EFF:TEAM12/absorption/7/18s | EFF:TEAM12/regeneration/5/18s | EFF:TEAM12/strength/4/18s | EFF:TEAM12/speed/4/18s | EFF:TEAM12/health_boost/6/18s | DMG:18/magic/r9.0/@self | EFF:ENEMY9.0/slowness/4/8s
+(15, 10) CLR:@a/poison | CLR:@a/wither | CLR:@a/slowness | CLR:@a/weakness | CLR:@a/blindness | CLR:@a/nausea | CLR:@a/hunger | CLR:@a/levitation | CLR:@a/mining_fatigue | EFF:TEAM16/instant_health/5/1s | EFF:TEAM16/regeneration/6/20s | EFF:TEAM16/resistance/6/20s | EFF:TEAM16/absorption/8/20s | EFF:TEAM16/strength/5/20s | EFF:TEAM16/speed/5/20s | EFF:TEAM16/health_boost/6/20s | EFF:TEAM16/fire_resistance/1/20s | DMG:24/magic/r10.0/@self | EFF:ENEMY10.0/slowness/5/10s | EFF:ENEMY10.0/weakness/3/8s
+(16, 1) SELFTP:tp @s ^ ^1.2 ^-3.0 | DMG:25/magic/r4.8/@f6.6 | DMG:10/player_attack/r8.4/@self | EFF:ENEMY8.4/slowness/2/5s | LAUNCH:r8.4/1.0b
+(16, 2) EFF:ENEMY14.9/slowness/4/7s | EFF:ENEMY14.9/weakness/2/7s | EFF:ENEMY14.9/glowing/1/10s | EFF:SELF/speed/2/8s
+(16, 3) DASH:3.5b | DMG:10/player_attack/r7.3/@self | DMG:10/mob_attack/r7.7/@self | DMG:10/magic/r8.1/@self | DMG:10/player_attack/r8.4/@self | EFF:ENEMY8.4/slowness/3/6s | LAUNCH:r8.4/1.8b
+(16, 4) EFF:SELF/speed/4/14s | EFF:SELF/jump_boost/4/14s | EFF:SELF/slow_falling/1/12s | EFF:SELF/absorption/3/12s | DASH:8.8b | DMG:47.5/player_attack/r12.2/@self | DMG:15/magic/r8.6/@self | EFF:ENEMY12.2/slowness/3/8s | LAUNCH:r10.4/1.8b
+(16, 5) DASH:7b | EFF:SELF/speed/4/12s | EFF:SELF/slow_falling/1/10s | DMG:20/player_attack/r6.5/@self | EFF:ENEMY6.5/slowness/3/5s
+(16, 6) EFF:SELF/resistance/5/10s | EFF:SELF/absorption/5/12s | EFF:SELF/regeneration/3/10s | DMG:16/player_attack/r6.5/@self | EFF:ENEMY6.5/slowness/3/6s | LAUNCH:r5.5/1.0b
+(16, 7) PULL:r7.0/1.2b | DMG:20/player_attack/r2.8/@f3.0 | DMG:12/player_attack/r5.5/@self | EFF:ENEMY5.5/slowness/6/10s | EFF:ENEMY5.5/weakness/3/8s
+(16, 8) DASH:3b | DMG:9/player_attack/r4.5/@self | DMG:9/player_attack/r5.0/@self | DMG:10/player_attack/r5.5/@self | DMG:11/player_attack/r6.0/@self | EFF:ENEMY6.0/slowness/4/8s | LAUNCH:r6.0/1.8b | LAUNCH:r6.0/1.8b
+(16, 9) DMG:16/player_attack/r7.0/@self | DMG:26/player_attack/r4.0/@f8.0 | EFF:ENEMY9.0/slowness/5/10s | EFF:ENEMY9.0/weakness/3/8s | EFF:ENEMY9.0/glowing/1/10s | EFF:SELF/slow_falling/1/12s | EFF:SELF/jump_boost/4/12s
+(16, 10) DMG:36/player_attack/r12.0/@self | DMG:26/player_attack/r5.0/@f8.0 | EFF:ENEMY12.0/slowness/7/14s | EFF:ENEMY12.0/weakness/4/10s | EFF:ENEMY12.0/glowing/1/12s | EFF:SELF/strength/4/18s | EFF:SELF/speed/5/18s | EFF:SELF/absorption/5/18s | EFF:SELF/resistance/4/18s | PULL:r10.0/1.0b | PULL:r10.0/1.0b | LAUNCH:r8.0/1.4b

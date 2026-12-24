@@ -1,0 +1,175 @@
+{
+	id: "1000000000000001",
+	group: "",
+	order_index: 0,
+	filename: "douluo_main",
+	title: "序章 · 初入斗罗",
+	icon: "minecraft:writable_book",
+	quests: [
+		{
+			id: "2000000000000001",
+			title: "初入斗罗大陆",
+			icon: "minecraft:writable_book",
+			x: 0.0d,
+			y: 0.0d,
+			shape: "hexagon",
+			size: 1.0d,
+			description: [
+				"你降生在圣魂村，这里是传说开始的地方。",
+				"按 L 打开任务书：第一章「序章 · 初入斗罗」只负责带你入门；",
+				"主线剧情在「主线 · 夜溟卷」，各大地区、杀戮之都、神位传承与图鉴分列后续章节。"
+			],
+			tasks: [{ id: "5000000000000001", type: "advancement", advancement: "douluo:gameplay/first_join", criterion: "" }],
+			rewards: [{ id: "5000000000000003", type: "command", command: "/function douluo:gameplay/train/qt_exp_30", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+		{
+			id: "2000000000000002",
+			title: "武魂觉醒",
+			icon: "minecraft:nautilus_shell",
+			x: 0.0d,
+			y: 2.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000001"],
+			description: [
+				"右键使用「武魂觉醒石」，在聊天栏选择武魂方向：强攻 / 敏攻 / 控制 / 辅助 / 食物。",
+				"选定方向后，会在该方向武魂池中随机觉醒你的本命武魂，并解锁专属魂技与武魂附体。"
+			],
+			tasks: [{ id: "5000000000000004", type: "advancement", advancement: "douluo:gameplay/awakened", criterion: "" }],
+			rewards: [{ id: "5000000000000006", type: "command", command: "/function douluo:gameplay/train/qt_exp_40", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+		{
+			id: "2000000000000003",
+			title: "第一次盘膝冥想",
+			icon: "minecraft:iron_ingot",
+			x: 0.0d,
+			y: 4.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000002"],
+			description: [
+				"按 C 打开魂师面板点击「修炼」（或右键魂师徽章）积累修为；修为满后自动提升魂力等级。",
+				"魂师面板上方会显示你的总战力与魂力等级，魂力等级决定基础属性、修炼效率与 Boss 挑战门槛。",
+				"1~29 级、30~59 级、60~98 级的升级所需修为分段递增；击败史莱克学院唐三可习得玄天功，永久加快修炼速度。"
+			],
+			tasks: [{ id: "5000000000000007", type: "advancement", advancement: "douluo:gameplay/meditate_first", criterion: "" }],
+			rewards: [{ id: "5000000000000009", type: "command", command: "/function douluo:gameplay/train/qt_exp_30", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+		{
+			id: "2000000000000004",
+			title: "魂士 → 魂师",
+			icon: "minecraft:experience_bottle",
+			x: 0.0d,
+			y: 6.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000003"],
+			description: [
+				"将修为修炼到 10 级，成为真正的魂师。",
+				"10 级后等级上限锁死，必须吸收第一枚魂环才能继续提升；之后每 10 级都要吸收下一枚魂环。"
+			],
+			tasks: [{ id: "500000000000000A", type: "advancement", advancement: "douluo:gameplay/level_10", criterion: "" }],
+			rewards: [{ id: "500000000000000C", type: "command", command: "/function douluo:gameplay/train/qt_exp_60", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+		{
+			id: "2000000000000005",
+			title: "第一魂环",
+			icon: "minecraft:paper",
+			x: 0.0d,
+			y: 8.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000004"],
+			description: [
+				"主世界野外、星斗大森林、猎魂森林与极北之地会自然出现魂兽，击败后掉落对应年份的魂环。",
+				"三大森林分为三层：外层百年、中层千年、核心层万年以上；越深入越危险，也越容易遇到高年份魂兽。",
+				"魂力达到 10 级后右键魂环吸收，解锁第一魂技；魂环不可越级吸收：前三环最高 9999 年，4~6 环最高 99999 年。"
+			],
+			tasks: [{ id: "500000000000000D", type: "advancement", advancement: "douluo:gameplay/ring_1", criterion: "" }],
+			rewards: [{ id: "500000000000000F", type: "command", command: "/function douluo:gameplay/train/qt_exp_80", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+		{
+			id: "2000000000000006",
+			title: "武魂附体",
+			icon: "minecraft:amethyst_shard",
+			x: 0.0d,
+			y: 10.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000005"],
+			description: [
+				"按 G 释放武魂附体，武魂模型将浮现并强化自身；再按 G 收回。",
+				"潜行 + 右键武魂印记可发动武魂真身（第四魂环解锁）。",
+				"吸收第四魂环后等级上限提升到 50 级，40 级起解锁正常飞行。"
+			],
+			tasks: [{ id: "5000000000000010", type: "advancement", advancement: "douluo:gameplay/possess", criterion: "" }],
+			rewards: [{ id: "5000000000000012", type: "command", command: "/function douluo:gameplay/train/qt_exp_50", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+		{
+			id: "2000000000000007",
+			title: "第一次魂技",
+			icon: "minecraft:paper",
+			x: 0.0d,
+			y: 12.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000005"],
+			description: [
+				"吸收第一魂环后自动解锁第一魂技（无需令牌）。",
+				"按数字键 1 释放第一魂技；长按 R 会呼出魂技侧栏（覆盖任务指引），用鼠标滚轮选择后松开释放。",
+				"魂技只在主世界野外可破坏地形；城镇、圣魂村、武魂城等区域建筑与 Boss 战场受保护。"
+			],
+			tasks: [{ id: "5000000000000013", type: "advancement", advancement: "douluo:gameplay/skill_first", criterion: "" }],
+			rewards: [{ id: "5000000000000015", type: "command", command: "/function douluo:gameplay/train/qt_exp_60", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+		{
+			id: "2000000000000008",
+			title: "圣魂村的清晨",
+			icon: "minecraft:poppy",
+			x: 4.0d,
+			y: 2.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000001"],
+			description: [
+				"在圣魂村四处走走，熟悉出生点与风物。",
+				"村口有信使·阿七（约 -1819,66,540），村长·老杰克会告诉你主线《夜溟卷》的开端；这里也是每次重生的固定出生点。"
+			],
+			tasks: [{ id: "5000000000000016", type: "biome", biome: "douluo:shenghun_village" }],
+			rewards: [{ id: "5000000000000018", type: "command", command: "/function douluo:gameplay/train/qt_exp_20", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+		{
+			id: "2000000000000009",
+			title: "诺丁城",
+			icon: "minecraft:bookshelf",
+			x: 4.0d,
+			y: 4.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000008"],
+			description: [
+				"诺丁城是大陆南方的初等学院城，从圣魂村向南即可抵达（约 -2085,68,253）。",
+				"城中有守夜人·霍安，他认得血信上的暗鳞印记——主线第一幕会用到他。"
+			],
+			tasks: [{ id: "5000000000000019", type: "biome", biome: "douluo:nuoding_city" }],
+			rewards: [{ id: "500000000000001B", type: "command", command: "/function douluo:gameplay/train/qt_exp_30", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+		{
+			id: "200000000000000A",
+			title: "前往索托城",
+			icon: "minecraft:compass",
+			x: 4.0d,
+			y: 14.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000006"],
+			description: [
+				"史莱克学院就在索托城南郊。",
+				"带上你的魂环与魂技前往索托城；在史莱克学院可以找到门卫老周与史莱克七怪。"
+			],
+			tasks: [{ id: "500000000000001C", type: "biome", biome: "douluo:suotuo_city" }],
+			rewards: [{ id: "500000000000001E", type: "command", command: "/function douluo:gameplay/train/qt_exp_60", elevate_perms: true, silent: true, auto: "disabled" }],
+			},
+	],
+	quest_links: []
+}

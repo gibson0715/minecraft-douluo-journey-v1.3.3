@@ -1,0 +1,14 @@
+execute in minecraft:overworld positioned 2204 92 -3198 as @e[type=minecraft:marker,tag=dl_story_ice_scout,sort=nearest,limit=1] run tag @s add dl_keep_v35_ice_scout
+execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=dl_story_ice_scout,tag=!dl_keep_v35_ice_scout]
+execute in minecraft:overworld run tag @e[type=minecraft:marker,tag=dl_keep_v35_ice_scout,tag=dl_story_ice_scout] remove dl_keep_v35_ice_scout
+execute in minecraft:overworld positioned 2204 92 -3198 as @e[type=minecraft:item_display,tag=dl_story_model_ice_scout,sort=nearest,limit=1] run tag @s add dl_keep_v35_ice_scout
+execute in minecraft:overworld run kill @e[type=minecraft:item_display,tag=dl_story_model_ice_scout,tag=!dl_keep_v35_ice_scout]
+execute in minecraft:overworld run tag @e[type=minecraft:item_display,tag=dl_keep_v35_ice_scout,tag=dl_story_model_ice_scout] remove dl_keep_v35_ice_scout
+execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_ice_scout,limit=1] item.tag.CustomModelData set value 7040
+execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_ice_scout,limit=1] transformation.scale set value [1.0f,1.0f,1.0f]
+execute in minecraft:overworld positioned 2204 92 -3198 as @e[type=minecraft:text_display,tag=dl_story_name_ice_scout,sort=nearest,limit=1] run tag @s add dl_keep_v35_ice_scout
+execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=dl_story_name_ice_scout,tag=!dl_keep_v35_ice_scout]
+execute in minecraft:overworld run tag @e[type=minecraft:text_display,tag=dl_keep_v35_ice_scout,tag=dl_story_name_ice_scout] remove dl_keep_v35_ice_scout
+execute in minecraft:overworld positioned 2204 92 -3198 unless entity @e[type=minecraft:marker,tag=dl_story_ice_scout,tag=dl_v15,distance=..10] run summon minecraft:marker ~ ~ ~ {Tags:["dl_story_npc","dl_story_ice_scout","dl_v15"]}
+execute in minecraft:overworld positioned 2204 92 -3198 unless entity @e[type=minecraft:item_display,tag=dl_story_model_ice_scout,tag=dl_v15,distance=..24] run summon minecraft:item_display 2204 92.5 -3198 {Tags:["dl_story_model","dl_story_model_ice_scout","dl_v15"],item:{id:"minecraft:amethyst_shard",Count:1b,tag:{CustomModelData:7040}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.0f,1.0f,1.0f]},view_range:32.0f}
+execute in minecraft:overworld positioned 2204 92 -3198 unless entity @e[type=minecraft:text_display,tag=dl_story_name_ice_scout,tag=dl_v15,distance=..24] run summon minecraft:text_display 2204 94.19999999999999 -3198 {Tags:["dl_story_name","dl_story_name_ice_scout","dl_v15"],billboard:"center",alignment:"center",default_background:0b,background:0,shadow:1b,see_through:0b,view_range:32.0f,text:'{"text":"白霜","color":"gold","bold":true,"extra":[{"text":"\\n极北之地","color":"gray","bold":false}]}'}

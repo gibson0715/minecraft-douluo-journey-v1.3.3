@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3007,display:{Name:'{"text":"第七魂技·蓝银虎鲸魔之摄","italic":false,"color":"green"}',Lore:['{"text":"蓝银皇 · 魂技 7/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 20 秒","italic":false,"color":"gray"}']}} 1

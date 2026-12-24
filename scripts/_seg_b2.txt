@@ -1,0 +1,55 @@
+[01:09:55] [Server thread/INFO]: [Not Secure] [Server] @@B_START
+[01:09:55] [Server thread/INFO]: Gamerule doMobLoot is now set to: true
+[01:09:55] [Server thread/INFO]: No chunks were marked for force loading
+[01:09:57] [Server thread/INFO]: Villager class_1646['ʷ����ѧԺ��������Ժ��'/14, l='ServerLevel[world]', x=-490.50, y=68.00, z=661.50] died, message: 'ʷ����ѧԺ��������Ժ�� was killed'
+[01:09:57] [Server thread/INFO]: Villager class_1646['�ɽ�塤������'/12, l='ServerLevel[world]', x=2930.50, y=82.00, z=-1899.50] died, message: '�ɽ�塤������ was killed'
+[01:09:57] [Server thread/INFO]: Villager class_1646['���ǡ�����ִ��'/10, l='ServerLevel[world]', x=3584.50, y=72.00, z=1041.50] died, message: '���ǡ�����ִ�� was killed'
+[01:09:57] [Server thread/INFO]: Villager class_1646['���������ۡ���ҩ��'/13, l='ServerLevel[world]', x=-519.50, y=70.00, z=-1685.50] died, message: '���������ۡ���ҩ�� was killed'
+[01:09:57] [Server thread/INFO]: Villager class_1646['�߱������ڡ����Ź���'/11, l='ServerLevel[world]', x=598.50, y=84.00, z=-1701.50] died, message: '�߱������ڡ����Ź��� was killed'
+[01:09:57] [Server thread/INFO]: Villager class_1646['����֮�ء���ԭ����'/8, l='ServerLevel[world]', x=2200.50, y=92.00, z=-3199.50] died, message: '����֮�ء���ԭ���� was killed'
+[01:09:57] [Server thread/INFO]: Villager class_1646['嫺��ǡ�Զ�󴬳�'/7, l='ServerLevel[world]', x=-2667.50, y=66.00, z=-357.50] died, message: '嫺��ǡ�Զ�󴬳� was killed'
+[01:09:57] [Server thread/INFO]: Villager class_1646['�ƹ��ϰ塤Ѫ������'/29, l='ServerLevel[world]', x=1137.50, y=88.00, z=-3006.50] died, message: '�ƹ��ϰ塤Ѫ������ was killed'
+[01:09:57] [Server thread/INFO]: Villager class_1646['ɱ¾֮����Ѫ��������'/15, l='ServerLevel[world]', x=0.50, y=40.00, z=338.50] died, message: 'ɱ¾֮����Ѫ�������� was killed'
+[01:09:57] [Server thread/INFO]: Villager class_1646['ɱ¾֮�������л��'/16, l='ServerLevel[world]', x=-251.50, y=40.00, z=257.50] died, message: 'ɱ¾֮�������л�� was killed'
+[01:09:57] [Server thread/INFO]: Killed 19 entities
+[01:09:57] [Server thread/INFO]: Bot[local] logged in with entity id 49 at (0.5, 26.0, 0.5)
+[01:09:58] [Server thread/INFO]: Bot joined the game
+[01:09:59] [Server thread/INFO]: Set Bot's game mode to Survival Mode
+[01:09:59] [Server thread/INFO]: Teleported Bot to 0.500000, 26.000000, 4.500000
+[01:09:59] [Server thread/INFO]: Applied effect Resistance to Bot
+[01:10:00] [Server thread/INFO]: [Not Secure] [Server] @@A_SPAWN
+[01:10:00] [Server thread/INFO]: ��a�����ɻ��ޣ���5�����צ�� ��7(0.5, 26.0, 1.5)
+[01:10:00] [Server thread/INFO]: [Not Secure] [Server] @@A0
+[01:10:00] [Server thread/INFO]: Health on ��5�����צ�� after scale factor of 100.00 is 15000
+[01:10:00] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:01] [Server thread/INFO]: ��5�����צ�� has the following entity data: [0.5d, 26.0d, 1.5d]
+[01:10:01] [Server thread/INFO]: Found no elements matching id
+[01:10:03] [Server thread/INFO]: [Not Secure] [Server] @@A1
+[01:10:03] [Server thread/INFO]: Health on ��5�����צ�� after scale factor of 100.00 is 15000
+[01:10:03] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:03] [Server thread/INFO]: ��5�����צ�� has the following entity data: [0.6194849866084061d, 26.0d, 1.960183227657639d]
+[01:10:03] [Server thread/INFO]: Found no elements matching id
+[01:10:04] [Server thread/INFO]: [Not Secure] [Server] @@A2
+[01:10:04] [Server thread/INFO]: Health on ��5�����צ�� after scale factor of 100.00 is 15000
+[01:10:04] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:04] [Server thread/INFO]: ��5�����צ�� has the following entity data: [0.9794154772047245d, 26.0d, 8.403456919614872d]
+[01:10:04] [Server thread/INFO]: Found no elements matching id
+[01:10:06] [Server thread/INFO]: [Not Secure] [Server] @@A3
+[01:10:06] [Server thread/INFO]: Health on ��5�����צ�� after scale factor of 100.00 is 15000
+[01:10:06] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:06] [Server thread/INFO]: ��7�������� has the following entity data: [5.713356106502551d, 26.0d, -10.715346385614081d]
+[01:10:06] [Server thread/INFO]: Found no elements matching id
+[01:10:08] [Server thread/INFO]: [Not Secure] [Server] @@A4
+[01:10:08] [Server thread/INFO]: Health on ��7�������� after scale factor of 100.00 is 3000
+[01:10:08] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:08] [Server thread/INFO]: ��7�������� has the following entity data: [5.786019024050893d, 26.0d, -10.114139303170823d]
+[01:10:08] [Server thread/INFO]: Found no elements matching id
+[01:10:10] [Server thread/INFO]: [Not Secure] [Server] @@A5
+[01:10:10] [Server thread/INFO]: Health on ��7�������� after scale factor of 100.00 is 3000
+[01:10:10] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:10] [Server thread/INFO]: ��7�������� has the following entity data: [6.296653046506233d, 26.0d, -9.22175841193487d]
+[01:10:10] [Server thread/INFO]: Found no elements matching id
+[01:10:12] [Server thread/INFO]: ��7�������� has the following entity data: ["dl_beast_key_mandala_snake", "dl_soulbeast_summoned", "dl_beast_tier1", "dl_soulbeast"]
+[01:10:12] [Server thread/INFO]: ��7�������� has the following entity data: {memories: {}}
+[01:10:12] [Server thread/INFO]: Found no elements matching AttackTime
+[01:10:12] [Server thread/INFO]: [Not Secure] [Server] @@A_CNT

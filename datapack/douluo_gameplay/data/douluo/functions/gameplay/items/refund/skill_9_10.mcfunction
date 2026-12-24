@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3010,display:{Name:'{"text":"第十魂技·神技·幽冥白虎·裂空","italic":false,"color":"aqua"}',Lore:['{"text":"幽冥灵猫 · 魂技 10/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 40 秒","italic":false,"color":"gray"}']}} 1

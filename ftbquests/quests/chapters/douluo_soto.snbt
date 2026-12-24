@@ -1,0 +1,167 @@
+{
+	id: "1000000000000002",
+	group: "",
+	order_index: 2,
+	filename: "douluo_soto",
+	title: "地区篇 · 索托城与史莱克",
+	icon: "minecraft:golden_apple",
+	quests: [
+			{
+			id: "2000000000010001",
+			title: "史莱克学院",
+			icon: "minecraft:golden_apple",
+			x: 0.0d,
+			y: 0.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["200000000000000A"],
+			description: [
+				"史莱克学院位于索托城南郊（约 -487,68,664），门口有门卫老周守着；「只收怪物，不收普通人。」",
+				"学院内有弗兰德院长与史莱克七怪；可在操场挑战唐三（推荐战力 1500），击败后永久习得玄天功。"
+			],
+			tasks: [{ id: "500000000000001F", type: "biome", biome: "douluo:shrek_academy" }],
+			rewards: [{ id: "5000000000000020", type: "command", command: "/function douluo:gameplay/rewards/shrek", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000021", type: "command", command: "/function douluo:gameplay/train/qt_exp_80", elevate_perms: true, silent: true, auto: "disabled" }],
+		},
+			{
+			id: "2000000000010002",
+			title: "星斗大森林外围小镇",
+			icon: "minecraft:oak_sapling",
+			x: 2.0d,
+			y: 0.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["200000000000000A"],
+			description: [
+				"星斗小镇（约 714,67,-56）是猎魂者的落脚点，采药姑娘·阿萝常在镇口。",
+				"镇外的星斗大森林分为三层：外层百年、中层千年、核心层万年以上（中心湖一带）；魂兽约 7 分钟刷新一轮。"
+			],
+			tasks: [{ id: "5000000000000022", type: "biome", biome: "douluo:xingdou_town" }],
+			rewards: [{ id: "5000000000000023", type: "command", command: "/function douluo:gameplay/rewards/xingdou_town", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000024", type: "command", command: "/function douluo:gameplay/train/qt_exp_50", elevate_perms: true, silent: true, auto: "disabled" }],
+		},
+			{
+			id: "2000000000010003",
+			title: "猎魂森林",
+			icon: "minecraft:bow",
+			x: 0.0d,
+			y: 2.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000010001"],
+			description: [
+				"猎魂森林位于地图西侧（中心约 -1252,-232），无需令牌——直接在森林中猎杀魂兽即可。",
+				"击杀魂兽会掉落对应年份的魂环；森林分三层：外层百年、中层千年、核心层万年以上，越深入年份越高。"
+			],
+			tasks: [{ id: "5000000000000025", type: "advancement", advancement: "douluo:gameplay/soulbeast_killed", criterion: "" }],
+			rewards: [{ id: "5000000000000026", type: "command", command: "/function douluo:gameplay/rewards/hunt_forest", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000027", type: "command", command: "/function douluo:gameplay/train/qt_exp_80", elevate_perms: true, silent: true, auto: "disabled" }],
+		},
+			{
+			id: "2000000000010004",
+			title: "大魂师",
+			icon: "minecraft:experience_bottle",
+			x: 0.0d,
+			y: 4.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000004"],
+			description: [
+				"魂力达到 20 级，突破为大魂师。",
+				"10 级后必须吸收下一枚魂环才能继续升级；按 C 打开魂师面板可查看魂力、战力与已装备魂环。"
+			],
+			tasks: [{ id: "5000000000000028", type: "advancement", advancement: "douluo:gameplay/level_20", criterion: "" }],
+			rewards: [{ id: "5000000000000029", type: "command", command: "/function douluo:gameplay/rewards/level20", elevate_perms: true, silent: true, auto: "disabled" }, { id: "500000000000002A", type: "command", command: "/function douluo:gameplay/train/qt_exp_100", elevate_perms: true, silent: true, auto: "disabled" }],
+		},
+			{
+			id: "2000000000010005",
+			title: "第二魂环",
+			icon: "minecraft:paper",
+			x: 0.0d,
+			y: 6.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000010004"],
+			description: [
+				"吸收第二魂环，解锁第二魂技。",
+				"百年魂环将为你带来更强的被动魂力；魂环会从头顶落下并依次环绕，开启武魂后常驻显示。"
+			],
+			tasks: [{ id: "500000000000002B", type: "advancement", advancement: "douluo:gameplay/ring_2", criterion: "" }],
+			rewards: [{ id: "500000000000002C", type: "command", command: "/function douluo:gameplay/rewards/ring2", elevate_perms: true, silent: true, auto: "disabled" }, { id: "500000000000002D", type: "command", command: "/function douluo:gameplay/train/qt_exp_120", elevate_perms: true, silent: true, auto: "disabled" }],
+		},
+			{
+			id: "2000000000010006",
+			title: "星斗中心湖",
+			icon: "minecraft:lily_pad",
+			x: 2.0d,
+			y: 2.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000010002"],
+			description: [
+				"星斗大森林深处的中心湖（核心层）栖息着泰坦巨猿（1984,75,422，推荐战力 12000）与天青牛蟒（1984,74,442，推荐战力 11500）。",
+				"两位帝皇为 80 级 Boss，可组队挑战：队友越多 Boss 血量按人数倍增，击败后可获十万年魂环与丰厚奖励。"
+			],
+			tasks: [{ id: "500000000000002E", type: "biome", biome: "douluo:xingdou_lake" }],
+			rewards: [{ id: "500000000000002F", type: "command", command: "/function douluo:gameplay/rewards/xingdou_lake", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000030", type: "command", command: "/function douluo:gameplay/train/qt_exp_80", elevate_perms: true, silent: true, auto: "disabled" }],
+		},
+			{
+			id: "2000000000010007",
+			title: "铁匠之城·庚辛城",
+			icon: "minecraft:anvil",
+			x: -2.0d,
+			y: 2.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000010001"],
+			description: [
+				"庚辛城以铸造闻名的铁匠公会坐落于此，这里的炉火昼夜不熄。",
+				"在庚辛城可锻造与强化装备，是打造魂导器的好地方。"
+			],
+			tasks: [{ id: "5000000000000031", type: "biome", biome: "douluo:gengxin_city" }],
+			rewards: [{ id: "5000000000000032", type: "command", command: "/function douluo:gameplay/rewards/gengxin", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000033", type: "command", command: "/function douluo:gameplay/train/qt_exp_60", elevate_perms: true, silent: true, auto: "disabled" }],
+		},
+			{
+			id: "2000000000010008",
+			title: "西鲁城",
+			icon: "minecraft:emerald",
+			x: -2.0d,
+			y: 4.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000010007"],
+			description: [
+				"西鲁城是商会云集的贸易之城；城中商人可用金魂币交易各类材料，金魂币余额显示在屏幕金币栏中，不占背包。"
+			],
+			tasks: [{ id: "5000000000000034", type: "biome", biome: "douluo:xilu_city" }],
+			rewards: [{ id: "5000000000000035", type: "command", command: "/function douluo:gameplay/rewards/xilu", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000036", type: "command", command: "/function douluo:gameplay/train/qt_exp_60", elevate_perms: true, silent: true, auto: "disabled" }],
+		},
+			{
+			id: "2000000000010009",
+			title: "猎魂新秀",
+			icon: "minecraft:iron_sword",
+			x: 2.0d,
+			y: 4.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000010003"],
+			description: ["累计击杀 10 只敌人，证明你的实战能力。"],
+			tasks: [{ id: "5000000000000037", type: "advancement", advancement: "douluo:gameplay/hunter_10", criterion: "" }],
+			rewards: [{ id: "5000000000000038", type: "command", command: "/function douluo:gameplay/rewards/hunter10", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000039", type: "command", command: "/function douluo:gameplay/train/qt_exp_60", elevate_perms: true, silent: true, auto: "disabled" }],
+		},
+			{
+			id: "200000000001000A",
+			title: "前往天斗城",
+			icon: "minecraft:bell",
+			x: 0.0d,
+			y: 8.0d,
+			shape: "hexagon",
+			size: 1.0d,
+			dependencies: ["2000000000010005"],
+			description: [
+				"天斗帝国首都位于大陆北方（约 1353,72,-1680）。",
+				"下一地区：天斗城、七宝琉璃宗、星罗城与浩瀚海疆。"
+			],
+			tasks: [{ id: "500000000000003A", type: "biome", biome: "douluo:tiandou_city" }],
+			rewards: [{ id: "500000000000003B", type: "command", command: "/function douluo:gameplay/rewards/charge_empire", elevate_perms: true, silent: true, auto: "disabled" }, { id: "500000000000003C", type: "command", command: "/function douluo:gameplay/train/qt_exp_100", elevate_perms: true, silent: true, auto: "disabled" }],
+		}
+	],
+	quest_links: []
+}

@@ -1,0 +1,16 @@
+execute if score @s dl_wuhun matches 1 run function douluo:gameplay/items/refund/skill_1_6
+execute if score @s dl_wuhun matches 2 run function douluo:gameplay/items/refund/skill_2_6
+execute if score @s dl_wuhun matches 3 run function douluo:gameplay/items/refund/skill_3_6
+execute if score @s dl_wuhun matches 4 run function douluo:gameplay/items/refund/skill_4_6
+execute if score @s dl_wuhun matches 5 run function douluo:gameplay/items/refund/skill_5_6
+execute if score @s dl_wuhun matches 6 run function douluo:gameplay/items/refund/skill_6_6
+execute if score @s dl_wuhun matches 7 run function douluo:gameplay/items/refund/skill_7_6
+execute if score @s dl_wuhun matches 8 run function douluo:gameplay/items/refund/skill_8_6
+execute if score @s dl_wuhun matches 9 run function douluo:gameplay/items/refund/skill_9_6
+execute if score @s dl_wuhun matches 10 run function douluo:gameplay/items/refund/skill_10_6
+execute if score @s dl_wuhun matches 11 run function douluo:gameplay/items/refund/skill_11_6
+execute if score @s dl_wuhun matches 12 run function douluo:gameplay/items/refund/skill_12_6
+execute if score @s dl_wuhun matches 13 run function douluo:gameplay/items/refund/skill_13_6
+execute if score @s dl_wuhun matches 14 run function douluo:gameplay/items/refund/skill_14_6
+execute if score @s dl_wuhun matches 15 run function douluo:gameplay/items/refund/skill_15_6
+execute if score @s dl_wuhun matches 16 run function douluo:gameplay/items/refund/skill_16_6

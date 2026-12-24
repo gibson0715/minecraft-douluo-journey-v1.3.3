@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3010,display:{Name:'{"text":"第十魂技·神技·七宝领域·七宝神辉","italic":false,"color":"light_purple"}',Lore:['{"text":"七宝琉璃塔 · 魂技 10/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 40 秒","italic":false,"color":"gray"}']}} 1

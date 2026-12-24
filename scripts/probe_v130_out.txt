@@ -1,0 +1,98 @@
+server started: True in 34.1 s
+main thread responsive: True
+OK   no datapack/tangmen load errors
+OK   BOT_ALIVE
+OK   ARENA_WALL_CROWN
+OK   ARENA_WALL_BASE
+OK   ARENA_WALL_MID
+OK   ARENA_WALL_BAND
+tangmen build finished: True in 6.7 s
+OK   tangmen build clean
+OK   BLOCK_RUINS_PATH
+OK   BLOCK_RUINS_HALL_WALL
+OK   BLOCK_RUINS_GATE
+OK   BLOCK_ARENA_CENTER
+OK   BLOCK_ARENA_WALL
+OK   BLOCK_GARDEN_CENTER
+OK   BLOCK_GARDEN_WALL
+OK   BLOCK_ARENA_WALL_60
+OK   BLOCK_ARENA_WALL_TOP
+OK   BLOCK_GARDEN_WALL_60
+OK   BLOCK_GARDEN_WALL_TOP
+OK   ADV_TANGMEN_ENTER
+OK   DEFOREST_WATER
+OK   DEFOREST_MAGMA_OR_HOT
+OK   NPC_KEEPER
+OK   NPC_KEEPER_MODEL
+OK   NPC_DUGU
+OK   NPC_DUGU_MODEL
+OK   DECOR_HAS_TEXTS
+OK   DECOR_HAS_ITEMS
+OK   NPC_LOU_GAO
+OK   NPC_LOU_GAO_MODEL
+OK   GUIDE_SEAGOD_BEFORE | v37bot → [神位传承 · 海神九考] 目标：到海神岛海神殿找大祭司波塞西，接受海神九考 | 地点：海神岛 · 海神殿 | 坐标：-3850,118,229 | 维度：minecraft:overworld | 进度：魂力 Lv.70 · 已达开启条件
+OK   GUIDE_TM_0_IN_REALM | v37bot → [唐门工坊 · 初访] 目标：到天斗城工坊街找铁匠协会会长楼高，打听唐门遗址 | 地点：天斗城 · 工坊街 | 坐标：1345,72,-1673 | 维度：minecraft:overworld | 进度：按 C → 工坊 / 魂骨 查看新系统（接委托后开启）
+OK   GUIDE_TM_1 | v37bot → [唐门工坊 · 前往秘境] 目标：右键使用背包中的「唐门·秘境令」，传送至唐门遗址 | 地点：背包 · 唐门·秘境令 | 无坐标目标 | 进度：剧情阶段 1 / 5 · 找守碑人墨问
+OK   GUIDE_TM_2 | v37bot → [唐门工坊 · 唐门试炼] 目标：在唐门试炼场击败守关者·机关傀「墨问」（19500 血） | 地点：唐门秘境 · 唐门试炼场 | 坐标：-56,-16,-56 | 维度：douluo:tangmen_realm | 进度：剧情阶段 2 / 5 · 若不在场内，
+OK   GUIDE_TM_3 | v37bot → [唐门工坊 · 冰火两仪眼] 目标：到冰火两仪眼药园找毒斗罗独孤博对话 | 地点：唐门秘境 · 冰火两仪眼药园 | 坐标：67,-16,56 | 维度：douluo:tangmen_realm | 进度：剧情阶段 3 / 5 · 可从守碑人处传送，或出遗址东门前
+OK   GUIDE_TM_4 | v37bot → [唐门工坊 · 药园守护兽] 目标：在药园击败冰火毒蛟·药园守护兽（24650 血） | 地点：唐门秘境 · 冰火两仪眼药园（泉眼北侧） | 坐标：56,-16,44 | 维度：douluo:tangmen_realm | 进度：剧情阶段 4 / 5 · 小心毒
+OK   GUIDE_ALL_DONE | v37bot → [旅程 · 自由探索] 目标：主线、海神神位、杀神领域与唐门工坊均已达成，可自由探索斗罗大陆 | 地点：斗罗大陆 · 13 位 Boss、魂兽核心区与唐门秘境 | 无坐标目标 | 进度：全部主线目标已完成
+OK   GUIDE_TM_5_IN_REALM | v37bot → [唐门工坊 · 自由经营] 目标：按 C → 工坊锻造/炼药，按 C → 魂骨查看属性；按 B 释放魂骨技 | 地点：任意地点 · C 面板（魂骨 / 唐门工坊） | 无坐标目标 | 进度：药园可采集 · 按 C 打开工坊 / 魂骨
+OK   SCAN_LOU_GAO_PROMPT
+OK   QUEST_ACCEPTED_STORY1
+     token/2330/2335/2201 counts: 1 4 1 30
+OK   QUEST_ACCEPTED_TOKEN
+OK   accept supplies counts
+OK   SCAN_KEEPER_PROMPT
+OK   TRIAL_STORY2
+OK   TRIAL_FIGHT1
+OK   TRIAL_BOSS_SPAWN
+OK   TRIAL_BOSS_MODEL
+OK   TRIAL_BOT_TELEPORTED
+OK   TRIAL_BOSS_HP_19500 | [02:13:27] [Server thread/INFO]: 唐门试炼守关者·机关傀「墨问」 has the following entity data: 19500.0f
+OK   TRIAL_NOFLY_TAG
+OK   TRIAL_REWARD_STORY3
+OK   TRIAL_REWARD_FIGHT0
+OK   TRIAL_NOFLY_TAG_CLEARED
+OK   ADV_TANGMEN_TRIAL
+     trial rewards 2431/2310/2331/2201: 1 1 1 110
+OK   TRIAL_REWARDS
+OK   TRIAL_REWARD_CLEANED_MODEL
+OK   TRIAL_RETURN_TELEPORT
+OK   GARDEN_TRAVEL_STORY3
+OK   GARDEN_ARRIVAL_TP
+OK   SCAN_DUGU_PROMPT
+OK   GARDEN_STORY4
+OK   GARDEN_FIGHT2
+OK   GARDEN_BOSS_SPAWN
+OK   GARDEN_BOSS_MODEL
+OK   GARDEN_BOSS_HP_24650 | [02:13:49] [Server thread/INFO]: 冰火毒蛟·药园守护兽 has the following entity data: 24650.0f
+OK   GARDEN_NOFLY_TAG
+OK   GARDEN_REWARD_STORY5
+OK   GARDEN_REWARD_FIGHT0
+OK   GARDEN_NOFLY_TAG_CLEARED
+OK   ADV_TANGMEN_GARDEN
+     garden rewards boxes/2332/2333/2334/2220/2335/2330: 3 [1, 1, 1, 2, 4, 4]
+OK   GARDEN_REWARDS
+OK   GARDEN_REWARD_CLEANED_MODEL
+OK   GARDEN_RETURN_TELEPORT
+     harvest#1: 599 9 5
+OK   HARVEST_FIRST
+OK   HARVEST_COOLDOWN_BLOCKS
+OK   HARVEST_AFTER_COOLDOWN
+OK   LEAVE_REALM_TP
+OK   BONE_LEGACY_MIGRATION | q1=2 a1=6 migrated=1
+OK   CHEAT_BONES_MAX
+OK   CHEAT_BONES_RESET
+OK   CHEAT_WORKSHOP_LV10
+OK   CHEAT_TRIAL_WIN
+OK   CHEAT_GARDEN_WIN
+OK   CHEAT_UNLOCK | gold 240 -> 384
+OK   CULTIVATION_QT_EXP_60 | need5=10 -> power=10 exp=0
+OK   CULTIVATION_AWARD_EXP_KEPT | power=3 exp=5
+OK   CULTIVATION_LEVELUP_BY_AWARD | power=4 exp=0
+OK   FTB_TANGMEN_REWARD_FN | gold 0 -> 20
+OK   no Douluo mod runtime errors in log
+OK   no runtime command errors
+============================================================
+FAILURES: 0

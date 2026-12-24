@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:2452,display:{Name:'{"text":"百宝锦囊","italic":false,"color":"#58b8ff"}',Lore:['{"text":"魂导器 · 存储空间 +60 格","italic":false,"color":"gray"}','{"text":"锦纹流光，百宝可纳，内藏六十格空间。","italic":false,"color":"gray"}','{"text":"在背包界面（E）左键魂导器槽位安装","italic":false,"color":"gray"}']}}

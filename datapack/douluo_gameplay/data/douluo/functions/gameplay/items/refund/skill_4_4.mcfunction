@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3004,display:{Name:'{"text":"第四魂技·白虎流星雨","italic":false,"color":"aqua"}',Lore:['{"text":"白虎 · 魂技 4/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 10 秒","italic":false,"color":"gray"}']}} 1

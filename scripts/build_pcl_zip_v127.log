@@ -1,0 +1,29 @@
+files: 2305
+hashed 300 0.4 s
+hashed 600 0.6 s
+hashed 900 0.8 s
+hashed 1200 1.0 s
+hashed 1500 1.2 s
+hashed 1800 1.4 s
+hashed 2100 2.6 s
+packed 300 7.3 s
+packed 600 7.4 s
+packed 900 7.5 s
+packed 1200 7.6 s
+packed 1500 7.7 s
+packed 1800 8.3 s
+packed 2100 23.8 s
+DONE D:\Users\32088\桌面\mc\渐渐的斗罗之旅V1.2.7测试版_PCL.zip 524322339 bytes, 2305 override files, 34.4 s
+testzip: None entries: 2307
+mcbbs: 2 1.2.7-test-v36 [{'id': 'game', 'version': '1.20.1'}, {'id': 'fabric', 'version': '0.20.1'}] files: 2305
+manifest: 1.2.7-test-v36 {'version': '1.20.1', 'modLoaders': [{'id': 'fabric-0.20.1', 'primary': True}]}
+has 1.13.0 jar: True
+has old 1.12.0 jar: False
+has V1.2.7 full doc: True
+has save: True
+has seagod pass_9: True
+has seagod_realm dimension: True
+missing overrides: 0 []
+final boss has Health 500: True
+jar has ClampedEntityAttributeMixin: True
+jar has HungerManagerMixin: True

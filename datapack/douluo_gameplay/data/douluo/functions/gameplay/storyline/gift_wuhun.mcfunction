@@ -1,0 +1,11 @@
+execute unless score @s dl_story_choice1 matches 2 run tellraw @s {"text":"沈墨头也不抬：“档案库的谢礼，只给把抄本寄回来的人。”","color":"gray","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 2 unless score @s dl_story matches 9.. run tellraw @s {"text":"沈墨：“等你查到武魂城这一层，再来找我。”","color":"gray","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 2 if score @s dl_story matches 9.. if entity @s[tag=dl_gift_story_wuhun] run tellraw @s {"text":"这份礼物已经领取过了。","color":"gray","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 2 if score @s dl_story matches 9.. unless entity @s[tag=dl_gift_story_wuhun] run tellraw @s {"text":"===== 武魂城档案官·沈墨 =====","color":"gold","bold":true,"italic":false}
+execute if score @s dl_story_choice1 matches 2 if score @s dl_story matches 9.. unless entity @s[tag=dl_gift_story_wuhun] run tellraw @s {"text":"沈墨把一小瓶魂力药剂推过桌角：“档案库的谢礼，拿好。”","color":"aqua","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 2 if score @s dl_story matches 9.. unless entity @s[tag=dl_gift_story_wuhun] run tellraw @s {"text":"【获得】金魂币×30、魂力药剂×1","color":"yellow","bold":false,"italic":false}
+execute if score @s dl_story_choice1 matches 2 if score @s dl_story matches 9.. unless entity @s[tag=dl_gift_story_wuhun] run scoreboard players add @s dl_gold 30
+execute if score @s dl_story_choice1 matches 2 if score @s dl_story matches 9.. unless entity @s[tag=dl_gift_story_wuhun] run give @s minecraft:snowball{CustomModelData:2214,display:{Name:'{"text":"魂力药剂","italic":false,"color":"aqua"}',Lore:['{"text":"右键饮下：获得 10 点修为（受魂环等级上限限制）","italic":false,"color":"gray"}']}} 1
+execute if score @s dl_story_choice1 matches 2 if score @s dl_story matches 9.. unless entity @s[tag=dl_gift_story_wuhun] run tag @s add dl_gift_story_wuhun
+execute if score @s dl_story_choice1 matches 2 if score @s dl_story matches 9.. unless entity @s[tag=dl_gift_story_wuhun] run playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 1 1.2
+tellraw @s [{"text":"[查看主线进度]","color":"aqua","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 15"},"hoverEvent":{"action":"show_text","contents":{"text":"查看《蚀魂暗线》当前阶段与下一步目标","italic":false}}}]

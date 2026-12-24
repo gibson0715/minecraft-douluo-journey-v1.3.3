@@ -1,0 +1,24 @@
+packed 300 files 4.7 s
+packed 600 files 6.4 s
+packed 900 files 7.6 s
+packed 1200 files 8.8 s
+packed 1500 files 10.3 s
+packed 1800 files 11.3 s
+packed 2100 files 27.7 s
+DONE D:\Users\32088\桌面\mc\渐渐的斗罗之旅V1.2.9测试版.mrpack 524402516 bytes, 2319 override files, 39.0 s
+testzip: None entries: 2320 versionId: 1.2.9-test-v38 name: 渐渐的斗罗之旅V1.2.9测试版
+has 1.15.0 jar: True
+has old 1.14.0 jar: False
+has gameplay doc: True
+has V1.2.9 full doc: True
+pack.mcmeta has v38: True
+has storyline/start: True
+has seagod pass_9: True
+has seagod_realm dimension: True
+resourcepack zip entries: 929 has CMD7042 model json: False
+has FTB seagod chapter: True
+has Trial1 advancement: True
+jar has ClampedEntityAttributeMixin: True
+jar has HungerManagerMixin: True
+jar has QuestGuideHud: True
+jar has QuestGuideManager: True

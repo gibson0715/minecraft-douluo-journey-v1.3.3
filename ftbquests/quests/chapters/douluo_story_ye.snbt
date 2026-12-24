@@ -1,0 +1,237 @@
+{
+	id: "100000000000000D",
+	group: "",
+	order_index: 1,
+	filename: "douluo_story_ye",
+	title: "主线 · 夜溟卷",
+	icon: "minecraft:book",
+	quests: [
+		{
+			id: "2000000000000301",
+			title: "第一幕 · 血信",
+			icon: "minecraft:paper",
+			x: -9.0d,
+			y: 0.0d,
+			shape: "hexagon",
+			size: 1.0d,
+			dependencies: ["2000000000000001"],
+			description: [
+				"在圣魂村村口找信使·阿七（约 -1819,66,540）；若找不到，也可到杀戮之都入口小镇的酒馆找老板·血玛丽（1137.5,88,-3006.5）。",
+				"接过染血密函：上面浮现诡异的暗鳞纹路，指向诺丁城。"
+			],
+			tasks: [{ id: "5000000000000301", type: "advancement", advancement: "douluo:gameplay/story/s1", criterion: "" }],
+			},
+		{
+			id: "2000000000000302",
+			title: "第一幕 · 诺丁城的守夜人",
+			icon: "minecraft:clock",
+			x: -9.0d,
+			y: 2.5d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000301"],
+			description: [
+				"带着染血密函前往诺丁城（约 -2085,68,253），找守夜人·霍安。",
+				"霍安会解读密函并交给你一份抄本：可交给史莱克学院门卫老周、寄往武魂城档案库沈墨，或留在自己手中。",
+				"这个选择会被记录，并在终章结局评价中产生影响。"
+			],
+			tasks: [{ id: "5000000000000302", type: "advancement", advancement: "douluo:gameplay/story/s2", criterion: "" }],
+			},
+		{
+			id: "2000000000000303",
+			title: "第一幕 · 星湖异动",
+			icon: "minecraft:bowl",
+			x: -9.0d,
+			y: 5.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000302"],
+			description: [
+				"暗鳞名单上出现了星斗大森林的名字。前往星斗小镇找采药姑娘·阿萝（约 714,67,-56）打听消息。",
+				"阿萝说最近星斗湖夜里总有黑影出没，守林人石伯一直在盯着。"
+			],
+			tasks: [{ id: "5000000000000303", type: "advancement", advancement: "douluo:gameplay/story/s3", criterion: "" }],
+			},
+		{
+			id: "2000000000000304",
+			title: "第二幕 · 守林人石伯",
+			icon: "minecraft:oak_sapling",
+			x: -3.0d,
+			y: 0.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000303"],
+			description: [
+				"前往星斗湖（约 1966,71,424），找守林人·石伯。",
+				"石伯认出密函上的印记来自「蚀魂」——一个正在暗中猎取魂兽与魂师的神秘组织。"
+			],
+			tasks: [{ id: "5000000000000304", type: "advancement", advancement: "douluo:gameplay/story/s4", criterion: "" }],
+			},
+		{
+			id: "2000000000000305",
+			title: "第二幕 · 星斗湖畔营地",
+			icon: "minecraft:iron_sword",
+			x: -3.0d,
+			y: 2.5d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000304"],
+			description: [
+				"石伯发现湖畔出现了一处蚀魂卫营地。",
+				"清剿湖畔的 3 名蚀魂卫，切断他们在星斗大森林的据点。"
+			],
+			tasks: [{ id: "5000000000000305", type: "advancement", advancement: "douluo:gameplay/story/s5", criterion: "" }],
+			},
+		{
+			id: "2000000000000306",
+			title: "第二幕 · 向石伯复命",
+			icon: "minecraft:emerald",
+			x: -3.0d,
+			y: 5.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000305"],
+			description: [
+				"清剿完湖畔营地后，回星斗湖向守林人·石伯复命。",
+				"石伯从蚀魂卫身上找到了下一处线索：天斗城。"
+			],
+			tasks: [{ id: "5000000000000306", type: "advancement", advancement: "douluo:gameplay/story/s6", criterion: "" }],
+			},
+		{
+			id: "2000000000000307",
+			title: "第三幕 · 天斗暗潮",
+			icon: "minecraft:shield",
+			x: 3.0d,
+			y: 0.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000306"],
+			description: [
+				"前往天斗城（禁卫统领·秦岳 约 1353,72,-1680）。",
+				"城里近来有人失踪，秦岳怀疑与武魂殿内部的某个秘密派系有关。"
+			],
+			tasks: [{ id: "5000000000000307", type: "advancement", advancement: "douluo:gameplay/story/s7", criterion: "" }],
+			},
+		{
+			id: "2000000000000308",
+			title: "第三幕 · 药庐失窃",
+			icon: "minecraft:potion",
+			x: 3.0d,
+			y: 2.5d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000307"],
+			description: [
+				"前往七宝琉璃宗药庐，找侍女·青禾（约 598,84,-1693）。",
+				"药庐失窃的药材清单与蚀魂实验有关；你可以把证据交给天斗皇室秦岳、留给七宝琉璃宗，或当场焚毁。"
+			],
+			tasks: [{ id: "5000000000000308", type: "advancement", advancement: "douluo:gameplay/story/s8", criterion: "" }],
+			},
+		{
+			id: "2000000000000309",
+			title: "第三幕 · 教皇殿的阴影",
+			icon: "minecraft:book",
+			x: 3.0d,
+			y: 5.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000308"],
+			description: [
+				"带着线索去武魂城，找档案官·沈墨（约 3572,72,1046）。",
+				"沈墨查到了教皇殿深处的旧档：蚀魂暗线与武魂殿某位高层有关。"
+			],
+			tasks: [{ id: "5000000000000309", type: "advancement", advancement: "douluo:gameplay/story/s9", criterion: "" }],
+			},
+		{
+			id: "2000000000000310",
+			title: "第三幕 · 教皇殿老仆",
+			icon: "minecraft:black_dye",
+			x: 3.0d,
+			y: 7.5d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000309"],
+			description: [
+				"进入武魂城教皇殿，找扫地老仆·陈伯（约 3589,101,896）。",
+				"陈伯守着教皇殿最隐秘的旧事；与他对话，弄清「蚀魂暗线」真正的目的。"
+			],
+			tasks: [{ id: "5000000000000310", type: "advancement", advancement: "douluo:gameplay/story/s10", criterion: "" }],
+			},
+		{
+			id: "2000000000000311",
+			title: "第四幕 · 抉择之路",
+			icon: "minecraft:nether_star",
+			x: 9.0d,
+			y: 0.0d,
+			shape: "hexagon",
+			size: 1.0d,
+			dependencies: ["2000000000000310"],
+			description: [
+				"真相已明，陈伯让你选择要走的道路：史莱克并肩、武魂殿内应、借杀戮之都、或独行。",
+				"这个选择会决定终章的盟友与结局走向（结局①~④）。"
+			],
+			tasks: [{ id: "5000000000000311", type: "advancement", advancement: "douluo:gameplay/story/s11", criterion: "" }],
+			},
+		{
+			id: "2000000000000312",
+			title: "第四幕 · 猩红之核",
+			icon: "minecraft:blaze_powder",
+			x: 9.0d,
+			y: 2.5d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000311"],
+			description: [
+				"前往杀戮之都黑市（约 -250,40,257），找密探·影七（-244,40,257）。",
+				"影七查到蚀魂暗线的核心——蚀魂化身·夜溟，正准备在杀戮之都凝成「腥红之核」。"
+			],
+			tasks: [{ id: "5000000000000312", type: "advancement", advancement: "douluo:gameplay/story/s12", criterion: "" }],
+			},
+		{
+			id: "2000000000000313",
+			title: "第四幕 · 夜溟之战",
+			icon: "minecraft:netherite_sword",
+			x: 9.0d,
+			y: 5.0d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000312"],
+			description: [
+				"击败蚀魂化身·夜溟。",
+				"夜溟藏身于杀戮之都深处，建议组队并准备好魂骨技与恢复手段；击败后即可终结蚀魂暗线。"
+			],
+			tasks: [{ id: "5000000000000313", type: "advancement", advancement: "douluo:gameplay/story/s13", criterion: "" }],
+			},
+		{
+			id: "2000000000000314",
+			title: "第四幕 · 魂核归属",
+			icon: "minecraft:amethyst_cluster",
+			x: 9.0d,
+			y: 7.5d,
+			shape: "circle",
+			size: 1.0d,
+			dependencies: ["2000000000000313"],
+			description: [
+				"击败夜溟后，回杀戮之都黑市与密探·影七对话。",
+				"腥红之核的最终归属将决定大陆的未来。"
+			],
+			tasks: [{ id: "5000000000000314", type: "advancement", advancement: "douluo:gameplay/story/s14", criterion: "" }],
+			},
+		{
+			id: "2000000000000315",
+			title: "尾声 · 破晓之后",
+			icon: "minecraft:beacon",
+			x: 9.0d,
+			y: 10.0d,
+			shape: "hexagon",
+			size: 1.0d,
+			dependencies: ["2000000000000314"],
+			description: [
+				"《夜溟卷》主线完结：你的选择已经写下结局①破晓之盟 / ②武魂新序 / ③修罗新王 / ④自由之魂。",
+				"主线结束后仍可继续自由探索：挑战十三位 Boss、完成六大神位剧情（神位传承章）、探索唐门秘境与三大森林。"
+			],
+			tasks: [{ id: "5000000000000315", type: "advancement", advancement: "douluo:gameplay/story/s15", criterion: "" }],
+			},
+	],
+	quest_links: []
+}

@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:2450,display:{Name:'{"text":"明月囊","italic":false,"color":"#ffffff"}',Lore:['{"text":"魂导器 · 存储空间 +20 格","italic":false,"color":"gray"}','{"text":"以明月清辉淬丝的随身小囊，内藏二十格空间。","italic":false,"color":"gray"}','{"text":"在背包界面（E）左键魂导器槽位安装","italic":false,"color":"gray"}']}}

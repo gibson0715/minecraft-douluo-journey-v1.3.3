@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:2453,display:{Name:'{"text":"瀚海乾坤囊","italic":false,"color":"#c070ff"}',Lore:['{"text":"魂导器 · 存储空间 +80 格","italic":false,"color":"gray"}','{"text":"纳瀚海之浩渺，内藏八十格空间。","italic":false,"color":"gray"}','{"text":"在背包界面（E）左键魂导器槽位安装","italic":false,"color":"gray"}']}}

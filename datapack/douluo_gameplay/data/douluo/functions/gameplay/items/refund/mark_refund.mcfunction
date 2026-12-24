@@ -1,0 +1,16 @@
+execute if score #cmd dl_tmp matches 1001 run function douluo:gameplay/items/refund/mark_1
+execute if score #cmd dl_tmp matches 1002 run function douluo:gameplay/items/refund/mark_2
+execute if score #cmd dl_tmp matches 1003 run function douluo:gameplay/items/refund/mark_3
+execute if score #cmd dl_tmp matches 1004 run function douluo:gameplay/items/refund/mark_4
+execute if score #cmd dl_tmp matches 1005 run function douluo:gameplay/items/refund/mark_5
+execute if score #cmd dl_tmp matches 1006 run function douluo:gameplay/items/refund/mark_6
+execute if score #cmd dl_tmp matches 1007 run function douluo:gameplay/items/refund/mark_7
+execute if score #cmd dl_tmp matches 1008 run function douluo:gameplay/items/refund/mark_8
+execute if score #cmd dl_tmp matches 1009 run function douluo:gameplay/items/refund/mark_9
+execute if score #cmd dl_tmp matches 1010 run function douluo:gameplay/items/refund/mark_10
+execute if score #cmd dl_tmp matches 1011 run function douluo:gameplay/items/refund/mark_11
+execute if score #cmd dl_tmp matches 1012 run function douluo:gameplay/items/refund/mark_12
+execute if score #cmd dl_tmp matches 1013 run function douluo:gameplay/items/refund/mark_13
+execute if score #cmd dl_tmp matches 1014 run function douluo:gameplay/items/refund/mark_14
+execute if score #cmd dl_tmp matches 1015 run function douluo:gameplay/items/refund/mark_15
+execute if score #cmd dl_tmp matches 1016 run function douluo:gameplay/items/refund/mark_16

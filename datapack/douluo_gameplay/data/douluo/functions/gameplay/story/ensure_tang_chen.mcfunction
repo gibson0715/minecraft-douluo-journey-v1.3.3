@@ -1,0 +1,14 @@
+execute in douluo:slaughter_city positioned 44 18 -1244 as @e[type=minecraft:marker,tag=dl_story_tang_chen,sort=nearest,limit=1] run tag @s add dl_keep_v16_tang_chen
+execute in douluo:slaughter_city run kill @e[type=minecraft:marker,tag=dl_story_tang_chen,tag=!dl_keep_v16_tang_chen]
+execute in douluo:slaughter_city run tag @e[type=minecraft:marker,tag=dl_keep_v16_tang_chen,tag=dl_story_tang_chen] remove dl_keep_v16_tang_chen
+execute in douluo:slaughter_city positioned 44 18 -1244 as @e[type=minecraft:item_display,tag=dl_story_model_tang_chen,sort=nearest,limit=1] run tag @s add dl_keep_v16_tang_chen
+execute in douluo:slaughter_city run kill @e[type=minecraft:item_display,tag=dl_story_model_tang_chen,tag=!dl_keep_v16_tang_chen]
+execute in douluo:slaughter_city run tag @e[type=minecraft:item_display,tag=dl_keep_v16_tang_chen,tag=dl_story_model_tang_chen] remove dl_keep_v16_tang_chen
+execute in douluo:slaughter_city run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_chen,limit=1] item.tag.CustomModelData set value 7019
+execute in douluo:slaughter_city run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_chen,limit=1] transformation.scale set value [1.0f,1.0f,1.0f]
+execute in douluo:slaughter_city positioned 44 18 -1244 as @e[type=minecraft:text_display,tag=dl_story_name_tang_chen,sort=nearest,limit=1] run tag @s add dl_keep_v16_tang_chen
+execute in douluo:slaughter_city run kill @e[type=minecraft:text_display,tag=dl_story_name_tang_chen,tag=!dl_keep_v16_tang_chen]
+execute in douluo:slaughter_city run tag @e[type=minecraft:text_display,tag=dl_keep_v16_tang_chen,tag=dl_story_name_tang_chen] remove dl_keep_v16_tang_chen
+execute in douluo:slaughter_city positioned 44 18 -1244 unless entity @e[type=minecraft:marker,tag=dl_story_tang_chen,tag=dl_v15,distance=..10] run summon minecraft:marker ~ ~ ~ {Tags:["dl_story_npc","dl_story_tang_chen","dl_v15"]}
+execute in douluo:slaughter_city positioned 44 18 -1244 unless entity @e[type=minecraft:item_display,tag=dl_story_model_tang_chen,tag=dl_v15,distance=..24] run summon minecraft:item_display 44 18.5 -1244 {Tags:["dl_story_model","dl_story_model_tang_chen","dl_v15"],item:{id:"minecraft:amethyst_shard",Count:1b,tag:{CustomModelData:7019}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.0f,1.0f,1.0f]},view_range:32.0f}
+execute in douluo:slaughter_city positioned 44 18 -1244 unless entity @e[type=minecraft:text_display,tag=dl_story_name_tang_chen,tag=dl_v15,distance=..24] run summon minecraft:text_display 44 20.2 -1244 {Tags:["dl_story_name","dl_story_name_tang_chen","dl_v15"],billboard:"center",alignment:"center",default_background:0b,background:0,shadow:1b,see_through:0b,view_range:32.0f,text:'{"text":"唐晨","color":"gold","bold":true,"extra":[{"text":"\\n杀戮之王·修罗斗罗","color":"gray","bold":false}]}'}

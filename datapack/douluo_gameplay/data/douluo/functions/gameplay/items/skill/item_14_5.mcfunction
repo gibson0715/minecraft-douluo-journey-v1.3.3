@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3005,display:{Name:'{"text":"第五魂技·海棠守护","italic":false,"color":"light_purple"}',Lore:['{"text":"九心海棠 · 魂技 5/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 14 秒","italic":false,"color":"gray"}']}} 1

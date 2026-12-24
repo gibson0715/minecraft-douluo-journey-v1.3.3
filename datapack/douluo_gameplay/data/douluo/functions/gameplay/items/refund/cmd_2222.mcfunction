@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:2222,display:{Name:'{"text":"魂骨","italic":false,"color":"aqua"}',Lore:['{"text":"右键融入体内：永久获得抗性与力量","italic":false,"color":"gray"}','{"text":"由五枚魂骨碎片在铁匠熔炉中锻造而成","italic":false,"color":"gray"}']}} 1

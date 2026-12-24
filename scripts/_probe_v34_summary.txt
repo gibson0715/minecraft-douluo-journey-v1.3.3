@@ -1,0 +1,27 @@
+started 23.5
+exit 0
+
+===== KEY SUMMARY =====
+T0_BASE food= 20 sat= 20.0f exh= 0.0f
+T0_HUNGER255 food= 20 sat= 20.0f exh= 0.0f
+T0_LOW_RESET food= 20 sat= 20.0f exh= 0.0f
+T0_SPEED food= 20 sat= 20.0f exh= 0.0f
+  raw: [16:07:50] [Server thread/INFO]: [Not Secure] [Server] @@MARK T0_LOW_RESET_FOOD => [16:07:50] [Server thread/INFO]: Bot has the following entity data: 20
+  raw: [16:07:50] [Server thread/INFO]: [Not Secure] [Server] @@MARK T0_LOW_RESET_SAT => [16:07:50] [Server thread/INFO]: Bot has the following entity data: 20.0f
+  raw: [16:07:50] [Server thread/INFO]: [Not Secure] [Server] @@MARK T0_LOW_RESET_EXH => [16:07:50] [Server thread/INFO]: Bot has the following entity data: 0.0f
+T2 parsed: 160 / 160
+T2 bad_cost: 0 []
+T2 bad_cd: 0 []
+T2 missing: []
+MOD: 	- douluoui 1.11.0
+ERR Failed to load function: 0 []
+ERR Couldn't parse: 0 []
+ERR Unknown or incomplete command: 0 []
+ERR Invalid command: 0 []
+ERR Failed to execute: 0 []
+ERR Mixin apply error: 0 []
+ERR InvalidMixinException: 0 []
+ERR MixinTransformerError: 0 []
+ERR Exception: 2 ['com.mojang.authlib.exceptions.AuthenticationUnavailableException: Cannot contact authentication server', 'Caused by: java.net.SocketTimeoutException: Connect timed out']
+ERR ERROR: 1 ['[16:07:41] [Yggdrasil Key Fetcher/ERROR]: Failed to request yggdrasil public key']
+total lines: 2553

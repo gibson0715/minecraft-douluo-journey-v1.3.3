@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:2451,display:{Name:'{"text":"乾坤袋","italic":false,"color":"#7ad86a"}',Lore:['{"text":"魂导器 · 存储空间 +40 格","italic":false,"color":"gray"}','{"text":"以千年蚕丝织就的储物袋，内藏四十格空间。","italic":false,"color":"gray"}','{"text":"在背包界面（E）左键魂导器槽位安装","italic":false,"color":"gray"}']}}

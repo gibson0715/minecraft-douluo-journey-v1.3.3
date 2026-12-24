@@ -1,0 +1,7 @@
+# V1.3.0 商人 NPC：只有六件实体有缺失时才重建/去重，避免每秒全量扫描并 kill/summon
+execute as @a at @s if dimension minecraft:overworld positioned -1822 66 542 if entity @s[distance=..48] unless entity @e[type=minecraft:marker,tag=dl_story_mat_merchant,tag=dl_v1302] run function douluo:gameplay/shop/ensure_merchants
+execute as @a at @s if dimension minecraft:overworld positioned -1822 66 542 if entity @s[distance=..48] unless entity @e[type=minecraft:item_display,tag=dl_story_model_mat_merchant,tag=dl_v1302] run function douluo:gameplay/shop/ensure_merchants
+execute as @a at @s if dimension minecraft:overworld positioned -1822 66 542 if entity @s[distance=..48] unless entity @e[type=minecraft:text_display,tag=dl_story_name_mat_merchant,tag=dl_v1302] run function douluo:gameplay/shop/ensure_merchants
+execute as @a at @s if dimension minecraft:overworld positioned -1822 66 542 if entity @s[distance=..48] unless entity @e[type=minecraft:marker,tag=dl_story_tool_merchant,tag=dl_v1302] run function douluo:gameplay/shop/ensure_merchants
+execute as @a at @s if dimension minecraft:overworld positioned -1822 66 542 if entity @s[distance=..48] unless entity @e[type=minecraft:item_display,tag=dl_story_model_tool_merchant,tag=dl_v1302] run function douluo:gameplay/shop/ensure_merchants
+execute as @a at @s if dimension minecraft:overworld positioned -1822 66 542 if entity @s[distance=..48] unless entity @e[type=minecraft:text_display,tag=dl_story_name_tool_merchant,tag=dl_v1302] run function douluo:gameplay/shop/ensure_merchants

@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3001,display:{Name:'{"text":"第一魂技·蓝银缠绕","italic":false,"color":"green"}',Lore:['{"text":"蓝银皇 · 魂技 1/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 2 秒","italic":false,"color":"gray"}']}} 1

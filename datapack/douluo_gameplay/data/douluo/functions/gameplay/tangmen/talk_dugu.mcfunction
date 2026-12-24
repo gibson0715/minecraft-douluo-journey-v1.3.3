@@ -1,0 +1,14 @@
+tellraw @s {"text":"===== 毒斗罗 · 独孤博（药园） =====","color":"gold","bold":true,"italic":false}
+tellraw @s {"text":"独孤博负手立于泉边，碧绿毒雾在袖口若隐若现：“药园不欢迎莽夫。唐门守碑人认可你了？”","color":"white","bold":false,"italic":false}
+execute if score @s dl_tm_story matches ..2 run tellraw @s {"text":"“先通过唐门试炼，让守碑人放行再说。”","color":"gray","bold":false,"italic":false}
+execute if score @s dl_tm_story matches 3 run tellraw @s {"text":"“这泉眼一半极寒、一半极炎，寻常人沾着就死。可它养出的药草，是炼制魂药与淬体仙草的宝贝。”","color":"white","bold":false,"italic":false}
+execute if score @s dl_tm_story matches 3 run tellraw @s {"text":"“只是最近泉眼北侧盘着一条冰火毒蛟（推荐战力 3300），把药圃糟蹋得不成样子。你若能除掉它，药园便向你开放。”","color":"yellow","bold":false,"italic":false}
+execute if score @s dl_tm_story matches 3 run tellraw @s [{"text":"[挑战药园守护兽·冰火毒蛟]","color":"gold","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 141"},"hoverEvent":{"action":"show_text","contents":{"text":"传送至药园战斗位，挑战 24650 血守护兽（推荐战力 3300）","italic":false}}}]
+execute if score @s dl_tm_story matches 4 run tellraw @s {"text":"“毒蛟还盘踞在泉眼北侧。小心它的毒雾与冰火爆发，别硬吃。”","color":"yellow","bold":false,"italic":false}
+execute if score @s dl_tm_story matches 4 run tellraw @s [{"text":"[重新挑战守护兽（重置战斗）]","color":"gold","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 141"},"hoverEvent":{"action":"show_text","contents":{"text":"重置并重新挑战冰火毒蛟","italic":false}}}]
+execute if score @s dl_tm_story matches 5.. run tellraw @s {"text":"“仙草每人首次炼化才有永久药力，重复服用不会叠加；药圃药草每 10 分钟可采一轮。”","color":"white","bold":false,"italic":false}
+execute if score @s dl_tm_story matches 5.. if score @s dl_tm_harvest matches ..0 run tellraw @s [{"text":"[采集一轮药草]","color":"aqua","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 142"},"hoverEvent":{"action":"show_text","contents":{"text":"获得 5 普通药草 + 1 冰火灵液 + 15 金魂币（冷却 10 分钟）","italic":false}}}]
+execute if score @s dl_tm_story matches 5.. if score @s dl_tm_harvest matches 1.. run tellraw @s {"text":"药草正在生长，还需 ","color":"gray","extra":[{"score":{"name":"@s","objective":"dl_tm_harvest"},"color":"yellow"},{"text":" 秒可再次采集。","color":"gray"}]}
+execute if score @s dl_tm_story matches 5.. run tellraw @s [{"text":"[再次挑战守护兽（可重复获取奖励）]","color":"gold","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 141"},"hoverEvent":{"action":"show_text","contents":{"text":"重置并再次挑战冰火毒蛟","italic":false}}}]
+execute if score @s dl_tm_story matches 5.. run tellraw @s {"text":"按 C 打开魂师面板→工坊，可用药草与冰火灵液炼药；右键仙草可首次炼化获得永久小幅加成。","color":"aqua","bold":false,"italic":false}
+tellraw @s [{"text":"[离开唐门秘境（返回天斗城）]","color":"gray","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 143"},"hoverEvent":{"action":"show_text","contents":{"text":"传送回天斗城工坊街楼高身旁","italic":false}}}]

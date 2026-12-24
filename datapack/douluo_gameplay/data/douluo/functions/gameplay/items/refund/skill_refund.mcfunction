@@ -1,0 +1,10 @@
+execute if score #cmd dl_tmp matches 3001 run function douluo:gameplay/items/refund/skill_1
+execute if score #cmd dl_tmp matches 3002 run function douluo:gameplay/items/refund/skill_2
+execute if score #cmd dl_tmp matches 3003 run function douluo:gameplay/items/refund/skill_3
+execute if score #cmd dl_tmp matches 3004 run function douluo:gameplay/items/refund/skill_4
+execute if score #cmd dl_tmp matches 3005 run function douluo:gameplay/items/refund/skill_5
+execute if score #cmd dl_tmp matches 3006 run function douluo:gameplay/items/refund/skill_6
+execute if score #cmd dl_tmp matches 3007 run function douluo:gameplay/items/refund/skill_7
+execute if score #cmd dl_tmp matches 3008 run function douluo:gameplay/items/refund/skill_8
+execute if score #cmd dl_tmp matches 3009 run function douluo:gameplay/items/refund/skill_9
+execute if score #cmd dl_tmp matches 3010 run function douluo:gameplay/items/refund/skill_10

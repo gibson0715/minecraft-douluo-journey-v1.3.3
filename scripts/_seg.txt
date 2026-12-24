@@ -1,0 +1,58 @@
+[01:06:20] [Server thread/INFO]: [Not Secure] [Server] @@T2_BEGIN
+[01:06:20] [Server thread/INFO]: ��a�����ɻ��ޣ���7�������� ��7(0.5, 26.0, 1.5)
+[01:06:21] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_LOOT_TABLE
+[01:06:21] [Server thread/INFO]: ��7�������� has the following entity data: "douluo:entities/beast_mandala_snake"
+[01:06:21] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_BOT_HP_0S
+[01:06:22] [Server thread/INFO]: Bot has the following entity data: 23.499998f
+[01:06:27] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_BOT_HP_5S
+[01:06:27] [Server thread/INFO]: Bot has the following entity data: 24.499998f
+[01:06:32] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_BOT_HP_10S
+[01:06:32] [Server thread/INFO]: Bot has the following entity data: 25.499998f
+[01:06:33] [Server thread/INFO]: [Not Secure] [Server] @@CNT T2_BEAST
+[01:06:33] [Server thread/INFO]: Set [dl_probe] for #c to -1
+[01:06:33] [Server thread/INFO]: Test passed, count: 1
+[01:06:33] [Server thread/INFO]: #c has 1 [dl_probe]
+[01:06:33] [Server thread/INFO]: [Not Secure] [Server] @@T2_END
+[01:06:34] [Server thread/INFO]: [Not Secure] [Server] @@T3_BEGIN
+[01:06:34] [Server thread/INFO]: Killed ��7��������
+[01:06:34] [Server thread/INFO]: Applied effect Resistance to Bot
+[01:06:34] [Server thread/INFO]: Teleported Bot to 0.500000, 26.000000, 4.500000
+[01:06:35] [Server thread/INFO]: ��a�����ɻ��ޣ���5�����צ�� ��7(0.5, 26.0, 1.5)
+[01:06:42] [Server thread/INFO]: [Not Secure] [Server] @@GET T3_BOT_HP_7S
+[01:06:42] [Server thread/INFO]: Bot has the following entity data: 25.499998f
+[01:06:43] [Server thread/INFO]: [Not Secure] [Server] @@T3_END
+[01:06:43] [Server thread/INFO]: [Not Secure] [Server] @@T4_BEGIN
+[01:06:43] [Server thread/INFO]: Killed 2 entities
+[01:06:43] [Server thread/INFO]: Removed every effect from Bot
+[01:06:44] [Server thread/INFO]: Applied effect Instant Health to Bot
+[01:06:44] [Server thread/INFO]: Teleported Bot to 0.500000, 26.000000, 4.500000
+[01:06:44] [Server thread/INFO]: ��a�����ɻ��ޣ���7��ڤ�� ��7(0.5, 26.0, 1.5)
+[01:06:48] [Server thread/INFO]: [Not Secure] [Server] @@GET T4_BOT_HP_BEFORE_HIT
+[01:06:48] [Server thread/INFO]: Bot has the following entity data: 38.0f
+[01:06:48] [Server thread/INFO]: Applied 1.0 damage to ��7��������
+[01:06:57] [Server thread/INFO]: [Not Secure] [Server] @@GET T4_BOT_HP_AFTER_HIT
+[01:06:57] [Server thread/INFO]: Bot has the following entity data: 29.449232f
+[01:06:57] [Server thread/INFO]: [Not Secure] [Server] @@T4_END
+[01:06:57] [Server thread/INFO]: [Not Secure] [Server] @@T5_BEGIN
+[01:06:58] [Server thread/INFO]: Killed 2 entities
+[01:06:58] [Server thread/INFO]: Killed 7 entities
+[01:06:58] [Server thread/INFO]: Killed 8 entities
+[01:06:58] [Server thread/INFO]: Applied effect Instant Health to Bot
+[01:06:58] [Server thread/INFO]: Teleported Bot to 0.500000, 26.000000, 24.500000
+[01:06:59] [Server thread/INFO]: ��a�����ɻ��ޣ���7�������� ��7(0.5, 26.0, 1.5)
+[01:06:59] [Server thread/INFO]: No entity was found
+[01:06:59] [Server thread/INFO]: No entity was found
+[01:06:59] [Server thread/INFO]: Target is invulnerable to the given damage type
+[01:07:01] [Server thread/INFO]: [Not Secure] [Server] @@CNT T5_ITEMS
+[01:07:01] [Server thread/INFO]: Set [dl_probe] for #c to -1
+[01:07:01] [Server thread/INFO]: Test failed
+[01:07:01] [Server thread/INFO]: #c has 0 [dl_probe]
+[01:07:02] [Server thread/INFO]: [Not Secure] [Server] @@CNT T5_RING_2101
+[01:07:02] [Server thread/INFO]: Set [dl_probe] for #c to -1
+[01:07:02] [Server thread/INFO]: Test failed
+[01:07:02] [Server thread/INFO]: #c has 0 [dl_probe]
+[01:07:02] [Server thread/INFO]: [Not Secure] [Server] @@CNT T5_XP_ORBS
+[01:07:02] [Server thread/INFO]: Set [dl_probe] for #c to -1
+[01:07:03] [Server thread/INFO]: Test failed
+[01:07:03] [Server thread/INFO]: #c has 0 [dl_probe]
+[01:07:03] [Server thread/INFO]: [Not Secure] [Server] @@T5_END

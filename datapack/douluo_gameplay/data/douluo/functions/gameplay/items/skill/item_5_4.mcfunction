@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3004,display:{Name:'{"text":"第四魂技·七杀剑阵","italic":false,"color":"red"}',Lore:['{"text":"七杀剑 · 魂技 4/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 10 秒","italic":false,"color":"gray"}']}} 1

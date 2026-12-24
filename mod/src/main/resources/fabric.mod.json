@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "douluoui",
+  "version": "${version}",
+  "name": "斗罗大陆 · 魂师界面与魂技交互",
+  "description": "斗罗大陆 V1.3.1 修复版配套模组：长按 B 呼出魂骨技侧栏，滚轮选择部位后松开释放魂骨技；修复 Boss 战场/唐门战斗禁飞状态残留导致回到主世界无法飞行的问题；修复唐门重复 NPC 堆积导致的严重卡顿；保留完整魂骨系统（六部位×四档年份品质×九属性倾向）、唐门工坊（锻造 + 炼药）、唐门暗器与绝学、仙草炼化、任务指引 HUD、海神九考、杀神领域、魂兽分层、Boss 25 倍血量、饱食度常满与既有限魂师面板/魂技系统。",
+  "mixins": ["douluoui.client.mixins.json", "douluoui.common.mixins.json"],
+  "authors": ["Douluo Project"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.douluo.ui.DouluoUiMod"],
+    "client": ["com.douluo.ui.client.DouluoUiClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.11",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": ">=0.92.0"
+  }
+}

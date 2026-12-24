@@ -1,0 +1,12 @@
+execute in minecraft:overworld positioned 1345 72 -1673 as @e[type=minecraft:marker,tag=dl_story_lou_gao,sort=nearest,limit=1] run tag @s add dl_keep_v130_lou_gao
+execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=dl_story_lou_gao,tag=!dl_keep_v130_lou_gao]
+execute in minecraft:overworld run tag @e[type=minecraft:marker,tag=dl_keep_v130_lou_gao,tag=dl_story_lou_gao] remove dl_keep_v130_lou_gao
+execute in minecraft:overworld positioned 1345 72 -1673 as @e[type=minecraft:item_display,tag=dl_story_model_lou_gao,sort=nearest,limit=1] run tag @s add dl_keep_v130_lou_gao
+execute in minecraft:overworld run kill @e[type=minecraft:item_display,tag=dl_story_model_lou_gao,tag=!dl_keep_v130_lou_gao]
+execute in minecraft:overworld run tag @e[type=minecraft:item_display,tag=dl_keep_v130_lou_gao,tag=dl_story_model_lou_gao] remove dl_keep_v130_lou_gao
+execute in minecraft:overworld positioned 1345 72 -1673 as @e[type=minecraft:text_display,tag=dl_story_name_lou_gao,sort=nearest,limit=1] run tag @s add dl_keep_v130_lou_gao
+execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=dl_story_name_lou_gao,tag=!dl_keep_v130_lou_gao]
+execute in minecraft:overworld run tag @e[type=minecraft:text_display,tag=dl_keep_v130_lou_gao,tag=dl_story_name_lou_gao] remove dl_keep_v130_lou_gao
+execute in minecraft:overworld positioned 1345 72 -1673 unless entity @e[type=minecraft:marker,tag=dl_story_lou_gao,tag=dl_v130,distance=..10] run summon minecraft:marker 1345 72 -1673 {Tags:["dl_story_npc","dl_story_lou_gao","dl_v130"]}
+execute in minecraft:overworld positioned 1345 72 -1673 unless entity @e[type=minecraft:item_display,tag=dl_story_model_lou_gao,tag=dl_v130,distance=..24] run summon minecraft:item_display 1345 72.5 -1673 {Tags:["dl_story_model","dl_story_model_lou_gao","dl_v130"],item:{id:"minecraft:amethyst_shard",Count:1b,tag:{CustomModelData:7043}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.0f,1.0f,1.0f]},view_range:32.0f}
+execute in minecraft:overworld positioned 1345 72 -1673 unless entity @e[type=minecraft:text_display,tag=dl_story_name_lou_gao,tag=dl_v130,distance=..24] run summon minecraft:text_display 1345 74.2 -1673 {Tags:["dl_story_name","dl_story_name_lou_gao","dl_v130"],billboard:"center",alignment:"center",background:0,shadow:1b,see_through:0b,view_range:32.0f,text:'{"text":"楼高","color":"gold","bold":true,"extra":[{"text":"\\n铁匠协会会长 · 天斗城工坊街","color":"gray","bold":false}]}'}

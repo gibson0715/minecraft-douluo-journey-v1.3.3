@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3010,display:{Name:'{"text":"第十魂技·神技·人剑合一·七杀领域","italic":false,"color":"red"}',Lore:['{"text":"七杀剑 · 魂技 10/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 40 秒","italic":false,"color":"gray"}']}} 1

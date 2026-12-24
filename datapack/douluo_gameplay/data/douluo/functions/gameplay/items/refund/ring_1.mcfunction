@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:2101,display:{Name:'{"text":"十年魂环","italic":false,"color":"white"}',Lore:['{"text":"右键吸收 · 自动占据下一魂环位","italic":false,"color":"gray"}','{"text":"需魂力达到：下一环位 × 10","italic":false,"color":"gray"}']}} 1

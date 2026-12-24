@@ -1,0 +1,2 @@
+execute in douluo:slaughter_city if score #shalu_tier dl_arena_busy matches 1.. if entity @e[type=minecraft:marker,tag=dl_shalu_anchor] unless entity @e[type=!minecraft:player,tag=dl_shalu_opp] run function douluo:gameplay/shalu/arena_win
+execute in douluo:slaughter_city if score #shalu_tier dl_arena_busy matches 1.. if entity @e[type=!minecraft:player,tag=dl_shalu_opp] unless entity @a[tag=dl_shalu_fighting] run function douluo:gameplay/shalu/arena_abort

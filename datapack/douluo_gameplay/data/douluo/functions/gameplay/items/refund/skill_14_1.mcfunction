@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3001,display:{Name:'{"text":"第一魂技·海棠花雨","italic":false,"color":"light_purple"}',Lore:['{"text":"九心海棠 · 魂技 1/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 2 秒","italic":false,"color":"gray"}']}} 1

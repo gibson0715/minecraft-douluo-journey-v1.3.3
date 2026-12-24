@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3010,display:{Name:'{"text":"第十魂技·神技·毒雾领域·万毒归墟","italic":false,"color":"green"}',Lore:['{"text":"碧磷蛇皇 · 魂技 10/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 40 秒","italic":false,"color":"gray"}']}} 1

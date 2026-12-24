@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3002,display:{Name:'{"text":"第二魂技·剑气纵横","italic":false,"color":"red"}',Lore:['{"text":"七杀剑 · 魂技 2/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 4 秒","italic":false,"color":"gray"}']}} 1

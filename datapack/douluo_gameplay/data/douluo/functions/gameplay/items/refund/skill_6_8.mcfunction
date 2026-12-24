@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3008,display:{Name:'{"text":"第八魂技·天使领域","italic":false,"color":"red"}',Lore:['{"text":"六翼天使 · 魂技 8/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 24 秒","italic":false,"color":"gray"}']}} 1

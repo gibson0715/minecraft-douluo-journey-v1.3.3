@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3009,display:{Name:'{"text":"第九魂技·蓝银青龙缠之韧","italic":false,"color":"green"}',Lore:['{"text":"蓝银皇 · 魂技 9/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 30 秒","italic":false,"color":"gray"}']}} 1

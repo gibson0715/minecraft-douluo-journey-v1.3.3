@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3002,display:{Name:'{"text":"第二魂技·速度增幅","italic":false,"color":"light_purple"}',Lore:['{"text":"七宝琉璃塔 · 魂技 2/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 4 秒","italic":false,"color":"gray"}']}} 1

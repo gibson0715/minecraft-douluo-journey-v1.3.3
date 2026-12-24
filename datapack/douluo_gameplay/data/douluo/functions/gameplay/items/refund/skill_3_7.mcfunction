@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3007,display:{Name:'{"text":"第七魂技·凤翼天翔","italic":false,"color":"red"}',Lore:['{"text":"邪火凤凰 · 魂技 7/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 20 秒","italic":false,"color":"gray"}']}} 1

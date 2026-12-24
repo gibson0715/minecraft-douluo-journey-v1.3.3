@@ -1,0 +1,13 @@
+execute if entity @s[tag=dl_boss_titan_ape] run function douluo:gameplay/boss/ability_titan_ape
+execute if entity @s[tag=dl_boss_azure_bull_python] run function douluo:gameplay/boss/ability_azure_bull_python
+execute if entity @s[tag=dl_boss_ice_scorpion] run function douluo:gameplay/boss/ability_ice_scorpion
+execute if entity @s[tag=dl_boss_deep_sea_whale] run function douluo:gameplay/boss/ability_deep_sea_whale
+execute if entity @s[tag=dl_boss_hu_lie_na] run function douluo:gameplay/boss/ability_hu_lie_na
+execute if entity @s[tag=dl_boss_xie_yue] run function douluo:gameplay/boss/ability_xie_yue
+execute if entity @s[tag=dl_boss_yan] run function douluo:gameplay/boss/ability_yan
+execute if entity @s[tag=dl_boss_gu_rong] run function douluo:gameplay/boss/ability_gu_rong
+execute if entity @s[tag=dl_boss_tang_hao] run function douluo:gameplay/boss/ability_tang_hao
+execute if entity @s[tag=dl_boss_bo_sai_xi] run function douluo:gameplay/boss/ability_bo_sai_xi
+execute if entity @s[tag=dl_boss_tang_chen] run function douluo:gameplay/boss/ability_tang_chen
+execute if entity @s[tag=dl_boss_tang_san] run function douluo:gameplay/boss/ability_tang_san
+execute if entity @s[tag=dl_boss_bi_dong] run function douluo:gameplay/boss/ability_bi_dong

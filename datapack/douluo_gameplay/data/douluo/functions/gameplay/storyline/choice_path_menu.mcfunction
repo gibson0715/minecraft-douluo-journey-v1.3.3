@@ -1,0 +1,7 @@
+tellraw @s {"text":"===== 陈伯 · 你的道路 =====","color":"gold","bold":true,"italic":false}
+tellraw @s {"text":"陈伯把选择摆在你面前。这个选择会永久生效，并决定终章 Boss 战的协助者与可触发的结局。","color":"white","bold":false,"italic":false}
+tellraw @s [{"text":"[与史莱克并肩：把真相带出武魂城，联合史莱克与唐门]","color":"green","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 217"},"hoverEvent":{"action":"show_text","contents":{"text":"道路①：史莱克并肩（可触结局①破晓之盟）","italic":false}}}]
+tellraw @s [{"text":"[留作武魂殿内应：从内部扳倒黑袍内务府]","color":"aqua","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 218"},"hoverEvent":{"action":"show_text","contents":{"text":"道路②：武魂殿内应（可触结局②武魂新序）","italic":false}}}]
+tellraw @s [{"text":"[借杀戮之都之手：以血还血，深入黑市]","color":"red","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 219"},"hoverEvent":{"action":"show_text","contents":{"text":"道路③：借杀戮之都（可触结局④自由之魂）","italic":false}}}]
+tellraw @s [{"text":"[独行：谁也不依靠，自己终结这一切]","color":"yellow","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 220"},"hoverEvent":{"action":"show_text","contents":{"text":"道路④：独行（可触结局④自由之魂）","italic":false}}}]
+tellraw @s [{"text":"[查看主线进度]","color":"aqua","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 15"},"hoverEvent":{"action":"show_text","contents":{"text":"查看《蚀魂暗线》当前阶段与下一步目标","italic":false}}}]

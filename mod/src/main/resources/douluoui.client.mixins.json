@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "refmap": "client-douluoui.refmap.json",
+  "package": "com.douluo.ui.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "WorldRendererMixin",
+    "MouseAccessor",
+    "MouseScrollMixin",
+    "PlayerEntityRendererMixin",
+    "LivingEntityRendererMixin",
+    "InventoryScreenMixin",
+    "HandledScreenAccessor",
+    "MinecraftClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

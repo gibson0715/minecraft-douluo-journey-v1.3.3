@@ -1,0 +1,47 @@
+[01:09:44] [main/INFO]: Applied 0 biome modifications to 0 of 117 new biomes in 2.646 ms
+[01:09:55] [Server thread/INFO]: [Not Secure] [Server] @@B_START
+[01:09:57] [Server thread/INFO]: Killed 19 entities
+[01:09:59] [Server thread/INFO]: Teleported Bot to 0.500000, 26.000000, 4.500000
+[01:09:59] [Server thread/INFO]: Applied effect Resistance to Bot
+[01:10:00] [Server thread/INFO]: [Not Secure] [Server] @@A_SPAWN
+[01:10:00] [Server thread/INFO]: [Not Secure] [Server] @@A0
+[01:10:00] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:01] [Server thread/INFO]: ��5�����צ�� has the following entity data: [0.5d, 26.0d, 1.5d]
+[01:10:03] [Server thread/INFO]: [Not Secure] [Server] @@A1
+[01:10:03] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:03] [Server thread/INFO]: ��5�����צ�� has the following entity data: [0.6194849866084061d, 26.0d, 1.960183227657639d]
+[01:10:04] [Server thread/INFO]: [Not Secure] [Server] @@A2
+[01:10:04] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:04] [Server thread/INFO]: ��5�����צ�� has the following entity data: [0.9794154772047245d, 26.0d, 8.403456919614872d]
+[01:10:06] [Server thread/INFO]: [Not Secure] [Server] @@A3
+[01:10:06] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:06] [Server thread/INFO]: ��7�������� has the following entity data: [5.713356106502551d, 26.0d, -10.715346385614081d]
+[01:10:08] [Server thread/INFO]: [Not Secure] [Server] @@A4
+[01:10:08] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:08] [Server thread/INFO]: ��7�������� has the following entity data: [5.786019024050893d, 26.0d, -10.114139303170823d]
+[01:10:10] [Server thread/INFO]: [Not Secure] [Server] @@A5
+[01:10:10] [Server thread/INFO]: Bot has the following entity data: 20.0f
+[01:10:10] [Server thread/INFO]: ��7�������� has the following entity data: [6.296653046506233d, 26.0d, -9.22175841193487d]
+[01:10:12] [Server thread/INFO]: ��7�������� has the following entity data: ["dl_beast_key_mandala_snake", "dl_soulbeast_summoned", "dl_beast_tier1", "dl_soulbeast"]
+[01:10:12] [Server thread/INFO]: ��7�������� has the following entity data: {memories: {}}
+[01:10:12] [Server thread/INFO]: [Not Secure] [Server] @@A_CNT
+[01:10:13] [Server thread/INFO]: Test passed, count: 3
+[01:10:13] [Server thread/INFO]: #c has 3 [dl_probe]
+[01:10:13] [Server thread/INFO]: Killed 3 entities
+[01:10:13] [Server thread/INFO]: Killed 3 entities
+[01:10:14] [Server thread/INFO]: Killed 5 entities
+[01:10:14] [Server thread/INFO]: Applied effect Instant Health to Bot
+[01:10:14] [Server thread/INFO]: [Not Secure] [Server] @@B_SPAWN
+[01:10:14] [Server thread/INFO]: Teleported Bot to 0.500000, 26.000000, 4.500000
+[01:10:15] [Server thread/INFO]: [Not Secure] [Server] @@B0
+[01:10:15] [Server thread/INFO]: Bot has the following entity data: 38.0f
+[01:10:15] [Server thread/INFO]: ��7�������� has the following entity data: [0.8029853323152986d, 26.0d, 1.450999713497135d]
+[01:10:17] [Server thread/INFO]: [Not Secure] [Server] @@B1
+[01:10:17] [Server thread/INFO]: Bot has the following entity data: 38.0f
+[01:10:17] [Server thread/INFO]: ��7�������� has the following entity data: [1.7021234856259286d, 26.0d, 1.1441583125341726d]
+[01:10:19] [Server thread/INFO]: [Not Secure] [Server] @@B2
+[01:10:19] [Server thread/INFO]: Bot has the following entity data: 38.0f
+[01:10:19] [Server thread/INFO]: ��7�������� has the following entity data: [2.4538968669777277d, 26.0d, 0.48213570590936294d]
+[01:10:21] [Server thread/INFO]: [Not Secure] [Server] @@B3
+[01:10:21] [Server thread/INFO]: Bot has the following entity data: 38.0f
+[01:10:21] [Server thread/INFO]: ��7�������� has the following entity data: [3.1858272224768647d, 26.0d, -0.2014741790006027d]

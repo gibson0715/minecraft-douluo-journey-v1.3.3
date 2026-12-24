@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3008,display:{Name:'{"text":"第八魂技·九宝神光护体","italic":false,"color":"light_purple"}',Lore:['{"text":"七宝琉璃塔 · 魂技 8/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 24 秒","italic":false,"color":"gray"}']}} 1

@@ -1,0 +1,70 @@
+D:\Users\32088\桌面\mc\work_gameplay\scripts\probe_v26.py:195: SyntaxWarning: invalid escape sequence '\d'
+  or "error" in l.lower() and "Error" not in l[:5] or "Exception" in l or "has -?\d+ \[dl_probe\]" in l \
+started 33.0
+exit 0
+
+===== SUMMARY =====
+[01:00:31] [Server thread/INFO]: [Not Secure] [Server] @@T1_BEGIN
+[01:00:33] [Server thread/INFO]: [Not Secure] [Server] @@T1_END
+[01:00:33] [Server thread/INFO]: [Not Secure] [Server] @@T2_BEGIN
+[01:00:34] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_LOOT_TABLE
+[01:00:34] [Server thread/INFO]: ��7�������� has the following entity data: "douluo:entities/beast_mandala_snake"
+[01:00:35] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_BOT_HP_0S
+[01:00:35] [Server thread/INFO]: Bot has the following entity data: 16.015385f
+[01:00:40] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_BOT_HP_5S
+[01:00:40] [Server thread/INFO]: Bot has the following entity data: 5.7784615f
+[01:00:45] [Server thread/INFO]: [Not Secure] [Server] @@GET T2_BOT_HP_10S
+[01:00:45] [Server thread/INFO]: Bot has the following entity data: 0.47692275f
+[01:00:46] [Server thread/INFO]: [Not Secure] [Server] @@CNT T2_BEAST
+[01:00:47] [Server thread/INFO]: [Not Secure] [Server] @@T2_END
+[01:00:47] [Server thread/INFO]: [Not Secure] [Server] @@T3_BEGIN
+[01:00:55] [Server thread/INFO]: [Not Secure] [Server] @@GET T3_BOT_HP_7S
+[01:00:56] [Server thread/INFO]: [Not Secure] [Server] @@T3_END
+[01:00:56] [Server thread/INFO]: [Not Secure] [Server] @@T4_BEGIN
+[01:01:01] [Server thread/INFO]: [Not Secure] [Server] @@GET T4_BOT_HP_BEFORE_HIT
+[01:01:10] [Server thread/INFO]: [Not Secure] [Server] @@GET T4_BOT_HP_AFTER_HIT
+[01:01:10] [Server thread/INFO]: [Not Secure] [Server] @@T4_END
+[01:01:10] [Server thread/INFO]: [Not Secure] [Server] @@T5_BEGIN
+[01:01:14] [Server thread/INFO]: [Not Secure] [Server] @@CNT T5_ITEMS
+[01:01:15] [Server thread/INFO]: [Not Secure] [Server] @@CNT T5_RING_2101
+[01:01:16] [Server thread/INFO]: [Not Secure] [Server] @@CNT T5_XP_ORBS
+[01:01:16] [Server thread/INFO]: [Not Secure] [Server] @@T5_END
+[01:01:17] [Server thread/INFO]: [Not Secure] [Server] @@T6_BEGIN
+[01:01:25] [Server thread/INFO]: [Not Secure] [Server] @@CNT T6_ZOMBIE_LEFT
+[01:01:26] [Server thread/INFO]: [Not Secure] [Server] @@CNT T6_VILLAGER_LEFT
+[01:01:27] [Server thread/INFO]: [Not Secure] [Server] @@T6_END
+[01:01:27] [Server thread/INFO]: [Not Secure] [Server] @@T7_BEGIN
+[01:01:36] [Server thread/INFO]: [Not Secure] [Server] @@CNT T7_BOSS
+[01:01:37] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_BOSS_TYPE
+[01:01:37] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_BOSS_HP
+[01:01:38] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_BOT_HP_PRE
+[01:01:38] [Server thread/INFO]: [Not Secure] [Server] @@CNT T7_FX_0
+[01:01:39] [Server thread/INFO]: [Not Secure] [Server] @@P 0
+[01:01:40] [Server thread/INFO]: [Not Secure] [Server] @@P 1
+[01:01:40] [Server thread/INFO]: [Not Secure] [Server] @@P 2
+[01:01:41] [Server thread/INFO]: [Not Secure] [Server] @@P 3
+[01:01:41] [Server thread/INFO]: [Not Secure] [Server] @@P 4
+[01:01:42] [Server thread/INFO]: [Not Secure] [Server] @@CNT T7_FX_4
+[01:01:42] [Server thread/INFO]: [Not Secure] [Server] @@P 5
+[01:01:43] [Server thread/INFO]: [Not Secure] [Server] @@P 6
+[01:01:43] [Server thread/INFO]: [Not Secure] [Server] @@P 7
+[01:01:44] [Server thread/INFO]: [Not Secure] [Server] @@P 8
+[01:01:44] [Server thread/INFO]: [Not Secure] [Server] @@P 9
+[01:01:45] [Server thread/INFO]: [Not Secure] [Server] @@CNT T7_FX_9
+[01:01:46] [Server thread/INFO]: [Not Secure] [Server] @@P 10
+[01:01:46] [Server thread/INFO]: [Not Secure] [Server] @@P 11
+[01:01:47] [Server thread/INFO]: [Not Secure] [Server] @@P 12
+[01:01:47] [Server thread/INFO]: [Not Secure] [Server] @@P 13
+[01:01:48] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_BOT_HP_POST
+[01:01:48] [Server thread/INFO]: [Not Secure] [Server] @@GET T7_MODEL
+[01:01:49] [Server thread/INFO]: [Not Secure] [Server] @@T7_INV
+[01:01:50] [Server thread/INFO]: [Not Secure] [Server] @@T7_END
+
+===== KEY CHECKS =====
+has 2101 ring drop: False
+has 2105 ring in inventory: False
+startup mixin errors: 0
+datapack load errors: 0
+command failures: 0
+mixins error lines: 0
+MobEntityMixin error lines: 0

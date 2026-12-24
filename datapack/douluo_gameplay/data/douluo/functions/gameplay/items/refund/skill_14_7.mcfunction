@@ -1,0 +1,1 @@
+give @s minecraft:snowball{CustomModelData:3007,display:{Name:'{"text":"第七魂技·落英缤纷·花雨葬","italic":false,"color":"light_purple"}',Lore:['{"text":"九心海棠 · 魂技 7/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 20 秒","italic":false,"color":"gray"}']}} 1
