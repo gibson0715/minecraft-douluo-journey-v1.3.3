@@ -111,6 +111,10 @@ public class DouluoUiClient implements ClientModInitializer {
                 return false;
             }
             if (direct instanceof net.minecraft.entity.decoration.InteractionEntity ie) {
+                // v1.3.4 热修：海神三叉戟点击体等 NPC 交互实体不能被当成魂环拾取
+                if (isNpcEntity(ie)) {
+                    return false;
+                }
                 sendRingPickup(ie.getId());
                 return true;
             }
@@ -131,7 +135,8 @@ public class DouluoUiClient implements ClientModInitializer {
             net.minecraft.entity.decoration.InteractionEntity best = null;
             double bestScore = Double.MAX_VALUE;
             for (net.minecraft.entity.decoration.InteractionEntity ie : mc.world.getEntitiesByClass(
-                    net.minecraft.entity.decoration.InteractionEntity.class, box, e -> e != null && !e.isRemoved())) {
+                    net.minecraft.entity.decoration.InteractionEntity.class, box,
+                    e -> e != null && !e.isRemoved() && !isNpcEntity(e))) {
                 Vec3d to = ie.getPos().add(0.0, 0.2, 0.0).subtract(eye);
                 double dist = to.length();
                 if (dist > 6.0 || dist < 0.05) continue;
@@ -159,7 +164,7 @@ public class DouluoUiClient implements ClientModInitializer {
         }
         try {
             var tags = e.getCommandTags();
-            return tags.contains("dl_story_npc") || tags.contains("dl_story_model")
+            return tags.contains("dl_story_npc") || tags.contains("dl_story_model") || tags.contains("dl_story_name")
                     || tags.contains("dl_npc_shenghun_guide")
                     || tags.contains("dl_sg_trident_click")
                     || tags.contains("dl_story_clue");
@@ -197,14 +202,17 @@ public class DouluoUiClient implements ClientModInitializer {
                 }
                 Vec3d to = center.subtract(eye);
                 double dist = to.length();
-                if (dist > 6.5 || dist < 0.05) {
+                if (dist > 6.0 || dist < 0.05) {
                     continue;
                 }
                 double dot = look.dotProduct(to.normalize());
-                if (dot < 0.80) {
+                // v1.3.4 热修：玩家贴着 NPC（如唐晨刷新点 44,18,-1244）时头部/marker 几乎在脚下，
+                // 原来固定 0.80 的点积要求必须低头盯着脚底才能点开，现改成就近直接可交互；稍远仍要求大致朝向。
+                boolean closeEnough = dist <= 2.6;
+                if (!closeEnough && dot < 0.35) {
                     continue;
                 }
-                double score = dist + (1.0 - dot) * 10.0;
+                double score = dist + (1.0 - dot) * 2.0;
                 if (score < bestScore) {
                     bestScore = score;
                     hit = e;

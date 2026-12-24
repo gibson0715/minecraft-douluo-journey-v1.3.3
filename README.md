@@ -3,7 +3,7 @@
 - **创作人**：渐渐
 - **特效与审核**：Terence
 - **游戏版本**：Minecraft 1.20.1（Fabric，fabric-loader 0.20.1）
-- **模组**：douluo-ui-1.17.2.jar ｜ 数据包 v44 ｜ 资源包 V1.3.3（整合包版本 `1.3.3-test-v44`）
+- **模组**：douluo-ui-1.17.2.jar ｜ 数据包 v45 ｜ 资源包 V1.3.3（整合包版本 `1.3.3-test-v45`）
 - **GitHub**：https://github.com/gibson0715/minecraft-douluo-journey-v1.3.3
 - **Gitee**：https://gitee.com/gradually-6517/douluo-journey-v1.3.3
 
@@ -70,6 +70,14 @@
 - **性能优化**：魂环附近视觉 10Hz 更新、远离玩家不写元数据、恢复扫描 40 tick / 32 格；客户端拾取提示 250ms 节流。
 - **新增/更新探针**：`_probe_v134_ring.py` 全项 ALL_PASS；`_probe_v134_flight.py` 海神领域 / 直接跨维 / 杀戮之都退出恢复飞行 PASS；`_probe_v134.py` 50 项、`_probe_v134_seagod.py` 16 项、`_probe_v134_plot.py` 19 项 ALL_PASS。
 
+## V1.3.3 第六批更新（`1.3.3-test-v45` · 卡顿根因与唐晨对话热修）
+
+- **修复完成海神九考回到主世界只有几帧**：实测正式存档主世界有 **582 个村民**，16 个 `dl_npc_*` 势力 NPC 每个重叠 38~42 份在同一坐标（圣魂村觉醒师 40 份），另有 **4,801 个未加载区块掉落物**（3,397 个 `Age=0`）。根因是 `world_npcs` 在 `load` 时对未加载区块重复 `summon`。
+  - 模组新增 `LagGuardManager`：`ENTITY_LOAD` 时带 `dl_npc*` 标签村民同标签 24 格内只保留 1 个；无主自然杂物（树苗/树枝/种子/雪球/睡莲/苹果/羽毛等）加载即丢弃，带自定义 NBT 或 `Owner`/`Thrower`（玩家丢出/投掷器）保留。
+  - 数据包：`world_npcs` 16 条召唤加 `if loaded X Y Z`；新增 `perf/dedupe_npcs_near` 每 5 秒清理玩家 64 格内重复 NPC；`pack.mcmeta` 升级 v45。
+- **修复右键无法和唐晨对话**：客户端 2.6 格内直接交互（不再要求平视脚下 marker 达到 0.80 点积），魂环拾取跳过 NPC `InteractionEntity`；服务端按命中 NPC 后缀加临时 `dl_click_*` 标签走 46 条 `interact/use_story_clicked` 精确分支，修复串人与无反应。
+- **验证**：`_probe_hotfix_v134.py` 全部 PASS（NPC 去重、自然杂物清理、自定义雪球/树苗与玩家 Thrower 树苗保留、唐晨精确点击函数无报错且标签清理）；`_probe_v134.py` 50 项 ALL_PASS（平均 tick 11.7ms）。
+
 ## 整合包大文件
 
 `.mrpack` 与 PCL `.zip` 约 528 MB，超过 GitHub / Gitee 普通仓库单文件 100 MB 限制，需通过 Releases / 附件方式发布（本地产物：`渐渐的斗罗之旅V1.3.3测试版.mrpack`、`渐渐的斗罗之旅V1.3.3测试版-PCL.zip`）。
@@ -78,4 +86,4 @@
 
 ## 验证
 
-无头服务端探针 `probe_v132.py` / `probe_v133_batch3.py` / `_probe_v134.py` / `_probe_v134_seagod.py` / `_probe_v134_plot.py` / `_probe_v134_ring.py`：**ALL PASS**；`_probe_v134_flight.py` 验证离开副本恢复飞行；第四批地狱路粒子修复以无头服务端启动 + 进入杀戮之都验证（无 ERROR / 解析失败）。
+无头服务端探针 `probe_v132.py` / `probe_v133_batch3.py` / `_probe_v134.py` / `_probe_v134_seagod.py` / `_probe_v134_plot.py` / `_probe_v134_ring.py` / `_probe_hotfix_v134.py`：**ALL PASS**；`_probe_v134_flight.py` 验证离开副本恢复飞行；第四批地狱路粒子修复以无头服务端启动 + 进入杀戮之都验证（无 ERROR / 解析失败）。

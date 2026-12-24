@@ -185,16 +185,51 @@ public class DouluoUiMod implements ModInitializer {
                 }
                 return;
             }
-            if (tags.contains("dl_story_npc") || tags.contains("dl_story_model")) {
-                try {
+            if (tags.contains("dl_story_npc") || tags.contains("dl_story_model") || tags.contains("dl_story_name")) {
+                // v1.3.4 热修：右键谁就打开谁的对话，不再按玩家位置重扫最近 marker（唐晨脚下 marker 与人物重叠时旧扫描会失败/串人）
+                String suffix = storyClickSuffix(tags);
+                if (suffix != null) {
+                    String clickTag = "dl_click_" + suffix;
+                    player.addCommandTag(clickTag);
+                    try {
+                        server.getCommandManager().executeWithPrefix(
+                                server.getCommandSource().withEntity(player).withPosition(player.getPos()),
+                                "function douluo:gameplay/interact/use_story_clicked");
+                    } finally {
+                        player.getCommandTags().remove(clickTag);
+                    }
+                } else {
                     server.getCommandManager().executeWithPrefix(
                             server.getCommandSource().withEntity(player).withPosition(player.getPos()),
                             "function douluo:gameplay/interact/use_story");
-                } catch (Throwable ignored) {
                 }
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    /** 从 NPC / 展示模型的标签提取剧情 NPC 后缀（如 dl_story_tang_chen / dl_story_model_tang_chen → tang_chen）。 */
+    private static String storyClickSuffix(Set<String> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return null;
+        }
+        for (String t : tags) {
+            if (t.startsWith("dl_story_model_") && t.length() > "dl_story_model_".length()) {
+                return t.substring("dl_story_model_".length());
+            }
+        }
+        for (String t : tags) {
+            if (t.startsWith("dl_story_name_") && t.length() > "dl_story_name_".length()) {
+                return t.substring("dl_story_name_".length());
+            }
+        }
+        for (String t : tags) {
+            if (t.startsWith("dl_story_") && !t.equals("dl_story_npc") && !t.equals("dl_story_model")
+                    && !t.equals("dl_story_name") && !t.equals("dl_story_clue") && t.length() > "dl_story_".length()) {
+                return t.substring("dl_story_".length());
+            }
+        }
+        return null;
     }
 
     /** 同步字段顺序，必须与客户端 ScoreUtil.STAT_NAMES 完全一致。 */
@@ -227,6 +262,8 @@ public class DouluoUiMod implements ModInitializer {
     public void onInitialize() {
         // v13 魂兽生态管理器（自然生成 / 替换原版生物 / douluo_beast 命令）
         SoulBeastManager.init();
+        // v1.3.4 热修：旧存档重复 NPC 与自然杂物在区块加载时直接去重/清理，解决回到圣魂村等城镇只有几帧
+        LagGuardManager.init();
         // v37：任务指引状态机与只读调试命令 /douluo_guide
         QuestGuideManager.init();
         // V1.3.3 第三批：海神神装自定义盔甲四件套（douluo:seagod_*）

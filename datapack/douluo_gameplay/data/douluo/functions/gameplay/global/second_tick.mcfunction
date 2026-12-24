@@ -9,6 +9,9 @@ function douluo:gameplay/ring/passive_tick
 function douluo:gameplay/skills/cloud_3a
 # V1.3.3 第三批：每 5 秒清理主世界堆积的树苗/树枝/种子等自然杂物（解决回到主世界卡顿）
 execute if score #v1304_slow dl_tick matches 1 run function douluo:gameplay/perf/cleanup_junk
+# v1.3.4 热修：只在区块已加载时补齐势力 NPC，并按玩家位置清理旧存档重复叠加的村民
+execute if score #v1304_slow dl_tick matches 1 run function douluo:gameplay/setup/world_npcs
+execute if score #v1304_slow dl_tick matches 1 as @a at @s run function douluo:gameplay/perf/dedupe_npcs_near
 # 海神领域仅每 5 秒检查一次是否已生成，减少每秒扫描 90 个 marker 的开销
 execute if data storage douluo:seagod {loading:1b} run function douluo:gameplay/seagod/finish_rebuild
 execute if score #v1304_slow dl_tick matches 1 run function douluo:gameplay/seagod/ensure_realm
