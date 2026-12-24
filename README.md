@@ -3,7 +3,7 @@
 - **创作人**：渐渐
 - **特效与审核**：Terence
 - **游戏版本**：Minecraft 1.20.1（Fabric，fabric-loader 0.20.1）
-- **模组**：douluo-ui-1.17.2.jar ｜ 数据包 v40 ｜ 资源包 V1.3.3
+- **模组**：douluo-ui-1.17.2.jar ｜ 数据包 v44 ｜ 资源包 V1.3.3（整合包版本 `1.3.3-test-v44`）
 - **GitHub**：https://github.com/gibson0715/minecraft-douluo-journey-v1.3.3
 - **Gitee**：https://gitee.com/gradually-6517/douluo-journey-v1.3.3
 
@@ -61,6 +61,15 @@
 - **生效提醒**：世界数据包在存档加载时读取，更新后需退回标题界面重新进入存档或重启游戏。
 - **验证**：四份存档副本与源目录 JSON / 概率 / 目录树哈希一致；无头服务端启动并进入杀戮之都无 ERROR（`Done (5.181s)`）。
 
+## V1.3.3 第五批更新（`1.3.3-test-v44`，内部 V1.3.4 收尾）
+
+- **魂环悬浮掉落**：魂兽掉落的魂环改为 `InteractionEntity + ItemDisplay` 悬浮光环（1 格高、年份颜色、5 分钟、同世界最多 40 个、60 秒击杀者保护），靠近按 **V** 或右键拾取入包，不再直接进背包或变成原版掉落物。
+- **盘膝吸收**：背包右键魂环进入盘膝吸收，魂环在头顶旋转；百年 10s / 千年 20s / 万年 30s / 十万年 40s / 神赐 50s；受击打断且不消耗魂环，可重新开始；神赐魂环自动吸收并支持被打断自动重试；完成后播放收束特效并写入魂环、修为与属性。
+- **飞行修复**：修复从副本按 L 返回主世界后无法飞行；`GrowthManager` 增加跨维度后 100 tick 重发飞行能力包与每 40 tick 兜底同步。
+- **海神神装模型修复**：补齐四件神装物品模型 JSON 缺失的结尾花括号，修复模型加载失败 / 图标异常。
+- **性能优化**：魂环附近视觉 10Hz 更新、远离玩家不写元数据、恢复扫描 40 tick / 32 格；客户端拾取提示 250ms 节流。
+- **新增/更新探针**：`_probe_v134_ring.py` 全项 ALL_PASS；`_probe_v134_flight.py` 海神领域 / 直接跨维 / 杀戮之都退出恢复飞行 PASS；`_probe_v134.py` 50 项、`_probe_v134_seagod.py` 16 项、`_probe_v134_plot.py` 19 项 ALL_PASS。
+
 ## 整合包大文件
 
 `.mrpack` 与 PCL `.zip` 约 528 MB，超过 GitHub / Gitee 普通仓库单文件 100 MB 限制，需通过 Releases / 附件方式发布（本地产物：`渐渐的斗罗之旅V1.3.3测试版.mrpack`、`渐渐的斗罗之旅V1.3.3测试版-PCL.zip`）。
@@ -69,4 +78,4 @@
 
 ## 验证
 
-无头服务端探针 `probe_v132.py` / `probe_v133_batch3.py`：**RESULT: ALL PASS**；第四批地狱路粒子修复以无头服务端启动 + 进入杀戮之都验证（无 ERROR / 解析失败）。
+无头服务端探针 `probe_v132.py` / `probe_v133_batch3.py` / `_probe_v134.py` / `_probe_v134_seagod.py` / `_probe_v134_plot.py` / `_probe_v134_ring.py`：**ALL PASS**；`_probe_v134_flight.py` 验证离开副本恢复飞行；第四批地狱路粒子修复以无头服务端启动 + 进入杀戮之都验证（无 ERROR / 解析失败）。

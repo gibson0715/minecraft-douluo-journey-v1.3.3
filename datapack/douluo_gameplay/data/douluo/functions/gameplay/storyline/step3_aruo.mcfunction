@@ -3,6 +3,7 @@ execute if score @s dl_story matches 3 run tellraw @s {"text":"===== 采药姑�
 execute if score @s dl_story matches 3 run tellraw @s {"text":"阿萝抬起头，指尖还沾着草汁：“星斗湖最近的水不对劲。湖西岸半夜总有黑袍人进出，连魂兽都绕着走。”","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 3 run tellraw @s {"text":"“守林人石伯就住在湖边。他认得那些人的脚印，也知道营地藏在哪里。你去找他，提我的名字就行。”","color":"gray","bold":false,"italic":false}
 execute if score @s dl_story matches 3 run tellraw @s {"text":"【获得】阿萝的草药包（进入星斗湖后口粮充足）","color":"yellow","bold":false,"italic":false}
+execute if score @s dl_story matches 3 run scoreboard players set @s dl_story_clue 0
 execute if score @s dl_story matches 3 run scoreboard players set @s dl_story 4
 execute if score @s dl_story matches 4 run title @s actionbar {"text":"前往星斗湖 · 寻找石伯","color":"gold"}
 execute if score @s dl_story matches 4 run tellraw @s {"text":"【任务】前往星斗湖，找守林人·石伯（坐标约 1966, 71, 424）。","color":"yellow","bold":false,"italic":false}

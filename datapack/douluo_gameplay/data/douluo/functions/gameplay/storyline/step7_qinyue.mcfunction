@@ -3,6 +3,7 @@ execute if score @s dl_story matches 7 run tellraw @s {"text":"===== 天斗禁�
 execute if score @s dl_story matches 7 run tellraw @s {"text":"秦岳接过石伯的木牌，又听你说完星斗湖的黑井，眼神冷了下来。","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 7 run tellraw @s {"text":"“我查到一批来路不明的药草，都进了七宝琉璃宗的药庐。药庐的侍女青禾是我安插的眼线，她会告诉你那批货究竟藏着什么。”","color":"gray","bold":false,"italic":false}
 execute if score @s dl_story matches 7 run tellraw @s {"text":"“天斗皇室不便直接插手宗门事务，你以自由魂师的身份去，反而更稳妥。”","color":"gray","bold":false,"italic":false}
+execute if score @s dl_story matches 7 run scoreboard players set @s dl_story_clue 0
 execute if score @s dl_story matches 7 run scoreboard players set @s dl_story 8
 execute if score @s dl_story matches 8 run title @s actionbar {"text":"前往七宝药庐 · 寻找青禾","color":"gold"}
 execute if score @s dl_story matches 8 run tellraw @s {"text":"【任务】前往七宝琉璃宗药庐，找侍女·青禾（坐标约 598, 84, -1693）。","color":"yellow","bold":false,"italic":false}

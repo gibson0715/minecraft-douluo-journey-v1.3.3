@@ -40,8 +40,35 @@ public final class DialogBridge {
     }
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
+    /** v1.3.4：当前处于对话/觉醒 UI 的玩家 → 自动解除无敌的服务端 tick 上限（防断线/异常残留）。 */
+    private static final Map<UUID, Integer> DIALOG_DEADLINES = new HashMap<>();
+    private static final int DIALOG_TIMEOUT_TICKS = 1200;
 
     private DialogBridge() {
+    }
+
+    /** v1.3.4：对话/觉醒界面弹出时给玩家挂无敌标签。 */
+    public static void markDialogOpen(ServerPlayerEntity player) {
+        if (player == null) {
+            return;
+        }
+        try {
+            player.addCommandTag("dl_in_dialog");
+            DIALOG_DEADLINES.put(player.getUuid(), player.server.getTicks() + DIALOG_TIMEOUT_TICKS);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** v1.3.4：界面关闭时解除无敌标签。 */
+    public static void closeDialog(ServerPlayerEntity player) {
+        if (player == null) {
+            return;
+        }
+        try {
+            player.getCommandTags().remove("dl_in_dialog");
+        } catch (Throwable ignored) {
+        }
+        DIALOG_DEADLINES.remove(player.getUuid());
     }
 
     /**
@@ -109,6 +136,21 @@ public final class DialogBridge {
 
     /** 每 tick 由 DouluoUiMod 调用：静默满 HOLD_TICKS 后把一整段交互发给客户端。 */
     public static void tick(MinecraftServer server) {
+        // 超时自动解除对话无敌（防客户端崩溃/断线残留）
+        if (!DIALOG_DEADLINES.isEmpty()) {
+            int nowTick = server.getTicks();
+            Iterator<Map.Entry<UUID, Integer>> dit = DIALOG_DEADLINES.entrySet().iterator();
+            while (dit.hasNext()) {
+                Map.Entry<UUID, Integer> de = dit.next();
+                if (nowTick >= de.getValue()) {
+                    ServerPlayerEntity dp = server.getPlayerManager().getPlayer(de.getKey());
+                    if (dp != null) {
+                        dp.getCommandTags().remove("dl_in_dialog");
+                    }
+                    dit.remove();
+                }
+            }
+        }
         if (PENDING.isEmpty()) {
             return;
         }
@@ -134,6 +176,7 @@ public final class DialogBridge {
                         buf.writeString(s, 262144);
                     }
                     ServerPlayNetworking.send(pl, DouluoUiMod.DIALOG_CHANNEL, buf);
+                    markDialogOpen(pl);
                 } else {
                     // 纯文字提示（无按钮）：按原格式补发到聊天栏
                     for (Text t : p.texts) {
@@ -148,5 +191,6 @@ public final class DialogBridge {
     /** 玩家离线时清理缓冲。 */
     public static void clear(UUID uuid) {
         PENDING.remove(uuid);
+        DIALOG_DEADLINES.remove(uuid);
     }
 }

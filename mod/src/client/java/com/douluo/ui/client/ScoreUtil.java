@@ -31,7 +31,9 @@ public final class ScoreUtil {
             "dl_gold", "dl_tool",
             // v1.3.3 战力（C 面板显示）与 5~10 魂技冷却（与 DouluoUiMod.STAT_NAMES 同序）
             "dl_combat_power",
-            "dl_cd_skill5", "dl_cd_skill6", "dl_cd_skill7", "dl_cd_skill8", "dl_cd_skill9", "dl_cd_skill10"
+            "dl_cd_skill5", "dl_cd_skill6", "dl_cd_skill7", "dl_cd_skill8", "dl_cd_skill9", "dl_cd_skill10",
+            // v1.3.4 三重瓶颈主线进度（与 DouluoUiMod.STAT_NAMES 同序）
+            "dl_plot_step", "dl_plot_cap"
     };
 
     private static volatile Map<String, Integer> synced = null;

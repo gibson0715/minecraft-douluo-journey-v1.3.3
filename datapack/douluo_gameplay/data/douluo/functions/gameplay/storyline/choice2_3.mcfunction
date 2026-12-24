@@ -3,6 +3,7 @@ execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 ru
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run tellraw @s {"text":"你把失窃记录和残液一并烧了。青禾看着火光，轻声说：“这样他们就不会提防你了。”","color":"yellow","bold":false,"italic":false}
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run tellraw @s {"text":"【获得】金魂币 15","color":"yellow","bold":false,"italic":false}
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run scoreboard players add @s dl_gold 15
+execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run scoreboard players set @s dl_story_clue 0
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run scoreboard players set @s dl_story 9
 execute if score @s dl_story matches 9 if score @s dl_story_choice2 matches 0 run scoreboard players set @s dl_story_choice2 3
 execute if score @s dl_story matches 9 if score @s dl_story_choice2 matches 3 run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.7 1.2

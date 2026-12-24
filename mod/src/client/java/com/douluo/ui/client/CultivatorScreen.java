@@ -277,8 +277,8 @@ public class CultivatorScreen extends Screen {
         int rw = PANEL_W - rx - 20;
         if (awakened != 1) {
             context.drawTextWithShadow(this.textRenderer, "尚未觉醒武魂", rx, 38, 0xFFFF9B7A);
-            context.drawTextWithShadow(this.textRenderer, "请右键使用「武魂觉醒石」，选择方向后随机觉醒。", rx, 56, COL_TEXT);
-            context.drawTextWithShadow(this.textRenderer, "觉醒后在弹出的界面中点击方向选项即可完成觉醒；按 G 一键召唤/收回武魂并开启魂环。", rx, 72, COL_DIM);
+            context.drawTextWithShadow(this.textRenderer, "请到圣魂村中央右键与「武魂觉醒师」对话，选择方向后转动武魂转盘完成觉醒。", rx, 56, COL_TEXT);
+            context.drawTextWithShadow(this.textRenderer, "觉醒师会打开界面：先选方向（强攻/敏攻/控制/辅助/食物），再由命运转盘抽出武魂。", rx, 72, COL_DIM);
             context.drawTextWithShadow(this.textRenderer, "觉醒并吸收魂环后，这里会显示 10 个魂技与「详情」入口。", rx, 90, COL_DIM);
         } else {
             int cpValue = ScoreUtil.get(client, "dl_combat_power");
@@ -391,12 +391,19 @@ public class CultivatorScreen extends Screen {
                         + "（当前 " + power + "/" + cap + "）" + (enough ? " ✔ 已达上限，可吸收魂环突破" : " ✘ 继续修炼/历练");
             }
             context.drawTextWithShadow(this.textRenderer, line1, gx + 7, GUIDE_Y + 15, 0xFFFFE28A);
-            context.drawTextWithShadow(this.textRenderer,
-                    "① 前往森林/野外寻找魂兽 → ② 击败魂兽拾取魂环 → ③ 右键吸收魂环 → ④ 继续修炼突破等级上限",
-                    gx + 7, GUIDE_Y + 26, 0xFFB9CBE0);
+            int plotStep = ScoreUtil.get(client, "dl_plot_step");
+            if (plotStep > 0 && cap < 99 && power >= cap) {
+                context.drawTextWithShadow(this.textRenderer,
+                        "【三重瓶颈】第" + plotStep + "/9 档：吸收下一魂环并完成主线/关键 Boss 后自动解封",
+                        gx + 7, GUIDE_Y + 26, 0xFFFFB86B);
+            } else {
+                context.drawTextWithShadow(this.textRenderer,
+                        "① 前往森林/野外寻找魂兽 → ② 击败魂兽拾取魂环 → ③ 右键吸收魂环 → ④ 继续修炼突破等级上限",
+                        gx + 7, GUIDE_Y + 26, 0xFFB9CBE0);
+            }
         } else {
             context.drawTextWithShadow(this.textRenderer,
-                    "先右键「武魂觉醒石」觉醒武魂（方向自选，武魂随机）。", gx + 7, GUIDE_Y + 15, 0xFFB9CBE0);
+                    "先到圣魂村右键「武魂觉醒师」对话，选择方向并转动转盘觉醒武魂。", gx + 7, GUIDE_Y + 15, 0xFFB9CBE0);
             context.drawTextWithShadow(this.textRenderer,
                     "森林中魂兽极多（部分种类天生敌对），击败即可获得魂环与经验。", gx + 7, GUIDE_Y + 26, COL_DIM);
         }
@@ -468,11 +475,11 @@ public class CultivatorScreen extends Screen {
 
         String hint;
         if (awakened != 1) {
-            hint = "右键武魂觉醒石完成觉醒后即可开始修炼";
+            hint = "右键圣魂村「武魂觉醒师」对话，完成觉醒后即可开始修炼";
         } else if (maxed) {
             hint = "魂力已满，去挑战更强的对手吧";
         } else if (capBlocked) {
-            hint = "等级已达上限 Lv." + cap + "：吸收第" + (rings + 1) + "魂环方可继续突破";
+            hint = "等级已达上限 Lv." + cap + "：吸收第" + (rings + 1) + "魂环并完成当前主线瓶颈后突破";
         } else if (cdMeditate > 0) {
             hint = String.format(Locale.ROOT, "气息尚未平复：%.1f 秒后可再次修炼（%s）",
                     cdMeditate / 20.0, xtg == 1 ? "+15 修为 / 2秒" : "+3 修为 / 4秒");

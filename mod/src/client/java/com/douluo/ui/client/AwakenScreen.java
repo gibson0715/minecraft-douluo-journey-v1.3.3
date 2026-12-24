@@ -58,6 +58,14 @@ public class AwakenScreen extends Screen {
         return false;
     }
 
+    @Override
+    public void removed() {
+        super.removed();
+        if (this.client == null || !(this.client.currentScreen instanceof AwakenRollScreen)) {
+            DouluoUiClient.sendDialogClose();
+        }
+    }
+
     private static int cardX(int i) {
         if (i < 3) {
             return 21 + i * (CARD_W + 8);
@@ -145,7 +153,7 @@ public class AwakenScreen extends Screen {
         }
 
         context.drawCenteredTextWithShadow(this.textRenderer,
-                "点击方向卡片开始抽奖 ｜ ESC 关闭（可再次使用觉醒石打开）", PANEL_W / 2, PANEL_H - 13, 0xFF97A9BD);
+                "点击方向卡片开始转动武魂转盘 ｜ ESC 关闭 ｜ 也可右键圣魂村「武魂觉醒师」再次打开", PANEL_W / 2, PANEL_H - 13, 0xFF97A9BD);
         matrices.pop();
         super.render(context, mouseX, mouseY, delta);
     }

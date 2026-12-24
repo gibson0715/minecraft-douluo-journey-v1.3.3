@@ -4,3 +4,6 @@ scoreboard players add @a dl_story_choice2 0
 scoreboard players add @a dl_story_path 0
 scoreboard players add @a dl_story_final 0
 scoreboard players add @a dl_story_end 0
+scoreboard players add @a dl_story_clue 0
+scoreboard players add @a dl_story_camp_wave 0
+scoreboard players add @a dl_story_shards 0

@@ -1,7 +1,7 @@
 tellraw @s {"text":"===== 斗罗大陆 · 魂师玩法 =====","italic":false,"color":"gold","bold":true}
-tellraw @s {"text":"① 武魂觉醒：右键「武魂觉醒石」，在弹出的界面中选择方向后随机获得 16 武魂之一。","italic":false,"color":"white"}
+tellraw @s {"text":"① 武魂觉醒：到圣魂村右键「圣魂村·武魂觉醒师」，在弹出的觉醒界面选择方向并转动魂盘，随机获得 16 武魂之一（觉醒石已取消）。","italic":false,"color":"white"}
 tellraw @s {"text":"② 修炼魂力：按 C 打开魂师面板点击「修炼」，或右键「魂师徽章」冥想；普通每次 +3 修为（冷却 4 秒），习得玄天功后每次 +15 修为（冷却 2 秒）。","italic":false,"color":"white"}
-tellraw @s {"text":"③ 等级上限：每 10 级必须吸收下一魂环才能突破（10/20/…/90 级分别需第 1~9 魂环），修为可无限累积：达到上限后溢出的修为保留，吸收下一魂环突破后自动使用；击杀生物、挖矿、熔炼等获得的原版经验按 1:1 转为魂师修为。升级所需修为随等级和十级段递增。","italic":false,"color":"yellow"}
+tellraw @s {"text":"③ 三重瓶颈：每 10 级需同时满足「主线进度 + 关键 Boss + 下一魂环」才能突破（10/20/…/90 级共 9 档）；卡级时修为最多蓄满当前 1 级，不再溢出，突破后继续升级。击杀魂兽、挖矿、熔炼等原版经验按 1:1 转为魂师修为。","italic":false,"color":"yellow"}
 tellraw @s {"text":"④ 猎取魂环：主世界野外与森林（星斗大森林/猎魂森林/落日森林/皇家狩猎场/冰火两仪眼等）会自然生成带 S 级精模的魂兽；森林中魂兽极多且拥有森林专属品种（人面魔蛛、凤尾鸡冠蛇、紫晶翼狮、暗金恐爪熊、地穴蛛皇、噬魂妖花、黄金鳄王、玄冰蛇皇等），野外只少量生成曼陀罗蛇、幽冥狼、疾风魔狼、大地暴熊、紫雷鹰等常见品种；魂兽大多为中立生物（仅人面魔蛛、冰原冰蝎、暗金恐爪熊、地穴蛛皇、噬魂妖花 5 种天生敌对），被打后才会反击。击杀魂兽可获得经验、魂环与替代原版生物的掉落物。","italic":false,"color":"white"}
 tellraw @s {"text":"⑤ 吸收魂环：右键魂环，需魂力≥下一环位×10；每次只吸收 1 枚并占据下一个魂环位；第 1~9 魂环依次解锁第 1~9 魂技；第 10 魂技为「神技」，需先获得神位（海神/修罗神/天使神/罗刹神/食神/九彩神女，单线六选一）并完成神位考验后才会解锁，同时获得金色第十魂环「神赐魂环」与 +30% 全属性。","italic":false,"color":"white"}
 tellraw @s {"text":"⑥ 武魂召唤：按 G 一键召唤/收回武魂并开启魂环。六翼天使、蓝电霸王龙、邪火凤凰、白虎、蓝银皇、七宝琉璃塔等非器武魂为「变身」：角色直接化作对应金色/S 级武魂真身（第一人称不会遮挡视野），再按 G 收回；昊天锤、七杀剑为「手持武魂」：按 G 直接凝于主手，左键近战，再按 G 收回原物品。旧的「武魂印记」已取消。","italic":false,"color":"white"}
@@ -9,7 +9,7 @@ tellraw @s {"text":"⑦ 魂技：数字键 1~9、0 直接释放第 1~10 魂技�
 tellraw @s {"text":"⑧ 魂技破坏：魂技只在主世界野外可破坏地形；城内区域、Boss 挑战维度与杀戮之都禁止破坏方块。","italic":false,"color":"gold"}
 tellraw @s {"text":"⑨ 物品用法：请对空气或地面右键使用物品（不要对着箱子/门等可交互方块）。","italic":false,"color":"yellow"}
 tellraw @s {"text":"⑩ 常用指令：/function douluo:help 地标传送；/function douluo:shalu/help 杀戮之都；/trigger dl_trigger set 14 查看常驻 NPC 列表；/function douluo:tp/xingdou_lake 直达中心湖。","italic":false,"color":"gray"}
-tellraw @s [{"text":"[打开魂师面板] ","color":"aqua","bold":true,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 10"},"hoverEvent":{"action":"show_text","contents":"查看境界、魂环与魂技"}},{"text":"[补领任务书] ","color":"gold","clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 11"},"hoverEvent":{"action":"show_text","contents":"补发一本 FTB 任务书"}},{"text":"[补领觉醒石]","color":"light_purple","clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 12"},"hoverEvent":{"action":"show_text","contents":"尚未觉醒时可补发觉醒石"}}]
+tellraw @s [{"text":"[打开魂师面板] ","color":"aqua","bold":true,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 10"},"hoverEvent":{"action":"show_text","contents":"查看境界、魂环与魂技"}},{"text":"[补领任务书] ","color":"gold","clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 11"},"hoverEvent":{"action":"show_text","contents":"补发一本 FTB 任务书"}},{"text":"[觉醒指引]","color":"light_purple","clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 12"},"hoverEvent":{"action":"show_text","contents":"查看新觉醒流程指引（找圣魂村武魂觉醒师）"}}]
 tellraw @s {"text":"===== Boss · 悬赏 · 区域势力 =====","italic":false,"color":"gold","bold":true}
 tellraw @s {"text":"⑧ Boss 挑战：与各地势力 NPC 对话后点击「发起挑战」即可进入独立 Boss 战场（NPC 会告知推荐魂力、推荐战力与奖励）；Boss 可重复挑战，附近 16 格队友会同进，80 格内参与者各自获得奖励。","italic":false,"color":"white"}
 tellraw @s {"text":"⑨ 悬赏：向 NPC 购买「悬赏令」，右键接取击杀悬赏，完成自动发放金魂币与魂环结晶。","italic":false,"color":"white"}

@@ -11,16 +11,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * v21 「聊天栏交互 → UI 界面」通用对话框：
+ * v1.3.4 视觉小说式统一交互界面：
  * 服务端 DialogBridge 把数据包原本 tellraw 的一整段交互（标题 + 说明文字 + 可点按钮）打包发来，
- * 这里用统一风格的面板展示：可滚动说明区 + 高亮按钮（整行可点），点击按钮即发送原来的 /trigger 或 /function 指令。
- * 支持：鼠标点击、数字键 1~9 快捷选择、滚轮上下滚动、ESC 关闭。
+ * 这里用「左侧角色铭牌/立绘位 + 右侧剧情文本 + 底部选项按钮」的视觉小说布局展示。
+ * 支持：鼠标点击、数字键 1~9 快捷选择、滚轮滚动、ESC 关闭；关闭时通知服务端解除对话无敌。
  */
 public class DialogScreen extends Screen {
-    private static final float PANEL_W = 520f;
-    private static final int HEADER_H = 30;
-    private static final int PAD_X = 18;
-    private static final int PAD_BOTTOM = 16;
+    private static final float PANEL_W = 840f;
+    private static final float PANEL_H = 460f;
+    private static final int HEADER_H = 48;
+    private static final int LEFT_W = 228;
+    private static final int RIGHT_X = 264;
+    private static final int RIGHT_W = 558;
+    private static final int PAD_BOTTOM = 22;
     private static final int LINE_H = 11;
 
     private static final int COL_GOLD = 0xFFFFD86B;
@@ -39,20 +42,23 @@ public class DialogScreen extends Screen {
     private final List<Item> items = new ArrayList<>();
     private final List<Item> buttons = new ArrayList<>();
     private String title = "提示";
+    private String speaker = "斗罗大陆";
+    private String speakerRole = "剧情交互";
     /** v27：识别数据包「武魂觉醒」菜单 → 直接切到专属的卡片式觉醒界面（AwakenScreen）。 */
     private boolean awakenMenu = false;
 
     private float uiScale = 1.0f;
     private float originX;
     private float originY;
-    private float panelH = 120f;
+    private float panelH = 460f;
     private float contentH;
     private float viewH;
     private float scroll;
     private float maxScroll;
     private float bodyW;
-    private float bodyTopLogical = HEADER_H + 8;
+    private float bodyTopLogical;
     private Item hovered;
+    private final long openedAtMs = System.currentTimeMillis();
 
     public DialogScreen(List<Text> lines) {
         super(Text.literal("斗罗大陆"));
@@ -63,7 +69,7 @@ public class DialogScreen extends Screen {
             }
             copy.add(t);
         }
-        // 首行形如 "===== 标题 =====" 的抽出来做面板标题
+        // 首行形如 "===== 标题 =====" 的抽出来做标题 / 说话人
         if (!copy.isEmpty()) {
             String s = copy.get(0).getString().trim();
             int a = 0;
@@ -82,6 +88,7 @@ public class DialogScreen extends Screen {
                 copy.remove(0);
             }
         }
+        parseSpeaker(title);
         for (Text t : copy) {
             addLine(t);
         }
@@ -96,6 +103,34 @@ public class DialogScreen extends Screen {
                 }
             }
         }
+    }
+
+    private void parseSpeaker(String t) {
+        if (t == null || t.isEmpty()) {
+            return;
+        }
+        int i = t.lastIndexOf('·');
+        if (i > 0 && i < t.length() - 1) {
+            speakerRole = t.substring(0, i).trim();
+            speaker = t.substring(i + 1).trim();
+        } else {
+            speaker = t.trim();
+            speakerRole = "剧情交互";
+        }
+        if (speaker.length() > 9) {
+            speaker = speaker.substring(0, 9);
+        }
+    }
+
+    private char sealChar() {
+        String s = speaker == null ? "" : speaker.trim();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (Character.isLetterOrDigit(c) || c >= 0x4E00) {
+                return c;
+            }
+        }
+        return '魂';
     }
 
     /** 解析「/trigger dl_trigger set N」里的方向编号（1..5），不是该指令返回 -1。 */
@@ -120,9 +155,7 @@ public class DialogScreen extends Screen {
     }
 
     /**
-     * v22：同一行 tellraw 里带多个可点按钮时（如「[打开魂师面板][补领任务书][补领觉醒石]」、
-     * 魂师面板与商店的多个选项），拆成各自独立的按钮行，避免只有第一个按钮生效。
-     * 整行只有一个按钮时保持原样（按钮文字连同说明一起显示，如「[强攻系] 正面攻坚…」）。
+     * 同一行 tellraw 里带多个可点按钮时拆成各自独立的按钮行，避免只有第一个按钮生效。
      */
     private void addLine(Text t) {
         if (countClicks(t) <= 1) {
@@ -131,7 +164,6 @@ public class DialogScreen extends Screen {
         }
         List<Item> parts = new ArrayList<>();
         StringBuilder plain = new StringBuilder();
-        // 根节点自带的文字（不含 siblings）若本身可点，单独成为一个按钮
         if (hasOwnClick(t)) {
             String own = ownText(t);
             if (!own.isEmpty()) {
@@ -188,12 +220,10 @@ public class DialogScreen extends Screen {
         return n;
     }
 
-    /** 取节点自身文字（不含 siblings）。 */
     private static String ownText(Text t) {
         return t.copyContentOnly().getString();
     }
 
-    /** 复制节点自身（去掉 siblings，保留样式与 clickEvent）。 */
     private static Text ownTextNode(Text t) {
         net.minecraft.text.MutableText m = t.copyContentOnly();
         m.setStyle(t.getStyle());
@@ -218,30 +248,31 @@ public class DialogScreen extends Screen {
 
     @Override
     protected void init() {
-        bodyW = PANEL_W - 2 * PAD_X;
-        uiScale = Math.min(1.0f, Math.min((this.width - 12f) / PANEL_W, (this.height - 12f) / 240f));
-        uiScale = Math.max(0.5f, uiScale);
+        bodyW = RIGHT_W - 16;
+        uiScale = Math.min(1.0f, Math.min((this.width - 12f) / PANEL_W, (this.height - 12f) / 360f));
+        uiScale = Math.max(0.45f, uiScale);
         buttons.clear();
         for (Item it : items) {
             it.wrapped.clear();
-            int w = Math.max(60, (int) (it.click ? bodyW - 30 : bodyW - 8));
+            int w = Math.max(60, (int) (it.click ? bodyW - 38 : bodyW - 8));
             it.wrapped.addAll(this.textRenderer.wrapLines(it.text, w));
             if (it.wrapped.isEmpty()) {
                 it.wrapped.add(Text.empty().asOrderedText());
             }
         }
+        bodyTopLogical = HEADER_H + 8;
         relayout();
         scroll = 0;
         hovered = null;
     }
 
     private void relayout() {
-        float maxBodyH = Math.max(40f, (this.height - 12f) / uiScale - HEADER_H - 8 - PAD_BOTTOM);
+        float maxBodyH = Math.max(40f, (this.height - 12f) / uiScale - bodyTopLogical - PAD_BOTTOM);
         float y = 0f;
         buttons.clear();
         for (Item it : items) {
             int n = Math.max(1, it.wrapped.size());
-            it.height = it.click ? (n * LINE_H + 15) : (n * LINE_H + 4);
+            it.height = it.click ? (n * LINE_H + 17) : (n * LINE_H + 5);
             it.top = y;
             y += it.height;
             if (it.click) {
@@ -250,7 +281,7 @@ public class DialogScreen extends Screen {
         }
         contentH = y;
         viewH = Math.min(contentH, maxBodyH);
-        panelH = HEADER_H + 8 + viewH + PAD_BOTTOM;
+        panelH = Math.max(360f, Math.min(PANEL_H, bodyTopLogical + viewH + PAD_BOTTOM));
         originX = Math.round((this.width - PANEL_W * uiScale) / 2.0f);
         originY = Math.round((this.height - panelH * uiScale) / 2.0f);
         maxScroll = Math.max(0f, contentH - viewH);
@@ -263,8 +294,20 @@ public class DialogScreen extends Screen {
     }
 
     @Override
+    public void removed() {
+        super.removed();
+        DouluoUiClient.sendDialogClose();
+    }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, this.width, this.height, 0x99050A14);
+        // ---------- 视觉小说式背景：暗色渐变 + 光晕带 ----------
+        drawVerticalGradient(context, 0, 0, this.width, this.height, 0xF2080E1C, 0xF2050812);
+        long now = System.currentTimeMillis();
+        float pulse = 0.5f + 0.5f * (float) Math.sin((now - openedAtMs) / 900.0);
+        int glow = 0x10 + (int) (pulse * 0x10);
+        context.fill(0, 0, this.width, 110, (glow << 24) | 0x2A4F86);
+        context.fill(0, this.height - 120, this.width, this.height, (glow << 24) | 0x1A2F5A);
 
         float lx = (mouseX - originX) / uiScale;
         float ly = (mouseY - originY) / uiScale;
@@ -277,35 +320,79 @@ public class DialogScreen extends Screen {
         int pw = Math.round(PANEL_W);
         int ph = Math.round(panelH);
 
-        // ---------- 面板底、边框、标题栏 ----------
-        context.fill(-3, 3, pw + 4, ph + 4, 0x66000000);
-        drawVerticalGradient(context, 0, 0, pw, ph, 0xF2182742, 0xF20B1222);
+        // ---------- 面板外框 ----------
+        context.fill(-4, 4, pw + 5, ph + 5, 0x88000000);
+        drawVerticalGradient(context, 0, 0, pw, ph, 0xF1162744, 0xF2081020);
         context.drawBorder(0, 0, pw, ph, 0xFFD9B45A);
-        context.drawBorder(3, 3, pw - 6, ph - 6, 0x885EA8E0);
-        context.fill(5, 5, pw - 5, HEADER_H - 1, 0xCC152A46);
-        context.fill(5, HEADER_H - 1, pw - 5, HEADER_H, 0xFFD9B45A);
+        context.drawBorder(3, 3, pw - 6, ph - 6, 0x775EA8E0);
         drawCorner(context, 0, 0, 1, 1);
         drawCorner(context, pw, 0, -1, 1);
         drawCorner(context, 0, ph, 1, -1);
         drawCorner(context, pw, ph, -1, -1);
-        context.drawCenteredTextWithShadow(this.textRenderer, "◈  " + title + "  ◈", pw / 2, 9, COL_GOLD);
-        context.drawTextWithShadow(this.textRenderer, "ESC 关闭", pw - 58, 10, COL_DIM);
+        // 左侧与右侧分隔
+        context.fill(LEFT_W + 16, 14, LEFT_W + 17, ph - 14, 0x55D9B45A);
 
-        // ---------- 内容区（可滚动，剪裁到内容视口） ----------
-        int clipLeft = Math.round(originX + 2);
-        int clipRight = Math.round(originX + (PANEL_W - 2) * uiScale);
-        int clipTop = Math.round(originY + bodyTopLogical * uiScale);
-        int clipBottom = Math.round(originY + (bodyTopLogical + viewH) * uiScale);
+        // ---------- 左侧：角色/章节立绘卡 ----------
+        int cardX = 16;
+        int cardY = 16;
+        int cardW = LEFT_W;
+        int cardH = ph - 32;
+        drawVerticalGradient(context, cardX, cardY, cardW, cardH, 0xE8223D66, 0xE80D1830);
+        context.drawBorder(cardX, cardY, cardW, cardH, 0xFFB78B3C);
+        context.drawBorder(cardX + 3, cardY + 3, cardW - 6, cardH - 6, 0x445EA8E0);
+
+        int sealCx = cardX + cardW / 2;
+        int sealCy = cardY + 96;
+        int sealR = 56;
+        drawDiamond(context, sealCx, sealCy, sealR + 9, 0x33FFE29A);
+        drawDiamond(context, sealCx, sealCy, sealR + 4, 0xBBFFD86B);
+        drawDiamond(context, sealCx, sealCy, sealR, 0xFF162D52);
+        // 中心大字（角色名首字）
+        String seal = String.valueOf(sealChar());
+        var m2 = context.getMatrices();
+        m2.push();
+        m2.translate(sealCx - 24, sealCy - 30, 0f);
+        m2.scale(4.0f, 4.0f, 1.0f);
+        context.drawTextWithShadow(this.textRenderer, seal, 0, 0, 0xFFFFE9A8);
+        m2.pop();
+
+        // 角色名 / 身份
+        String sp = clip(speaker, this.textRenderer, cardW - 24);
+        context.drawCenteredTextWithShadow(this.textRenderer, sp, sealCx, cardY + 184, COL_GOLD);
+        String role = clip(speakerRole, this.textRenderer, cardW - 24);
+        context.drawCenteredTextWithShadow(this.textRenderer, role, sealCx, cardY + 200, 0xFF9FD4FF);
+        context.fill(cardX + 24, cardY + 218, cardX + cardW - 24, cardY + 219, 0x66D9B45A);
+        context.drawCenteredTextWithShadow(this.textRenderer, "◆ 对 话 ◆", sealCx, cardY + 229, 0xFF8FB7E8);
+        // 底部装饰文字
+        context.drawCenteredTextWithShadow(this.textRenderer, "右键交互 · 剧情进行中", sealCx, cardY + cardH - 26, 0xFF7189A8);
+
+        // ---------- 右侧：标题栏 ----------
+        int rx = RIGHT_X;
+        int rw = RIGHT_W;
+        context.drawTextWithShadow(this.textRenderer, "◈  " + clip(title, this.textRenderer, rw - 90), rx, 18, COL_GOLD);
+        context.drawTextWithShadow(this.textRenderer, "ESC 离开", rx + rw - 58, 18, COL_DIM);
+        context.fill(rx, 36, rx + rw, 37, 0x66D9B45A);
+
+        // ---------- 右侧内容区（可滚动，裁剪） ----------
+        int clipLeft = Math.round(originX + (rx - 2) * uiScale);
+        int clipRight = Math.round(originX + (rx + rw + 2) * uiScale);
+        int clipTop = Math.round(originY + (bodyTopLogical - 2) * uiScale);
+        int clipBottom = Math.round(originY + (bodyTopLogical + viewH + 2) * uiScale);
         context.enableScissor(clipLeft, clipTop, clipRight, clipBottom);
 
         hovered = null;
+        int choiceIdx = 0;
         for (Item it : items) {
             float topY = bodyTopLogical + it.top - scroll;
-            if (topY + it.height < bodyTopLogical - 1 || topY > bodyTopLogical + viewH + 1) {
+            if (topY + it.height < bodyTopLogical - 2 || topY > bodyTopLogical + viewH + 2) {
+                if (it.click) {
+                    choiceIdx++;
+                }
                 continue;
             }
             if (it.click) {
-                int bx = PAD_X;
+                choiceIdx++;
+                int bx = rx;
                 int bw = Math.round(bodyW);
                 int by = Math.round(topY);
                 int bh = Math.round(it.height);
@@ -314,18 +401,22 @@ public class DialogScreen extends Screen {
                 if (hov) {
                     hovered = it;
                 }
-                context.fill(bx, by, bx + bw, by + bh, hov ? 0xFF23406E : 0xCC16294A);
-                context.drawBorder(bx, by, bw, bh, hov ? 0xFFFFE28A : 0xFFD9B45A);
-                context.fill(bx, by, bx + 3, by + bh, hov ? 0xFFFFE28A : 0xFFD9B45A);
-                float ty = topY + 7.5f;
+                context.fill(bx, by, bx + bw, by + bh, hov ? 0xFF2C4D7E : 0xD0182E52);
+                context.drawBorder(bx, by, bw, bh, hov ? 0xFFFFE29A : 0xFFD9B45A);
+                context.fill(bx, by, bx + 4, by + bh, hov ? 0xFFFFE29A : 0xFFD9B45A);
+                // 选项编号徽记
+                context.fill(bx + 10, by + 5, bx + 28, by + bh - 5, 0xCC0D1B33);
+                context.drawCenteredTextWithShadow(this.textRenderer, String.valueOf(Math.min(9, choiceIdx)),
+                        bx + 19, by + bh / 2 - 4, hov ? 0xFFFFE9A8 : 0xFFB9D4F4);
+                float ty = topY + 8.5f;
                 for (OrderedText ot : it.wrapped) {
-                    context.drawText(this.textRenderer, ot, bx + 14, Math.round(ty), COL_TEXT, false);
+                    context.drawText(this.textRenderer, ot, bx + 34, Math.round(ty), COL_TEXT, false);
                     ty += LINE_H;
                 }
             } else {
                 float ty = topY + 2f;
                 for (OrderedText ot : it.wrapped) {
-                    context.drawText(this.textRenderer, ot, PAD_X + 3, Math.round(ty), COL_TEXT, false);
+                    context.drawText(this.textRenderer, ot, rx + 4, Math.round(ty), COL_TEXT, false);
                     ty += LINE_H;
                 }
             }
@@ -334,7 +425,7 @@ public class DialogScreen extends Screen {
 
         // ---------- 滚动条 ----------
         if (maxScroll > 0.5f) {
-            int sx = pw - 9;
+            int sx = rx + rw - 5;
             int trackTop = Math.round(bodyTopLogical);
             int trackH = Math.round(viewH);
             context.fill(sx, trackTop, sx + 3, trackTop + trackH, 0x66000000);
@@ -343,18 +434,42 @@ public class DialogScreen extends Screen {
             context.fill(sx, thumbY, sx + 3, thumbY + thumbH, 0xFFD9B45A);
         }
 
-        // ---------- 底部操作提示 ----------
+        // ---------- 底部提示 ----------
         String hint;
         if (buttons.isEmpty()) {
-            hint = "按 ESC 关闭";
+            hint = "按 ESC 离开对话";
         } else {
-            hint = "点击按钮，或按数字键 1~" + Math.min(9, buttons.size()) + " 快捷选择 ｜ ESC 关闭 ｜ J 重开"
-                    + (maxScroll > 0.5f ? " ｜ 滚轮滚动" : "");
+            hint = "点击选项，或按 1~" + Math.min(9, buttons.size()) + " 选择 ｜ 滚轮翻页 ｜ ESC 离开"
+                    + (maxScroll > 0.5f ? " ｜ 还有更多内容" : "");
         }
-        context.drawCenteredTextWithShadow(this.textRenderer, hint, pw / 2, ph - 11, COL_DIM);
+        context.drawCenteredTextWithShadow(this.textRenderer, hint, rx + rw / 2, ph - 13, COL_DIM);
 
         matrices.pop();
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    private static String clip(String s, net.minecraft.client.font.TextRenderer tr, int maxW) {
+        if (s == null) {
+            return "";
+        }
+        if (tr.getWidth(s) <= maxW) {
+            return s;
+        }
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            if (tr.getWidth(b.toString() + s.charAt(i) + "…") > maxW) {
+                break;
+            }
+            b.append(s.charAt(i));
+        }
+        return b + "…";
+    }
+
+    private static void drawDiamond(DrawContext context, int cx, int cy, int r, int color) {
+        for (int dy = -r; dy <= r; dy++) {
+            int half = r - Math.abs(dy);
+            context.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, color);
+        }
     }
 
     /** v27：本对话框是否为数据包的「武魂觉醒」方向选择菜单。 */
@@ -375,7 +490,7 @@ public class DialogScreen extends Screen {
         } catch (Throwable ignored) {
         }
         this.close();
-        // v27：在觉醒方向菜单里点了某个方向 → 立刻打开抽奖界面（轮播 → 减速定格 → 揭晓结果）
+        // v27：在觉醒方向菜单里点了某个方向 → 立刻打开抽奖界面（转盘 → 减速定格 → 揭晓结果）
         if (this.client != null && (awakenMenu || dir >= 1)) {
             if (dir >= 1) {
                 this.client.setScreen(new AwakenRollScreen(dir));

@@ -3,6 +3,7 @@ execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 ru
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run tellraw @s {"text":"你把失窃记录和凝魂露残液交给秦岳。秦岳点头：“有这些，皇室就能名正言顺地查武魂殿的内务官。”","color":"green","bold":false,"italic":false}
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run tellraw @s {"text":"【获得】金魂币 25","color":"yellow","bold":false,"italic":false}
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run scoreboard players add @s dl_gold 25
+execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run scoreboard players set @s dl_story_clue 0
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run scoreboard players set @s dl_story 9
 execute if score @s dl_story matches 9 if score @s dl_story_choice2 matches 0 run scoreboard players set @s dl_story_choice2 1
 execute if score @s dl_story matches 9 if score @s dl_story_choice2 matches 1 run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.7 1.2

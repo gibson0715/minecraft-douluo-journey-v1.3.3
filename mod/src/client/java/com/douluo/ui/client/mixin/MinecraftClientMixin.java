@@ -1,5 +1,6 @@
 package com.douluo.ui.client.mixin;
 
+import com.douluo.ui.client.DouluoUiClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
@@ -13,6 +14,7 @@ import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -25,6 +27,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(MinecraftClient.class)
 public abstract class MinecraftClientMixin {
+    /** v1.3.4：右键交互 NPC / 剧情模型 / 线索（准星已选中实体则优先用该实体，否则视线前方查找）。 */
+    @Inject(method = "doItemUse", at = @At("HEAD"), cancellable = true)
+    private void douluo$npcInteractOnUse(CallbackInfo ci) {
+        try {
+            MinecraftClient mc = (MinecraftClient) (Object) this;
+            Entity direct = mc.crosshairTarget instanceof EntityHitResult ehr ? ehr.getEntity() : null;
+            // v1.3.4：准星对准（或视线前方有）悬浮魂环 → 右键拾取，优先于 NPC 交互
+            if (DouluoUiClient.tryPickupOnUse(direct)) {
+                ci.cancel();
+                return;
+            }
+            if (DouluoUiClient.tryInteractNpc(direct)) {
+                ci.cancel();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     @Inject(method = "doAttack", at = @At("HEAD"), cancellable = true)
     private void douluo$giantBossMeleeAssist(CallbackInfoReturnable<Boolean> cir) {
         try {

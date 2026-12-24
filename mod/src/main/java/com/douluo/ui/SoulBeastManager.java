@@ -579,6 +579,14 @@ public final class SoulBeastManager {
         try {
             if (!(entity instanceof MobEntity mob)) return;
             if (!(mob.getWorld() instanceof ServerWorld sw)) return;
+            ServerPlayerEntity killer = null;
+            try {
+                if (source != null) {
+                    if (source.getAttacker() instanceof ServerPlayerEntity kp) killer = kp;
+                    else if (source.getSource() instanceof ServerPlayerEntity kp2) killer = kp2;
+                }
+            } catch (Throwable ignored) {
+            }
             boolean beast = mob.getCommandTags().contains("dl_soulbeast");
             boolean boss = !beast && mob.getCommandTags().contains("dl_boss");
             if (!beast && !boss) return;
@@ -594,7 +602,7 @@ public final class SoulBeastManager {
                 // v1.3.0：击杀魂兽 → 魂师修为 = 年份 × 0.01（四舍五入，最低 1，封顶 500）
                 int cultivation = Math.max(1, Math.min(500, (int) Math.round(year * 0.01)));
                 awardCultivation(sw, mob, true, source, cultivation);
-                finalizeRingDrops(sw, mob, sp, year);
+                finalizeRingDrops(sw, mob, sp, year, killer);
             } else {
                 // Boss 掉落的十万年魂环：来源 = Boss 对应魂兽种（影响魂环属性），年份 100000~130000
                 int sp = 0;
@@ -613,7 +621,7 @@ public final class SoulBeastManager {
                 if (bossKey != null) {
                     awardCultivation(sw, mob, false, source, BOSS_CULTIVATION.getOrDefault(bossKey, 0));
                 }
-                if (sp > 0) finalizeRingDrops(sw, mob, sp, RingMeta.rollBeastYear(sw.random, sp));
+                if (sp > 0) finalizeRingDrops(sw, mob, sp, RingMeta.rollBeastYear(sw.random, sp), killer);
             }
         } catch (Throwable ignored) {
         }
@@ -653,8 +661,13 @@ public final class SoulBeastManager {
         }
     }
 
-    /** v28：把刚掉落的魂环物品（snowball CMD 2101~2105）改写为带「这只魂兽的年份 / 来源兽种 / 属性词条」的正式魂环。 */
-    private static void finalizeRingDrops(ServerWorld sw, net.minecraft.entity.LivingEntity dead, int sp, int year) {
+    /**
+     * v1.3.4 魂环悬浮掉落：魂兽/Boss 死亡掉落的雪球魂环不再作为普通掉落物留在地上，
+     * 而是立即转换为「悬浮一格高、旋转、按年份配色」的魂环（靠近按 V 或右键拾取）。
+     * 原版掉落物实体被移除；击杀者获得 60 秒优先拾取权。
+     */
+    private static void finalizeRingDrops(ServerWorld sw, net.minecraft.entity.LivingEntity dead, int sp, int year,
+                                          ServerPlayerEntity killer) {
         try {
             net.minecraft.util.math.Box box = dead.getBoundingBox().expand(8.0, 4.0, 8.0);
             for (net.minecraft.entity.ItemEntity ie : sw.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, box, e -> true)) {
@@ -665,11 +678,11 @@ public final class SoulBeastManager {
                 if (nbt == null || !nbt.contains("CustomModelData")) continue;
                 int cmd = nbt.getInt("CustomModelData");
                 if (cmd < 2101 || cmd > 2105) continue;
-                if (nbt.contains("dl_year")) continue; // 已经处理过
-                ItemStack copy = st.copy();
-                RingMeta.writeRingItem(copy, year, sp);
-                ie.setStack(copy);
-                ie.setNoGravity(false);
+                if (nbt.contains("dl_year")) continue; // 已经处理过的旧掉落物保留原样
+                int tier = cmd - 2100;
+                net.minecraft.util.math.Vec3d pos = ie.getPos();
+                ie.discard();
+                RingDropManager.spawnAt(sw, pos, year, sp, tier, killer);
             }
         } catch (Throwable ignored) {
         }

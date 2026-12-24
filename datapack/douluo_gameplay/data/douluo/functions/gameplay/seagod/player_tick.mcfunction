@@ -15,3 +15,4 @@ execute if score @s dl_seagod matches 5 run function douluo:gameplay/seagod/tick
 execute if score @s dl_seagod matches 6 run function douluo:gameplay/seagod/tick_6
 execute if score @s dl_seagod matches 7 run function douluo:gameplay/seagod/tick_7
 execute if score @s dl_seagod matches 8 run function douluo:gameplay/seagod/tick_8
+execute if score @s dl_seagod matches 9 run function douluo:gameplay/seagod/tick_9

@@ -10,8 +10,11 @@ function douluo:gameplay/skills/cloud_3a
 # V1.3.3 第三批：每 5 秒清理主世界堆积的树苗/树枝/种子等自然杂物（解决回到主世界卡顿）
 execute if score #v1304_slow dl_tick matches 1 run function douluo:gameplay/perf/cleanup_junk
 # 海神领域仅每 5 秒检查一次是否已生成，减少每秒扫描 90 个 marker 的开销
+execute if data storage douluo:seagod {loading:1b} run function douluo:gameplay/seagod/finish_rebuild
 execute if score #v1304_slow dl_tick matches 1 run function douluo:gameplay/seagod/ensure_realm
 execute as @a run function douluo:gameplay/storyline/ftb_sync
+execute if score #v132_p2 dl_tick matches 1 as @a run function douluo:gameplay/train/plot_gate
+execute as @a unless entity @s[tag=dl_stone_migrated] run function douluo:gameplay/awaken/migrate_legacy
 execute as @a run function douluo:gameplay/god/tick
 execute if score #v132_p2 dl_tick matches 1 as @a at @s run function douluo:gameplay/visit/check
 execute as @a[scores={dl_visited=10..}] at @s unless entity @s[tag=dl_ex10] run function douluo:gameplay/visit/m10
@@ -88,18 +91,23 @@ execute if score #v1304_slow dl_tick matches 1 as @a[scores={dl_rings=1..}] run 
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 1137.5 88.0 -3006.5 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_tavern_bloody
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned -1825 66 542 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_shenghun_chief
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned -1819 66 540 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_shenghun_courier
+execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned -1819 66 540 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_clues_ch1
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned -2085 68 253 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_nuoding_watchman
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned -487 70 377 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_suotuo_storyteller
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned -491 68 671 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_shrek_gatekeeper
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 714 67 -56 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_xingdou_herbalist
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 1966 71 424 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_lake_warden
+execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 1966 71 424 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_clues_lake
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 1353 72 -1680 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_tiandou_captain
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 598 84 -1693 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_qibao_apothecary
+execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 598 84 -1693 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_clues_pharm
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 3572 72 1046 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_wuhun_archivist
+execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 3572 72 1046 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_clues_arch
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 3589 101 896 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_pope_servant
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned -3844 118 227 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_haishen_lampkeeper
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraft:overworld positioned 2204 92 -3198 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_ice_scout
 execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension douluo:slaughter_city positioned -244 40 257 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_shalu_spy
+execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension douluo:slaughter_city positioned -244 40 257 if entity @s[distance=..48] run function douluo:gameplay/story/ensure_story_shards
 function douluo:gameplay/storyline/second_tick
 # v35_story_end
 # v36_seagod_tick_begin

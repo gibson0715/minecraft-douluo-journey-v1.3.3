@@ -32,7 +32,7 @@
 			size: 1.0d,
 			dependencies: ["2000000000000001"],
 			description: [
-				"右键使用「武魂觉醒石」，在聊天栏选择武魂方向：强攻 / 敏攻 / 控制 / 辅助 / 食物。",
+				"到圣魂村右键「圣魂村·武魂觉醒师」，在弹出的觉醒界面选择方向（强攻 / 敏攻 / 控制 / 辅助 / 食物），再转动命运转盘抽取武魂（武魂觉醒石已取消，旧石自动折算 5 金魂币）。",
 				"选定方向后，会在该方向武魂池中随机觉醒你的本命武魂，并解锁专属魂技与武魂附体。"
 			],
 			tasks: [{ id: "5000000000000004", type: "advancement", advancement: "douluo:gameplay/awakened", criterion: "" }],
@@ -66,7 +66,7 @@
 			dependencies: ["2000000000000003"],
 			description: [
 				"将修为修炼到 10 级，成为真正的魂师。",
-				"10 级后等级上限锁死，必须吸收第一枚魂环才能继续提升；之后每 10 级都要吸收下一枚魂环。"
+				"V1.3.4 三重瓶颈：每 10 级需同时满足「主线进度 + 关键 Boss + 下一魂环」才能突破（共 9 档）；卡级时修为最多蓄满当前 1 级，不再溢出。"
 			],
 			tasks: [{ id: "500000000000000A", type: "advancement", advancement: "douluo:gameplay/level_10", criterion: "" }],
 			rewards: [{ id: "500000000000000C", type: "command", command: "/function douluo:gameplay/train/qt_exp_60", elevate_perms: true, silent: true, auto: "disabled" }],

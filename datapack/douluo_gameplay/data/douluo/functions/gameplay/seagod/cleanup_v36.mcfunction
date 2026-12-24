@@ -1,0 +1,20 @@
+# 清理 v1.3.3 旧版 v36 海神领域平台（调用方需已 execute in douluo:seagod_realm）
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -68 -20 -48 -61 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -60 -20 -48 -53 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -52 -20 -48 -45 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -44 -20 -48 -37 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -36 -20 -48 -29 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -28 -20 -48 -21 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -20 -20 -48 -13 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -12 -20 -48 -5 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -4 -20 -48 3 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill 4 -20 -48 11 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill 12 -20 -48 19 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill 20 -20 -48 27 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill 28 -20 -48 35 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill 36 -20 -48 43 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill 44 -20 -48 51 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill 52 -20 -48 59 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill 60 -20 -48 67 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill 68 -20 -48 68 -4 56 minecraft:air
+execute if entity @e[type=minecraft:marker,tag=dl_sg_realm_built_v36] run fill -35 -3 14 10 15 24 minecraft:air

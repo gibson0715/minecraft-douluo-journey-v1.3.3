@@ -29,6 +29,7 @@ public final class QuestGuideManager {
     private static final String DIM_SEAGOD = "douluo:seagod_realm";
     private static final String DIM_SHALU = "douluo:slaughter_city";
     private static final String DIM_TANGMEN = "douluo:tangmen_realm";
+    private static final String DIM_SCARLET = "douluo:scarlet_altar";
 
     private static final int ACCENT_TUTORIAL = 0xFF8FD3FF;
     private static final int ACCENT_MAIN = 0xFFFFC857;
@@ -136,18 +137,23 @@ public final class QuestGuideManager {
         int tmStory = score(sb, p, "dl_tm_story");
         int tmFight = score(sb, p, "dl_tm_fight");
         int tmHarvest = Math.max(0, score(sb, p, "dl_tm_harvest"));
+        int plotStep = Math.max(1, score(sb, p, "dl_plot_step"));
+        int plotCap = Math.max(0, score(sb, p, "dl_plot_cap"));
+        int campWave = Math.max(0, score(sb, p, "dl_story_camp_wave"));
+        int shards = Math.max(0, score(sb, p, "dl_story_shards"));
         Set<String> tags = p.getCommandTags();
         String dim = p.getWorld().getRegistryKey().getValue().toString();
         boolean inSeagod = DIM_SEAGOD.equals(dim);
         boolean inShalu = DIM_SHALU.equals(dim);
         boolean inTangmen = DIM_TANGMEN.equals(dim);
+        boolean inScarlet = DIM_SCARLET.equals(dim);
         boolean domain = tags.contains("dl_killing_domain");
         boolean domainAwakened = tags.contains("dl_killing_domain_awakened");
 
         // ---- 1) 新手引导 ----
         if (awake != 1) {
-            return guide("新手引导 · 武魂觉醒", "右键使用背包中的「武魂觉醒石」，选择方向并觉醒武魂",
-                    "任意地点 · 背包物品", DIM_OVERWORLD, "尚未觉醒", 0, 0, 0, false, ACCENT_TUTORIAL);
+            return guide("新手引导 · 武魂觉醒", "到圣魂村中央右键「武魂觉醒师」，选择方向后转动命运转盘觉醒武魂",
+                    "圣魂村 · 村中央", DIM_OVERWORLD, "尚未觉醒", -1822, 66, 542, true, ACCENT_TUTORIAL);
         }
         if (rings <= 0 && power < 10) {
             return guide("新手引导 · 修炼", "按 C 打开魂师面板，修炼至 10 级",
@@ -177,13 +183,20 @@ public final class QuestGuideManager {
             }
         }
 
+        // ---- 3.5) 三重瓶颈：卡在主线瓶颈时优先给出突破条件 ----
+        if (plotCap > 0 && plotCap < 99 && power >= plotCap) {
+            return guide("三重瓶颈 · 等级上限 Lv." + plotCap, bottleneckRequirement(plotCap),
+                    "按 C 打开魂师面板查看修为 · 完成条件后自动解封", DIM_OVERWORLD,
+                    "主线进度 " + plotStep + "/9 · 当前 Lv." + power + " / 上限 Lv." + plotCap, 0, 0, 0, false, ACCENT_MAIN);
+        }
+
         // ---- 4) 主线《蚀魂暗线》 ----
         if (story <= 0) {
             return guide("主线 · 序章", "到圣魂村找村长老杰克，开启主线《蚀魂暗线》",
                     "圣魂村 · 村口", DIM_OVERWORLD, "也可到酒馆找血玛丽开启", -1825, 66, 542, true, ACCENT_MAIN);
         }
         if (story >= 1 && story <= 14) {
-            return storyGuide(story, tags);
+            return storyGuide(story, tags, campWave, shards, inScarlet);
         }
 
         // ---- 5) 终局内容：海神九考 → 杀戮之都百胜 → 杀神领域 → 自由探索 ----
@@ -213,6 +226,22 @@ public final class QuestGuideManager {
         return guide("旅程 · 自由探索", "主线、海神神位、杀神领域与唐门工坊均已达成，可自由探索斗罗大陆",
                 "斗罗大陆 · 13 位 Boss、魂兽核心区与唐门秘境", DIM_OVERWORLD, "全部主线目标已完成",
                 0, 0, 0, false, ACCENT_DONE);
+    }
+
+    /** v1.3.4 三重瓶颈：每档等级上限对应的突破条件说明。 */
+    private static String bottleneckRequirement(int cap) {
+        switch (cap) {
+            case 10: return "完成序章并吸收第 1 魂环（领悟修炼/附体/首个魂技）";
+            case 20: return "入读史莱克学院 · 推进《蚀魂暗线》至第二幕 · 击败胡列娜或邪月 · 吸收第 2 魂环";
+            case 30: return "抵达索托城与天斗城 · 推进第三幕《天斗暗潮》 · 击败唐三 · 吸收第 3 魂环";
+            case 40: return "抵达星罗城 · 唐门工坊通过墨问试炼 · 吸收第 4 魂环";
+            case 50: return "抵达七宝琉璃宗、天斗城与星罗城 · 击败古榕 · 吸收第 5 魂环";
+            case 60: return "抵达昊天宗与昊山村 · 推进第四幕/完成抉择之路 · 击败唐昊 · 吸收第 6 魂环";
+            case 70: return "抵达极北之地与海神岛 · 海神九考前四考 · 击败波塞西 · 吸收第 7 魂环";
+            case 80: return "抵达武魂城与杀戮之都入口 · 通关地狱路 · 击败比比东 · 吸收第 8 魂环";
+            case 90: return "完成任一神位 · 《蚀魂暗线》终章完结 · 击败深海魔鲸王 · 吸收第 9 魂环";
+            default: return "推进主线、魂环与关键 Boss 战即可解除当前等级上限";
+        }
     }
 
     /** V1.3.0 唐门工坊支线指引：楼高委托 → 唐门试炼 → 药园独孤博 → 药园守护兽 → 自由采集/锻造。 */
@@ -250,11 +279,16 @@ public final class QuestGuideManager {
                 "任意地点 · C 面板（魂骨 / 唐门工坊）", DIM_TANGMEN, extra, 0, 0, 0, false, ACCENT_TANGMEN);
     }
 
-    private static QuestGuideData storyGuide(int story, Set<String> tags) {
+    private static QuestGuideData storyGuide(int story, Set<String> tags, int campWave, int shards, boolean inScarlet) {
         switch (story) {
             case 1:
-                return guide("主线 · 第一章 血信", "到圣魂村村口老树下找信使阿七，接过染血密函",
-                        "圣魂村 · 村口老树", DIM_OVERWORLD, "第一章 · 血信", -1819, 66, 540, true, ACCENT_MAIN);
+                if (!tags.contains("dl_ch1_done")) {
+                    return guide("主线 · 第一章 血信", "在村口老树附近右键调查 3 处痕迹，并击退 3 名蚀魂哨兵",
+                            "圣魂村 · 村口老树四周", DIM_OVERWORLD, "右键线索：血迹 / 断箭 / 脚印",
+                            -1819, 66, 540, true, ACCENT_MAIN);
+                }
+                return guide("主线 · 第一章 血信", "回村口老树找信使阿七，接过染血密函",
+                        "圣魂村 · 村口老树", DIM_OVERWORLD, "调查完成 · 待接信", -1819, 66, 540, true, ACCENT_MAIN);
             case 2:
                 if (!tags.contains("dl_story_letter_shown")) {
                     return guide("主线 · 第二章 暗鳞名单", "带着染血密函到诺丁城找守夜人霍安解读",
@@ -266,11 +300,21 @@ public final class QuestGuideManager {
                 return guide("主线 · 第二章 星湖异动", "到星斗小镇找采药姑娘阿萝，打听湖畔异动",
                         "星斗大森林 · 星斗小镇", DIM_OVERWORLD, "第二章 · 星湖异动", 714, 67, -56, true, ACCENT_MAIN);
             case 4:
-                return guide("主线 · 第二章 湖畔营地", "到星斗湖找守林人石伯，接取清剿委托",
-                        "星斗大森林 · 中心湖", DIM_OVERWORLD, "第二章 · 湖畔营地", 1966, 71, 424, true, ACCENT_MAIN);
-            case 5:
-                return guide("主线 · 第二章 湖畔营地", "与石伯对话后清剿 3 名蚀魂卫",
-                        "星斗湖 · 湖畔营地", DIM_OVERWORLD, "清剿目标：3 名蚀魂卫", 1966, 71, 424, true, ACCENT_MAIN);
+                if (!tags.contains("dl_story_lake_clues_done")) {
+                    return guide("主线 · 第二章 星斗湖调查", "在星斗湖边右键调查 3 处可疑痕迹（灰烬 / 黑布 / 车辙），再回石伯处",
+                            "星斗大森林 · 中心湖", DIM_OVERWORLD, "右键线索：湖畔三处痕迹",
+                            1966, 71, 424, true, ACCENT_MAIN);
+                }
+                return guide("主线 · 第二章 湖畔营地", "回星斗湖找守林人石伯，接取三处营地清剿委托",
+                        "星斗大森林 · 中心湖", DIM_OVERWORLD, "线索已查明 · 待接委托",
+                        1966, 71, 424, true, ACCENT_MAIN);
+            case 5: {
+                int wave = Math.min(3, Math.max(1, campWave + 1));
+                String extra = wave >= 3 ? "（精英蚀魂执事坐镇）" : "";
+                return guide("主线 · 第二章 湖畔营地", "清剿第 " + wave + " / 3 处湖畔蚀魂营地" + extra,
+                        "星斗湖 · 湖畔营地", DIM_OVERWORLD, "已清剿 " + Math.min(3, campWave) + " / 3 处营地",
+                        1966, 71, 424, true, ACCENT_MAIN);
+            }
             case 6:
                 return guide("主线 · 第二章 湖畔营地", "回星斗湖向守林人石伯复命",
                         "星斗大森林 · 中心湖", DIM_OVERWORLD, "清剿完成 · 待复命", 1966, 71, 424, true, ACCENT_MAIN);
@@ -278,15 +322,25 @@ public final class QuestGuideManager {
                 return guide("主线 · 第三章 天斗暗潮", "到天斗城找禁卫统领秦岳，了解魂师失踪案",
                         "天斗城 · 禁卫统领秦岳", DIM_OVERWORLD, "第三章 · 天斗暗潮", 1353, 72, -1680, true, ACCENT_MAIN);
             case 8:
+                if (!tags.contains("dl_story_pharmacy_done")) {
+                    return guide("主线 · 第三章 药庐追迹", "在七宝药庐周围右键调查 3 处线索，并击退追踪而来的精英蚀魂执事",
+                            "七宝琉璃宗 · 药庐", DIM_OVERWORLD, "右键线索：药瓶 / 残页 / 足迹",
+                            598, 84, -1693, true, ACCENT_MAIN);
+                }
                 if (!tags.contains("dl_story_qinghe_heard")) {
-                    return guide("主线 · 第三章 药庐失窃", "到七宝琉璃宗药庐找侍女青禾，了解药庐失窃案",
-                            "七宝琉璃宗 · 药庐", DIM_OVERWORLD, "第三章 · 药庐失窃", 598, 84, -1693, true, ACCENT_MAIN);
+                    return guide("主线 · 第三章 药庐失窃", "回到七宝琉璃宗药庐找侍女青禾，听取药庐失窃真相",
+                            "七宝琉璃宗 · 药庐", DIM_OVERWORLD, "精英已退 · 待听证词", 598, 84, -1693, true, ACCENT_MAIN);
                 }
                 return guide("主线 · 第三章 药庐失窃", "在七宝琉璃宗药庐选择失窃证据的去向",
                         "七宝琉璃宗 · 药庐", DIM_OVERWORLD, "选择将影响后续剧情", 598, 84, -1693, true, ACCENT_MAIN);
             case 9:
-                return guide("主线 · 第四章 教皇殿的阴影", "到武魂城找档案官沈墨，核对尘封卷宗",
-                        "武魂城 · 档案官沈墨", DIM_OVERWORLD, "第四章 · 教皇殿的阴影", 3572, 72, 1046, true, ACCENT_MAIN);
+                if (!tags.contains("dl_story_archive_done")) {
+                    return guide("主线 · 第四章 教皇殿的阴影", "在武魂城档案库周围右键寻找 3 卷蚀魂卷宗，并击退 2 名档案守卫",
+                            "武魂城 · 档案官沈墨", DIM_OVERWORLD, "右键线索：蚀魂卷宗·甲 / 乙 / 密令",
+                            3572, 72, 1046, true, ACCENT_MAIN);
+                }
+                return guide("主线 · 第四章 教皇殿的阴影", "将三卷卷宗交给档案官沈墨，核对内容",
+                        "武魂城 · 档案官沈墨", DIM_OVERWORLD, "守卫已清除 · 待核对卷宗", 3572, 72, 1046, true, ACCENT_MAIN);
             case 10:
                 return guide("主线 · 第四章 真相揭示", "到武魂城教皇殿找扫地老仆陈伯，追问当年真相",
                         "武魂城 · 教皇殿", DIM_OVERWORLD, "第四章 · 真相揭示", 3589, 101, 896, true, ACCENT_MAIN);
@@ -294,14 +348,30 @@ public final class QuestGuideManager {
                 return guide("主线 · 第四章 择路", "在教皇殿陈伯处选择你要走的道路",
                         "武魂城 · 教皇殿", DIM_OVERWORLD, "四条道路 · 选择永久生效", 3589, 101, 896, true, ACCENT_MAIN);
             case 12:
-                return guide("主线 · 终章 腥红之核", "到杀戮之都黑市找密探影七",
-                        "杀戮之都 · 黑市", DIM_SHALU, "终章 · 腥红之核", -244, 40, 257, true, ACCENT_MAIN);
+                if (!tags.contains("dl_story_shards_done") && shards < 3) {
+                    return guide("主线 · 终章 腥红之核", "在杀戮之都黑市右键摧毁 3 枚魂核碎片，再回影七处",
+                            "杀戮之都 · 黑市", DIM_SHALU, "魂核碎片已毁 " + Math.min(3, shards) + " / 3",
+                            -244, 40, 257, true, ACCENT_MAIN);
+                }
+                return guide("主线 · 终章 腥红之核", "到杀戮之都黑市找密探影七，开启独立副本「腥红祭坛」",
+                        "杀戮之都 · 黑市", DIM_SHALU, "碎片已毁 · 待开启祭坛", -244, 40, 257, true, ACCENT_MAIN);
             case 13:
-                return guide("主线 · 终章 腥红之核", "击败蚀魂化身·夜溟（500 血）",
-                        "杀戮之都 · 黑市深处", DIM_SHALU, "终章决战 · 击败夜溟", -244, 40, 257, true, ACCENT_MAIN);
+                if (inScarlet) {
+                    return guide("主线 · 终章 腥红之核", "击败三阶段蚀魂化身·夜溟（2400 血：人形 → 触手 → 狂暴）",
+                            "腥红祭坛 · 中央祭坛", DIM_SCARLET, "终章决战 · 三阶段 Boss",
+                            0, -20, -7, true, ACCENT_MAIN);
+                }
+                return guide("主线 · 终章 腥红之核", "回杀戮之都黑市找影七，重新进入「腥红祭坛」讨伐夜溟",
+                        "杀戮之都 · 黑市", DIM_SHALU, "祭坛进度保留 · 可经影七重返",
+                        -244, 40, 257, true, ACCENT_MAIN);
             case 14:
-                return guide("主线 · 终章 最终抉择", "与影七对话，决定腥红魂核的最终归属",
-                        "杀戮之都 · 黑市", DIM_SHALU, "摧毁 / 吸收 / 封印", -244, 40, 257, true, ACCENT_MAIN);
+                if (inScarlet) {
+                    return guide("主线 · 终章 最终抉择", "在腥红祭坛决定腥红魂核的最终归属（或打开对话框选择）",
+                            "腥红祭坛 · 中央祭坛", DIM_SCARLET, "摧毁 / 吸收 / 封印 / 保留",
+                            0, -20, 0, true, ACCENT_MAIN);
+                }
+                return guide("主线 · 终章 最终抉择", "回杀戮之都黑市找影七（或祭坛入口），决定腥红魂核的最终归属",
+                        "杀戮之都 · 黑市", DIM_SHALU, "摧毁 / 吸收 / 封印 / 保留", -244, 40, 257, true, ACCENT_MAIN);
             default:
                 return guide("主线 · 蚀魂暗线", "跟随任务继续推进主线",
                         "斗罗大陆", DIM_OVERWORLD, "当前阶段 " + story, 0, 0, 0, false, ACCENT_MAIN);

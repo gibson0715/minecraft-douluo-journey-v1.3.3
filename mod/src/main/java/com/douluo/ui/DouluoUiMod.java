@@ -64,6 +64,8 @@ public class DouluoUiMod implements ModInitializer {
     public static final String PROTECTED_NAMESPACE = "douluo";
     private static final Map<UUID, Long> LAST_WARN_MS = new HashMap<>();
     private static final Map<UUID, Long> MELEE_NEXT_MS = new HashMap<>();
+    /** v1.3.4 右键 NPC 交互冷却（防止连点重复触发） */
+    private static final Map<UUID, Long> LAST_NPC_MS = new HashMap<>();
     /** v34 性能：缓存每名玩家上次发送的魂师面板数值与 Boss 血条签名，未变化时不再每 5 tick 重发数据包。 */
     private static final Map<UUID, int[]> LAST_STATS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<UUID, String> LAST_BOSS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -103,6 +105,16 @@ public class DouluoUiMod implements ModInitializer {
     public static final Identifier SHOP_OPEN_CHANNEL = new Identifier("douluoui", "shop_open");
     /** v1.3.0：客户端 -> 服务端 商城购买（int goodsId, int qty）。 */
     public static final Identifier SHOP_BUY_CHANNEL = new Identifier("douluoui", "shop_buy");
+    /** v1.3.4：客户端 -> 服务端 右键 NPC/剧情模型交互（int entityId）。 */
+    public static final Identifier NPC_INTERACT_CHANNEL = new Identifier("douluoui", "npc_interact");
+    /** v1.3.4：客户端 -> 服务端 关闭当前对话/觉醒界面（解除对话无敌）。 */
+    public static final Identifier DIALOG_CLOSE_CHANNEL = new Identifier("douluoui", "dialog_close");
+    /** v1.3.4：服务端 -> 客户端 直接打开武魂觉醒方向界面（右键圣魂村武魂觉醒师）。 */
+    public static final Identifier OPEN_AWAKEN_CHANNEL = new Identifier("douluoui", "open_awaken");
+    /** v1.3.4：客户端 -> 服务端 拾取悬浮魂环（int entityId）。 */
+    public static final Identifier RING_PICKUP_CHANNEL = new Identifier("douluoui", "ring_pickup");
+    /** v1.3.4：服务端 -> 客户端 魂环吸收进度同步（remain, total, tier, year, god）。 */
+    public static final Identifier RING_ABSORB_CHANNEL = new Identifier("douluoui", "ring_absorb");
     /** v27：已握手确认装有本模组 UI 的玩家 UUID；之后下发给客户端的所有 UI 包都据此判断，不再只依赖 canSend。 */
     private static final Set<UUID> UI_CLIENTS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -118,6 +130,70 @@ public class DouluoUiMod implements ModInitializer {
             return ServerPlayNetworking.canSend(player, STATS_CHANNEL);
         } catch (Throwable t) {
             return false;
+        }
+    }
+
+    /** v1.3.4：处理客户端右键 NPC / 剧情模型的交互请求（服务端校验距离、标签、冷却）。 */
+    private static void handleNpcInteract(MinecraftServer server, ServerPlayerEntity player, int entityId) {
+        if (server == null || player == null) {
+            return;
+        }
+        try {
+            long now = System.currentTimeMillis();
+            Long last = LAST_NPC_MS.get(player.getUuid());
+            if (last != null && now - last < 250L) {
+                return;
+            }
+            LAST_NPC_MS.put(player.getUuid(), now);
+            ServerWorld sw = player.getServerWorld();
+            Entity entity = sw.getEntityById(entityId);
+            if (entity == null) {
+                return;
+            }
+            if (entity.squaredDistanceTo(player) > 9.0 * 9.0) {
+                return;
+            }
+            Set<String> tags = entity.getCommandTags();
+            if (tags.contains("dl_npc_shenghun_guide")) {
+                int awakened = GrowthManager.readScore(server.getScoreboard(), player, "dl_awakened");
+                if (awakened >= 1) {
+                    player.sendMessageToClient(Text.literal("§e你已经觉醒武魂了，按 C 可打开魂师面板查看。"), true);
+                    return;
+                }
+                DialogBridge.markDialogOpen(player);
+                try {
+                    ServerPlayNetworking.send(player, OPEN_AWAKEN_CHANNEL, new PacketByteBuf(Unpooled.buffer()));
+                } catch (Throwable ignored) {
+                }
+                return;
+            }
+            if (tags.contains("dl_sg_trident_click")) {
+                try {
+                    server.getCommandManager().executeWithPrefix(
+                            server.getCommandSource().withEntity(player).withPosition(player.getPos()),
+                            "function douluo:gameplay/seagod/trial7_pull");
+                } catch (Throwable ignored) {
+                }
+                return;
+            }
+            if (tags.contains("dl_story_clue")) {
+                try {
+                    server.getCommandManager().executeWithPrefix(
+                            server.getCommandSource().withEntity(player).withPosition(player.getPos()),
+                            "function douluo:gameplay/storyline/clue_interact");
+                } catch (Throwable ignored) {
+                }
+                return;
+            }
+            if (tags.contains("dl_story_npc") || tags.contains("dl_story_model")) {
+                try {
+                    server.getCommandManager().executeWithPrefix(
+                            server.getCommandSource().withEntity(player).withPosition(player.getPos()),
+                            "function douluo:gameplay/interact/use_story");
+                } catch (Throwable ignored) {
+                }
+            }
+        } catch (Throwable ignored) {
         }
     }
 
@@ -142,7 +218,9 @@ public class DouluoUiMod implements ModInitializer {
             "dl_gold", "dl_tool",
             // v1.3.3 战力（C 面板显示）与 5~10 魂技冷却（与客户端 ScoreUtil.STAT_NAMES 同序）
             "dl_combat_power",
-            "dl_cd_skill5", "dl_cd_skill6", "dl_cd_skill7", "dl_cd_skill8", "dl_cd_skill9", "dl_cd_skill10"
+            "dl_cd_skill5", "dl_cd_skill6", "dl_cd_skill7", "dl_cd_skill8", "dl_cd_skill9", "dl_cd_skill10",
+            // v1.3.4 三重瓶颈主线进度（与客户端 ScoreUtil.STAT_NAMES 同序）
+            "dl_plot_step", "dl_plot_cap"
     };
 
     @Override
@@ -156,11 +234,32 @@ public class DouluoUiMod implements ModInitializer {
 
         // v26：击杀魂兽额外掉落经验（按年限 10 → 120）
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> SoulBeastManager.onDeath(entity, source));
+        // v1.3.4：对话/觉醒界面打开期间玩家无敌；魂环吸收 P2 风险模式：受击会中断吸收但仍受伤害
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            if (entity instanceof ServerPlayerEntity sp) {
+                if (sp.getCommandTags().contains("dl_in_dialog")) {
+                    return false;
+                }
+                if (SoulRingAbsorbManager.isAbsorbing(sp)) {
+                    SoulRingAbsorbManager.interrupt(sp, "受击");
+                    return true;
+                }
+            }
+            // 魂环吸收期间玩家无法攻击其他实体
+            if (source != null && source.getAttacker() instanceof ServerPlayerEntity attacker
+                    && SoulRingAbsorbManager.isAbsorbing(attacker)) {
+                return false;
+            }
+            return true;
+        });
 
         // v13 Boss 战场维度：禁止放置/改动方块（破坏判定已由 isProtected 拦截）
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
             if (world.isClient || hand != Hand.MAIN_HAND || !(world instanceof ServerWorld sw)) {
                 return ActionResult.PASS;
+            }
+            if (player instanceof ServerPlayerEntity sp && SoulRingAbsorbManager.isAbsorbing(sp)) {
+                return ActionResult.FAIL;
             }
             if ("douluo:boss_arena".equals(sw.getRegistryKey().getValue().toString())) {
                 if (player instanceof ServerPlayerEntity sp) {
@@ -179,7 +278,26 @@ public class DouluoUiMod implements ModInitializer {
                 return TypedActionResult.fail(held);
             }
             if (hand == Hand.MAIN_HAND) {
+                // v1.3.4：魂环吸收期间禁止使用任何物品（除聊天框外）
+                if (player instanceof ServerPlayerEntity sp && SoulRingAbsorbManager.isAbsorbing(sp)) {
+                    return TypedActionResult.fail(held);
+                }
                 int cmd = CustomItems.cmdOf(held);
+                // v1.3.4：背包魂环（CMD 2101..2105）右键 → 进入盘膝入定吸收流程
+                if (cmd >= 2101 && cmd <= 2105) {
+                    if (world.isClient) {
+                        return TypedActionResult.success(held);
+                    }
+                    if (player instanceof ServerPlayerEntity sp && sp.getServer() != null) {
+                        sp.getServer().execute(() -> {
+                            try {
+                                SoulRingAbsorbManager.tryStart(sp, held);
+                            } catch (Throwable ignored) {
+                            }
+                        });
+                    }
+                    return TypedActionResult.success(held);
+                }
                 if (CustomItems.isModHandled(cmd)) {
                     if (world.isClient) {
                         return TypedActionResult.success(held);
@@ -420,9 +538,15 @@ public class DouluoUiMod implements ModInitializer {
             } catch (Exception ignored) {
             }
             try {
+                SoulRingAbsorbManager.onDisconnect(handler.player);
+            } catch (Throwable ignored) {
+            }
+            try {
                 UI_CLIENTS.remove(handler.player.getUuid());
                 LAST_STATS.remove(handler.player.getUuid());
                 LAST_BOSS.remove(handler.player.getUuid());
+                LAST_NPC_MS.remove(handler.player.getUuid());
+                DialogBridge.clear(handler.player.getUuid());
                 QuestGuideManager.forget(handler.player.getUuid());
                 HonorTitleManager.forget(handler.player.getUuid());
                 SoulBoneManager.clear(handler.player.getUuid());
@@ -447,6 +571,48 @@ public class DouluoUiMod implements ModInitializer {
             }
         });
 
+        // v1.3.4：客户端右键 NPC / 剧情模型交互
+        ServerPlayNetworking.registerGlobalReceiver(NPC_INTERACT_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            int entityId = -1;
+            try {
+                if (buf != null && buf.isReadable()) {
+                    entityId = buf.readVarInt();
+                }
+            } catch (Throwable ignored) {
+            }
+            final int eid = entityId;
+            if (player != null && eid >= 0) {
+                server.execute(() -> handleNpcInteract(server, player, eid));
+            }
+        });
+
+        // v1.3.4：客户端关闭对话/觉醒界面 → 解除对话无敌
+        ServerPlayNetworking.registerGlobalReceiver(DIALOG_CLOSE_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            if (player != null) {
+                server.execute(() -> DialogBridge.closeDialog(player));
+            }
+        });
+
+        // v1.3.4：客户端靠近按 V / 准星右键悬浮魂环 → 服务端校验归属、距离、背包并拾取
+        ServerPlayNetworking.registerGlobalReceiver(RING_PICKUP_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            int entityId = -1;
+            try {
+                if (buf != null && buf.isReadable()) {
+                    entityId = buf.readVarInt();
+                }
+            } catch (Throwable ignored) {
+            }
+            if (player != null && buf != null) {
+                final int eid = entityId;
+                server.execute(() -> {
+                    try {
+                        RingDropManager.tryPickup(player, eid);
+                    } catch (Throwable ignored) {
+                    }
+                });
+            }
+        });
+
         // v32：接收客户端封号界面提交的封号（服务端二次校验等级/魂环/格式后保存并广播）
         ServerPlayNetworking.registerGlobalReceiver(HONOR_SET_CHANNEL, (server, player, handler, buf, responseSender) -> {
             String raw = "";
@@ -466,6 +632,9 @@ public class DouluoUiMod implements ModInitializer {
         PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
             if (!(world instanceof ServerWorld serverWorld)) {
                 return true;
+            }
+            if (player instanceof ServerPlayerEntity absorbing && SoulRingAbsorbManager.isAbsorbing(absorbing)) {
+                return false;
             }
             if (!isProtected(serverWorld, pos)) {
                 return true;
@@ -655,6 +824,8 @@ public class DouluoUiMod implements ModInitializer {
                 SoulBeastManager.tick(server);
                 WuhunManager.tick(server);
                 SoulRingManager.tick(server); // v20：武魂开启期间常驻显示魂环（按 dl_ring1..9 的年限配色）
+                RingDropManager.tick(server);  // v1.3.4：悬浮魂环掉落（旋转/闪烁/5 分钟消失/上限 40/恢复）
+                SoulRingAbsorbManager.tick(server); // v1.3.4：盘膝吸收魂环计时/特效/神赐魂环
                 DialogBridge.tick(server);    // v21：把“聊天栏可点交互”整段打包成 UI 对话框发给客户端
             } catch (Exception ignored) {
                 // 单个 tick 的视觉/属性异常不影响服务端主循环
@@ -739,6 +910,14 @@ public class DouluoUiMod implements ModInitializer {
                 SoulRingManager.clearAll(server);
             } catch (Exception ignored) {
             }
+            try {
+                SoulRingAbsorbManager.clearAll(server);
+            } catch (Throwable ignored) {
+            }
+            try {
+                RingDropManager.clearAll();
+            } catch (Throwable ignored) {
+            }
         });
 
         // v32：仅在服务端调试（-Ddouluo.title.debug=true）时注册的封号测试命令，方便探针验证存档/资格校验。
@@ -762,6 +941,46 @@ public class DouluoUiMod implements ModInitializer {
                                                 ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
                                                 return HonorTitleManager.handleSet(ctx.getSource().getServer(), target, "") ? 1 : 0;
                                             })))));
+        }
+
+        // v1.3.4：仅在服务端探针调试（-Ddouluo.ring.debug=true）时注册的魂环掉落/拾取/吸收测试命令（生产环境不注册）
+        if (Boolean.getBoolean("douluo.ring.debug")) {
+            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                    dispatcher.register(net.minecraft.server.command.CommandManager.literal("douluoring")
+                            .then(net.minecraft.server.command.CommandManager.literal("drop")
+                                    .then(net.minecraft.server.command.CommandManager.argument("year", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+                                            .then(net.minecraft.server.command.CommandManager.argument("sp", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                                                    .executes(ctx -> {
+                                                        ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                                                        int year = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "year");
+                                                        int sp = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "sp");
+                                                        RingDropManager.spawnAt(p.getServerWorld(), new net.minecraft.util.math.Vec3d(p.getX(), p.getY(), p.getZ()),
+                                                                year, sp, RingMeta.tierOfYear(year), p);
+                                                        return 1;
+                                                    }))))
+                            .then(net.minecraft.server.command.CommandManager.literal("pickup")
+                                    .executes(ctx -> RingDropManager.tryPickup(ctx.getSource().getPlayerOrThrow(), -1) ? 1 : 0))
+                            .then(net.minecraft.server.command.CommandManager.literal("interrupt")
+                                    .executes(ctx -> {
+                                        ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                                        if (!SoulRingAbsorbManager.isAbsorbing(p)) return 0;
+                                        SoulRingAbsorbManager.interrupt(p, "probe");
+                                        return 1;
+                                    }))
+                            .then(net.minecraft.server.command.CommandManager.literal("absorb")
+                                    .executes(ctx -> {
+                                        ServerPlayerEntity p = ctx.getSource().getPlayerOrThrow();
+                                        for (int i = 0; i < p.getInventory().size(); i++) {
+                                            ItemStack st = p.getInventory().getStack(i);
+                                            if (st != null && !st.isEmpty() && st.isOf(net.minecraft.item.Items.SNOWBALL)) {
+                                                int cmd = CustomItems.cmdOf(st);
+                                                if (cmd >= 2101 && cmd <= 2105) {
+                                                    return SoulRingAbsorbManager.tryStart(p, st) ? 1 : 0;
+                                                }
+                                            }
+                                        }
+                                        return 0;
+                                    }))));
         }
     }
 

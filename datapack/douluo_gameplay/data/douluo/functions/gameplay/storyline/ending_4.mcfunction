@@ -15,4 +15,5 @@ execute if score @s dl_story matches 15 run tellraw @s {"text":"【结局奖励�
 execute if score @s dl_story matches 15 run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 0.7
 execute if score @s dl_story matches 15 run title @s title {"text":"结局 · 自由之魂","color":"gold","bold":true,"italic":false}
 execute if score @s dl_story matches 15 run title @s subtitle {"text":"《蚀魂暗线》完结","color":"gray","bold":false,"italic":false}
+execute if score @s dl_story matches 15 run execute in douluo:slaughter_city run tp @s -243.5 40 259.5 180 0
 execute if score @s dl_story matches 15 run tellraw @s [{"text":"[查看主线进度]","color":"aqua","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 15"},"hoverEvent":{"action":"show_text","contents":{"text":"查看《蚀魂暗线》当前阶段与下一步目标","italic":false}}}]

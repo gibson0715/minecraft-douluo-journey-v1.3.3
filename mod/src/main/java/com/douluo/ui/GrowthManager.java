@@ -22,6 +22,10 @@ public final class GrowthManager {
     private static final Map<UUID, Boolean> FLY_UNLOCKED = new HashMap<>();
     /** v1.3.1：记录哪些玩家因进入 Boss 场地/禁飞战斗被临时收走飞行，离开后用于恢复提示。 */
     private static final Map<UUID, Boolean> FLY_BLOCKED = new HashMap<>();
+    /** v1.3.4：记录玩家上一次所在维度；跨维度（从副本按 L 传回主世界）后强制重发能力包，修复客户端仍显示禁飞。 */
+    private static final Map<UUID, String> LAST_DIM = new HashMap<>();
+    /** v1.3.4：跨维度后的能力包重发截止 tick。 */
+    private static final Map<UUID, Integer> RESYNC_UNTIL = new HashMap<>();
 
     private static final UUID HP_UUID = UUID.fromString("6a3f2c14-9d41-4b8e-a8f1-0d8b6f5f1001");
     private static final UUID ARMOR_UUID = UUID.fromString("6a3f2c14-9d41-4b8e-a8f1-0d8b6f5f1002");
@@ -54,6 +58,7 @@ public final class GrowthManager {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             int power = readScore(scoreboard, player, "dl_power");
             int awakened = readScore(scoreboard, player, "dl_awakened");
+            try {
             if (attrTick) {
                 int wuhun = readScore(scoreboard, player, "dl_wuhun");
                 int rings = Math.max(0, Math.min(9, readScore(scoreboard, player, "dl_rings")));
@@ -103,8 +108,14 @@ public final class GrowthManager {
                     player.setHealth(maxHealth);
                 }
             }
+            } catch (Exception ignored) {
+                // v1.3.4 飞行修复：属性计算异常不得阻断飞行判定
+            }
             // v1.3.1：飞行状态每 tick 检查，进入/离开禁飞区、战斗结束或残留 dl_nofly 标签时立即恢复，不再延迟 5 tick
-            tickFlight(player, scoreboard, power, awakened);
+            try {
+                tickFlight(server, player, scoreboard, power, awakened);
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -114,9 +125,17 @@ public final class GrowthManager {
      * - 离开禁飞机体/战斗后自动清理过期的 dl_nofly 标签（旧版异常退出可能残留，导致回到主世界也不能飞）；
      * - 离开禁飞区后立即恢复 allowFlying，并提示玩家飞行已恢复。
      */
-    private static void tickFlight(ServerPlayerEntity player, Scoreboard scoreboard, int power, int awakened) {
+    private static void tickFlight(MinecraftServer server, ServerPlayerEntity player, Scoreboard scoreboard, int power, int awakened) {
         String dimension = player.getWorld().getRegistryKey().getValue().toString();
-        boolean inBossArena = "douluo:boss_arena".equals(dimension);
+        int ticks = server.getTicks();
+        String prevDim = LAST_DIM.put(player.getUuid(), dimension);
+        boolean dimChanged = prevDim != null && !prevDim.equals(dimension);
+        if (dimChanged) {
+            // 跨维度后客户端会重建玩家实体；在接下来 100 tick 内持续重发能力包，避免 respawn 包覆盖导致无法起飞
+            RESYNC_UNTIL.put(player.getUuid(), ticks + 100);
+        }
+        boolean inBossArena = "douluo:boss_arena".equals(dimension) || "douluo:seagod_realm".equals(dimension)
+                || "douluo:scarlet_altar".equals(dimension);
         boolean inTangmen = "douluo:tangmen_realm".equals(dimension);
         int tmFight = readScore(scoreboard, player, "dl_tm_fight");
         boolean activeTangmenFight = inTangmen && tmFight >= 1 && tmFight <= 2;
@@ -129,6 +148,11 @@ public final class GrowthManager {
         boolean noFlyZone = inBossArena || (hadNoFlyTag && activeTangmenFight);
         boolean canFly = awakened == 1 && power >= 40;
         boolean creative = player.isCreative() || player.isSpectator();
+        int resyncUntil = RESYNC_UNTIL.getOrDefault(player.getUuid(), -1);
+        if (resyncUntil >= 0 && ticks > resyncUntil) {
+            RESYNC_UNTIL.remove(player.getUuid());
+            resyncUntil = -1;
+        }
         if (noFlyZone && !creative) {
             if (player.getAbilities().allowFlying || player.getAbilities().flying) {
                 player.getAbilities().allowFlying = false;
@@ -140,16 +164,21 @@ public final class GrowthManager {
                 FLY_BLOCKED.put(player.getUuid(), true);
             }
         } else if (canFly) {
+            boolean changed = false;
             if (!player.getAbilities().allowFlying) {
                 player.getAbilities().allowFlying = true;
                 player.getAbilities().flying = false;
+                changed = true;
+            }
+            // 跨维度后定时重发，以及平时每 40 tick 兜底同步一次，保证客户端 abilities.allowFlying 与服务端一致
+            if (changed || dimChanged || ticks <= resyncUntil || ticks % 40 == 0) {
                 player.sendAbilitiesUpdate();
-                if (!Boolean.TRUE.equals(FLY_UNLOCKED.get(player.getUuid()))) {
-                    player.sendMessageToClient(Text.literal("§b【魂宗】魂力达到 40 级，已解锁飞行！双击空格起飞，Shift 降落。"), false);
-                }
+            }
+            if (changed && !Boolean.TRUE.equals(FLY_UNLOCKED.get(player.getUuid()))) {
+                player.sendMessageToClient(Text.literal("§b【魂宗】魂力达到 40 级，已解锁飞行！双击空格起飞，Shift 降落。"), false);
             }
             FLY_UNLOCKED.put(player.getUuid(), true);
-            if (FLY_BLOCKED.remove(player.getUuid()) != null) {
+            if (FLY_BLOCKED.remove(player.getUuid()) != null && (changed || dimChanged)) {
                 player.sendMessageToClient(Text.literal("§b已离开禁飞区域，40 级魂宗飞行已恢复。"), true);
             }
         } else if (!creative) {

@@ -4,6 +4,8 @@ scoreboard players set @s dl_realm 0
 scoreboard players set @s dl_awakened 0
 scoreboard players set @s dl_rings 0
 scoreboard players set @s dl_cap 10
+scoreboard players set @s dl_plot_step 1
+scoreboard players set @s dl_plot_cap 10
 scoreboard players set @s dl_exp 0
 scoreboard players set @s dl_exp_need 24
 scoreboard players set @s dl_exp_cfg 412
@@ -55,10 +57,9 @@ execute if score @s dl_pid matches 7 run tag @s add dl_slot_7
 execute if score @s dl_pid matches 8 run tag @s add dl_slot_8
 advancement grant @s only douluo:gameplay/first_join
 give @s ftbquests:book 1
-give @s minecraft:snowball{CustomModelData:2210,display:{Name:'{"text":"武魂觉醒石","italic":false,"color":"aqua"}',Lore:['{"text":"右键使用：选择武魂方向后随机觉醒","italic":false,"color":"gray"}','{"text":"出生地：圣魂村","italic":false,"color":"gray"}']}} 1
 playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.7 1.0
 tellraw @s {"text":"【斗罗大陆】欢迎来到圣魂村，你的魂师生涯由此开始。","italic":false,"color":"gold","bold":true}
-tellraw @s [{"text":"① 右键 ","italic":false,"color":"gray"},{"text":"任务书","italic":false,"color":"gold","bold":true},{"text":" 打开（或按 L）；② 右键 ","italic":false,"color":"gray"},{"text":"武魂觉醒石","italic":false,"color":"aqua"},{"text":" 选择方向并觉醒武魂。","italic":false,"color":"gray"}]
+tellraw @s [{"text":"① 右键 ","italic":false,"color":"gray"},{"text":"任务书","italic":false,"color":"gold","bold":true},{"text":" 打开（或按 L）；② 到圣魂村中央找 ","italic":false,"color":"gray"},{"text":"武魂觉醒师","italic":false,"color":"aqua"},{"text":"，右键对话选择方向并转动武魂转盘。","italic":false,"color":"gray"}]
 tellraw @s [{"text":"觉醒后按 ","italic":false,"color":"yellow"},{"text":"C","italic":false,"color":"gold","bold":true},{"text":" 打开魂师面板；按 ","italic":false,"color":"yellow"},{"text":"G","italic":false,"color":"gold","bold":true},{"text":" 一键召唤武魂/开启魂环；数字键 ","italic":false,"color":"yellow"},{"text":"1~9、0","italic":false,"color":"gold","bold":true},{"text":" 释放魂技，长按 ","italic":false,"color":"yellow"},{"text":"R","italic":false,"color":"gold","bold":true},{"text":" 呼出左侧魂技栏。","italic":false,"color":"gray"}]
 tellraw @s [{"text":"遇到问题可点击 ","italic":false,"color":"gray"},{"text":"[玩法帮助]","color":"yellow","bold":true,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 13"},"hoverEvent":{"action":"show_text","contents":"点击查看魂师玩法帮助"}}]
 title @s title {"text":"斗 罗 大 陆","italic":false,"color":"gold","bold":true}

@@ -3,6 +3,7 @@ execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 ru
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run tellraw @s {"text":"你把证据交还七宝琉璃宗。宁宗主沉默许久，派人送来一枚谢礼，也将失窃记录另抄了一份给武魂城。","color":"aqua","bold":false,"italic":false}
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run tellraw @s {"text":"【获得】疗伤药 ×1","color":"yellow","bold":false,"italic":false}
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run give @s minecraft:snowball{CustomModelData:2215,display:{Name:'{"text":"疗伤药","italic":false,"color":"red"}',Lore:['{"text":"右键饮下：恢复大量生命并清除中毒与凋零","italic":false,"color":"gray"}']}} 1
+execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run scoreboard players set @s dl_story_clue 0
 execute if score @s dl_story matches 8 if score @s dl_story_choice2 matches 0 run scoreboard players set @s dl_story 9
 execute if score @s dl_story matches 9 if score @s dl_story_choice2 matches 0 run scoreboard players set @s dl_story_choice2 2
 execute if score @s dl_story matches 9 if score @s dl_story_choice2 matches 2 run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.7 1.2

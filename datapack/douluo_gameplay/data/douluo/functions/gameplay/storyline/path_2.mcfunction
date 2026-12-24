@@ -2,6 +2,9 @@ execute unless score @s dl_story matches 11 run tellraw @s {"text":"道路已经
 execute if score @s dl_story matches 11 if score @s dl_story_path matches 0 run tellraw @s {"text":"===== 道路 · 武魂殿内应 =====","color":"gold","bold":true,"italic":false}
 execute if score @s dl_story matches 11 if score @s dl_story_path matches 0 run tellraw @s {"text":"你决定留在武魂殿内部。陈伯把一枚内务府腰牌塞给你：“从今日起，你是沈墨保下的人。”","color":"aqua","bold":false,"italic":false}
 execute if score @s dl_story matches 11 if score @s dl_story_path matches 0 run scoreboard players set @s dl_story_path 2
+execute if score @s dl_story matches 11 if score @s dl_story_path matches 2 run scoreboard players set @s dl_story_shards 0
+execute if score @s dl_story matches 11 if score @s dl_story_path matches 2 run scoreboard players set @s dl_story_clue 0
+execute if score @s dl_story matches 11 if score @s dl_story_path matches 2 run tag @s remove dl_story_shards_done
 execute if score @s dl_story matches 11 if score @s dl_story_path matches 2 run scoreboard players set @s dl_story 12
 execute if score @s dl_story matches 12 if score @s dl_story_path matches 2 run scoreboard players add @s dl_gold 20
 execute if score @s dl_story matches 12 if score @s dl_story_path matches 2 run give @s minecraft:snowball{CustomModelData:2214,display:{Name:'{"text":"魂力药剂","italic":false,"color":"aqua"}',Lore:['{"text":"右键饮下：获得 10 点修为（受魂环等级上限限制）","italic":false,"color":"gray"}']}} 1

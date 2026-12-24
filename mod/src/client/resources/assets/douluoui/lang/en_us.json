@@ -16,5 +16,6 @@
   "key.douluoui.dialog": "Reopen Last Dialog",
   "key.douluoui.quest": "Toggle Quest Guide HUD",
   "key.douluoui.soulbone": "Hold to Open Soul Bone Wheel",
-  "key.douluoui.leave": "Leave Dungeon"
+  "key.douluoui.leave": "Leave Dungeon",
+  "key.douluoui.pickup": "Pick Up Nearby Soul Ring"
 }

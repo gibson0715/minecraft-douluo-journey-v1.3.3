@@ -6,5 +6,6 @@ execute if score @s dl_story matches 0 run tellraw @s {"text":"【任务】前�
 execute if score @s dl_story matches 0 run playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 0.8 1.1
 execute if score @s dl_story matches 0 run title @s title {"text":"第一章 · 血信","color":"gold","bold":true}
 execute if score @s dl_story matches 0 run title @s subtitle {"text":"主线《蚀魂暗线》已开启","color":"gray"}
+execute if score @s dl_story matches 0 run scoreboard players set @s dl_story_clue 0
 execute if score @s dl_story matches 0 run scoreboard players set @s dl_story 1
 tellraw @s [{"text":"[查看主线进度]","color":"aqua","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 15"},"hoverEvent":{"action":"show_text","contents":{"text":"查看《蚀魂暗线》当前阶段与下一步目标","italic":false}}}]

@@ -22,7 +22,6 @@ public final class ShopLegacyData {
     }
 
     static {
-        add("武魂觉醒石", "武魂觉醒石：可重新觉醒武魂。旧城商队保留兑换。", 5, "{id:\"minecraft:snowball\",Count:1b,tag:{CustomModelData:2210,display:{Name:'{\"text\":\"武魂觉醒石\",\"italic\":false,\"color\":\"aqua\"}',Lore:['{\"text\":\"右键使用：选择武魂方向后随机觉醒\",\"italic\":false,\"color\":\"gray\"}','{\"text\":\"出生地：圣魂村\",\"italic\":false,\"color\":\"gray\"}']}}}", 1);
         add("魂师徽章", "魂师徽章：魂师身份的信物。", 4, "{id:\"minecraft:snowball\",Count:1b,tag:{CustomModelData:2211,display:{Name:'{\"text\":\"魂师徽章\",\"italic\":false,\"color\":\"gold\"}',Lore:['{\"text\":\"右键：快速修炼，提升魂力\",\"italic\":false,\"color\":\"gray\"}','{\"text\":\"按 C：打开魂师面板\",\"italic\":false,\"color\":\"gray\"}']}}}", 1);
         add("魂力药剂", "魂力药剂：饮用后回复魂力。", 5, "{id:\"minecraft:snowball\",Count:1b,tag:{CustomModelData:2214,display:{Name:'{\"text\":\"魂力药剂\",\"italic\":false,\"color\":\"aqua\"}',Lore:['{\"text\":\"右键饮下：获得 10 点修为（受魂环等级上限限制）\",\"italic\":false,\"color\":\"gray\"}']}}}", 1);
         add("疗伤药", "疗伤药：快速回复生命。（每份 2 件）", 2, "{id:\"minecraft:snowball\",Count:2b,tag:{CustomModelData:2215,display:{Name:'{\"text\":\"疗伤药\",\"italic\":false,\"color\":\"red\"}',Lore:['{\"text\":\"右键饮下：恢复大量生命并清除中毒与凋零\",\"italic\":false,\"color\":\"gray\"}']}}}", 2);

@@ -84,7 +84,7 @@ public final class SoulRingManager {
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             boolean on = p.getCommandTags().contains("dl_wuhun_on") && !p.isSpectator() && p.isAlive();
             int baseRings = on ? MathHelper.clamp(GrowthManager.readScore(sb, p, "dl_rings"), 0, 9) : 0;
-            boolean godRing = on && baseRings >= 9 && GrowthManager.readScore(sb, p, "dl_god_done") >= 1;
+            boolean godRing = on && baseRings >= 9 && GrowthManager.readScore(sb, p, "dl_god_ring") >= 1;
             int n = baseRings + (godRing ? 1 : 0);
             if (n <= 0) {
                 clear(p.getUuid());

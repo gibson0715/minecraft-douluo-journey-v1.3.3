@@ -1,5 +1,6 @@
 package com.douluo.ui.client;
 
+import com.douluo.ui.CustomItems;
 import com.douluo.ui.DouluoUiMod;
 import com.douluo.ui.QuestGuideData;
 import com.douluo.ui.ShopData;
@@ -16,6 +17,10 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
@@ -48,7 +53,18 @@ public class DouluoUiClient implements ClientModInitializer {
     public static KeyBinding KEY_SOULBONE;
     /** v1.3.3 第三批：在副本维度按 L 打开「离开副本」二次确认界面（默认 L，可改键） */
     public static KeyBinding KEY_LEAVE;
+    /** v1.3.4：靠近悬浮魂环按 V 拾取（默认 V，可改键） */
+    public static KeyBinding KEY_PICKUP;
     private static boolean leaveHeld = false;
+    private static boolean pickupHeld = false;
+    /** v1.3.4：魂环吸收进度（服务端同步；remain<=0 表示未在吸收） */
+    private static int absorbRemainTicks = 0;
+    private static int absorbTotalTicks = 1;
+    private static int absorbTier = 0;
+    private static int absorbYear = 0;
+    private static boolean absorbGod = false;
+    private static long lastRingHintCheckMs = 0L;
+    private static boolean nearRingHint = false;
     private static boolean dialogHeld = false;
     private static boolean questHeld = false;
     private static boolean soulboneHeld = false;
@@ -59,6 +75,155 @@ public class DouluoUiClient implements ClientModInitializer {
     private static final int SOULBONE_SLOT_COUNT = SoulBoneData.PART_COUNT;
     /** v21：最近一次由服务端 DialogBridge 发来的整段对话内容，供 J 键重开 */
     public static java.util.List<Text> lastDialogLines = null;
+
+    /** v1.3.4：通知服务端关闭对话状态（解除对话无敌）。 */
+    public static void sendDialogClose() {
+        try {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc == null || mc.getNetworkHandler() == null) {
+                return;
+            }
+            PacketByteBuf buf = new PacketByteBuf(io.netty.buffer.Unpooled.buffer());
+            ClientPlayNetworking.send(DouluoUiMod.DIALOG_CLOSE_CHANNEL, buf);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** v1.3.4：请求服务端拾取悬浮魂环（entityId<0 表示就近拾取，V 键用；右键用命中的实体 id）。 */
+    public static void sendRingPickup(int entityId) {
+        try {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc == null || mc.getNetworkHandler() == null || mc.player == null) {
+                return;
+            }
+            PacketByteBuf buf = new PacketByteBuf(io.netty.buffer.Unpooled.buffer());
+            buf.writeVarInt(entityId);
+            ClientPlayNetworking.send(DouluoUiMod.RING_PICKUP_CHANNEL, buf);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** v1.3.4：准星右键拾取悬浮魂环（优先命中实体；否则在视线前方 6 格锥形范围内找最近的魂环命中体）。 */
+    public static boolean tryPickupOnUse(Entity direct) {
+        try {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc == null || mc.player == null || mc.world == null) {
+                return false;
+            }
+            if (direct instanceof net.minecraft.entity.decoration.InteractionEntity ie) {
+                sendRingPickup(ie.getId());
+                return true;
+            }
+            if (direct != null && (direct instanceof net.minecraft.entity.LivingEntity || isNpcEntity(direct))) {
+                return false;
+            }
+            // 手持待吸收的魂环物品时不抢右键（交给 SoulRingAbsorbManager 开始盘膝吸收）
+            net.minecraft.item.ItemStack main = mc.player.getMainHandStack();
+            if (!main.isEmpty() && main.isOf(net.minecraft.item.Items.SNOWBALL)) {
+                int cmd = CustomItems.cmdOf(main);
+                if (cmd >= 2101 && cmd <= 2105) {
+                    return false;
+                }
+            }
+            Vec3d eye = mc.player.getEyePos();
+            Vec3d look = mc.player.getRotationVec(1.0f).normalize();
+            Box box = mc.player.getBoundingBox().expand(6.0, 4.0, 6.0);
+            net.minecraft.entity.decoration.InteractionEntity best = null;
+            double bestScore = Double.MAX_VALUE;
+            for (net.minecraft.entity.decoration.InteractionEntity ie : mc.world.getEntitiesByClass(
+                    net.minecraft.entity.decoration.InteractionEntity.class, box, e -> e != null && !e.isRemoved())) {
+                Vec3d to = ie.getPos().add(0.0, 0.2, 0.0).subtract(eye);
+                double dist = to.length();
+                if (dist > 6.0 || dist < 0.05) continue;
+                double dot = look.dotProduct(to.normalize());
+                if (dot < 0.35) continue; // 约 70° 锥形，必须大致看着魂环
+                double score = (1.0 - dot) * 10.0 + dist;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = ie;
+                }
+            }
+            if (best != null) {
+                sendRingPickup(best.getId());
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    /** v1.3.4：实体是否为可右键交互的 NPC / 剧情模型。 */
+    public static boolean isNpcEntity(Entity e) {
+        if (e == null) {
+            return false;
+        }
+        try {
+            var tags = e.getCommandTags();
+            return tags.contains("dl_story_npc") || tags.contains("dl_story_model")
+                    || tags.contains("dl_npc_shenghun_guide")
+                    || tags.contains("dl_sg_trident_click")
+                    || tags.contains("dl_story_clue");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * v1.3.4：右键交互 NPC / 剧情模型（无需聊天栏）。
+     * 传入 direct 为原版射线已选中的实体（如觉醒师村民）；否则在视线前方 6 格内寻找朝向最近的 NPC 标记/模型。
+     * 命中后向服务端发 npc_interact 包，由服务端校验距离与标签后触发对应 UI。
+     */
+    public static boolean tryInteractNpc(Entity direct) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc == null || mc.player == null || mc.world == null || mc.interactionManager == null
+                || mc.currentScreen != null) {
+            return false;
+        }
+        Entity hit = null;
+        if (direct != null) {
+            if (!isNpcEntity(direct) || direct.squaredDistanceTo(mc.player) > 8.5 * 8.5) {
+                return false;
+            }
+            hit = direct;
+        } else {
+            Vec3d eye = mc.player.getEyePos();
+            Vec3d look = mc.player.getRotationVec(1.0f).normalize();
+            Box search = mc.player.getBoundingBox().expand(7.0, 4.0, 7.0);
+            double bestScore = Double.MAX_VALUE;
+            for (Entity e : mc.world.getOtherEntities(mc.player, search, DouluoUiClient::isNpcEntity)) {
+                Vec3d center = e.getBoundingBox().getCenter();
+                if (e instanceof net.minecraft.entity.decoration.DisplayEntity) {
+                    center = center.add(0, 0.4, 0);
+                }
+                Vec3d to = center.subtract(eye);
+                double dist = to.length();
+                if (dist > 6.5 || dist < 0.05) {
+                    continue;
+                }
+                double dot = look.dotProduct(to.normalize());
+                if (dot < 0.80) {
+                    continue;
+                }
+                double score = dist + (1.0 - dot) * 10.0;
+                if (score < bestScore) {
+                    bestScore = score;
+                    hit = e;
+                }
+            }
+        }
+        if (hit == null) {
+            return false;
+        }
+        try {
+            PacketByteBuf buf = new PacketByteBuf(io.netty.buffer.Unpooled.buffer());
+            buf.writeVarInt(hit.getId());
+            ClientPlayNetworking.send(DouluoUiMod.NPC_INTERACT_CHANNEL, buf);
+            mc.player.swingHand(Hand.MAIN_HAND);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
 
     public static final String[] WUHUN_NAMES = {
             "未觉醒", "昊天锤", "蓝电霸王龙", "邪火凤凰", "白虎", "七杀剑", "六翼天使", "蓝银皇",
@@ -178,6 +343,8 @@ public class DouluoUiClient implements ClientModInitializer {
                 "key.douluoui.soulbone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.douluoui"));
         KEY_LEAVE = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.douluoui.leave", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.douluoui"));
+        KEY_PICKUP = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.douluoui.pickup", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.douluoui"));
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
         HudRenderCallback.EVENT.register(DouluoUiClient::renderOverlays);
@@ -213,6 +380,38 @@ public class DouluoUiClient implements ClientModInitializer {
                             // v27：数据包的「武魂觉醒」菜单 → 直接打开专属的卡片式觉醒界面
                             client.setScreen(ds.isAwakenMenu() ? new AwakenScreen() : ds);
                         }
+                    });
+                });
+        // v1.3.4：右键武魂觉醒师 → 服务端直接打开觉醒界面（不再需要觉醒石 / 聊天栏菜单）
+        ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.OPEN_AWAKEN_CHANNEL,
+                (client, handler, buf, responseSender) -> client.execute(() -> {
+                    if (client.player != null) {
+                        client.setScreen(new AwakenScreen());
+                    }
+                }));
+        // v1.3.4：服务端同步魂环吸收进度（盘膝入定剩余 tick / 总 tick / 档位 / 年份 / 是否神赐）
+        ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.RING_ABSORB_CHANNEL,
+                (client, handler, buf, responseSender) -> {
+                    final int remain;
+                    final int total;
+                    final int tier;
+                    final int year;
+                    final boolean god;
+                    try {
+                        remain = buf.readInt();
+                        total = buf.readInt();
+                        tier = buf.readInt();
+                        year = buf.readInt();
+                        god = buf.readBoolean();
+                    } catch (Throwable t) {
+                        return;
+                    }
+                    client.execute(() -> {
+                        absorbRemainTicks = Math.max(0, remain);
+                        absorbTotalTicks = Math.max(1, total);
+                        absorbTier = tier;
+                        absorbYear = year;
+                        absorbGod = god;
                     });
                 });
         // v26：接收服务端同步的“最近存活 Boss”（顶部固定 Boss 血条的实体 id + 名字）
@@ -398,6 +597,7 @@ public class DouluoUiClient implements ClientModInitializer {
         boolean questDown = isBindingDown(client, KEY_QUEST);
         boolean soulboneDown = isBindingDown(client, KEY_SOULBONE);
         boolean leaveDown = isBindingDown(client, KEY_LEAVE);
+        boolean pickupDown = isBindingDown(client, KEY_PICKUP);
 
         if (client.player == null || client.world == null) {
             resetWheel();
@@ -409,6 +609,8 @@ public class DouluoUiClient implements ClientModInitializer {
             questHeld = questDown;
             soulboneHeld = soulboneDown;
             leaveHeld = leaveDown;
+            pickupHeld = pickupDown;
+            absorbRemainTicks = 0;
             System.arraycopy(skillDown, 0, skillHeld, 0, ACTIVE_SKILL_SLOTS);
             lastHotbarSlot = -1;
             return;
@@ -425,10 +627,17 @@ public class DouluoUiClient implements ClientModInitializer {
             questHeld = questDown;
             soulboneHeld = soulboneDown;
             leaveHeld = leaveDown;
+            pickupHeld = pickupDown;
             System.arraycopy(skillDown, 0, skillHeld, 0, ACTIVE_SKILL_SLOTS);
             lastHotbarSlot = client.player.getInventory().selectedSlot;
             return;
         }
+
+        // v1.3.4：按 V 拾取附近悬浮魂环（服务端校验距离/归属/上限）
+        if (pickupDown && !pickupHeld) {
+            sendRingPickup(-1);
+        }
+        pickupHeld = pickupDown;
 
         // v1.3.3 第三批：副本维度按 L 打开「离开副本」二次确认界面
         if (leaveDown && !leaveHeld && isInDungeonDimension(client)) {
@@ -694,7 +903,8 @@ public class DouluoUiClient implements ClientModInitializer {
         }
         String id = client.world.getRegistryKey().getValue().toString();
         return "douluo:boss_arena".equals(id) || "douluo:seagod_realm".equals(id)
-                || "douluo:tangmen_realm".equals(id) || "douluo:slaughter_city".equals(id);
+                || "douluo:tangmen_realm".equals(id) || "douluo:slaughter_city".equals(id)
+                || "douluo:scarlet_altar".equals(id);
     }
 
     public static String dungeonDisplayName(MinecraftClient client) {
@@ -711,6 +921,8 @@ public class DouluoUiClient implements ClientModInitializer {
                 return "唐门秘境";
             case "douluo:slaughter_city":
                 return "杀戮之都";
+            case "douluo:scarlet_altar":
+                return "腥红祭坛";
             default:
                 return "副本";
         }
@@ -730,6 +942,8 @@ public class DouluoUiClient implements ClientModInitializer {
                 return "将返回天斗城工坊街，唐门秘境进度保留。";
             case "douluo:slaughter_city":
                 return "将返回入口小镇，百胜进度与奖励保留。";
+            case "douluo:scarlet_altar":
+                return "终章进度会保留，可随时回黑市找密探·影七再次进入。";
             default:
                 return "";
         }
@@ -751,6 +965,7 @@ public class DouluoUiClient implements ClientModInitializer {
         int sw = context.getScaledWindowWidth();
         int sh = context.getScaledWindowHeight();
         drawStatusHud(context, client, sw, sh);
+        drawAbsorbHud(context, client, sw, sh);
         if (isInDungeonDimension(client)) {
             drawDungeonExitButton(context, client, sw, sh);
         }
@@ -831,7 +1046,7 @@ public class DouluoUiClient implements ClientModInitializer {
             line2 = "武魂 " + wuhunName + " · 修为 " + exp + "/" + Math.max(1, expNeed) + (xtg == 1 ? " · 玄天功" : "");
         } else {
             line1 = "尚未觉醒武魂";
-            line2 = "右键觉醒石";
+            line2 = "右键觉醒师";
         }
         int w1 = client.textRenderer.getWidth(line1);
         int w2 = client.textRenderer.getWidth(line2);
@@ -872,6 +1087,67 @@ public class DouluoUiClient implements ClientModInitializer {
             int tx = sw - tw - 12;
             context.fill(tx - 6, gy + 14, tx + tw + 6, gy + 26, 0x880B1220);
             context.drawTextWithShadow(client.textRenderer, toolText, tx, gy + 16, 0xFF9FD4E8);
+        }
+    }
+
+    /** v1.3.4：魂环盘膝吸收进度 HUD + 附近可拾取魂环提示（独立于魂技侧栏，不与其重叠）。 */
+    private static void drawAbsorbHud(DrawContext context, MinecraftClient client, int sw, int sh) {
+        if (absorbRemainTicks > 0) {
+            int remain = Math.max(0, absorbRemainTicks);
+            int total = Math.max(1, absorbTotalTicks);
+            float prog = Math.max(0.0f, Math.min(1.0f, 1.0f - remain / (float) total));
+            int pw = 176;
+            int ph = 36;
+            int px = (sw - pw) / 2;
+            int py = Math.max(44, sh / 2 - 96);
+            context.fill(px - 2, py - 2, px + pw + 2, py + ph + 2, 0xCC060B12);
+            context.drawBorder(px - 2, py - 2, pw + 4, ph + 4, absorbGod ? 0xFFFFD86B : 0xFF6EC8FF);
+            String tierName = absorbGod ? "神赐魂环" : (absorbTier >= 1 && absorbTier <= 5 ? com.douluo.ui.RingMeta.TIER_NAMES[absorbTier] + "魂环" : "魂环");
+            String yearText = (!absorbGod && absorbYear > 0) ? " · " + com.douluo.ui.RingMeta.fmtYear(absorbYear) + "年" : "";
+            String title = "盘膝入定 · " + tierName + yearText;
+            context.drawTextWithShadow(client.textRenderer, title, px + 4, py + 3, absorbGod ? 0xFFFFE08A : 0xFFD6ECFF);
+            String secText = String.format(Locale.ROOT, "%.1fs", remain / 20.0f);
+            int secW = client.textRenderer.getWidth(secText);
+            context.drawTextWithShadow(client.textRenderer, secText, px + pw - secW - 4, py + 3, 0xFFFFD86B);
+            int bx = px + 4;
+            int by = py + 17;
+            int bw = pw - 8;
+            int bh = 6;
+            context.fill(bx - 1, by - 1, bx + bw + 1, by + bh + 1, 0xFF0B1220);
+            context.drawBorder(bx - 1, by - 1, bw + 2, bh + 2, 0xFF3B556E);
+            int fw = (int) Math.floor(bw * prog);
+            if (fw > 0) {
+                context.fill(bx, by, bx + fw, by + bh, absorbGod ? 0xFFFFC84A : 0xFF4FC3F7);
+                context.fill(bx, by, bx + Math.max(1, fw / 3), by + 1, 0x88FFFFFF);
+            }
+            drawScaledText(context, client, "不可移动/攻击 · 受击将打断吸收（魂环不消耗）", px + 4, py + 26, 0.72f, 0xFF9CA3AF);
+            return;
+        }
+        // 拾取提示：附近存在悬浮魂环（InteractionEntity 命中体）；v1.3.4 性能：每 250ms 才查询一次世界实体
+        try {
+            if (client.player == null || client.world == null) return;
+            long nowMs = System.currentTimeMillis();
+            if (nowMs - lastRingHintCheckMs >= 250L) {
+                lastRingHintCheckMs = nowMs;
+                Box box = client.player.getBoundingBox().expand(6.0, 4.0, 6.0);
+                boolean near = false;
+                for (net.minecraft.entity.decoration.InteractionEntity ie : client.world.getEntitiesByClass(
+                        net.minecraft.entity.decoration.InteractionEntity.class, box,
+                        e -> e != null && !e.isRemoved() && e.squaredDistanceTo(client.player) <= 5.5 * 5.5)) {
+                    near = true;
+                    break;
+                }
+                nearRingHint = near;
+            }
+            if (!nearRingHint) return;
+            String hint = "[V] 拾取魂环 · 或将准星对准魂环右键";
+            int tw = client.textRenderer.getWidth(hint);
+            int hx = (sw - tw) / 2;
+            int hy = sh - 78;
+            context.fill(hx - 6, hy - 3, hx + tw + 6, hy + 11, 0xAA060B12);
+            context.drawBorder(hx - 6, hy - 3, tw + 12, 14, 0xAA6EC8FF);
+            context.drawTextWithShadow(client.textRenderer, hint, hx, hy, 0xFFD6ECFF);
+        } catch (Throwable ignored) {
         }
     }
 

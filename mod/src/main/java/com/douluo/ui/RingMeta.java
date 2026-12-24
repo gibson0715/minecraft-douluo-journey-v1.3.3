@@ -220,6 +220,17 @@ public final class RingMeta {
         return String.format("%,d", y);
     }
 
+    /** v1.3.4：盘膝吸收魂环时长（秒）：十年 5 / 百年 10 / 千年 20 / 万年 30 / 十万年 40 / 百万年及以上 45。 */
+    public static int absorbSecondsForYear(int year) {
+        int y = year > 0 ? year : 50;
+        if (y < 100) return 5;
+        if (y < 1000) return 10;
+        if (y < 10_000) return 20;
+        if (y < 100_000) return 30;
+        if (y < 1_000_000) return 40;
+        return 45;
+    }
+
     /** 给击杀掉落的魂环物品写入年份 / 来源兽种（NBT + 名称 + Lore + 贴图档位 CMD 2101..2105）。 */
     public static void writeRingItem(ItemStack stack, int year, int sp) {
         if (stack == null || stack.isEmpty()) return;
@@ -246,7 +257,9 @@ public final class RingMeta {
         lore.add(NbtString.of(Text.Serializer.toJson(Text.literal(
                 "吸收上限：第1~3环≤9999年 ｜ 第4~6环≤99999年 ｜ 第7环起不限").formatted(Formatting.DARK_GRAY))));
         lore.add(NbtString.of(Text.Serializer.toJson(Text.literal(
-                "右键吸收 · 自动占据下一魂环位 · 需魂力：下一环位 × 10").formatted(Formatting.GRAY))));
+                "右键盘膝吸收 · 时长 " + absorbSecondsForYear(year) + " 秒 · 需魂力：下一环位 × 10").formatted(Formatting.GRAY))));
+        lore.add(NbtString.of(Text.Serializer.toJson(Text.literal(
+                "盘膝期间不可移动/攻击，受击会打断且魂环不消耗").formatted(Formatting.GRAY))));
         display.put("Lore", lore);
         nbt.put("display", display);
     }

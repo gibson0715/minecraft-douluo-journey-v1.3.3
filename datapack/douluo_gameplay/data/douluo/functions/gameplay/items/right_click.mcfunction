@@ -2,9 +2,8 @@ scoreboard players set #cmd dl_tmp 0
 execute store result score #cmd dl_tmp run data get entity @e[type=minecraft:snowball,distance=..5,sort=nearest,limit=1] Item.tag.CustomModelData
 scoreboard players set @s dl_rc 0
 execute if score #cmd dl_tmp matches 1001..1016 run function douluo:gameplay/items/rc_mark
-execute if score #cmd dl_tmp matches 2101..2105 run function douluo:gameplay/items/rc_ring
+# v1.3.4：魂环吸收改由模组 SoulRingAbsorbManager 接管（右键魂环 → 盘膝入定），不再走雪球统计路径
 execute if score #cmd dl_tmp matches 2201..2203 run function douluo:gameplay/items/rc_keep
-execute if score #cmd dl_tmp matches 2210 run function douluo:gameplay/items/rc_awaken
 execute if score #cmd dl_tmp matches 2211 run function douluo:gameplay/items/rc_badge
 execute if score #cmd dl_tmp matches 2213 run function douluo:gameplay/items/rc_storage
 execute if score #cmd dl_tmp matches 2214 run function douluo:gameplay/items/rc_power

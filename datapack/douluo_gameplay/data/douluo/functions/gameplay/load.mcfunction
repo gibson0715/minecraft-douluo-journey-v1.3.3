@@ -8,6 +8,7 @@ scoreboard objectives add dl_joined dummy
 scoreboard objectives add dl_pid dummy
 scoreboard objectives add dl_tick dummy
 scoreboard objectives add dl_tmp dummy
+scoreboard objectives add dl_boss_hp dummy
 scoreboard objectives add dl_tmp_q dummy
 scoreboard objectives add dl_tmp2 dummy
 # V1.3.3 第三批：杂物清理用临时计分板（存放掉落物 Age，按分数区间清理）
@@ -45,6 +46,8 @@ scoreboard objectives add dl_mana_extra dummy
 scoreboard objectives add dl_xtg dummy
 scoreboard objectives add dl_tang_san_defeated dummy
 scoreboard objectives add dl_cap dummy
+scoreboard objectives add dl_plot_step dummy
+scoreboard objectives add dl_plot_cap dummy
 scoreboard objectives add dl_exp dummy
 scoreboard objectives add dl_exp_need dummy
 scoreboard objectives add dl_exp_cfg dummy
@@ -184,6 +187,9 @@ scoreboard objectives add dl_story_choice2 dummy
 scoreboard objectives add dl_story_path dummy
 scoreboard objectives add dl_story_final dummy
 scoreboard objectives add dl_story_end dummy
+scoreboard objectives add dl_story_clue dummy
+scoreboard objectives add dl_story_camp_wave dummy
+scoreboard objectives add dl_story_shards dummy
 function douluo:gameplay/storyline/load_init
 # v35_story_end
 # v1.3.1：禁用 v1.7 遗留的启动 dedupe 迁移（每档启动强加载 25 个 NPC 区块再卸载保存，造成进服/切维度卡顿；NPC 早已去重）
@@ -256,3 +262,5 @@ scoreboard objectives add dl_combat_power dummy
 execute in douluo:slaughter_city run forceload remove 0 -430 0 -430
 execute in douluo:slaughter_city run forceload remove 0 -730 0 -730
 execute in douluo:slaughter_city run forceload remove 0 -1010 0 -1010
+# v1.3.4: 兼容旧存档觉醒使改名并移除觉醒石商品
+function douluo:gameplay/setup/fix_awaken_master

@@ -2,6 +2,9 @@ execute unless score @s dl_story matches 11 run tellraw @s {"text":"道路已经
 execute if score @s dl_story matches 11 if score @s dl_story_path matches 0 run tellraw @s {"text":"===== 道路 · 独行 =====","color":"gold","bold":true,"italic":false}
 execute if score @s dl_story matches 11 if score @s dl_story_path matches 0 run tellraw @s {"text":"你决定独自走完这条路。陈伯看了你很久，最后只是把扫帚靠回墙边：“去吧，孩子。”","color":"yellow","bold":false,"italic":false}
 execute if score @s dl_story matches 11 if score @s dl_story_path matches 0 run scoreboard players set @s dl_story_path 4
+execute if score @s dl_story matches 11 if score @s dl_story_path matches 4 run scoreboard players set @s dl_story_shards 0
+execute if score @s dl_story matches 11 if score @s dl_story_path matches 4 run scoreboard players set @s dl_story_clue 0
+execute if score @s dl_story matches 11 if score @s dl_story_path matches 4 run tag @s remove dl_story_shards_done
 execute if score @s dl_story matches 11 if score @s dl_story_path matches 4 run scoreboard players set @s dl_story 12
 execute if score @s dl_story matches 12 if score @s dl_story_path matches 4 run scoreboard players add @s dl_gold 20
 execute if score @s dl_story matches 12 if score @s dl_story_path matches 4 run give @s minecraft:snowball{CustomModelData:2215,display:{Name:'{"text":"疗伤药","italic":false,"color":"red"}',Lore:['{"text":"右键饮下：恢复大量生命并清除中毒与凋零","italic":false,"color":"gray"}']}} 1
