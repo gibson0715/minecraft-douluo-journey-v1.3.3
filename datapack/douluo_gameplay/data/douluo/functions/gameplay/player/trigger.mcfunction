@@ -35,4 +35,7 @@ execute if score @s dl_trigger matches 135..143 run function douluo:gameplay/sto
 # v1302_shop_trigger_begin
 execute if score @s dl_trigger matches 144..145 run function douluo:gameplay/story/talk_dispatch
 # v1302_shop_trigger_end
+# v133c_dungeon_exit_begin
+execute if score @s dl_trigger matches 900 run function douluo:gameplay/dungeon/exit
+# v133c_dungeon_exit_end
 scoreboard players set @s dl_trigger 0

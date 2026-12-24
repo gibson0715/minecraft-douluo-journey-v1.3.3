@@ -15,10 +15,11 @@ scoreboard players add @s dl_ringyr8 50000
 scoreboard players add @s dl_ringyr9 50000
 execute as @s at @s in douluo:seagod_realm run tp @s 0.5 -20 8.5 180 0
 give @s minecraft:heart_of_the_sea{display:{Name:'{"text":"海神之心","italic":false,"color":"aqua","bold":true}',Lore:['{"text":"海神传承的核心信物 · 重塑七情后凝成","italic":false,"color":"gray"}','{"text":"持有者获得海神神位与永久海神祝福","italic":false,"color":"gray"}']},HideFlags:127} 1
-give @s minecraft:netherite_helmet{display:{Name:'{"text":"海神神装·海神头冠","italic":false,"color":"aqua","bold":true}'},Enchantments:[{id:"minecraft:protection",lvl:5s},{id:"minecraft:unbreaking",lvl:5s},{id:"minecraft:mending",lvl:1s}],HideFlags:127} 1
-give @s minecraft:netherite_chestplate{display:{Name:'{"text":"海神神装·海神胸铠","italic":false,"color":"aqua","bold":true}'},Enchantments:[{id:"minecraft:protection",lvl:5s},{id:"minecraft:unbreaking",lvl:5s},{id:"minecraft:mending",lvl:1s}],HideFlags:127} 1
-give @s minecraft:netherite_leggings{display:{Name:'{"text":"海神神装·海神腿甲","italic":false,"color":"aqua","bold":true}'},Enchantments:[{id:"minecraft:protection",lvl:5s},{id:"minecraft:unbreaking",lvl:5s},{id:"minecraft:mending",lvl:1s}],HideFlags:127} 1
-give @s minecraft:netherite_boots{display:{Name:'{"text":"海神神装·海神战靴","italic":false,"color":"aqua","bold":true}'},Enchantments:[{id:"minecraft:protection",lvl:5s},{id:"minecraft:unbreaking",lvl:5s},{id:"minecraft:mending",lvl:1s}],HideFlags:127} 1
+give @s douluo:seagod_helmet{display:{Name:'{"text":"海神神装·海神头冠","italic":false,"color":"aqua","bold":true}'},Enchantments:[{id:"minecraft:protection",lvl:5s},{id:"minecraft:unbreaking",lvl:5s},{id:"minecraft:mending",lvl:1s}],HideFlags:127} 1
+give @s douluo:seagod_chestplate{display:{Name:'{"text":"海神神装·海神胸铠","italic":false,"color":"aqua","bold":true}'},Enchantments:[{id:"minecraft:protection",lvl:5s},{id:"minecraft:unbreaking",lvl:5s},{id:"minecraft:mending",lvl:1s}],HideFlags:127} 1
+give @s douluo:seagod_leggings{display:{Name:'{"text":"海神神装·海神腿甲","italic":false,"color":"aqua","bold":true}'},Enchantments:[{id:"minecraft:protection",lvl:5s},{id:"minecraft:unbreaking",lvl:5s},{id:"minecraft:mending",lvl:1s}],HideFlags:127} 1
+give @s douluo:seagod_boots{display:{Name:'{"text":"海神神装·海神战靴","italic":false,"color":"aqua","bold":true}'},Enchantments:[{id:"minecraft:protection",lvl:5s},{id:"minecraft:unbreaking",lvl:5s},{id:"minecraft:mending",lvl:1s}],HideFlags:127} 1
+tag @s add dl_sg_armor_v2
 scoreboard players add @s dl_gold 300
 give @s minecraft:snowball{CustomModelData:2217,display:{Name:'{"text":"魂环结晶","italic":false,"color":"aqua"}',Lore:['{"text":"魂环凝聚而成的结晶，悬赏与合成的珍贵材料","italic":false,"color":"gray"}']}} 20
 give @s minecraft:snowball{CustomModelData:2218,display:{Name:'{"text":"魂骨碎片","italic":false,"color":"gold"}',Lore:['{"text":"五枚可锻造魂骨：右键融合为魂骨","italic":false,"color":"gray"}']}} 4

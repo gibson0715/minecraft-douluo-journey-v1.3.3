@@ -5,7 +5,7 @@ DIST = ROOT / "渐渐的斗罗之旅1.10测试版"
 MR = ROOT / "渐渐的斗罗之旅V1.3.3测试版.mrpack"
 with zipfile.ZipFile(MR) as z:
     names = set(z.namelist())
-    for req in ["overrides/mods/douluo-ui-1.17.1.jar", "overrides/mods/player-animation-lib-fabric-1.0.2-rc1+1.20.jar",
+    for req in ["overrides/mods/douluo-ui-1.17.2.jar", "overrides/mods/player-animation-lib-fabric-1.0.2-rc1+1.20.jar",
                 "overrides/mods/combatroll-fabric-1.3.3+1.20.1.jar", "overrides/resourcepacks/Douluo_Motion.zip",
                 "overrides/斗罗大陆_V1.3.3完整说明文档.md"]:
         print("HAS" if req in names else "MISSING", req)

@@ -151,6 +151,8 @@ public class DouluoUiMod implements ModInitializer {
         SoulBeastManager.init();
         // v37：任务指引状态机与只读调试命令 /douluo_guide
         QuestGuideManager.init();
+        // V1.3.3 第三批：海神神装自定义盔甲四件套（douluo:seagod_*）
+        SeagodArmor.init();
 
         // v26：击杀魂兽额外掉落经验（按年限 10 → 120）
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> SoulBeastManager.onDeath(entity, source));

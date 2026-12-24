@@ -10,6 +10,9 @@ scoreboard objectives add dl_tick dummy
 scoreboard objectives add dl_tmp dummy
 scoreboard objectives add dl_tmp_q dummy
 scoreboard objectives add dl_tmp2 dummy
+# V1.3.3 第三批：杂物清理用临时计分板（存放掉落物 Age，按分数区间清理）
+scoreboard objectives add dl_item_age dummy
+scoreboard objectives add dl_item_keep dummy
 scoreboard objectives add dl_cl_id dummy
 scoreboard objectives add dl_cl_owner dummy
 scoreboard objectives add dl_cd_meditate dummy
@@ -166,7 +169,8 @@ scoreboard objectives add dl_arena_stage dummy
 scoreboard objectives add dl_arena_timer dummy
 scoreboard objectives add dl_arena_boss dummy
 scoreboard objectives add dl_arena_retry dummy
-execute in douluo:boss_arena run forceload add -16 -16 32 32
+execute in douluo:boss_arena run forceload remove -16 -16 32 32
+execute in douluo:boss_arena run forceload add -6 -6 6 6
 difficulty normal
 function douluo:gameplay/story/migrate_v14_giants
 execute in minecraft:overworld run forceload add 1968 416 1999 447

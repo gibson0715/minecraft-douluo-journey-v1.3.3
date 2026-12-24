@@ -33,6 +33,7 @@ execute if score #awall dl_tmp matches 31 run function douluo:gameplay/boss/aren
 execute if score #awall dl_tmp matches 32 run function douluo:gameplay/boss/arena_wall/c032
 execute if score #awall dl_tmp matches 1.. run scoreboard players add #awall dl_tmp 1
 execute if score #awall dl_tmp matches 33.. in douluo:boss_arena run forceload remove -96 -96 95 95
-execute if score #awall dl_tmp matches 33.. in douluo:boss_arena run forceload add -16 -16 32 32
+execute if score #awall dl_tmp matches 33.. in douluo:boss_arena run forceload remove -16 -16 32 32
+execute if score #awall dl_tmp matches 33.. in douluo:boss_arena run forceload add -6 -6 6 6
 execute if score #awall dl_tmp matches 33.. run scoreboard players set #awall_done dl_tmp 1
 execute if score #awall dl_tmp matches 33.. run scoreboard players set #awall dl_tmp 0

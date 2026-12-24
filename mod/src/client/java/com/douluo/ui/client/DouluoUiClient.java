@@ -13,6 +13,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.GameMenuScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.network.PacketByteBuf;
@@ -44,6 +46,9 @@ public class DouluoUiClient implements ClientModInitializer {
     public static KeyBinding KEY_QUEST;
     /** v1.3.1：长按呼出魂骨技侧栏、滚轮选择部位、松开释放（默认 B，可改键） */
     public static KeyBinding KEY_SOULBONE;
+    /** v1.3.3 第三批：在副本维度按 L 打开「离开副本」二次确认界面（默认 L，可改键） */
+    public static KeyBinding KEY_LEAVE;
+    private static boolean leaveHeld = false;
     private static boolean dialogHeld = false;
     private static boolean questHeld = false;
     private static boolean soulboneHeld = false;
@@ -171,6 +176,8 @@ public class DouluoUiClient implements ClientModInitializer {
                 "key.douluoui.quest", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.douluoui"));
         KEY_SOULBONE = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.douluoui.soulbone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.douluoui"));
+        KEY_LEAVE = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.douluoui.leave", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.douluoui"));
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
         HudRenderCallback.EVENT.register(DouluoUiClient::renderOverlays);
@@ -297,6 +304,20 @@ public class DouluoUiClient implements ClientModInitializer {
                     }
                 });
             }
+            // v1.3.3 第三批：ESC 暂停菜单左上角增加可点击的「离开副本」按钮（仅副本维度）
+            // 注意：Screen#addDrawableChild 为 protected，GameMenuScreen 不是本类子类，需通过反射调用
+            if (screen instanceof GameMenuScreen gms && isInDungeonDimension(client)) {
+                try {
+                    ButtonWidget leaveBtn = ButtonWidget.builder(Text.literal("离开副本 [L]"),
+                            b -> client.setScreen(new LeaveDungeonScreen()))
+                            .dimensions(8, 8, 96, 20).build();
+                    java.lang.reflect.Method addChild = net.minecraft.client.gui.screen.Screen.class
+                            .getDeclaredMethod("addDrawableChild", net.minecraft.client.gui.Element.class);
+                    addChild.setAccessible(true);
+                    addChild.invoke(gms, leaveBtn);
+                } catch (Throwable ignored) {
+                }
+            }
         });
         // v27：进服握手 —— 主动告诉服务端“本客户端装有 UI 模组”，
         // 服务端记录 UUID 后，对话框（DialogScreen / AwakenScreen）、觉醒抽奖、Boss 血条等下发不再依赖 canSend
@@ -351,6 +372,7 @@ public class DouluoUiClient implements ClientModInitializer {
             dialogHeld = false;
             questHeld = false;
             soulboneHeld = false;
+            leaveHeld = false;
             java.util.Arrays.fill(skillHeld, false);
             return;
         }
@@ -375,6 +397,7 @@ public class DouluoUiClient implements ClientModInitializer {
         boolean dialogDown = isBindingDown(client, KEY_DIALOG);
         boolean questDown = isBindingDown(client, KEY_QUEST);
         boolean soulboneDown = isBindingDown(client, KEY_SOULBONE);
+        boolean leaveDown = isBindingDown(client, KEY_LEAVE);
 
         if (client.player == null || client.world == null) {
             resetWheel();
@@ -385,6 +408,7 @@ public class DouluoUiClient implements ClientModInitializer {
             dialogHeld = dialogDown;
             questHeld = questDown;
             soulboneHeld = soulboneDown;
+            leaveHeld = leaveDown;
             System.arraycopy(skillDown, 0, skillHeld, 0, ACTIVE_SKILL_SLOTS);
             lastHotbarSlot = -1;
             return;
@@ -400,10 +424,17 @@ public class DouluoUiClient implements ClientModInitializer {
             dialogHeld = dialogDown;
             questHeld = questDown;
             soulboneHeld = soulboneDown;
+            leaveHeld = leaveDown;
             System.arraycopy(skillDown, 0, skillHeld, 0, ACTIVE_SKILL_SLOTS);
             lastHotbarSlot = client.player.getInventory().selectedSlot;
             return;
         }
+
+        // v1.3.3 第三批：副本维度按 L 打开「离开副本」二次确认界面
+        if (leaveDown && !leaveHeld && isInDungeonDimension(client)) {
+            client.setScreen(new LeaveDungeonScreen());
+        }
+        leaveHeld = leaveDown;
 
         // v21 J 键：重新打开最近一次对话/菜单 UI（ESC 关掉后不用重新找 NPC）
         if (dialogDown && !dialogHeld && lastDialogLines != null && !lastDialogLines.isEmpty()) {
@@ -654,6 +685,56 @@ public class DouluoUiClient implements ClientModInitializer {
         sendTrigger(40 + slot);
     }
 
+    // ====================================================================== 副本维度判定 / 退出按钮
+
+    /** 当前所在维度是否为需要显示「离开副本」按钮的副本维度。 */
+    public static boolean isInDungeonDimension(MinecraftClient client) {
+        if (client == null || client.world == null) {
+            return false;
+        }
+        String id = client.world.getRegistryKey().getValue().toString();
+        return "douluo:boss_arena".equals(id) || "douluo:seagod_realm".equals(id)
+                || "douluo:tangmen_realm".equals(id) || "douluo:slaughter_city".equals(id);
+    }
+
+    public static String dungeonDisplayName(MinecraftClient client) {
+        if (client == null || client.world == null) {
+            return "副本";
+        }
+        String id = client.world.getRegistryKey().getValue().toString();
+        switch (id) {
+            case "douluo:boss_arena":
+                return "Boss 战场";
+            case "douluo:seagod_realm":
+                return "海神领域";
+            case "douluo:tangmen_realm":
+                return "唐门秘境";
+            case "douluo:slaughter_city":
+                return "杀戮之都";
+            default:
+                return "副本";
+        }
+    }
+
+    public static String dungeonExitHint(MinecraftClient client) {
+        if (client == null || client.world == null) {
+            return "";
+        }
+        String id = client.world.getRegistryKey().getValue().toString();
+        switch (id) {
+            case "douluo:boss_arena":
+                return "Boss 战场中途退出将视为放弃本次挑战（不发放奖励）。";
+            case "douluo:seagod_realm":
+                return "海神九考进度会保留，可随时回海神岛再次进入。";
+            case "douluo:tangmen_realm":
+                return "将返回天斗城工坊街，唐门秘境进度保留。";
+            case "douluo:slaughter_city":
+                return "将返回入口小镇，百胜进度与奖励保留。";
+            default:
+                return "";
+        }
+    }
+
     // ====================================================================== HUD / overlays
 
     private static void renderOverlays(DrawContext context, float tickDelta) {
@@ -670,6 +751,9 @@ public class DouluoUiClient implements ClientModInitializer {
         int sw = context.getScaledWindowWidth();
         int sh = context.getScaledWindowHeight();
         drawStatusHud(context, client, sw, sh);
+        if (isInDungeonDimension(client)) {
+            drawDungeonExitButton(context, client, sw, sh);
+        }
         // v37：左上角小地图下方的任务指引（目标 / 地点 / 坐标距离方向）
         // 长按 R 魂技侧栏 / 长按 B 魂骨技侧栏位于同一区域时临时让位，避免任务指引遮挡列表
         if (!wheelOpen && !soulboneOpen) {
@@ -681,6 +765,20 @@ public class DouluoUiClient implements ClientModInitializer {
         if (soulboneOpen) {
             drawSoulBoneSidebar(context, client, sw, sh);
         }
+    }
+
+    /** v1.3.3 第三批：副本维度屏幕右侧常驻「离开副本」按钮（按 L 或 ESC 菜单中点击打开确认界面）。 */
+    private static void drawDungeonExitButton(DrawContext context, MinecraftClient client, int sw, int sh) {
+        int bw = 76;
+        int bh = 27;
+        int bx = sw - bw - 6;
+        int by = Math.max(34, Math.min(sh - 90, sh / 2 - bh / 2));
+        context.fill(bx, by, bx + bw, by + bh, 0xCC0B1220);
+        context.drawBorder(bx, by, bw, bh, 0xFFFFD86B);
+        context.fill(bx + 1, by + 1, bx + 3, by + bh - 1, 0xFFFFD86B);
+        int tw = client.textRenderer.getWidth("离开副本");
+        context.drawTextWithShadow(client.textRenderer, "离开副本", bx + (bw - tw) / 2 + 1, by + 5, 0xFFFFE6A3);
+        drawScaledText(context, client, "[L] 确认", bx + bw / 2 - 15, by + 15, 0.68f, 0xFFBFE2FF);
     }
 
     private static void drawStatusHud(DrawContext context, MinecraftClient client, int sw, int sh) {
@@ -884,21 +982,59 @@ public class DouluoUiClient implements ClientModInitializer {
         }
 
         int textX = bx + badge + 5;
+        int cdTicks = unlocked ? Math.max(0, ScoreUtil.get(client, "dl_cd_skill" + slot)) : 0;
+        int baseTicks = (slot < SKILL_CD_TICKS.length) ? SKILL_CD_TICKS[slot] : 0;
         if (h < 21) {
-            // 屏幕较矮时压成单行紧凑卡片
-            context.drawTextWithShadow(client.textRenderer, name, textX, y + (h - 8) / 2, titleColor);
+            // 屏幕较矮时压成单行紧凑卡片：左侧技能名 + 右侧剩余冷却秒数（技能名过长时自动缩放，避免压到右侧秒数或溢出卡片）
+            boolean showRem = unlocked && cdTicks > 0;
+            int nameAvail = w - (textX - x) - 5 - (showRem ? 36 : 0);
+            float nameScale = Math.min(1.0f, nameAvail / (float) Math.max(1, client.textRenderer.getWidth(name)));
+            if (nameScale < 0.92f) {
+                drawScaledText(context, client, name, textX, y + (h - 8) / 2 + 1, Math.max(0.5f, nameScale), titleColor);
+            } else {
+                context.drawTextWithShadow(client.textRenderer, name, textX, y + (h - 8) / 2, titleColor);
+            }
+            if (showRem) {
+                String rem = String.format(Locale.ROOT, "%.1fs", cdTicks / 20.0);
+                float remScale = 0.58f;
+                int remW = (int) Math.ceil(client.textRenderer.getWidth(rem) * remScale);
+                drawScaledText(context, client, rem, Math.max(textX, x + w - 5 - remW),
+                        y + (h - 8) / 2 + 1, remScale, 0xFFFFC56B);
+            }
         } else {
-            context.drawTextWithShadow(client.textRenderer, name, textX, y + 3, titleColor);
+            context.drawTextWithShadow(client.textRenderer, name, textX, y + 2, titleColor);
             String info;
             if (!unlocked) {
                 info = slot == 10 ? "未解锁 · 需九环圆满" : "未解锁 · 需第" + requiredRings(slot) + "魂环";
             } else {
-                int cdTicks = ScoreUtil.get(client, "dl_cd_skill" + slot);
-                int baseTicks = (slot < SKILL_CD_TICKS.length) ? SKILL_CD_TICKS[slot] : 0;
-                info = "蓝耗 " + SKILL_COST[slot] + " · 冷却 " + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s"
-                        + (cdTicks > 0 ? " · 剩" + String.format(Locale.ROOT, "%.1f", cdTicks / 20.0) + "s" : "");
+                info = "耗" + SKILL_COST[slot] + " 冷" + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s"
+                        + (cdTicks > 0 ? " 剩" + String.format(Locale.ROOT, "%.1f", cdTicks / 20.0) + "s" : " 就绪");
             }
-            drawScaledText(context, client, info, textX, y + 13, 0.66f, infoColor);
+            // 按可用宽度自适应缩放，保证文字不超出侧边栏卡片范围
+            int availW = Math.max(20, x + w - 5 - textX);
+            float infoScale = Math.min(0.64f,
+                    availW / (float) Math.max(1, client.textRenderer.getWidth(info)));
+            drawScaledText(context, client, info, textX, y + 11, infoScale, infoColor);
+        }
+
+        // v1.3.3 第三批：冷却进度条（严格限制在卡片左右内边距以内，不超出侧边栏）
+        if (unlocked) {
+            int barX = x + 4;
+            int barW = w - 8;
+            int barY = y + h - (h >= 21 ? 4 : 3);
+            int barH = 2;
+            context.fill(barX, barY, barX + barW, barY + barH, 0xFF223041);
+            int fillW;
+            int fillColor;
+            if (cdTicks > 0) {
+                float frac = baseTicks > 0 ? Math.min(1.0f, cdTicks / (float) baseTicks) : 1.0f;
+                fillW = Math.max(1, Math.round(barW * frac));
+                fillColor = 0xFFFFB454;
+            } else {
+                fillW = barW;
+                fillColor = 0xFF4ADE80;
+            }
+            context.fill(barX, barY, barX + fillW, barY + barH, fillColor);
         }
     }
 

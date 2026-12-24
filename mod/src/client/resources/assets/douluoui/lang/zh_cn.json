@@ -15,5 +15,6 @@
   "key.douluoui.wuhun": "一键召唤/收回武魂",
   "key.douluoui.dialog": "重新打开最近对话",
   "key.douluoui.quest": "显示/隐藏任务指引",
-  "key.douluoui.soulbone": "长按打开魂骨技侧栏（滚轮选择）"
+  "key.douluoui.soulbone": "长按打开魂骨技侧栏（滚轮选择）",
+  "key.douluoui.leave": "离开副本（确认界面）"
 }

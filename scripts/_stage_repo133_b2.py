@@ -8,7 +8,7 @@ items = [
     (ROOT / "work_uimod" / "src", "mod/src"),
     (ROOT / "work_uimod" / "build.gradle", "mod/build.gradle"),
     (ROOT / "work_uimod" / "gradle.properties", "mod/gradle.properties"),
-    (ROOT / "work_uimod" / "build" / "libs" / "douluo-ui-1.17.1.jar", "mod/build/douluo-ui-1.17.1.jar"),
+    (ROOT / "work_uimod" / "build" / "libs" / "douluo-ui-1.17.2.jar", "mod/build/douluo-ui-1.17.2.jar"),
     (ROOT / "work_gameplay" / "datapack" / "douluo_gameplay", "datapack/douluo_gameplay"),
     (ROOT / "work_gameplay" / "ftbquests" / "quests", "ftbquests/quests"),
     (ROOT / "work_gameplay" / "dist" / "Douluo_Motion.zip", "resourcepacks/Douluo_Motion.zip"),
@@ -22,7 +22,11 @@ for src, rel in items:
         dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src, dst)
     else:
         print("MISSING", src)
-# refresh README with second batch notes
+# 清理旧版 1.17.1 jar，仓库只保留当前版本构建产物
+old_jar = REPO / "mod/build/douluo-ui-1.17.1.jar"
+if old_jar.exists():
+    old_jar.unlink()
+print("synced")
 rp = REPO / "README.md"
 t = rp.read_text(encoding="utf-8")
 if "## V1.3.3 第二批更新" not in t:
