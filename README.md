@@ -15,8 +15,9 @@
 | docs/项目清理与维护文档.md | 清理规则、保留路径索引、注意事项与每次清理记录（每次发版后更新） |
 | 原始数据/ | 从根目录清理出的旧说明文档、重复参考图库压缩包等小体积历史文件归档 |
 | mod/src, mod/build.gradle | 斗罗 UI 模组源码（服务端 + 客户端）与构建脚本 |
-| mod/build/douluo-ui-1.17.1.jar | 已构建模组（含 SkillAnimPlayer、PureParticleFx、CombatPowerManager 等） |
+| mod/build/douluo-ui-1.17.2.jar | 已构建模组（含 SkillAnimPlayer、PureParticleFx、CombatPowerManager 等） |
 | datapack/douluo_gameplay | 数据包（160 魂技、Boss、杀戮之都、地狱路、百胜之路、任务奖励等） |
+| datapack/douluo_teleport | 世界自带数据包（维度 / 群系 / 传送；V1.3.3 第四批起纳入版本管理，含地狱路群系粒子优化） |
 | ftbquests/quests | FTB 任务书（三轨分章 13 章） |
 | resourcepacks/Douluo_Motion.zip | 160 个 playerAnimator 动作关键帧资源包 |
 | scripts/ | 同步、探针验证、打包与文档生成脚本 |
@@ -53,6 +54,13 @@
 - **说明文档重排**：`docs/斗罗大陆_V1.3.3完整说明文档.md` 重构为四部分——玩家手册（1~13 章）、附录 A/B、附录 D 作弊指令完整版、版本记录（按第三批→更早倒序）；全部作弊指令逐条标注用途。
 - **探针**：`probe_v133_batch3.py` **RESULT: ALL PASS**（含退出按钮分发、神装迁移、杂物清理、global/second_tick 完整性）。
 
+## V1.3.3 第四批更新（`1.3.3-test-v43`）
+
+- **修复杀戮之都 / 地狱路规律性卡顿**：地狱路桥面实际群系为 `shalu_city` / `shalu_outskirts`，开阔长桥导致群系环境粒子每秒生成数百至上千个；`douluo_teleport` 中全部 9 个带粒子的杀戮之都群系统一降为 `probability: 0.002`（地狱路实际群系下降约 15 倍，`shalu_hellroad` 0.08 → 0.002 下降约 40 倍），保留稀疏灰烬 / 绯红浮尘氛围。
+- **流程**：`douluo_teleport` 纳入 `datapack/douluo_teleport` 版本管理，`scripts/sync_v133c.py` 增加三处同步与粒子概率断言；重新打包 `1.3.3-test-v43` mrpack 与 PCL ZIP。
+- **生效提醒**：世界数据包在存档加载时读取，更新后需退回标题界面重新进入存档或重启游戏。
+- **验证**：四份存档副本与源目录 JSON / 概率 / 目录树哈希一致；无头服务端启动并进入杀戮之都无 ERROR（`Done (5.181s)`）。
+
 ## 整合包大文件
 
 `.mrpack` 与 PCL `.zip` 约 528 MB，超过 GitHub / Gitee 普通仓库单文件 100 MB 限制，需通过 Releases / 附件方式发布（本地产物：`渐渐的斗罗之旅V1.3.3测试版.mrpack`、`渐渐的斗罗之旅V1.3.3测试版-PCL.zip`）。
@@ -61,4 +69,4 @@
 
 ## 验证
 
-无头服务端探针 `probe_v132.py`：**RESULT: ALL PASS**。
+无头服务端探针 `probe_v132.py` / `probe_v133_batch3.py`：**RESULT: ALL PASS**；第四批地狱路粒子修复以无头服务端启动 + 进入杀戮之都验证（无 ERROR / 解析失败）。

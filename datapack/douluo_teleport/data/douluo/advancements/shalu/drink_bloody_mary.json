@@ -1,0 +1,15 @@
+{
+ "criteria": {
+  "drank": {
+   "trigger": "minecraft:effects_changed",
+   "conditions": {
+    "effects": {
+     "minecraft:glowing": {}
+    }
+   }
+  }
+ },
+ "rewards": {
+  "function": "douluo:shalu/drink_check"
+ }
+}

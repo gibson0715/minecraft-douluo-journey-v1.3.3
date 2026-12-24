@@ -1,0 +1,18 @@
+{
+ "type": "douluo:slaughter_city",
+ "generator": {
+  "type": "minecraft:flat",
+  "settings": {
+   "biome": "douluo:shalu_wild",
+   "features": false,
+   "lakes": false,
+   "layers": [
+    {
+     "block": "minecraft:air",
+     "height": 1
+    }
+   ],
+   "structure_overrides": []
+  }
+ }
+}

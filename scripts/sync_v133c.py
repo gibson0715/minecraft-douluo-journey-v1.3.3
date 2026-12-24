@@ -3,6 +3,7 @@
 到 正式实例 / DIST / server_test；旧版本说明文档移入备份，避免打包混入。
 维护规则（2026-12-24 起）：work_gen6 等旧地图工作目录已清理，不再同步；备份目录只保留最新 1 份。"""
 import hashlib
+import json
 import shutil
 import time
 import zipfile
@@ -13,6 +14,7 @@ PROFILE = Path(r"D:\Program Files (x86)\mcAppData\profiles\斗罗大陆")
 DIST = ROOT / "渐渐的斗罗之旅1.10测试版"
 ST = ROOT / "work_gameplay" / "server_test"
 DP_SRC = ROOT / "work_gameplay" / "datapack" / "douluo_gameplay"
+TP_SRC = ROOT / "work_gameplay" / "datapack" / "douluo_teleport"
 RP_SRC = ROOT / "work_gameplay" / "resourcepack" / "Douluo_Gameplay"
 JAR_SRC = ROOT / "work_uimod" / "build" / "libs" / "douluo-ui-1.17.2.jar"
 QUEST_SRC = ROOT / "work_gameplay" / "ftbquests" / "quests" / "chapters"
@@ -54,12 +56,12 @@ def build_zip(src: Path, out_zip: Path):
     print("ZIP built:", out_zip.name, out_zip.stat().st_size)
 
 
-def sync_dp(target: Path, label: str):
+def sync_dp(target: Path, label: str, src: Path = DP_SRC):
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists():
-        shutil.copytree(target, BAK / label / "douluo_gameplay", dirs_exist_ok=True)
+        shutil.copytree(target, BAK / label / target.name, dirs_exist_ok=True)
         shutil.rmtree(target)
-    shutil.copytree(DP_SRC, target)
+    shutil.copytree(src, target)
     print("DP ->", label, target)
 
 
@@ -96,6 +98,7 @@ def sync_jar(mods_dir: Path, label: str):
 def main():
     assert JAR_SRC.exists(), JAR_SRC
     assert DOC_ROOT.exists(), DOC_ROOT
+    assert TP_SRC.exists(), TP_SRC
     print("BACKUP:", BAK)
 
     # 1) 数据包 x3（work_gen6 等旧地图工作目录已清理，不再作为同步目标）
@@ -106,6 +109,15 @@ def main():
     ]
     for label, t in dp_targets:
         sync_dp(t, label)
+
+    # 1b) 世界自带数据包 douluo_teleport（维度 / 群系 / 传送）：纳入版本管理并三处同步
+    tp_targets = [
+        ("profile_save", PROFILE / "saves" / "斗罗大陆" / "datapacks" / "douluo_teleport"),
+        ("dist_save", DIST / "saves" / "斗罗大陆" / "datapacks" / "douluo_teleport"),
+        ("server_test", ST / "world" / "datapacks" / "douluo_teleport"),
+    ]
+    for label, t in tp_targets:
+        sync_dp(t, label, TP_SRC)
 
     # 2) 资源包：重建 zip，再复制到其余 4 处
     if WORK_DIST_ZIP.exists():
@@ -159,6 +171,20 @@ def main():
         th = tree_hash(t)
         print("  DP", label, th[:16], "MATCH" if th == dp_h else "MISMATCH!!!")
         assert th == dp_h, label
+
+    tp_h = tree_hash(TP_SRC)
+    print("TP src hash:", tp_h[:16], "files:", sum(1 for p in TP_SRC.rglob("*") if p.is_file()))
+    for label, t in tp_targets:
+        th = tree_hash(t)
+        print("  TP", label, th[:16], "MATCH" if th == tp_h else "MISMATCH!!!")
+        assert th == tp_h, label
+        for bp in sorted((t / "data" / "douluo" / "worldgen" / "biome").glob("shalu_*.json")):
+            bj = json.loads(bp.read_text(encoding="utf-8"))
+            part = (bj.get("effects") or {}).get("particle")
+            if part:
+                prob = part["probability"]
+                assert prob == 0.002, (label, bp.name, prob)
+    print("  TP Slaughter City biome particle probabilities all = 0.002")
 
     z_h = sha256(WORK_DIST_ZIP)
     with zipfile.ZipFile(WORK_DIST_ZIP) as z:
