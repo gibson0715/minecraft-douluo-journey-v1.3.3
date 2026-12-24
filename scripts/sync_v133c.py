@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """V1.3.3 第三批同步：数据包 + 资源包 V1.3.3 zip + mod 1.17.2 + 13 章 FTB + 重排后的 V1.3.3 文档
-到 正式实例 / DIST / server_test / work_gen6；旧版本说明文档移入备份，避免打包混入。"""
+到 正式实例 / DIST / server_test；旧版本说明文档移入备份，避免打包混入。
+维护规则（2026-12-24 起）：work_gen6 等旧地图工作目录已清理，不再同步；备份目录只保留最新 1 份。"""
 import hashlib
 import shutil
 import time
@@ -97,12 +98,11 @@ def main():
     assert DOC_ROOT.exists(), DOC_ROOT
     print("BACKUP:", BAK)
 
-    # 1) 数据包 x4
+    # 1) 数据包 x3（work_gen6 等旧地图工作目录已清理，不再作为同步目标）
     dp_targets = [
         ("profile_save", PROFILE / "saves" / "斗罗大陆" / "datapacks" / "douluo_gameplay"),
         ("dist_save", DIST / "saves" / "斗罗大陆" / "datapacks" / "douluo_gameplay"),
         ("server_test", ST / "world" / "datapacks" / "douluo_gameplay"),
-        ("gen6_world", ROOT / "work_gen6" / "world" / "datapacks" / "douluo_gameplay"),
     ]
     for label, t in dp_targets:
         sync_dp(t, label)
@@ -116,7 +116,6 @@ def main():
         ("profile_save", PROFILE / "resourcepacks" / "Douluo_Gameplay.zip"),
         ("dist_save", DIST / "resourcepacks" / "Douluo_Gameplay.zip"),
         ("server_test", ST / "Douluo_Gameplay.zip"),
-        ("gen6_world", ROOT / "work_gen6" / "world" / "resourcepacks" / "Douluo_Gameplay.zip"),
     ]
     for label, t in rp_targets:
         sync_copy(WORK_DIST_ZIP, t, label)
@@ -141,9 +140,9 @@ def main():
             sync_copy(QUEST_SRC / name, base / name, label)
         print("FTB chapters ->", label, len(qnames))
 
-    # 5) 文档：只保留 V1.3.3 一份在 DIST；旧版本说明文档移入备份
+    # 5) 文档：DIST 只保留当前版 V1.3.3 说明文档；所有旧版本文档/玩法说明移入备份
     old_docs = []
-    for p in sorted(DIST.glob("斗罗大陆_V1.*完整说明文档.md")):
+    for p in sorted(DIST.glob("斗罗大陆_*说明*.md")):
         if p.name != DOC_ROOT.name:
             old_docs.append(p.name)
             (BAK / "dist_old_docs").mkdir(parents=True, exist_ok=True)
@@ -226,6 +225,17 @@ def main():
     docs_in_dist = sorted(p.name for p in DIST.glob("斗罗大陆_V1.*完整说明文档.md"))
     assert docs_in_dist == [DOC_ROOT.name], docs_in_dist
     print("  DOC dist MATCH & only one version doc:", doc_dst.name, doc_dst.stat().st_size)
+
+    # 7) 维护规则：work_gameplay/backup 只保留本次（最新）1 份快照
+    bak_root = ROOT / "work_gameplay" / "backup"
+    for old in sorted(bak_root.iterdir()):
+        if old.resolve() == BAK.resolve():
+            continue
+        if old.is_dir():
+            shutil.rmtree(old)
+        else:
+            old.unlink()
+        print("  backup pruned:", old.name)
     print("done")
 
 

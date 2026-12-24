@@ -12,6 +12,8 @@
 | 路径 | 说明 |
 |---|---|
 | docs/斗罗大陆_V1.3.3完整说明文档.md | V1.3.3 完整说明文档（含全部玩法、数值、作弊指令与更新记录） |
+| docs/项目清理与维护文档.md | 清理规则、保留路径索引、注意事项与每次清理记录（每次发版后更新） |
+| 原始数据/ | 从根目录清理出的旧说明文档、重复参考图库压缩包等小体积历史文件归档 |
 | mod/src, mod/build.gradle | 斗罗 UI 模组源码（服务端 + 客户端）与构建脚本 |
 | mod/build/douluo-ui-1.17.1.jar | 已构建模组（含 SkillAnimPlayer、PureParticleFx、CombatPowerManager 等） |
 | datapack/douluo_gameplay | 数据包（160 魂技、Boss、杀戮之都、地狱路、百胜之路、任务奖励等） |
