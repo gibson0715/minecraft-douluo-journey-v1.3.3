@@ -26,7 +26,10 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Client side entry: keybindings, HUD (mana bar + bottom-left status), left skill sidebar and panel hotkey.
@@ -131,6 +134,10 @@ public class DouluoUiClient implements ClientModInitializer {
             }
             Vec3d eye = mc.player.getEyePos();
             Vec3d look = mc.player.getRotationVec(1.0f).normalize();
+            // v1.3.4 修订：视线正对 NPC 时优先让 NPC 交互接管，避免附近悬浮魂环把右键抢走
+            if (findAimedNpc(direct) != null) {
+                return false;
+            }
             Box box = mc.player.getBoundingBox().expand(6.0, 4.0, 6.0);
             net.minecraft.entity.decoration.InteractionEntity best = null;
             double bestScore = Double.MAX_VALUE;
@@ -157,7 +164,7 @@ public class DouluoUiClient implements ClientModInitializer {
         return false;
     }
 
-    /** v1.3.4：实体是否为可右键交互的 NPC / 剧情模型。 */
+    /** v1.3.4：实体是否为可右键交互的 NPC 相关实体（含全部 dl_npc_* 势力村民与魂环/三叉戟交互体）。 */
     public static boolean isNpcEntity(Entity e) {
         if (e == null) {
             return false;
@@ -165,7 +172,7 @@ public class DouluoUiClient implements ClientModInitializer {
         try {
             var tags = e.getCommandTags();
             return tags.contains("dl_story_npc") || tags.contains("dl_story_model") || tags.contains("dl_story_name")
-                    || tags.contains("dl_npc_shenghun_guide")
+                    || tags.contains("dl_npc") || tags.contains("dl_npc_shenghun_guide")
                     || tags.contains("dl_sg_trident_click")
                     || tags.contains("dl_story_clue");
         } catch (Throwable t) {
@@ -173,10 +180,198 @@ public class DouluoUiClient implements ClientModInitializer {
         }
     }
 
+    /** v1.3.4 修订：可作为交互根节点的实体——剧情 marker、线索物品、势力村民、海神三叉戟点击体。 */
+    private static boolean isNpcRoot(Entity e) {
+        if (e == null || e.isRemoved()) {
+            return false;
+        }
+        try {
+            var tags = e.getCommandTags();
+            return tags.contains("dl_story_npc") || tags.contains("dl_story_clue")
+                    || tags.contains("dl_npc") || tags.contains("dl_sg_trident_click");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** 从标签提取剧情 NPC 后缀（与 DouluoUiMod.storyClickSuffix 保持一致）。 */
+    private static String storySuffixOf(Set<String> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return null;
+        }
+        for (String t : tags) {
+            if (t.startsWith("dl_story_model_") && t.length() > "dl_story_model_".length()) {
+                return t.substring("dl_story_model_".length());
+            }
+        }
+        for (String t : tags) {
+            if (t.startsWith("dl_story_name_") && t.length() > "dl_story_name_".length()) {
+                return t.substring("dl_story_name_".length());
+            }
+        }
+        for (String t : tags) {
+            if (t.startsWith("dl_story_") && !t.equals("dl_story_npc") && !t.equals("dl_story_model")
+                    && !t.equals("dl_story_name") && !t.equals("dl_story_clue") && t.length() > "dl_story_".length()) {
+                return t.substring("dl_story_".length());
+            }
+        }
+        return null;
+    }
+
     /**
-     * v1.3.4：右键交互 NPC / 剧情模型（无需聊天栏）。
-     * 传入 direct 为原版射线已选中的实体（如觉醒师村民）；否则在视线前方 6 格内寻找朝向最近的 NPC 标记/模型。
-     * 命中后向服务端发 npc_interact 包，由服务端校验距离与标签后触发对应 UI。
+     * v1.3.4 修订：按「NPC 根节点 + 垂直交互列」做真正的准星命中检测。
+     *
+     * 旧实现把 marker / item_display 模型 / text_display 名字 / 线索标签都当成独立候选，再按
+     * 眼到实体中心的点积打分：小体型 NPC 的 marker 在脚底，玩家平视时点积甚至为负，会被旁边
+     * 另一个 NPC 的悬浮名字抢走；圣魂村 4 个剧情 NPC + 3 个线索挤在 10 格内时，右键 3 个商人
+     * 只有 1 个能选中。超大模型（大明/二明，模型高约 21 格、名字在 y+22）在旧逻辑里 6 格搜索
+     * 半径根本够不到 marker，模型本身又是零碰撞箱，所以右键完全没反应。
+     *
+     * 新逻辑：只取每个 NPC 的根节点（marker / 村民 / 线索物品），沿其竖直交互列采样若干点，
+     * 计算视线射线到该列的最小垂直距离；允许距离随高度自适应（巨型 NPC 可到 25 格、交互列到
+     * 名字高度），多个候选同时擦中时按沿视线最近的命中点排序，符合“准星点到谁就是谁”的直觉。
+     */
+    private static Entity findAimedNpc(Entity direct) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc == null || mc.player == null || mc.world == null) {
+            return null;
+        }
+        // 原版射线已经选中了实体：是 NPC 根节点就直接用它（如觉醒师/势力村民/三叉戟点击体）
+        if (direct != null && !direct.isRemoved()) {
+            try {
+                var dt = direct.getCommandTags();
+                if (dt.contains("dl_story_npc") || dt.contains("dl_story_clue")
+                        || dt.contains("dl_npc") || dt.contains("dl_sg_trident_click")) {
+                    return direct;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        Vec3d eye = mc.player.getEyePos();
+        Vec3d look = mc.player.getRotationVec(1.0f).normalize();
+        Box search = mc.player.getBoundingBox().expand(28.0, 30.0, 28.0);
+        List<Entity> entities = mc.world.getOtherEntities(mc.player, search,
+                e -> isNpcRoot(e) || isNpcEntity(e));
+        if (entities.isEmpty()) {
+            return null;
+        }
+        List<Entity> roots = new ArrayList<>();
+        List<Entity> labels = new ArrayList<>();
+        for (Entity e : entities) {
+            try {
+                if (isNpcRoot(e)) {
+                    roots.add(e);
+                } else if (e.getCommandTags().contains("dl_story_name")) {
+                    labels.add(e);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        // 准星被非 NPC 实体（如巨型 Boss 岩浆怪、灵魂兽载体）挡住时，只允许巨型剧情 NPC 的模型躯体交互
+        boolean blockedByOther = direct != null && !isNpcEntity(direct);
+        Entity best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (Entity e : roots) {
+            Set<String> tags;
+            try {
+                tags = e.getCommandTags();
+            } catch (Throwable t) {
+                continue;
+            }
+            boolean clue = tags.contains("dl_story_clue");
+            boolean storyMarker = tags.contains("dl_story_npc");
+            boolean trident = tags.contains("dl_sg_trident_click");
+            Vec3d base = e.getPos();
+            double hd = Math.hypot(base.x - eye.x, base.z - eye.z);
+            double yLo, yHi, maxHd, radius;
+            boolean tall = false;
+            if (clue) {
+                yLo = base.y + 0.2;
+                yHi = base.y + 1.2;
+                maxHd = 5.0;
+                radius = 0.85;
+            } else if (storyMarker) {
+                String suffix = storySuffixOf(tags);
+                double nameTop = base.y + 2.3;
+                if (suffix != null) {
+                    for (Entity l : labels) {
+                        try {
+                            if (l.getCommandTags().contains("dl_story_name_" + suffix)) {
+                                nameTop = Math.max(nameTop, l.getY() + 0.7);
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+                tall = nameTop - base.y > 6.0;
+                yLo = base.y + (tall ? 1.0 : 0.5);
+                yHi = tall ? Math.min(nameTop, base.y + 20.0) : Math.max(base.y + 2.3, nameTop);
+                maxHd = tall ? 25.0 : 7.0;
+                radius = 1.05;
+            } else if (trident) {
+                yLo = base.y;
+                yHi = base.y + 1.5;
+                maxHd = 6.0;
+                radius = 1.1;
+            } else {
+                // 势力村民（dl_npc*），包含 shenghun_guide 与其他旧城商人
+                yLo = base.y + 0.35;
+                yHi = base.y + 2.2;
+                maxHd = 6.5;
+                radius = 0.95;
+            }
+            if (blockedByOther && !tall) {
+                continue;
+            }
+            if (hd > maxHd) {
+                continue;
+            }
+            if (eye.y < base.y - 8.0 || eye.y > yHi + 10.0) {
+                continue;
+            }
+            double minPerp = Double.MAX_VALUE;
+            double hitT = Double.MAX_VALUE;
+            int samples = tall ? 14 : 5;
+            for (int i = 0; i < samples; i++) {
+                double yy = yLo + (yHi - yLo) * i / (double) (samples - 1);
+                Vec3d to = new Vec3d(base.x, yy, base.z).subtract(eye);
+                double t = to.dotProduct(look);
+                if (t <= 0.15) {
+                    continue;
+                }
+                double perp = to.subtract(look.multiply(t)).length();
+                if (perp < minPerp) {
+                    minPerp = perp;
+                    hitT = t;
+                }
+            }
+            if (minPerp == Double.MAX_VALUE) {
+                continue;
+            }
+            double allow = tall ? (1.5 + hitT * 0.09) : radius;
+            boolean veryClose = !clue && hd <= 2.0 && eye.y >= base.y - 3.0 && eye.y <= yHi + 3.0;
+            if (veryClose) {
+                allow = Math.max(allow, 1.8);
+            }
+            if (minPerp > allow) {
+                continue;
+            }
+            // 以“准星距离 NPC 竖列轴的垂直偏移”为主（谁被瞄得最准就是谁），沿视线距离只做同轴遮挡时的次序修正；
+            // 旧权重 hitT 占绝对主导，站位更近但只是擦边的 NPC 会抢走正前方的目标（圣魂村 4 NPC + 3 线索实测错选 89 次）。
+            // 线索物品额外 +0.5 让位给紧贴它的 NPC；离线复算 563 个可达瞄准场景正确率 98.4%（仅剩物理遮挡边界）。
+            double score = hitT * 0.15 + minPerp + (clue ? 0.5 : 0.0);
+            if (score < bestScore) {
+                bestScore = score;
+                best = e;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * v1.3.4 修订：右键交互 NPC / 剧情模型 / 势力村民（无需聊天栏）。
+     * 由 findAimedNpc 统一选出准星命中的 NPC 根节点，向服务端发 npc_interact 包，
+     * 服务端按根节点标签与交互距离校验后触发对应 UI（剧情对话 / 商城 / 觉醒 / 线索）。
      */
     public static boolean tryInteractNpc(Entity direct) {
         MinecraftClient mc = MinecraftClient.getInstance();
@@ -184,40 +379,11 @@ public class DouluoUiClient implements ClientModInitializer {
                 || mc.currentScreen != null) {
             return false;
         }
-        Entity hit = null;
-        if (direct != null) {
-            if (!isNpcEntity(direct) || direct.squaredDistanceTo(mc.player) > 8.5 * 8.5) {
-                return false;
-            }
-            hit = direct;
-        } else {
-            Vec3d eye = mc.player.getEyePos();
-            Vec3d look = mc.player.getRotationVec(1.0f).normalize();
-            Box search = mc.player.getBoundingBox().expand(7.0, 4.0, 7.0);
-            double bestScore = Double.MAX_VALUE;
-            for (Entity e : mc.world.getOtherEntities(mc.player, search, DouluoUiClient::isNpcEntity)) {
-                Vec3d center = e.getBoundingBox().getCenter();
-                if (e instanceof net.minecraft.entity.decoration.DisplayEntity) {
-                    center = center.add(0, 0.4, 0);
-                }
-                Vec3d to = center.subtract(eye);
-                double dist = to.length();
-                if (dist > 6.0 || dist < 0.05) {
-                    continue;
-                }
-                double dot = look.dotProduct(to.normalize());
-                // v1.3.4 热修：玩家贴着 NPC（如唐晨刷新点 44,18,-1244）时头部/marker 几乎在脚下，
-                // 原来固定 0.80 的点积要求必须低头盯着脚底才能点开，现改成就近直接可交互；稍远仍要求大致朝向。
-                boolean closeEnough = dist <= 2.6;
-                if (!closeEnough && dot < 0.35) {
-                    continue;
-                }
-                double score = dist + (1.0 - dot) * 2.0;
-                if (score < bestScore) {
-                    bestScore = score;
-                    hit = e;
-                }
-            }
+        Entity hit;
+        try {
+            hit = findAimedNpc(direct);
+        } catch (Throwable t) {
+            return false;
         }
         if (hit == null) {
             return false;

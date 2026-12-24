@@ -40,6 +40,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -133,7 +134,7 @@ public class DouluoUiMod implements ModInitializer {
         }
     }
 
-    /** v1.3.4：处理客户端右键 NPC / 剧情模型的交互请求（服务端校验距离、标签、冷却）。 */
+    /** v1.3.4：处理客户端右键 NPC / 剧情模型 / 势力村民的交互请求（服务端校验距离、标签、冷却）。 */
     private static void handleNpcInteract(MinecraftServer server, ServerPlayerEntity player, int entityId) {
         if (server == null || player == null) {
             return;
@@ -147,14 +148,71 @@ public class DouluoUiMod implements ModInitializer {
             LAST_NPC_MS.put(player.getUuid(), now);
             ServerWorld sw = player.getServerWorld();
             Entity entity = sw.getEntityById(entityId);
-            if (entity == null) {
-                return;
-            }
-            if (entity.squaredDistanceTo(player) > 9.0 * 9.0) {
+            if (entity == null || entity.isRemoved()) {
                 return;
             }
             Set<String> tags = entity.getCommandTags();
-            if (tags.contains("dl_npc_shenghun_guide")) {
+            boolean guide = tags.contains("dl_npc_shenghun_guide");
+            boolean trident = tags.contains("dl_sg_trident_click");
+            boolean clue = tags.contains("dl_story_clue");
+            boolean story = tags.contains("dl_story_npc") || tags.contains("dl_story_model") || tags.contains("dl_story_name");
+            boolean npcVillager = tags.contains("dl_npc");
+            if (!guide && !trident && !clue && !story && !npcVillager) {
+                return;
+            }
+
+            String suffix = null;
+            if (story) {
+                // v1.3.4 修订：服务端按 NPC 根 marker + 竖直交互列校验距离，不再一刀切 9 格。
+                // 大明/二明模型高约 21 格、玩家在 12~22 格外面向巨猿右键时应正常对话/挑战；
+                // 普通剧情 NPC 仍限制 9 格，巨型 NPC 放宽到 26 格并复核视线方向。
+                suffix = storyClickSuffix(tags);
+                final String sfx = suffix;
+                Vec3d base = entity.getPos();
+                if (!tags.contains("dl_story_npc") && sfx != null) {
+                    List<MarkerEntity> markers = sw.getEntitiesByType(EntityType.MARKER,
+                            new Box(base.add(-40.0, -40.0, -40.0), base.add(40.0, 40.0, 40.0)),
+                            m -> m.getCommandTags().contains("dl_story_" + sfx));
+                    if (!markers.isEmpty()) {
+                        base = markers.get(0).getPos();
+                    }
+                }
+                double topY = base.y + 2.2;
+                if (sfx != null) {
+                    List<net.minecraft.entity.decoration.DisplayEntity.TextDisplayEntity> names = sw.getEntitiesByType(
+                            EntityType.TEXT_DISPLAY,
+                            new Box(base.add(-40.0, -40.0, -40.0), base.add(40.0, 40.0, 40.0)),
+                            t -> t.getCommandTags().contains("dl_story_name_" + sfx));
+                    for (net.minecraft.entity.decoration.DisplayEntity.TextDisplayEntity t : names) {
+                        topY = Math.max(topY, t.getY() + 1.0);
+                    }
+                }
+                boolean tall = topY - base.y > 6.0;
+                double maxHd = tall ? 26.0 : 9.0;
+                double hd = Math.hypot(player.getX() - base.x, player.getZ() - base.z);
+                if (hd > maxHd) {
+                    return;
+                }
+                if (player.getY() < base.y - 8.0 || player.getY() > topY + 8.0) {
+                    return;
+                }
+                if (tall) {
+                    Vec3d eye = player.getEyePos();
+                    Vec3d look = player.getRotationVec(1.0f).normalize();
+                    Vec3d aim = new Vec3d(base.x,
+                            Math.max(base.y + 2.0, Math.min(eye.y, topY - 1.0)), base.z);
+                    Vec3d to = aim.subtract(eye);
+                    if (to.lengthSquared() > 0.01 && look.dotProduct(to.normalize()) < 0.15) {
+                        return;
+                    }
+                }
+            } else {
+                if (entity.squaredDistanceTo(player) > 9.0 * 9.0) {
+                    return;
+                }
+            }
+
+            if (guide) {
                 int awakened = GrowthManager.readScore(server.getScoreboard(), player, "dl_awakened");
                 if (awakened >= 1) {
                     player.sendMessageToClient(Text.literal("§e你已经觉醒武魂了，按 C 可打开魂师面板查看。"), true);
@@ -167,7 +225,13 @@ public class DouluoUiMod implements ModInitializer {
                 }
                 return;
             }
-            if (tags.contains("dl_sg_trident_click")) {
+            if (npcVillager) {
+                // v1.3.4 修订：所有 dl_npc_* 势力村民统一由右键交互包打开图形商城「旧城兑换」页，
+                // 不再依赖原版交易界面（避免被其他模组/版本差异拦截，也修正除觉醒师外全部无响应的问题）。
+                ShopManager.openShop(server, player, ShopData.SHOP_LEGACY);
+                return;
+            }
+            if (trident) {
                 try {
                     server.getCommandManager().executeWithPrefix(
                             server.getCommandSource().withEntity(player).withPosition(player.getPos()),
@@ -176,7 +240,7 @@ public class DouluoUiMod implements ModInitializer {
                 }
                 return;
             }
-            if (tags.contains("dl_story_clue")) {
+            if (clue) {
                 try {
                     server.getCommandManager().executeWithPrefix(
                             server.getCommandSource().withEntity(player).withPosition(player.getPos()),
@@ -185,9 +249,8 @@ public class DouluoUiMod implements ModInitializer {
                 }
                 return;
             }
-            if (tags.contains("dl_story_npc") || tags.contains("dl_story_model") || tags.contains("dl_story_name")) {
+            if (story) {
                 // v1.3.4 热修：右键谁就打开谁的对话，不再按玩家位置重扫最近 marker（唐晨脚下 marker 与人物重叠时旧扫描会失败/串人）
-                String suffix = storyClickSuffix(tags);
                 if (suffix != null) {
                     String clickTag = "dl_click_" + suffix;
                     player.addCommandTag(clickTag);

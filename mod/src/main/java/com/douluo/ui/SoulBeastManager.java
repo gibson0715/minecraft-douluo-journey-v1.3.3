@@ -546,6 +546,13 @@ public final class SoulBeastManager {
     public static void provoke(Entity mob) {
         if (mob == null) return;
         PROVOKED_UNTIL.put(mob.getUuid(), System.currentTimeMillis() + PROVOKE_MS);
+        // v1.3.4 修订：中立魂兽平时 AI 关闭站桩；一旦被攻击立刻恢复 AI 进行反击。
+        if (mob instanceof MobEntity me) {
+            try {
+                me.setAiDisabled(false);
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     public static boolean isProvoked(Entity mob) {
@@ -768,6 +775,11 @@ public final class SoulBeastManager {
         carrier.addCommandTag("dl_soulbeast");
         carrier.addCommandTag("dl_beast_key_" + key);
         carrier.addCommandTag("dl_beast_tier" + tier);
+        // v1.3.4 修订：中立魂兽未激怒时关闭 AI（原版寻路在水域/密林里持续重算，是森林服务端 tick 与
+        // 实体位置同步的主要开销）；被玩家打中时 provoke() 会立刻重新启用 AI 反击，30 秒后自动恢复站桩。
+        if (!HOSTILE_KEYS.contains(key)) {
+            carrier.setAiDisabled(true);
+        }
         // v28：出生即确定这只魂兽自己的年份，并按年份档位设置名条、血量、攻击
         int sp = RingMeta.speciesIdForKey(key);
         int year = forcedYear > 0 ? forcedYear : RingMeta.rollBeastYear(random, sp);
@@ -864,8 +876,8 @@ public final class SoulBeastManager {
             PROVOKED_UNTIL.entrySet().removeIf(en -> en.getValue() == null || nowMs > en.getValue());
         }
 
-        // v1303 性能：只扫描玩家周围 96 格的魂兽（按玩家去重），不再每 4 tick 遍历主世界全部已加载实体
-        if (tick % 4 == 0) {
+        // v1.3.4 修订：8 tick 一次维护（原 4 tick）已足够同步隐身/火抗/模型朝向，减半实体扫描频率
+        if (tick % 8 == 0) {
             List<ServerPlayerEntity> aroundPlayers = overworld.getPlayers();
             if (!aroundPlayers.isEmpty()) {
                 Set<UUID> seenBeasts = new HashSet<>();
@@ -904,6 +916,12 @@ public final class SoulBeastManager {
                         // v26：中立魂兽（未被激怒）不主动攻击玩家——清掉 AI 兜底误锁的目标；天然敌对种保持原样
                         if (!HOSTILE_KEYS.contains(key) && mob.getTarget() != null && !isProvoked(mob)) {
                             mob.setTarget(null);
+                        }
+                        // v1.3.4 修订：中立魂兽未激怒时保持 AI 关闭（站桩），激怒期间恢复 AI，过期后重新站桩；
+                        // 天然敌对种与正在反击的中立种不受影响。旧存档里 AI 仍开着的魂兽也会在这里被收敛。
+                        boolean wantIdle = !HOSTILE_KEYS.contains(key) && !isProvoked(mob) && mob.getTarget() == null;
+                        if (mob.isAiDisabled() != wantIdle) {
+                            mob.setAiDisabled(wantIdle);
                         }
                         DisplayEntity display = null;
                         for (Entity p : mob.getPassengerList()) {
