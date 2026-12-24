@@ -2,7 +2,7 @@ tag @s add dl_caster
 title @s actionbar {"text":"◆ 天使虚像","color":"red","bold":true}
 playsound douluo:skill_holy player @a ~ ~ ~ 1.15 1.0
 playsound douluo:true_body master @a ~ ~ ~ 0.55 1.2
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.0] at @s run damage @s 156 minecraft:player_attack by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.0] at @s run damage @s 218.4 minecraft:player_attack by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.0] minecraft:glowing 10 0 true
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.0] minecraft:slowness 8 3 true
 effect give @s minecraft:speed 16 3 true

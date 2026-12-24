@@ -3,8 +3,7 @@ title @s actionbar {"text":"◆ 幽冥千影·鬼步","color":"aqua","bold":true
 playsound douluo:skill_shadow player @a ~ ~ ~ 1.15 1.0
 playsound douluo:true_body master @a ~ ~ ~ 0.55 1.2
 execute at @s rotated ~ 0 positioned ^ ^ ^11 run tp @s ~ ~ ~
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.5] at @s run damage @s 72.5 minecraft:player_attack by @p[tag=dl_caster]
-execute at @s anchored eyes positioned ^ ^ ^7.0 as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..3.6] run damage @s 176 minecraft:player_attack by @p[tag=dl_caster]
+execute at @s anchored eyes positioned ^ ^ ^7.0 as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..3.6] run damage @s 260.5 minecraft:player_attack by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.5] minecraft:blindness 9 2 true
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.5] minecraft:slowness 9 3 true
 effect give @s minecraft:speed 17 3 true

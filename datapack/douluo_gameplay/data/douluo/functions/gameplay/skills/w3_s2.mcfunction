@@ -4,8 +4,7 @@ playsound douluo:skill_fire player @a ~ ~ ~ 1.15 1.0
 tp @s ^ ^4.2 ^-1.0
 effect give @s minecraft:slow_falling 8 0 true
 effect give @s minecraft:fire_resistance 10 0 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..10.4,limit=6] at @s run damage @s 60 minecraft:on_fire by @p[tag=dl_caster]
-execute at @s anchored eyes positioned ^ ^ ^14 as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..6] run damage @s 16 minecraft:magic by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..10.4,limit=6] at @s run damage @s 63.6 minecraft:on_fire by @p[tag=dl_caster]
 execute at @s anchored eyes positioned ^ ^ ^2.3 run particle minecraft:dust 1.00 0.38 0.12 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 14
 execute at @s anchored eyes positioned ^ ^ ^4.5 run particle minecraft:dust 1.00 0.38 0.12 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 14
 execute at @s anchored eyes positioned ^ ^ ^6.8 run particle minecraft:dust 1.00 0.38 0.12 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 14

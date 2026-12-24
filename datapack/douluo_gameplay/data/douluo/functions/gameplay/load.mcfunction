@@ -38,6 +38,7 @@ scoreboard objectives add dl_sneak_flag dummy
 scoreboard objectives add dl_mana dummy
 scoreboard objectives add dl_mana_max dummy
 scoreboard objectives add dl_mana_regen dummy
+scoreboard objectives add dl_mana_extra dummy
 scoreboard objectives add dl_xtg dummy
 scoreboard objectives add dl_tang_san_defeated dummy
 scoreboard objectives add dl_cap dummy

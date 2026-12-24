@@ -167,14 +167,15 @@ public final class BossSkillManager {
         int domFxCd;
         int domDmgCd;
         int scaleCd;
-        int playerScale = 1;
+        int playerScale = 0; // v1.3.3：0 = 开场尚未锁定人数
         int scanCd;   // v21 性能：模型缺失时的重搜冷却
         int tgtCd;    // v21 性能：空闲态目标搜索节流
 
         float damageMul() {
-            float mul = skillDamageMul(key);
-            if (phase2) mul *= 1.15f;
-            if (enraged) mul *= 1.20f;
+            // v1.3.3 伤害预算：全体首领技能基数 ×0.55；二阶段 ×1.08、狂暴 ×1.10（旧值 1.15 / 1.20）
+            float mul = skillDamageMul(key) * 0.55f;
+            if (phase2) mul *= 1.08f;
+            if (enraged) mul *= 1.10f;
             return mul;
         }
 
@@ -1079,7 +1080,38 @@ public final class BossSkillManager {
         return key == null ? 1.0f : SKILL_DMG_MUL.getOrDefault(key, 1.0f);
     }
 
-    /** 多人挑战：按场地内参与玩家数放大 Boss 最大生命（只涨血量，不涨技能倍率；中途加入也只补差，不重置血条）。 */
+    // v1.3.3 首领准入等级（用于动态挑战的等级档案，与 NPC 文案 / 任务门槛保持一致）
+    private static final Map<String, Integer> BOSS_GATE_LV = Map.ofEntries(
+            Map.entry("hu_lie_na", 20), Map.entry("xie_yue", 20), Map.entry("yan", 25),
+            Map.entry("tang_san", 30), Map.entry("gu_rong", 50), Map.entry("tang_hao", 60),
+            Map.entry("bo_sai_xi", 70), Map.entry("bi_dong", 75), Map.entry("tang_chen", 80),
+            Map.entry("ice_scorpion", 80), Map.entry("titan_ape", 80),
+            Map.entry("azure_bull_python", 80), Map.entry("deep_sea_whale", 90));
+
+    /** 多人血量倍率：1 + 0.70 × (N − 1)，单 / 双 / 四人为 1 / 1.7 / 3.1 倍。 */
+    private static double partyFactor(int n) {
+        return 1.0 + 0.70 * (Math.max(1, Math.min(8, n)) - 1);
+    }
+
+    private static int medianLevel(ServerWorld w, LivingEntity boss) {
+        java.util.List<Integer> lv = new java.util.ArrayList<>();
+        for (ServerPlayerEntity sp : w.getPlayers()) {
+            if (!sp.isAlive() || sp.isSpectator() || sp.isCreative()) continue;
+            if (sp.squaredDistanceTo(boss) > 64.0 * 64.0) continue;
+            lv.add(Math.max(1, Math.min(99, GrowthManager.readScore(sp.getScoreboard(), sp, "dl_power"))));
+        }
+        if (lv.isEmpty()) return 1;
+        java.util.Collections.sort(lv);
+        return lv.get(lv.size() / 2);
+    }
+
+    /**
+     * v1.3.3 多人 / 动态难度：
+     *  - 开场按 64 格内非旁观玩家数锁定人数 N，生命 ×[1 + 0.70×(N−1)]，开打后锁定、迟到不增血、不回血；
+     *  - 任一参战者带 dl_dyn_challenge 标记时启用动态档案：取中位等级向下取整到十级（不低于准入、不高于 90），
+     *    每高 10 级生命 +25%，同级高年份 / 装备优势保留；
+     *  - 重载后从 dl_boss_n_N / dl_boss_dyn_XX 标签恢复，不重复缩放。
+     */
     private static void tickMultiScale(ServerWorld w, LivingEntity boss, Actor a) {
         if (a.scaleCd > 0) {
             a.scaleCd--;
@@ -1096,44 +1128,49 @@ public final class BossSkillManager {
                 }
             }
         }
+        if (a.playerScale > 0) {
+            return; // 开场已锁定
+        }
+        if (stored > 0) {
+            a.playerScale = stored;
+            return;
+        }
         int n = 0;
-        Box box = new Box(boss.getPos().add(-96.0, -64.0, -96.0), boss.getPos().add(96.0, 96.0, 96.0));
-        for (ServerPlayerEntity sp : w.getEntitiesByClass(ServerPlayerEntity.class, box,
-                p -> p.isAlive() && !p.isSpectator() && !p.isCreative())) {
+        boolean dynamic = false;
+        for (ServerPlayerEntity sp : w.getPlayers()) {
+            if (!sp.isAlive() || sp.isSpectator() || sp.isCreative()) continue;
+            if (sp.squaredDistanceTo(boss) > 64.0 * 64.0) continue;
             n++;
+            if (sp.getCommandTags().contains("dl_dyn_challenge")) {
+                dynamic = true;
+            }
         }
         n = Math.max(1, Math.min(8, n));
-        if (a.playerScale <= 0) {
-            if (stored > 0) {
-                a.playerScale = stored;
-                return;
-            }
-            applyBossScale(boss, 1, n);
-            a.playerScale = n;
-            return;
-        }
-        if (n > a.playerScale) {
-            applyBossScale(boss, a.playerScale, n);
-            a.playerScale = n;
-        }
-    }
-
-    private static void applyBossScale(LivingEntity boss, int oldN, int newN) {
+        a.playerScale = n;
         EntityAttributeInstance at = boss.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
-        if (at == null || newN <= oldN) {
+        if (at == null) {
             return;
         }
-        double oldMax = boss.getMaxHealth();
-        double newBase = at.getBaseValue() * ((double) newN / Math.max(1, oldN));
-        at.setBaseValue(newBase);
-        if (oldN <= 1) {
-            boss.setHealth((float) newBase);
-        } else if (oldMax > 0.0) {
-            boss.setHealth((float) Math.min(newBase, boss.getHealth() * (newBase / oldMax)));
+        double base = at.getBaseValue();
+        double factor = partyFactor(n);
+        double dynMul = 1.0;
+        int gate = BOSS_GATE_LV.getOrDefault(a.key, 20);
+        if (dynamic) {
+            int median = medianLevel(w, boss);
+            int eff = Math.max(gate, Math.min(90, (median / 10) * 10));
+            dynMul = 1.0 + 0.25 * ((eff - gate) / 10.0); // 每高 10 级生命 +25%
+            for (ServerPlayerEntity sp : nearPlayers(w, boss.getPos(), 48.0)) {
+                sp.sendMessage(Text.literal("『" + a.def.title + "』动态挑战：等级档案 Lv." + eff
+                        + " / 准入门槛 Lv." + gate + " → 生命 ×" + String.format("%.2f", dynMul)
+                        + " ｜ 人数 " + n + " → ×" + String.format("%.2f", factor))
+                        .formatted(Formatting.AQUA), true);
+            }
         }
-        String pre = "dl_boss_n_";
-        boss.getCommandTags().removeIf(t -> t.startsWith(pre));
-        boss.addCommandTag(pre + newN);
+        at.setBaseValue(base * factor * dynMul);
+        boss.setHealth((float) Math.min(boss.getMaxHealth(), at.getBaseValue()));
+        boss.getCommandTags().removeIf(t -> t.startsWith(pre) || t.startsWith("dl_boss_dyn_"));
+        boss.addCommandTag(pre + n);
+        boss.addCommandTag("dl_boss_dyn_" + Math.round(dynMul * 100));
     }
 
     /** 本命领域：战斗开始后常驻展开；60% 生命强化；领域内持续施加该 Boss 主题压制并造成少量领域伤害。 */

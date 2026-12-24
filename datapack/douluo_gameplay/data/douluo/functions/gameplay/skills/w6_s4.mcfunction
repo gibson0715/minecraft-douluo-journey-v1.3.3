@@ -1,4 +1,5 @@
 tag @s add dl_caster
+execute unless score @s dl_zhen_time matches 1.. run function douluo:gameplay/zhen/begin
 title @s actionbar {"text":"◆ 六翼天使真身","color":"red","bold":true}
 function douluo:gameplay/skills/vfx_ult
 playsound douluo:skill_holy player @a ~ ~ ~ 1.15 1.0
@@ -16,7 +17,7 @@ effect clear @a[distance=..18.5] minecraft:nausea
 effect clear @a[distance=..18.5] minecraft:hunger
 effect clear @a[distance=..18.5] minecraft:levitation
 effect clear @a[distance=..18.5] minecraft:mining_fatigue
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..15.8] at @s run damage @s 94 minecraft:magic by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..15.8] at @s run damage @s 110.9 minecraft:magic by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..15.8,tag=!dl_soulbeast] minecraft:glowing 12 0 true
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..15.8] minecraft:weakness 8 2 true
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..15.8] minecraft:slowness 6 2 true

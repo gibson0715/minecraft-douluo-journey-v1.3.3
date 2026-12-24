@@ -11,13 +11,13 @@ effect clear @a[distance=..18] minecraft:nausea
 effect clear @a[distance=..18] minecraft:hunger
 effect clear @a[distance=..18] minecraft:levitation
 effect clear @a[distance=..18] minecraft:mining_fatigue
-effect give @a[distance=..18] minecraft:resistance 18 5 true
+effect give @a[distance=..18] minecraft:resistance 2 4 true
 effect give @a[distance=..18] minecraft:absorption 18 6 true
 effect give @a[distance=..18] minecraft:regeneration 18 4 true
 effect give @a[distance=..18] minecraft:strength 18 4 true
 effect give @a[distance=..18] minecraft:speed 18 3 true
 effect give @a[distance=..18] minecraft:health_boost 18 5 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.0] at @s run damage @s 48 minecraft:magic by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.0] at @s run damage @s 74.9 minecraft:magic by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.0] minecraft:slowness 10 4 true
 particle minecraft:dust 0.92 0.58 0.32 1.35 ~ ~1.48 ~ 4.65 2.0 4.65 0.08 86
 particle minecraft:heart ~ ~1.0 ~ 4.1850000000000005 2.325 4.1850000000000005 0.09 66

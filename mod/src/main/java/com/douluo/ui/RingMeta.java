@@ -326,8 +326,8 @@ public final class RingMeta {
         return sum;
     }
 
-    /** 主导属性及强度（按该属性全部魂环的 ringStrength 求和；没有带属性的魂环返回 {0,0}）。 */
-    public static double[] dominantAttribute(Scoreboard sb, ServerPlayerEntity p) {
+    /** 每个魂环属性累计强度（v1.3.3：保留所有年份收益，逐环独立累计）。 */
+    public static double[] attrAccum(Scoreboard sb, ServerPlayerEntity p) {
         double[] acc = new double[ATTR_CN.length];
         int rings = MathHelper.clamp(readScore(sb, p, "dl_rings"), 0, 9);
         for (int i = 1; i <= rings; i++) {
@@ -336,11 +336,40 @@ public final class RingMeta {
             if (attr <= 0) continue;
             acc[attr] += ringStrength(ringYear(sb, p, i));
         }
+        return acc;
+    }
+
+    /** 主导属性及强度（按该属性全部魂环的 ringStrength 求和；没有带属性的魂环返回 {0,0}）。 */
+    public static double[] dominantAttribute(Scoreboard sb, ServerPlayerEntity p) {
+        double[] acc = attrAccum(sb, p);
         int best = 0;
         for (int a = 1; a < acc.length; a++) {
             if (acc[a] > acc[best]) best = a;
         }
         return new double[]{best, best > 0 ? acc[best] : 0.0, acc.length > 0 ? acc[best] : 0};
+    }
+
+    /**
+     * v1.3.3 混搭属性增伤：主属性 100% 生效，其余属性各保留 30% 特性收益（不再只认单一最强属性）。
+     */
+    public static double totalDamageMultiplier(Scoreboard sb, ServerPlayerEntity p) {
+        double[] acc = attrAccum(sb, p);
+        int best = 0;
+        for (int a = 1; a < acc.length; a++) {
+            if (acc[a] > acc[best]) best = a;
+        }
+        double bonus = 0.0;
+        for (int a = 1; a < acc.length; a++) {
+            if (acc[a] <= 0.0) continue;
+            double extra = attrDamageMultiplier(a, acc[a]) - 1.0;
+            if (extra > 0.0) bonus += (a == best ? 1.0 : 0.30) * extra;
+        }
+        return 1.0 + bonus;
+    }
+
+    /** 第 slot(1..9) 魂环的属性（0 = 无 / 空位）。 */
+    public static int ringAttr(Scoreboard sb, ServerPlayerEntity p, int slot) {
+        return attrOfSpecies(readScore(sb, p, "dl_ringsp" + slot));
     }
 
     /** 属性对魂技伤害的额外倍率（力量 / 雷霆 / 火 附带额外增伤，其余属性为状态效果）。 */

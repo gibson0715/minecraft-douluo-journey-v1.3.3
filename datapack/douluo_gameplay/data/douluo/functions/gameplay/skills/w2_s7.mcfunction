@@ -3,7 +3,7 @@ title @s actionbar {"text":"◆ 雷翼风暴","color":"red","bold":true}
 playsound douluo:skill_lightning player @a ~ ~ ~ 1.15 1.0
 playsound douluo:true_body master @a ~ ~ ~ 0.55 1.2
 execute at @s rotated ~ 0 positioned ^ ^ ^10 run tp @s ~ ~ ~
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..7.0] at @s run damage @s 156 minecraft:player_attack by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..7.0] at @s run damage @s 218.4 minecraft:player_attack by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..7.0] minecraft:slowness 8 3 true
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..7.0] minecraft:weakness 8 3 true
 effect give @s minecraft:strength 16 3 true

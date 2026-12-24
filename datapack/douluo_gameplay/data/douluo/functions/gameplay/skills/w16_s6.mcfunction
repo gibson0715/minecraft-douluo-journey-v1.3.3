@@ -1,10 +1,10 @@
 tag @s add dl_caster
 title @s actionbar {"text":"◆ 无敌金身","color":"aqua","bold":true}
 playsound douluo:skill_agile player @a ~ ~ ~ 1.15 1.0
-effect give @s minecraft:resistance 15 4 true
+effect give @s minecraft:resistance 3 4 true
 effect give @s minecraft:absorption 15 4 true
 effect give @s minecraft:regeneration 15 2 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..6.5] at @s run damage @s 128 minecraft:player_attack by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..6.5] at @s run damage @s 169.0 minecraft:player_attack by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..6.5] minecraft:slowness 8 3 true
 execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..5.5] at @s run tp @s ~ ~1.5 ~
 particle minecraft:dust 1.00 0.76 0.86 1.35 ~ ~1.12 ~ 3.3 1.5499999999999998 3.3 0.08 59

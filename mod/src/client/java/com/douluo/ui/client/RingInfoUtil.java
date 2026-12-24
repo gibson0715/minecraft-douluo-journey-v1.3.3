@@ -86,4 +86,32 @@ public final class RingInfoUtil {
     public static String fmtYear(int y) {
         return String.format(Locale.ROOT, "%,d", y);
     }
+
+    /** v1.3.3：与服务端 RingMeta.ringStrength 同一套强度公式（用于 C 面板主属性显示）。 */
+    public static double ringStrength(int y) {
+        if (y <= 0) return 0.0;
+        if (y < 100) return 0.02 + 0.02 * (y / 100.0);
+        if (y < 1000) return 0.04 + 0.04 * ((y - 100) / 900.0);
+        if (y < 10000) return 0.08 + 0.08 * ((y - 1000) / 9000.0);
+        if (y < 100000) return 0.16 + 0.14 * ((y - 10000) / 90000.0);
+        return 0.30 + 0.05 * Math.min(1.0, Math.log10(y / 100000.0));
+    }
+
+    /** v1.3.3：C 面板可见的主属性被动（累计最强属性 + 强度；其余属性保留 30% 收益）。 */
+    public static String primarySummary(MinecraftClient c) {
+        int rings = Math.max(0, Math.min(9, ScoreUtil.get(c, "dl_rings")));
+        double[] acc = new double[ATTR_CN.length];
+        for (int i = 1; i <= rings; i++) {
+            int sp = ScoreUtil.get(c, "dl_ringsp" + i);
+            int attr = attrOfSp(sp);
+            int y = ringYear(c, i);
+            if (attr > 0 && y > 0) acc[attr] += ringStrength(y);
+        }
+        int best = 0;
+        for (int a = 1; a < acc.length; a++) {
+            if (acc[a] > acc[best]) best = a;
+        }
+        if (best == 0 || acc[best] <= 0.0) return "主属性：未激活";
+        return "主属性：" + ATTR_CN[best] + "（强度 " + String.format(Locale.ROOT, "%.2f", acc[best]) + "，其余属性保留30%）";
+    }
 }

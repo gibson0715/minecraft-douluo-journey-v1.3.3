@@ -1,4 +1,5 @@
 tag @s add dl_caster
+execute unless score @s dl_zhen_time matches 1.. run function douluo:gameplay/zhen/begin
 title @s actionbar {"text":"◆ 白虎真身","color":"aqua","bold":true}
 playsound douluo:skill_metal player @a ~ ~ ~ 1.15 1.0
 playsound douluo:true_body master @a ~ ~ ~ 0.55 1.2
@@ -6,7 +7,7 @@ effect give @s minecraft:strength 16 4 true
 effect give @s minecraft:resistance 16 3 true
 effect give @s minecraft:speed 16 3 true
 effect give @s minecraft:absorption 16 4 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.5] at @s run damage @s 167 minecraft:player_attack by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.5] at @s run damage @s 233.8 minecraft:player_attack by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.5] minecraft:slowness 8 3 true
 execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..7.0] at @s run tp @s ~ ~1.6 ~
 particle minecraft:dust 0.92 0.94 1.00 1.35 ~ ~1.24 ~ 3.75 1.7 3.75 0.08 68

@@ -406,7 +406,7 @@ public class CultivatorScreen extends Screen {
         context.drawBorder(gx, RING_Y, gw, RING_H, 0x66D9B45A);
         int bonusPct = ScoreUtil.get(client, "dl_ring_bonus");
         context.drawTextWithShadow(this.textRenderer,
-                "【魂环 · 年份与属性】  魂环年份加成：+" + bonusPct + "% 魂技伤害（年份越高越强）",
+                "【魂环】" + RingInfoUtil.primarySummary(client) + " ｜ 年份加成 +" + bonusPct + "%（逐环触发，年份越高越强）",
                 gx + 7, RING_Y + 4, COL_GOLD);
         if (awakened == 1) {
             int colW = (gw - 14) / 3;

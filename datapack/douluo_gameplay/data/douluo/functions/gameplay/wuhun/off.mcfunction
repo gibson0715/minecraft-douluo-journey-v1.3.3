@@ -17,7 +17,8 @@ tag @s remove dl_weapon_w14
 tag @s remove dl_weapon_w15
 tag @s remove dl_weapon_w16
 tag @s remove dl_possessing
-tag @s remove dl_zhenshining
+tag @s remove dl_zhen_on
+scoreboard players set @s dl_zhen_time 0
 execute if score @s dl_pid matches 1 run kill @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_1,distance=..10]
 execute if score @s dl_pid matches 2 run kill @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_2,distance=..10]
 execute if score @s dl_pid matches 3 run kill @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_3,distance=..10]

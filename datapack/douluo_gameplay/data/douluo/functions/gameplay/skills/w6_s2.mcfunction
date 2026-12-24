@@ -14,3 +14,7 @@ execute at @s positioned ~-0.9 ~0.1 ~1.56 run particle minecraft:dust 1.00 0.88 
 execute at @s positioned ~-1.8 ~0.1 ~0.0 run particle minecraft:dust 1.00 0.88 0.48 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 16
 execute at @s positioned ~-0.9 ~0.1 ~-1.56 run particle minecraft:dust 1.00 0.88 0.48 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 16
 execute at @s positioned ~0.9 ~0.1 ~-1.56 run particle minecraft:dust 1.00 0.88 0.48 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 16
+tag @s add dl_caster
+execute at @s anchored eyes positioned ^ ^ ^6 as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..4.2] run damage @s 26.0 minecraft:magic by @p[tag=dl_caster]
+particle minecraft:end_rod ~ ~1 ~ 0.4 0.4 0.4 0.02 10
+tag @s remove dl_caster

@@ -2,11 +2,11 @@ tag @s add dl_caster
 title @s actionbar {"text":"◆ 不死之身","color":"green","bold":true}
 playsound douluo:skill_poison player @a ~ ~ ~ 1.15 1.0
 playsound douluo:true_body master @a ~ ~ ~ 0.55 1.2
-effect give @s minecraft:resistance 18 4 true
+effect give @s minecraft:resistance 3 4 true
 effect give @s minecraft:absorption 18 5 true
 effect give @s minecraft:regeneration 18 4 true
 effect give @s minecraft:fire_resistance 18 0 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.5] at @s run damage @s 213 minecraft:player_attack by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.5] at @s run damage @s 332.3 minecraft:player_attack by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.5] minecraft:poison 12 4 true
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.5] minecraft:wither 10 4 true
 particle minecraft:dust 0.58 0.16 0.68 1.35 ~ ~1.48 ~ 4.65 2.0 4.65 0.08 86

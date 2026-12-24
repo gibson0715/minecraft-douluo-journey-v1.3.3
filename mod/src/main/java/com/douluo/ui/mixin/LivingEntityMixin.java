@@ -70,9 +70,10 @@ public abstract class LivingEntityMixin {
             double mul = 1.0 + power * 0.025;
             // v27 魂环年份加成：Σ 已吸收魂环的年份强度（每条 2% ~ 35%，年份越高魂技越强）
             mul *= 1.0 + com.douluo.ui.RingMeta.totalBonus(sb, player);
-            // v27 魂环属性加成：力量 / 雷霆 / 火 额外增伤（毒 / 冰 / 暗影 / 精神 / 生命 / 疾风 见命中附加效果）
-            double[] ai = com.douluo.ui.RingMeta.dominantAttribute(sb, player);
-            mul *= com.douluo.ui.RingMeta.attrDamageMultiplier((int) ai[0], ai[1]);
+            // v27 魂环属性加成：主属性 100% + 其余属性 30% 特性收益（混搭也有回报）
+            mul *= com.douluo.ui.RingMeta.totalDamageMultiplier(sb, player);
+            // v1.3.3 武魂真身：15 秒内普攻与直伤魂技统一 ×1.20（由数据包 zhen/begin 打上 dl_zhen_on 标签）
+            if (player.getCommandTags().contains("dl_zhen_on")) mul *= 1.20;
             return amount * (float) mul;
         } catch (Throwable ignored) {
             return amount;
@@ -111,15 +112,25 @@ public abstract class LivingEntityMixin {
             }
             if (!beast && !boss) return;
             // v27 魂环属性命中特效：仅魂技伤害（玩家带 dl_caster 标签）触发
+            // v1.3.3 逐环触发：每个已吸收魂环都按自身物种属性与年份触发；非主属性按 30% 强度保留收益
             if (player.getCommandTags().contains("dl_caster")) {
-                double[] ai = com.douluo.ui.RingMeta.dominantAttribute(player.getScoreboard(), player);
-                int attr = (int) ai[0];
-                double pw = ai[1];
-                if (attr > 0 && pw > 0.0) {
-                    try {
-                        com.douluo.ui.RingMeta.applyAttributeHit(player, self, attr, pw);
-                    } catch (Throwable ignored) {
+                try {
+                    Scoreboard sb = player.getScoreboard();
+                    double[] dom = com.douluo.ui.RingMeta.dominantAttribute(sb, player);
+                    int bestAttr = (int) dom[0];
+                    ScoreboardObjective ringObj = sb.getObjective("dl_rings");
+                    int ringCount = ringObj == null ? 0
+                            : Math.max(0, Math.min(9, sb.getPlayerScore(player.getName().getString(), ringObj).getScore()));
+                    for (int slot = 1; slot <= ringCount; slot++) {
+                        int attr = com.douluo.ui.RingMeta.ringAttr(sb, player, slot);
+                        if (attr <= 0) continue;
+                        double power = com.douluo.ui.RingMeta.ringStrength(com.douluo.ui.RingMeta.ringYear(sb, player, slot));
+                        if (attr != bestAttr) power *= 0.30;
+                        if (power > 0.0) {
+                            com.douluo.ui.RingMeta.applyAttributeHit(player, self, attr, power);
+                        }
                     }
+                } catch (Throwable ignored) {
                 }
             }
             // v26：魂兽被玩家打中 → 中立魂兽激怒 30 秒并反击（天然敌对种本来就会打人）

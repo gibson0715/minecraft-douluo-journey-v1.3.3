@@ -16,7 +16,7 @@ effect give @a[distance=..17] minecraft:regeneration 17 3 true
 effect give @a[distance=..17] minecraft:health_boost 17 3 true
 effect give @a[distance=..17] minecraft:absorption 17 4 true
 effect give @a[distance=..17] minecraft:resistance 17 2 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.0] at @s run damage @s 50 minecraft:magic by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.0] at @s run damage @s 74.0 minecraft:magic by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..9.0] minecraft:slowness 9 3 true
 particle minecraft:dust 1.00 0.52 0.68 1.35 ~ ~1.3599999999999999 ~ 4.2 1.8499999999999999 4.2 0.08 77
 particle minecraft:totem_of_undying ~ ~1.0 ~ 3.7800000000000002 2.1 3.7800000000000002 0.09 58

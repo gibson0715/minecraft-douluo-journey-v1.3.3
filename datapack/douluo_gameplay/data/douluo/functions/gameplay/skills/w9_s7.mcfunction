@@ -6,7 +6,7 @@ effect give @s minecraft:strength 16 3 true
 effect give @s minecraft:speed 16 4 true
 effect give @s minecraft:jump_boost 16 3 true
 effect give @s minecraft:absorption 16 3 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..7.5] at @s run damage @s 150 minecraft:player_attack by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..7.5] at @s run damage @s 210.0 minecraft:player_attack by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..7.5] minecraft:slowness 8 3 true
 particle minecraft:dust 0.50 0.28 0.82 1.35 ~ ~1.24 ~ 3.75 1.7 3.75 0.08 68
 particle minecraft:soul_fire_flame ~ ~1.0 ~ 3.375 1.875 3.375 0.09 50

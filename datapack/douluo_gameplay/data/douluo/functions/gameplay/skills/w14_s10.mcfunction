@@ -13,12 +13,12 @@ effect clear @a[distance=..20] minecraft:levitation
 effect clear @a[distance=..20] minecraft:mining_fatigue
 effect give @a[distance=..20] minecraft:instant_health 1 5 true
 effect give @a[distance=..20] minecraft:regeneration 20 5 true
-effect give @a[distance=..20] minecraft:resistance 20 5 true
+effect give @a[distance=..20] minecraft:resistance 5 1 true
 effect give @a[distance=..20] minecraft:absorption 20 7 true
 effect give @a[distance=..20] minecraft:health_boost 20 5 true
 effect give @a[distance=..20] minecraft:strength 20 4 true
 effect give @a[distance=..20] minecraft:speed 20 4 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..11.0] at @s run damage @s 86 minecraft:magic by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..11.0] at @s run damage @s 141.9 minecraft:magic by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..11.0] minecraft:slowness 12 4 true
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..11.0] minecraft:weakness 12 4 true
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..11.0] minecraft:glowing 12 0 true

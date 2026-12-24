@@ -7,7 +7,7 @@ effect give @a[distance=..17] minecraft:resistance 16 3 true
 effect give @a[distance=..17] minecraft:speed 16 3 true
 effect give @a[distance=..17] minecraft:absorption 16 4 true
 effect give @a[distance=..17] minecraft:regeneration 16 3 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.0] at @s run damage @s 30 minecraft:magic by @p[tag=dl_caster]
+execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.0] at @s run damage @s 42.0 minecraft:magic by @p[tag=dl_caster]
 effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.0] minecraft:glowing 10 0 true
 particle minecraft:dust 0.92 0.58 0.32 1.35 ~ ~1.24 ~ 3.75 1.7 3.75 0.08 68
 particle minecraft:heart ~ ~1.0 ~ 3.375 1.875 3.375 0.09 50

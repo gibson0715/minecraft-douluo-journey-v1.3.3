@@ -26,6 +26,17 @@
 - 新增 SkillAnimPlayer 动作播放、PureParticleFx 纯粒子、skill_cast 施法事件广播
 - SkillFxManager 并发修改隐患修复（PENDING 队列）
 
+## V1.3.3 第二批更新
+
+- 160 魂技单伤害源（78 个去重、29 个补魂力弹）与高环递增（1.00→1.65）；七杀剑专项数值表
+- 10 个高抗性技能免伤窗口收窄；13 位 Boss 血量重排（胡列娜改中性载体 vindicator）
+- 多人血量倍率 `1 + 0.70×(N−1)`（修复服务端玩家计数漏计），等级动态难度（`/tag @s add dl_dyn_challenge`）
+- 兽武魂附体 `dl_possessing` 与真身 `dl_zhen_on` 拆分（15s / 60s 冷却，伤害 ×1.20）
+- 逐环属性：主属性 100%、其余属性 30%；C 面板显示主属性与说明
+- 回蓝：每秒额外 `floor(等级/20)`（80 级约 6/s）
+- Boss 伤害 ×0.55，阶段倍率 1.08 / 狂暴 1.10；文档新增第十七章
+- 探针：`probe_v132.py` 与 `probe_v133_batch2.py` 均 **RESULT: ALL PASS**
+
 ## 整合包大文件
 
 `.mrpack` 与 PCL `.zip` 约 528 MB，超过 GitHub / Gitee 普通仓库单文件 100 MB 限制，需通过 Releases / 附件方式发布（本地产物：`渐渐的斗罗之旅V1.3.3测试版.mrpack`、`渐渐的斗罗之旅V1.3.3测试版-PCL.zip`）。

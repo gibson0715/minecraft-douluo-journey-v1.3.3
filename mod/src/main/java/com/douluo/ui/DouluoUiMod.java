@@ -527,6 +527,10 @@ public class DouluoUiMod implements ModInitializer {
                 raw *= heavyScale;
             }
             float damage = (float) raw;
+            // v1.3.3 武魂真身：15 秒内轻击 / 重击统一 ×1.20
+            if (sp.getCommandTags().contains("dl_zhen_on")) {
+                damage *= 1.20f;
+            }
             boolean ok = target.damage(world.getDamageSources().playerAttack(sp), damage);
             if (ok) {
                 Vec3d dir = target.getPos().subtract(sp.getPos());

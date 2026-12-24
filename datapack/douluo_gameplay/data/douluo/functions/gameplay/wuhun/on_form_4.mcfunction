@@ -1,3 +1,4 @@
+tag @s add dl_possessing
 tag @s remove dl_weapon_on
 tag @s remove dl_weapon_w1
 tag @s remove dl_weapon_w5

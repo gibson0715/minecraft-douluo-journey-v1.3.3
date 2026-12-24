@@ -1,5 +1,3 @@
-execute as @a[tag=dl_possessing] run tag @s remove dl_possessing
-execute as @a[tag=dl_zhenshining] run tag @s remove dl_zhenshining
 execute as @a[tag=dl_wuhun_on] at @s unless score @s dl_awakened matches 1 run function douluo:gameplay/wuhun/off
 execute as @a[tag=dl_wuhun_on,tag=!dl_weapon_on] run effect give @s minecraft:invisibility 60 0 true
 execute as @a[tag=dl_wuhun_on,tag=!dl_weapon_on,tag=dl_slot_1] at @s unless entity @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_1,distance=..5] run function douluo:gameplay/wuhun/model_dispatch
