@@ -57,6 +57,8 @@
 
 `.mrpack` 与 PCL `.zip` 约 528 MB，超过 GitHub / Gitee 普通仓库单文件 100 MB 限制，需通过 Releases / 附件方式发布（本地产物：`渐渐的斗罗之旅V1.3.3测试版.mrpack`、`渐渐的斗罗之旅V1.3.3测试版-PCL.zip`）。
 
+历史版本与清理归档：Releases 的 `raw-data` 标签保存旧整合包压缩归档；仓库 `原始数据/` 保存旧说明文档与重复参考图库 zip；清理规则与记录见 `docs/项目清理与维护文档.md`。
+
 ## 验证
 
 无头服务端探针 `probe_v132.py`：**RESULT: ALL PASS**。
