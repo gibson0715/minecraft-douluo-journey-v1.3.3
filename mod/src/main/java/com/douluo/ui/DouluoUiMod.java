@@ -44,7 +44,10 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -62,6 +65,7 @@ import java.util.UUID;
  *    whose size scales with the skill slot tier, strictly only in vanilla overworld wilderness.
  */
 public class DouluoUiMod implements ModInitializer {
+    public static final Logger LOGGER = LoggerFactory.getLogger("douluoui");
     public static final String PROTECTED_NAMESPACE = "douluo";
     private static final Map<UUID, Long> LAST_WARN_MS = new HashMap<>();
     private static final Map<UUID, Long> MELEE_NEXT_MS = new HashMap<>();
@@ -145,7 +149,6 @@ public class DouluoUiMod implements ModInitializer {
             if (last != null && now - last < 250L) {
                 return;
             }
-            LAST_NPC_MS.put(player.getUuid(), now);
             ServerWorld sw = player.getServerWorld();
             Entity entity = sw.getEntityById(entityId);
             if (entity == null || entity.isRemoved()) {
@@ -158,8 +161,11 @@ public class DouluoUiMod implements ModInitializer {
             boolean story = tags.contains("dl_story_npc") || tags.contains("dl_story_model") || tags.contains("dl_story_name");
             boolean npcVillager = tags.contains("dl_npc");
             if (!guide && !trident && !clue && !story && !npcVillager) {
+                LOGGER.info("[douluo-npc] ignore entity={} type={} tags={} (not interactable)",
+                        entityId, entity.getType(), tags);
                 return;
             }
+            LAST_NPC_MS.put(player.getUuid(), now);
 
             String suffix = null;
             if (story) {
@@ -188,7 +194,7 @@ public class DouluoUiMod implements ModInitializer {
                     }
                 }
                 boolean tall = topY - base.y > 6.0;
-                double maxHd = tall ? 26.0 : 9.0;
+                double maxHd = tall ? 28.0 : 9.0;
                 double hd = Math.hypot(player.getX() - base.x, player.getZ() - base.z);
                 if (hd > maxHd) {
                     return;
@@ -213,6 +219,7 @@ public class DouluoUiMod implements ModInitializer {
             }
 
             if (guide) {
+                LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=guide", player.getName().getString(), entityId, tags);
                 int awakened = GrowthManager.readScore(server.getScoreboard(), player, "dl_awakened");
                 if (awakened >= 1) {
                     player.sendMessageToClient(Text.literal("§e你已经觉醒武魂了，按 C 可打开魂师面板查看。"), true);
@@ -225,13 +232,15 @@ public class DouluoUiMod implements ModInitializer {
                 }
                 return;
             }
-            if (npcVillager) {
+            if (npcVillager && !story && !clue && !trident) {
                 // v1.3.4 修订：所有 dl_npc_* 势力村民统一由右键交互包打开图形商城「旧城兑换」页，
                 // 不再依赖原版交易界面（避免被其他模组/版本差异拦截，也修正除觉醒师外全部无响应的问题）。
+                LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=villager-shop", player.getName().getString(), entityId, tags);
                 ShopManager.openShop(server, player, ShopData.SHOP_LEGACY);
                 return;
             }
             if (trident) {
+                LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=trident", player.getName().getString(), entityId, tags);
                 try {
                     server.getCommandManager().executeWithPrefix(
                             server.getCommandSource().withEntity(player).withPosition(player.getPos()),
@@ -241,6 +250,7 @@ public class DouluoUiMod implements ModInitializer {
                 return;
             }
             if (clue) {
+                LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=clue", player.getName().getString(), entityId, tags);
                 try {
                     server.getCommandManager().executeWithPrefix(
                             server.getCommandSource().withEntity(player).withPosition(player.getPos()),
@@ -250,6 +260,7 @@ public class DouluoUiMod implements ModInitializer {
                 return;
             }
             if (story) {
+                LOGGER.info("[douluo-npc] player={} entity={} tags={} suffix={} -> branch=story", player.getName().getString(), entityId, tags, suffix);
                 // v1.3.4 热修：右键谁就打开谁的对话，不再按玩家位置重扫最近 marker（唐晨脚下 marker 与人物重叠时旧扫描会失败/串人）
                 if (suffix != null) {
                     String clickTag = "dl_click_" + suffix;
@@ -293,6 +304,160 @@ public class DouluoUiMod implements ModInitializer {
             }
         }
         return null;
+    }
+
+    /**
+     * v47：服务端权威兜底交互。客户端右键时会先发 npc_interact 包；若由于其它模组拦截、网络包被取消、
+     * 或者玩家背着物品/方块正准星落在 NPC 身上导致只发出 UseItem/UseBlock 包，服务端在这里用同样的
+     * 三维碰撞盒射线重新判定一次（不依赖客户端选择），保证“准星指着谁就交互谁”。
+     */
+    private static boolean tryServerNpcInteract(ServerPlayerEntity player) {
+        try {
+            if (player == null || player.isRemoved() || player.isSpectator()) {
+                return false;
+            }
+            ServerWorld sw = player.getServerWorld();
+            if (sw == null) {
+                return false;
+            }
+            Vec3d eye = player.getEyePos();
+            Vec3d look = player.getRotationVec(1.0f).normalize();
+            Box search = player.getBoundingBox().expand(28.0, 32.0, 28.0);
+            List<Entity> entities = sw.getOtherEntities(player, search, e -> {
+                if (e == null || e.isRemoved()) return false;
+                Set<String> tg = e.getCommandTags();
+                return isInteractRootTag(tg) || tg.contains("dl_story_name");
+            });
+            if (entities.isEmpty()) {
+                return false;
+            }
+            List<Entity> labels = new ArrayList<>();
+            List<Entity> roots = new ArrayList<>();
+            for (Entity e : entities) {
+                Set<String> tg = e.getCommandTags();
+                if (isInteractRootTag(tg)) {
+                    roots.add(e);
+                } else if (tg.contains("dl_story_name")) {
+                    labels.add(e);
+                }
+            }
+            Entity best = null;
+            double bestT = Double.MAX_VALUE;
+            for (Entity e : roots) {
+                Set<String> tags = e.getCommandTags();
+                boolean clue = tags.contains("dl_story_clue");
+                boolean storyMarker = tags.contains("dl_story_npc");
+                boolean trident = tags.contains("dl_sg_trident_click");
+                Vec3d base = e.getPos();
+                double halfW;
+                double y0 = base.y;
+                double y1;
+                double maxReach;
+                if (clue) {
+                    String clueTag = null;
+                    for (String t : tags) {
+                        if (t.startsWith("dl_clue_") && !t.equals("dl_story_clue")) {
+                            clueTag = t;
+                            break;
+                        }
+                    }
+                    double top = base.y + 1.0;
+                    if (clueTag != null) {
+                        for (Entity l : labels) {
+                            if (l.getCommandTags().contains("dl_label_" + clueTag)) {
+                                top = Math.max(top, l.getY() + 0.65);
+                            }
+                        }
+                    }
+                    halfW = 0.40;
+                    y1 = top;
+                    maxReach = 6.5;
+                } else if (storyMarker) {
+                    String suffix = storyClickSuffix(tags);
+                    double nameTop = base.y + 2.1;
+                    if (suffix != null) {
+                        for (Entity l : labels) {
+                            if (l.getCommandTags().contains("dl_story_name_" + suffix)) {
+                                nameTop = Math.max(nameTop, l.getY() + 0.65);
+                            }
+                        }
+                    }
+                    if (nameTop - base.y > 6.0) {
+                        halfW = 10.0;
+                        y1 = Math.max(nameTop + 0.6, base.y + 20.0);
+                        maxReach = 27.0;
+                    } else {
+                        halfW = 0.48;
+                        y0 = base.y - 0.1;
+                        y1 = nameTop;
+                        maxReach = 8.0;
+                    }
+                } else if (trident) {
+                    halfW = 0.60;
+                    y1 = base.y + 1.6;
+                    maxReach = 7.0;
+                } else {
+                    halfW = 0.42;
+                    y1 = base.y + 2.5;
+                    maxReach = 7.5;
+                }
+                Box box = new Box(base.x - halfW, y0, base.z - halfW,
+                        base.x + halfW, y1, base.z + halfW);
+                double t = serverRayBoxDistance(eye, look, box);
+                if (t < 0.0 || t > maxReach) {
+                    continue;
+                }
+                if (t < bestT) {
+                    bestT = t;
+                    best = e;
+                }
+            }
+            if (best == null) {
+                return false;
+            }
+            Long last = LAST_NPC_MS.get(player.getUuid());
+            if (last != null && System.currentTimeMillis() - last < 250L) {
+                return true; // 250ms 内已处理过（客户端包先到），避免重复触发，但仍吞掉本次方块/物品交互
+            }
+            LOGGER.info("[douluo-npc] server fallback select entity={} type={} tags={} t={}",
+                    best.getId(), best.getType(), best.getCommandTags(), String.format("%.2f", bestT));
+            handleNpcInteract(player.getServer(), player, best.getId());
+            return true;
+        } catch (Throwable t) {
+            LOGGER.warn("[douluo-npc] server fallback failed", t);
+            return false;
+        }
+    }
+
+    private static boolean isInteractRootTag(Set<String> tags) {
+        return tags.contains("dl_story_npc") || tags.contains("dl_story_clue")
+                || tags.contains("dl_npc") || tags.contains("dl_sg_trident_click");
+    }
+
+    private static double serverRayBoxDistance(Vec3d o, Vec3d d, Box b) {
+        double tmin = 0.0;
+        double tmax = Double.MAX_VALUE;
+        double[] os = {o.x, o.y, o.z};
+        double[] ds = {d.x, d.y, d.z};
+        double[] mn = {b.minX, b.minY, b.minZ};
+        double[] mx = {b.maxX, b.maxY, b.maxZ};
+        for (int i = 0; i < 3; i++) {
+            if (Math.abs(ds[i]) < 1.0e-7) {
+                if (os[i] < mn[i] || os[i] > mx[i]) return -1.0;
+                continue;
+            }
+            double t1 = (mn[i] - os[i]) / ds[i];
+            double t2 = (mx[i] - os[i]) / ds[i];
+            if (t1 > t2) {
+                double tmp = t1;
+                t1 = t2;
+                t2 = tmp;
+            }
+            if (t1 > tmin) tmin = t1;
+            if (t2 < tmax) tmax = t2;
+            if (tmin > tmax) return -1.0;
+        }
+        return tmin;
     }
 
     /** 同步字段顺序，必须与客户端 ScoreUtil.STAT_NAMES 完全一致。 */
@@ -361,6 +526,10 @@ public class DouluoUiMod implements ModInitializer {
             if (player instanceof ServerPlayerEntity sp && SoulRingAbsorbManager.isAbsorbing(sp)) {
                 return ActionResult.FAIL;
             }
+            // v47：右键方块时若准星其实落在 NPC/线索碰撞盒上，交给 NPC 交互并取消方块操作
+            if (player instanceof ServerPlayerEntity sp && tryServerNpcInteract(sp)) {
+                return ActionResult.FAIL;
+            }
             if ("douluo:boss_arena".equals(sw.getRegistryKey().getValue().toString())) {
                 if (player instanceof ServerPlayerEntity sp) {
                     sp.sendMessageToClient(Text.literal("§cBoss 战场受法则保护：挑战期间不可破坏或放置方块"), true);
@@ -374,6 +543,11 @@ public class DouluoUiMod implements ModInitializer {
         // v1.3.0 魂骨/魂骨匣/仙草/秘籍/暗器/秘境令：模组直接接管右键（两端都返回 success 阻止投掷雪球）
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack held = player.getStackInHand(hand);
+            // v47：右键空气/物品时同样做服务端 NPC 兜底（即使客户端没发 npc_interact，也不会漏交互）
+            if (!world.isClient && hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp
+                    && !SoulRingAbsorbManager.isAbsorbing(sp) && tryServerNpcInteract(sp)) {
+                return TypedActionResult.fail(held);
+            }
             if (WuhunManager.isWuhunWeapon(held)) {
                 return TypedActionResult.fail(held);
             }

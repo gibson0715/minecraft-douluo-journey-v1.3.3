@@ -219,19 +219,173 @@ public class DouluoUiClient implements ClientModInitializer {
     }
 
     /**
-     * v1.3.4 修订：按「NPC 根节点 + 垂直交互列」做真正的准星命中检测。
+     * v47 修订：按真实三维碰撞盒（AABB）做准星射线命中，不再使用“竖直列 + 垂距打分”。
      *
-     * 旧实现把 marker / item_display 模型 / text_display 名字 / 线索标签都当成独立候选，再按
-     * 眼到实体中心的点积打分：小体型 NPC 的 marker 在脚底，玩家平视时点积甚至为负，会被旁边
-     * 另一个 NPC 的悬浮名字抢走；圣魂村 4 个剧情 NPC + 3 个线索挤在 10 格内时，右键 3 个商人
-     * 只有 1 个能选中。超大模型（大明/二明，模型高约 21 格、名字在 y+22）在旧逻辑里 6 格搜索
-     * 半径根本够不到 marker，模型本身又是零碰撞箱，所以右键完全没反应。
-     *
-     * 新逻辑：只取每个 NPC 的根节点（marker / 村民 / 线索物品），沿其竖直交互列采样若干点，
-     * 计算视线射线到该列的最小垂直距离；允许距离随高度自适应（巨型 NPC 可到 25 格、交互列到
-     * 名字高度），多个候选同时擦中时按沿视线最近的命中点排序，符合“准星点到谁就是谁”的直觉。
+     * 旧算法把每个 NPC 当成一根很宽的竖直圆柱（半径 1.05），圣魂村 4 个 NPC 与 3 处线索只隔 1~3 格，
+     * 相邻圆柱互相重叠：瞄准老杰克/阿七会被旁边的材料/魂导器商人（商城）抢走，瞄准“可疑的血迹”会被
+     * 1 格外的村长抢走；大明/二明这类巨型 NPC 也因列采样/半径判定不稳定而时灵时不灵。
+     * 现在每个可交互对象使用与其可见模型匹配的独立 AABB（普通 NPC 半宽 0.48、线索半宽 0.40、
+     * 巨型 Boss 类 10 格），沿玩家准星射线做 slab 求交，取沿视线最近的一个。盒子互不重叠，
+     * 准星指着谁就交互谁；点击模型或头顶名字所在高度都能命中。
      */
     private static Entity findAimedNpc(Entity direct) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc == null || mc.player == null || mc.world == null) {
+            return null;
+        }
+        Vec3d eye = mc.player.getEyePos();
+        Vec3d look = mc.player.getRotationVec(1.0f).normalize();
+        Box search = mc.player.getBoundingBox().expand(28.0, 32.0, 28.0);
+        List<Entity> entities = mc.world.getOtherEntities(mc.player, search,
+                e -> isNpcRoot(e) || isNpcEntity(e));
+        if (entities.isEmpty()) {
+            return null;
+        }
+        List<Entity> roots = new ArrayList<>();
+        List<Entity> labels = new ArrayList<>();
+        for (Entity e : entities) {
+            try {
+                if (isNpcRoot(e)) {
+                    roots.add(e);
+                } else if (e.getCommandTags().contains("dl_story_name")) {
+                    labels.add(e);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        Entity best = null;
+        double bestT = Double.MAX_VALUE;
+        for (Entity e : roots) {
+            Set<String> tags;
+            try {
+                tags = e.getCommandTags();
+            } catch (Throwable t) {
+                continue;
+            }
+            boolean clue = tags.contains("dl_story_clue");
+            boolean storyMarker = tags.contains("dl_story_npc");
+            boolean trident = tags.contains("dl_sg_trident_click");
+            Vec3d base = e.getPos();
+            double halfW;
+            double y0 = base.y;
+            double y1;
+            double maxReach;
+            if (clue) {
+                String clueTag = null;
+                for (String t : tags) {
+                    if (t.startsWith("dl_clue_") && !t.equals("dl_story_clue")) {
+                        clueTag = t;
+                        break;
+                    }
+                }
+                double top = base.y + 1.0;
+                if (clueTag != null) {
+                    top = labelTop(labels, "dl_label_" + clueTag, top);
+                }
+                halfW = 0.40;
+                y1 = top;
+                maxReach = 6.5;
+            } else if (storyMarker) {
+                String suffix = storySuffixOf(tags);
+                double nameTop = base.y + 2.1;
+                if (suffix != null) {
+                    nameTop = labelTop(labels, "dl_story_name_" + suffix, nameTop);
+                }
+                boolean tall = nameTop - base.y > 6.0;
+                if (tall) {
+                    // 大明/二明等巨型 Boss：模型 17.5 倍放大，碰撞盒覆盖模型与名字，25~27 格可交互
+                    halfW = 10.0;
+                    y0 = base.y;
+                    y1 = Math.max(nameTop + 0.6, base.y + 20.0);
+                    maxReach = 27.0;
+                } else {
+                    // 普通剧情 NPC：半宽 0.48，比相邻 NPC/线索留出空隙，互不重叠
+                    halfW = 0.48;
+                    y0 = base.y - 0.1;
+                    y1 = nameTop;
+                    maxReach = 8.0;
+                }
+            } else if (trident) {
+                halfW = 0.60;
+                y1 = base.y + 1.6;
+                maxReach = 7.0;
+            } else {
+                // 势力村民 / 觉醒师：原版村民碰撞箱 0.6×1.95，名字额外留 0.5 格
+                halfW = 0.42;
+                y1 = base.y + 2.5;
+                maxReach = 7.5;
+            }
+            Box box = new Box(base.x - halfW, y0, base.z - halfW,
+                    base.x + halfW, y1, base.z + halfW);
+            double t = rayBoxDistance(eye, look, box);
+            if (t < 0.0 || t > maxReach) {
+                continue;
+            }
+            if (t < bestT) {
+                bestT = t;
+                best = e;
+            }
+        }
+        if (best != null) {
+            return best;
+        }
+        // 兜底：原版准星已直接选中某个 NPC 根实体（如三叉戟 InteractionEntity）时仍可交互
+        if (direct != null && !direct.isRemoved()) {
+            try {
+                if (isNpcRoot(direct)) {
+                    return direct;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return null;
+    }
+
+    /** 在名牌列表里找指定名牌标签，返回其顶部高度（名字文字底部 y + 0.65）。 */
+    private static double labelTop(List<Entity> labels, String exactTag, double fallback) {
+        double top = fallback;
+        for (Entity l : labels) {
+            try {
+                if (l.getCommandTags().contains(exactTag)) {
+                    top = Math.max(top, l.getY() + 0.65);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        return top;
+    }
+
+    /** 射线与 AABB 求交（slab 法）：返回进入盒子的距离 t（起点在盒内返回 0），不相交返回 -1。 */
+    private static double rayBoxDistance(Vec3d o, Vec3d d, Box b) {
+        double tmin = 0.0;
+        double tmax = Double.MAX_VALUE;
+        double[] os = {o.x, o.y, o.z};
+        double[] ds = {d.x, d.y, d.z};
+        double[] mn = {b.minX, b.minY, b.minZ};
+        double[] mx = {b.maxX, b.maxY, b.maxZ};
+        for (int i = 0; i < 3; i++) {
+            if (Math.abs(ds[i]) < 1.0e-7) {
+                if (os[i] < mn[i] || os[i] > mx[i]) {
+                    return -1.0;
+                }
+                continue;
+            }
+            double t1 = (mn[i] - os[i]) / ds[i];
+            double t2 = (mx[i] - os[i]) / ds[i];
+            if (t1 > t2) {
+                double tmp = t1;
+                t1 = t2;
+                t2 = tmp;
+            }
+            if (t1 > tmin) tmin = t1;
+            if (t2 < tmax) tmax = t2;
+            if (tmin > tmax) return -1.0;
+        }
+        return tmin;
+    }
+
+    /** v46 旧实现（竖直交互列 + 垂距打分），保留仅用于对照，已不再被调用。 */
+    private static Entity findAimedNpcLegacy(Entity direct) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc == null || mc.player == null || mc.world == null) {
             return null;

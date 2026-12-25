@@ -13,6 +13,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -41,6 +42,8 @@ public final class LagGuardManager {
             "minecraft:feather"
     );
     private static final Set<String> LONG_KEEP_JUNK = Set.of("minecraft:apple", "minecraft:feather");
+    /** v47：已做过“进服全量已加载实体清扫”的玩家；每个玩家进服只扫一次，不增加日常 tick 开销。 */
+    private static final Set<UUID> JOIN_SWEPT = new HashSet<>();
 
     private LagGuardManager() {
     }
@@ -74,10 +77,30 @@ public final class LagGuardManager {
         }
     }
 
-    /** 每 5 秒一次的轻量兜底：玩家周围 64 格的自然杂物与重复势力 NPC。 */
+    /** 每 5 秒一次的轻量兜底：玩家周围 64 格的自然杂物与重复势力 NPC；新玩家进服时额外清扫一次所有已加载实体。 */
     private static void onServerTick(MinecraftServer server) {
         try {
-            if (server == null || server.getTicks() % 100 != 0) {
+            if (server == null) {
+                return;
+            }
+            // v47：进服一次性全量清扫（只扫一次，不增加日常 tick 开销）。
+            // 旧存档里未被玩家走近过的区块仍可能存着 42 份叠在一起的势力 NPC 或成片树叶杂物；
+            // 玩家一传送过去就会整批加载造成卡顿与内存暴涨，这里在进服瞬间把已加载世界里的
+            // 无主自然杂物、同标签重复村民、失去载体的魂兽模型一次清掉（未加载区块由 ENTITY_LOAD 逐个兜底）。
+            if (server.getTicks() % 20 == 0) {
+                for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                    if (player == null || player.isRemoved()) {
+                        continue;
+                    }
+                    if (JOIN_SWEPT.add(player.getUuid())) {
+                        try {
+                            sweepLoadedWorld(player.getServerWorld());
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            }
+            if (server.getTicks() % 100 != 0) {
                 return;
             }
             Set<UUID> seenVillagers = new HashSet<>();
@@ -131,14 +154,63 @@ public final class LagGuardManager {
         }
     }
 
+    /** v47：进服时对当前世界所有已加载实体清扫一次（自然杂物、重复村民、孤儿魂兽模型）。 */
+    private static void sweepLoadedWorld(ServerWorld world) {
+        if (world == null) {
+            return;
+        }
+        List<Entity> discard = new ArrayList<>();
+        Map<String, VillagerEntity> keepVillagers = new HashMap<>();
+        int checked = 0;
+        for (Entity e : world.iterateEntities()) {
+            try {
+                if (e == null || e.isRemoved()) {
+                    continue;
+                }
+                checked++;
+                if (e instanceof ItemEntity item) {
+                    if (isNaturalJunk(item)) {
+                        String id = Registries.ITEM.getId(item.getStack().getItem()).toString();
+                        int minAge = LONG_KEEP_JUNK.contains(id) ? 1200 : 100;
+                        if (item.age >= minAge) {
+                            discard.add(item);
+                        }
+                    }
+                } else if (e instanceof VillagerEntity villager) {
+                    String npc = npcTag(villager);
+                    if (npc != null) {
+                        VillagerEntity old = keepVillagers.get(npc);
+                        if (old == null) {
+                            keepVillagers.put(npc, villager);
+                        } else {
+                            discard.add(villager);
+                        }
+                    }
+                } else if (e.getCommandTags().contains("dl_soulbeast_model")) {
+                    Entity veh = e.getVehicle();
+                    if (veh == null || veh.isRemoved() || !veh.isAlive()
+                            || !veh.getCommandTags().contains("dl_soulbeast")) {
+                        discard.add(e);
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        for (Entity e : discard) {
+            try {
+                e.discard();
+            } catch (Throwable ignored) {
+            }
+        }
+        if (!discard.isEmpty()) {
+            DouluoUiMod.LOGGER.info("[douluo-lag] join sweep world={} checked={} removed={}",
+                    world.getRegistryKey().getValue(), checked, discard.size());
+        }
+    }
+
     /** 只处理世界自然产生的杂物：带自定义模型 / 名称 / 附魔等的物品一律保留（金魂币等自定义雪球不会被误删）。 */
     private static boolean isNaturalJunk(ItemEntity item) {
         try {
-            // 玩家主动丢弃（Q / 投掷器带 Owner/Thrower）的物品保留，只清世界自然衰减产生的无主杂物。
-            NbtCompound entityNbt = item.writeNbt(new NbtCompound());
-            if (entityNbt != null && (entityNbt.contains("Owner") || entityNbt.contains("Thrower"))) {
-                return false;
-            }
             ItemStack stack = item.getStack();
             if (stack == null || stack.isEmpty() || stack.hasCustomName()) {
                 return false;
@@ -150,7 +222,16 @@ public final class LagGuardManager {
                 return false;
             }
             String id = Registries.ITEM.getId(stack.getItem()).toString();
-            return NATURAL_JUNK.contains(id);
+            if (!NATURAL_JUNK.contains(id)) {
+                return false;
+            }
+            // v47 性能：先做便宜的物品 id/NBT 判断，只有确认是自然杂物候选时才序列化实体 NBT 检查 Owner/Thrower，
+            // 避免区块加载时给每个魂环/金魂币/玩家物品都 new 一个 NbtCompound。
+            NbtCompound entityNbt = item.writeNbt(new NbtCompound());
+            if (entityNbt != null && (entityNbt.contains("Owner") || entityNbt.contains("Thrower"))) {
+                return false;
+            }
+            return true;
         } catch (Throwable t) {
             return false;
         }
