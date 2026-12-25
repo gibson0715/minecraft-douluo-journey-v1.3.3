@@ -8,3 +8,4 @@ tellraw @s [{"text":"◈ 讨伐成功：『邪月』！获得 ","italic":false,"
 title @s title {"text":"讨 伐 成 功","italic":false,"color":"gold","bold":true}
 title @s subtitle {"text":"邪月","italic":false,"color":"red"}
 title @s times 8 45 15
+tellraw @a[distance=..80] {"text":"[[DL_POST_WIN:xie_yue]]","italic":false,"color":"dark_gray"}

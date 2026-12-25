@@ -1,143 +1,499 @@
 package com.douluo.ui.client;
 
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.CharacterVisitor;
 import net.minecraft.text.ClickEvent;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * v1.3.4 视觉小说式统一交互界面：
- * 服务端 DialogBridge 把数据包原本 tellraw 的一整段交互（标题 + 说明文字 + 可点按钮）打包发来，
- * 这里用「左侧角色铭牌/立绘位 + 右侧剧情文本 + 底部选项按钮」的视觉小说布局展示。
- * 支持：鼠标点击、数字键 1~9 快捷选择、滚轮滚动、ESC 关闭；关闭时通知服务端解除对话无敌。
+ * V1.3.5 视觉小说对话界面（Duelcraft 结构借鉴 + 需求规格）：
+ *  - 世界不暂停、镜头保持游戏内视角，不绘制全屏遮罩；
+ *  - 屏幕顶部/底部各一条 8% 高的纯黑边；
+ *  - 左下磨砂玻璃面板显示说话人与正文，正文 45 字/秒逐字显示（F / Ctrl 快进）；
+ *  - 正文显示完后 0.05s 开始，右侧 200–300px 宽的选项按钮每隔 0.08s 依次滑入；
+ *  - 支持多页多说话人（===== 标题 ===== 分段）、H 历史、A 自动、F 快进、1–9 数字键、ESC 离开；
+ *  - 角色立绘保留在左下玻璃面板上方的小画框内；没有立绘时自动省略；
+ *  - 选项点击走服务端会话校验（sessionId + optionIndex），一次性选项由服务端去重；
+ *  - 对话内打开商城后关闭商城，可恢复原对话页与已选状态并回到原节点。
  */
 public class DialogScreen extends Screen {
-    private static final float PANEL_W = 840f;
-    private static final float PANEL_H = 460f;
-    private static final int HEADER_H = 48;
-    private static final int LEFT_W = 228;
-    private static final int RIGHT_X = 264;
-    private static final int RIGHT_W = 558;
-    private static final int PAD_BOTTOM = 22;
+    public static final float CHARS_PER_SECOND = 45f;
+    public static final long OPTION_START_DELAY_MS = 50L;
+    public static final long OPTION_STAGGER_MS = 80L;
+    public static final long OPTION_SLIDE_MS = 170L;
+    private static final long AUTO_ADVANCE_MS = 800L;
+    private static final float FAST_MULTIPLIER = 4.0f;
     private static final int LINE_H = 11;
+    private static final int OPTION_GAP = 6;
+    private static final int BODY_PAD = 14;
 
-    private static final int COL_GOLD = 0xFFFFD86B;
-    private static final int COL_TEXT = 0xFFEAF6FF;
-    private static final int COL_DIM = 0xFF97A9BD;
+    private static final int COL_TEXT = 0xFFE8EEF7;
+    private static final int COL_SPEAKER = 0xFFFFD98A;
+    private static final int COL_SUB = 0xFF8FB8E8;
+    private static final int COL_HINT = 0xFF8CA0BC;
+    private static final int COL_GOLD = 0xFFD9B45A;
 
-    private static final class Item {
-        Text text;
-        boolean click;
-        String command;
-        final List<OrderedText> wrapped = new ArrayList<>();
-        float top;
-        float height;
+    /** 恢复/重开对话用快照：商城返回原节点、按 J 重开上次对话。 */
+    public static final class Snapshot {
+        public final int sessionId;
+        public final int flags;
+        public final int pageIndex;
+        public final List<Text> lines;
+        public final Set<Integer> usedOptions;
+        public final long createdAtMs;
+
+        public Snapshot(int sessionId, int flags, int pageIndex, List<Text> lines, Set<Integer> usedOptions) {
+            this.sessionId = sessionId;
+            this.flags = flags;
+            this.pageIndex = Math.max(0, pageIndex);
+            this.lines = Collections.unmodifiableList(new ArrayList<>(lines));
+            this.usedOptions = new HashSet<>(usedOptions);
+            this.createdAtMs = System.currentTimeMillis();
+        }
     }
 
-    private final List<Item> items = new ArrayList<>();
-    private final List<Item> buttons = new ArrayList<>();
-    private String title = "提示";
-    private String speaker = "斗罗大陆";
-    private String speakerRole = "剧情交互";
-    /** v27：识别数据包「武魂觉醒」菜单 → 直接切到专属的卡片式觉醒界面（AwakenScreen）。 */
-    private boolean awakenMenu = false;
-    /** v49：角色立绘贴图（来自 PortraitLibrary；null 时回退为首字菱形徽记）。 */
-    private Identifier portrait;
+    private static final class Entry {
+        boolean option;
+        Text text;
+        String command;
+        String label;
+        int globalIndex = -1;
+        boolean highlight;
+    }
 
-    private float uiScale = 1.0f;
-    private float originX;
-    private float originY;
-    private float panelH = 460f;
-    private float contentH;
-    private float viewH;
-    private float scroll;
-    private float maxScroll;
-    private float bodyW;
-    private float bodyTopLogical;
-    private Item hovered;
-    private final long openedAtMs = System.currentTimeMillis();
+    private static final class Block {
+        final String title;
+        final List<Entry> entries = new ArrayList<>();
+
+        Block(String title) {
+            this.title = title == null ? "" : title;
+        }
+    }
+
+    private static final class Glyph {
+        String s;
+        int x;
+        int color;
+        boolean bold;
+        int ordinal;
+    }
+
+    private static final class VisLine {
+        final List<Glyph> glyphs = new ArrayList<>();
+    }
+
+    private static final class Page {
+        String title = "";
+        Identifier portrait;
+        final List<VisLine> lines = new ArrayList<>();
+        final List<Option> options = new ArrayList<>();
+        int glyphCount;
+    }
+
+    private static final class Option {
+        int globalIndex;
+        String label;
+        String command;
+        Text text;
+        boolean highlight;
+        boolean used;
+        List<OrderedText> wrapped = Collections.emptyList();
+        int height = 24;
+    }
+
+    private final List<Text> sourceLines;
+    private final int sessionId;
+    private final int flags;
+    private final Snapshot restore;
+    private final Set<Integer> usedOptions = new HashSet<>();
+    private final Set<Integer> visitedPages = new LinkedHashSet<>();
+    private final List<Page> pages = new ArrayList<>();
+    private boolean awakenMenu;
+
+    // 布局（由 init 计算）
+    private int barH;
+    private int panelX, panelY, panelW, panelH;
+    private int bodyX, bodyY, bodyH;
+    private int bodyWrapW;
+    private int optX, optY, optW, optH;
+    private int portraitX, portraitY, portraitW, portraitH;
+    private boolean portraitVisible;
+
+    // 页面/打字机/选项动画状态
+    private int pageIndex;
+    private long pageStartedAtMs;
+    private boolean textComplete;
+    private long textDoneAtMs;
+    private int optionScroll;
+    private boolean autoMode;
+    private boolean fastMode;
+    private boolean historyOpen;
+    private int historyScroll;
+    private int historyMaxScroll;
+    private List<OrderedText> historyLines = new ArrayList<>();
+    private List<Integer> historyColors = new ArrayList<>();
+    private boolean suppressClosePacket;
+    private boolean initializedOnce;
 
     public DialogScreen(List<Text> lines) {
-        super(Text.literal("斗罗大陆"));
-        List<Text> copy = new ArrayList<>();
-        for (Text t : lines) {
-            if (t == null || t.getString().trim().isEmpty()) {
+        this(lines, 0, 0, null);
+    }
+
+    public DialogScreen(List<Text> lines, int sessionId, int flags) {
+        this(lines, sessionId, flags, null);
+    }
+
+    public DialogScreen(Snapshot snapshot) {
+        this(snapshot.lines, snapshot.sessionId, snapshot.flags, snapshot);
+    }
+
+    private DialogScreen(List<Text> lines, int sessionId, int flags, Snapshot restore) {
+        super(Text.literal("对话"));
+        this.sourceLines = lines == null ? new ArrayList<>() : new ArrayList<>(lines);
+        this.sessionId = sessionId;
+        this.flags = flags;
+        this.restore = restore;
+        if (restore != null) {
+            this.usedOptions.addAll(restore.usedOptions);
+        }
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+
+    public boolean isAwakenMenu() {
+        return awakenMenu;
+    }
+
+    public int getSessionId() {
+        return sessionId;
+    }
+
+    /** 供 DouluoUiClient 在切换新界面前调用：旧界面被服务端新对话覆盖，不再发送 close 包。 */
+    public void markSuperseded() {
+        suppressClosePacket = true;
+    }
+
+    public Snapshot makeSnapshot() {
+        return new Snapshot(sessionId, flags, pageIndex, sourceLines, usedOptions);
+    }
+
+    private Page current() {
+        if (pages.isEmpty()) {
+            return null;
+        }
+        return pages.get(MathHelper.clamp(pageIndex, 0, pages.size() - 1));
+    }
+
+    @Override
+    protected void init() {
+        computeLayout();
+        buildPages();
+        if (pages.isEmpty()) {
+            pages.add(new Page());
+        }
+        long now = System.currentTimeMillis();
+        if (!initializedOnce) {
+            initializedOnce = true;
+            pageIndex = restore != null ? MathHelper.clamp(restore.pageIndex, 0, pages.size() - 1) : 0;
+            if (restore != null) {
+                textComplete = true;
+                textDoneAtMs = now - 100000L;
+                pageStartedAtMs = now - 100000L;
+            } else {
+                textComplete = false;
+                textDoneAtMs = 0L;
+                pageStartedAtMs = now;
+            }
+            visitedPages.add(pageIndex);
+        } else {
+            pageIndex = MathHelper.clamp(pageIndex, 0, pages.size() - 1);
+            if (pages.get(pageIndex).glyphCount == 0) {
+                textComplete = true;
+                if (textDoneAtMs == 0L) {
+                    textDoneAtMs = now;
+                }
+            }
+        }
+        // 恢复快照里已用过的选项
+        for (Page p : pages) {
+            for (Option o : p.options) {
+                if (usedOptions.contains(o.globalIndex)) {
+                    o.used = true;
+                }
+            }
+        }
+        clampOptionScroll();
+    }
+
+    private void computeLayout() {
+        barH = Math.max(1, Math.round(this.height * 0.08f));
+        int marginX = MathHelper.clamp(Math.round(this.width * 0.03f), 10, 40);
+        int wantOptW = MathHelper.clamp(Math.round(this.width * 0.29f), 200, 300);
+        // 极窄窗口下保证左侧面板至少还有 200px
+        if (this.width - wantOptW - marginX * 3 < 200) {
+            wantOptW = Math.max(160, this.width - marginX * 3 - 200);
+        }
+        optW = MathHelper.clamp(wantOptW, 160, 300);
+        int wantPanelW = Math.min(Math.round(this.width * 0.58f), this.width - optW - marginX * 3);
+        panelW = MathHelper.clamp(wantPanelW, 180, 760);
+        int availH = Math.max(90, this.height - barH * 2 - 18);
+        panelH = Math.min(MathHelper.clamp(Math.round(this.height * 0.30f), 118, 196), availH);
+        panelX = marginX;
+        panelY = this.height - barH - Math.max(8, Math.round(this.height * 0.02f)) - panelH;
+
+        bodyX = panelX + BODY_PAD;
+        bodyY = panelY + BODY_PAD + 20;
+        bodyH = Math.max(LINE_H * 2, panelH - BODY_PAD * 2 - 20 - 14);
+        bodyWrapW = Math.max(80, panelW - BODY_PAD * 2 - 4);
+
+        optX = this.width - marginX - optW;
+        optY = barH + Math.round(this.height * 0.10f);
+        optH = Math.max(60, this.height - barH - Math.round(this.height * 0.10f) - optY);
+
+        int pw = Math.min(132, Math.max(90, Math.round(panelW * 0.23f)));
+        int ph = Math.round(pw * 368f / 440f);
+        int px = panelX + 6;
+        int py = panelY - ph - 8;
+        portraitVisible = py >= barH + 4;
+        portraitX = px;
+        portraitY = py;
+        portraitW = pw;
+        portraitH = ph;
+    }
+
+    private static boolean isHeader(String raw) {
+        return raw != null && raw.length() >= 11 && raw.startsWith("=====") && raw.endsWith("=====");
+    }
+
+    private static String headerTitle(String raw) {
+        return raw.substring(5, raw.length() - 5).trim();
+    }
+
+    private void buildPages() {
+        pages.clear();
+        List<Block> blocks = new ArrayList<>();
+        Block curBlock = null;
+        int[] optionCounter = {0};
+        for (Text t : sourceLines) {
+            if (t == null) {
                 continue;
             }
-            copy.add(t);
-        }
-        // 首行形如 "===== 标题 =====" 的抽出来做标题 / 说话人
-        if (!copy.isEmpty()) {
-            String s = copy.get(0).getString().trim();
-            int a = 0;
-            while (a < s.length() && s.charAt(a) == '=') {
-                a++;
-            }
-            int b = s.length();
-            while (b > a && (s.charAt(b - 1) == '=' || s.charAt(b - 1) == ' ')) {
-                b--;
-            }
-            if (a >= 3 && b > a) {
-                String t = s.substring(a, b).trim();
-                if (!t.isEmpty()) {
-                    title = t;
+            String raw = t.getString().trim();
+            if (isHeader(raw)) {
+                String title = headerTitle(raw);
+                if (!title.isEmpty()) {
+                    curBlock = new Block(title);
+                    blocks.add(curBlock);
                 }
-                copy.remove(0);
+                continue;
             }
+            if (raw.isEmpty()) {
+                continue;
+            }
+            if (curBlock == null) {
+                curBlock = new Block("提示");
+                blocks.add(curBlock);
+            }
+            parseLine(t, curBlock, optionCounter);
         }
-        parseSpeaker(title);
-        portrait = PortraitLibrary.resolve(title, speaker);
-        for (Text t : copy) {
-            addLine(t);
-        }
-        // v27：数据包 awaken/menu 发出的菜单（标题「武魂觉醒」，按钮 /trigger dl_trigger set 1..5）
-        if (title.contains("武魂觉醒")) {
-            awakenMenu = true;
-        } else {
-            for (Item it : items) {
-                if (it.click && parseAwakenDir(it.command) >= 1) {
+        awakenMenu = false;
+        for (Block b : blocks) {
+            if (b.title.contains("武魂觉醒")) {
+                awakenMenu = true;
+            }
+            for (Entry e : b.entries) {
+                if (e.option && parseAwakenDir(e.command) >= 1) {
                     awakenMenu = true;
-                    break;
                 }
             }
         }
-    }
-
-    private void parseSpeaker(String t) {
-        if (t == null || t.isEmpty()) {
+        if (blocks.isEmpty()) {
             return;
         }
-        int i = t.lastIndexOf('·');
-        if (i > 0 && i < t.length() - 1) {
-            speakerRole = t.substring(0, i).trim();
-            speaker = t.substring(i + 1).trim();
-        } else {
-            speaker = t.trim();
-            speakerRole = "剧情交互";
-        }
-        if (speaker.length() > 9) {
-            speaker = speaker.substring(0, 9);
-        }
-    }
-
-    private char sealChar() {
-        String s = speaker == null ? "" : speaker.trim();
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (Character.isLetterOrDigit(c) || c >= 0x4E00) {
-                return c;
+        int maxBodyLines = Math.max(2, bodyH / LINE_H);
+        int optTextW = Math.max(60, optW - 38);
+        for (Block block : blocks) {
+            Page cur = newPage(block.title);
+            int usedLines = 0;
+            for (Entry entry : block.entries) {
+                if (entry.option) {
+                    Option o = new Option();
+                    o.globalIndex = entry.globalIndex;
+                    o.label = entry.label;
+                    o.command = entry.command;
+                    o.text = entry.text;
+                    o.highlight = entry.highlight;
+                    o.used = usedOptions.contains(o.globalIndex);
+                    o.wrapped = this.textRenderer.wrapLines(entry.text, optTextW);
+                    if (o.wrapped.isEmpty()) {
+                        o.wrapped = Collections.singletonList(OrderedText.styledForwardsVisitedString(o.label, Style.EMPTY));
+                    }
+                    o.height = Math.max(1, o.wrapped.size()) * LINE_H + 9;
+                    cur.options.add(o);
+                    continue;
+                }
+                List<OrderedText> wrapped = this.textRenderer.wrapLines(entry.text, bodyWrapW);
+                if (wrapped.isEmpty()) {
+                    wrapped = Collections.singletonList(OrderedText.EMPTY);
+                }
+                for (OrderedText ot : wrapped) {
+                    if (usedLines + 1 > maxBodyLines && (!cur.lines.isEmpty() || !cur.options.isEmpty())) {
+                        pages.add(cur);
+                        cur = newPage(block.title);
+                        usedLines = 0;
+                    }
+                    VisLine vl = makeVisLine(ot, cur);
+                    cur.lines.add(vl);
+                    usedLines++;
+                }
+            }
+            if (!cur.lines.isEmpty() || !cur.options.isEmpty() || pages.isEmpty()
+                    || pages.get(pages.size() - 1) != cur) {
+                pages.add(cur);
             }
         }
-        return '魂';
+        // 去掉因分段产生的完全空白页（保留只有选项的菜单页）
+        pages.removeIf(p -> p.lines.isEmpty() && p.options.isEmpty() && pages.size() > 1);
     }
 
-    /** 解析「/trigger dl_trigger set N」里的方向编号（1..5），不是该指令返回 -1。 */
+    private Page newPage(String title) {
+        Page p = new Page();
+        p.title = title == null ? "" : title;
+        p.portrait = PortraitLibrary.resolve(p.title, p.title);
+        return p;
+    }
+
+    private VisLine makeVisLine(OrderedText ot, Page page) {
+        VisLine vl = new VisLine();
+        final int[] cursorX = {0};
+        if (ot != null) {
+            ot.accept((CharacterVisitor) (index, style, codePoint) -> {
+                Glyph g = new Glyph();
+                g.s = new String(Character.toChars(codePoint));
+                g.x = cursorX[0];
+                cursorX[0] += this.textRenderer.getWidth(g.s);
+                int color = COL_TEXT;
+                if (style != null && style.getColor() != null) {
+                    color = 0xFF000000 | style.getColor().getRgb();
+                }
+                g.color = color;
+                g.bold = style != null && style.isBold();
+                g.ordinal = page.glyphCount++;
+                vl.glyphs.add(g);
+                return true;
+            });
+        }
+        return vl;
+    }
+
+    private void parseLine(Text root, Block block, int[] optionCounter) {
+        List<Entry> fragments = new ArrayList<>();
+        flatten(root, fragments, optionCounter);
+        MutableText pending = null;
+        for (Entry frag : fragments) {
+            if (frag.option) {
+                if (pending != null) {
+                    addTextEntry(block, pending);
+                    pending = null;
+                }
+                block.entries.add(frag);
+            } else {
+                if (pending == null) {
+                    pending = frag.text.copy();
+                } else {
+                    pending.append(frag.text);
+                }
+            }
+        }
+        if (pending != null) {
+            addTextEntry(block, pending);
+        }
+    }
+
+    private void addTextEntry(Block block, MutableText text) {
+        if (text == null || text.getString().trim().isEmpty()) {
+            return;
+        }
+        Entry e = new Entry();
+        e.option = false;
+        e.text = text;
+        block.entries.add(e);
+    }
+
+    /**
+     * 深度优先展开 Text 树：与 DialogBridge.extractCommands 完全相同的顺序，
+     * 根节点自带 RUN_COMMAND 时整棵子树视为一个按钮；否则先收集自身文本再递归 siblings。
+     */
+    private void flatten(Text node, List<Entry> out, int[] optionCounter) {
+        if (node == null) {
+            return;
+        }
+        Style style = node.getStyle();
+        ClickEvent click = style == null ? null : style.getClickEvent();
+        if (click != null && click.getAction() == ClickEvent.Action.RUN_COMMAND) {
+            Entry e = new Entry();
+            e.option = true;
+            e.text = node.copy();
+            e.command = click.getValue();
+            e.label = node.getString().trim();
+            e.globalIndex = optionCounter[0]++;
+            e.highlight = looksImportant(e.label, node);
+            out.add(e);
+            return;
+        }
+        MutableText own = node.copyContentOnly();
+        if (!own.getString().isEmpty()) {
+            Entry e = new Entry();
+            e.option = false;
+            e.text = own;
+            out.add(e);
+        }
+        for (Text sibling : node.getSiblings()) {
+            flatten(sibling, out, optionCounter);
+        }
+    }
+
+    private static boolean looksImportant(String label, Text node) {
+        if (label == null) {
+            return false;
+        }
+        if (label.startsWith("★") || label.startsWith("⚔") || label.startsWith("👑")) {
+            return true;
+        }
+        if (label.contains("主线") || label.contains("挑战") || label.contains("继承") || label.contains("领取")
+                || label.contains("再战") || label.contains("开启") || label.contains("神位")) {
+            return true;
+        }
+        try {
+            Style st = node.getStyle();
+            if (st != null && st.getColor() != null) {
+                int rgb = st.getColor().getRgb();
+                int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+                return r >= 210 && g >= 140 && b <= 140; // 金黄 / 橙红高亮
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     private static int parseAwakenDir(String cmd) {
         if (cmd == null) {
             return -1;
@@ -158,320 +514,563 @@ public class DialogScreen extends Screen {
         }
     }
 
-    /**
-     * 同一行 tellraw 里带多个可点按钮时拆成各自独立的按钮行，避免只有第一个按钮生效。
-     */
-    private void addLine(Text t) {
-        if (countClicks(t) <= 1) {
-            items.add(makeItem(t));
+    // ---------- 页面推进 ----------
+
+    private void startPage(int index) {
+        long now = System.currentTimeMillis();
+        pageIndex = MathHelper.clamp(index, 0, pages.size() - 1);
+        pageStartedAtMs = now;
+        textComplete = false;
+        textDoneAtMs = 0L;
+        optionScroll = 0;
+        visitedPages.add(pageIndex);
+        Page p = pages.get(pageIndex);
+        if (p.glyphCount <= 0) {
+            completeText(now);
+        }
+    }
+
+    private void completeText(long now) {
+        if (textComplete) {
             return;
         }
-        List<Item> parts = new ArrayList<>();
-        StringBuilder plain = new StringBuilder();
-        if (hasOwnClick(t)) {
-            String own = ownText(t);
-            if (!own.isEmpty()) {
-                parts.add(makeItem(ownTextNode(t)));
-            }
-        } else {
-            plain.append(ownText(t));
-        }
-        for (Text s : t.getSiblings()) {
-            if (findClick(s) != null) {
-                if (plain.length() > 0) {
-                    parts.add(makeItem(Text.literal(plain.toString())));
-                    plain.setLength(0);
-                }
-                parts.add(makeItem(s));
-            } else {
-                plain.append(s.getString());
-            }
-        }
-        if (plain.length() > 0) {
-            parts.add(makeItem(Text.literal(plain.toString())));
-        }
-        for (Item it : parts) {
-            if (it.text.getString().trim().isEmpty()) {
-                continue;
-            }
-            items.add(it);
-        }
+        textComplete = true;
+        textDoneAtMs = now;
     }
 
-    private Item makeItem(Text t) {
-        Item it = new Item();
-        it.text = t;
-        ClickEvent ce = findClick(t);
-        if (ce != null) {
-            it.click = true;
-            it.command = ce.getValue();
+    private void advance() {
+        if (pages.isEmpty()) {
+            closeFromUser();
+            return;
         }
-        return it;
-    }
-
-    private static boolean hasOwnClick(Text t) {
-        return t != null && t.getStyle() != null && t.getStyle().getClickEvent() != null;
-    }
-
-    private static int countClicks(Text t) {
-        if (t == null) {
-            return 0;
+        long now = System.currentTimeMillis();
+        Page cur = current();
+        if (!textComplete) {
+            completeText(now);
+            return;
         }
-        int n = hasOwnClick(t) ? 1 : 0;
-        for (Text s : t.getSiblings()) {
-            n += countClicks(s);
+        if (pageIndex < pages.size() - 1) {
+            startPage(pageIndex + 1);
+            return;
         }
-        return n;
+        if (cur != null && !cur.options.isEmpty()) {
+            return; // 有选项的末页等待玩家选择，不因误触空格直接关闭
+        }
+        closeFromUser();
     }
 
-    private static String ownText(Text t) {
-        return t.copyContentOnly().getString();
+    private void closeFromUser() {
+        suppressClosePacket = false;
+        this.close();
     }
 
-    private static Text ownTextNode(Text t) {
-        net.minecraft.text.MutableText m = t.copyContentOnly();
-        m.setStyle(t.getStyle());
-        return m;
-    }
-
-    private static ClickEvent findClick(Text t) {
-        if (t == null) {
+    private Option hoveredOption(int mouseX, int mouseY) {
+        Page cur = current();
+        if (cur == null || cur.options.isEmpty() || !textComplete || historyOpen) {
             return null;
         }
-        if (t.getStyle() != null && t.getStyle().getClickEvent() != null) {
-            return t.getStyle().getClickEvent();
-        }
-        for (Text s : t.getSiblings()) {
-            ClickEvent c = findClick(s);
-            if (c != null) {
-                return c;
+        long now = System.currentTimeMillis();
+        int baseY = optionBaseY(cur);
+        int y = baseY;
+        for (int i = 0; i < cur.options.size(); i++) {
+            Option o = cur.options.get(i);
+            if (now < optionRevealMs(i) + OPTION_SLIDE_MS) {
+                y += o.height + OPTION_GAP;
+                continue;
             }
+            if (mouseX >= optX && mouseX < optX + optW && mouseY >= y && mouseY < y + o.height) {
+                return o;
+            }
+            y += o.height + OPTION_GAP;
         }
         return null;
     }
 
-    @Override
-    protected void init() {
-        bodyW = RIGHT_W - 16;
-        uiScale = Math.min(1.0f, Math.min((this.width - 12f) / PANEL_W, (this.height - 12f) / 360f));
-        uiScale = Math.max(0.45f, uiScale);
-        buttons.clear();
-        for (Item it : items) {
-            it.wrapped.clear();
-            int w = Math.max(60, (int) (it.click ? bodyW - 38 : bodyW - 8));
-            it.wrapped.addAll(this.textRenderer.wrapLines(it.text, w));
-            if (it.wrapped.isEmpty()) {
-                it.wrapped.add(Text.empty().asOrderedText());
-            }
-        }
-        bodyTopLogical = HEADER_H + 8;
-        relayout();
-        scroll = 0;
-        hovered = null;
+    private long optionRevealMs(int index) {
+        return textDoneAtMs + OPTION_START_DELAY_MS + index * OPTION_STAGGER_MS;
     }
 
-    private void relayout() {
-        float maxBodyH = Math.max(40f, (this.height - 12f) / uiScale - bodyTopLogical - PAD_BOTTOM);
-        float y = 0f;
-        buttons.clear();
-        for (Item it : items) {
-            int n = Math.max(1, it.wrapped.size());
-            it.height = it.click ? (n * LINE_H + 17) : (n * LINE_H + 5);
-            it.top = y;
-            y += it.height;
-            if (it.click) {
-                buttons.add(it);
+    private int optionBaseY(Page cur) {
+        int total = 0;
+        for (int i = 0; i < cur.options.size(); i++) {
+            total += cur.options.get(i).height;
+            if (i < cur.options.size() - 1) {
+                total += OPTION_GAP;
             }
         }
-        contentH = y;
-        viewH = Math.min(contentH, maxBodyH);
-        panelH = Math.max(360f, Math.min(PANEL_H, bodyTopLogical + viewH + PAD_BOTTOM));
-        originX = Math.round((this.width - PANEL_W * uiScale) / 2.0f);
-        originY = Math.round((this.height - panelH * uiScale) / 2.0f);
-        maxScroll = Math.max(0f, contentH - viewH);
-        scroll = MathHelper.clamp(scroll, 0f, maxScroll);
+        return optY + Math.max(0, (optH - total) / 2) - optionScroll;
     }
 
-    @Override
-    public boolean shouldPause() {
-        return false;
+    private int maxOptionScroll(Page cur) {
+        int total = 0;
+        for (int i = 0; i < cur.options.size(); i++) {
+            total += cur.options.get(i).height;
+            if (i < cur.options.size() - 1) {
+                total += OPTION_GAP;
+            }
+        }
+        return Math.max(0, total - optH);
     }
+
+    private void clampOptionScroll() {
+        Page cur = current();
+        if (cur == null) {
+            optionScroll = 0;
+            return;
+        }
+        optionScroll = MathHelper.clamp(optionScroll, 0, maxOptionScroll(cur));
+    }
+
+    private void activateOption(Option opt) {
+        if (opt == null || opt.used || !textComplete || historyOpen) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Page cur = current();
+        int idx = cur == null ? -1 : cur.options.indexOf(opt);
+        if (idx < 0 || now < optionRevealMs(idx) + OPTION_SLIDE_MS) {
+            return;
+        }
+        opt.used = true;
+        usedOptions.add(opt.globalIndex);
+        Snapshot snap = makeSnapshot();
+        DouluoUiClient.onDialogChoiceActivated(snap);
+        int dir = parseAwakenDir(opt.command);
+        suppressClosePacket = true;
+        if (sessionId > 0) {
+            DouluoUiClient.sendDialogChoice(sessionId, opt.globalIndex);
+        } else {
+            // 兼容旧协议/单人测试：直接发送命令
+            try {
+                if (this.client != null && this.client.player != null) {
+                    String c = opt.command.startsWith("/") ? opt.command.substring(1) : opt.command;
+                    this.client.player.networkHandler.sendChatCommand(c);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        if (this.client != null && (awakenMenu || dir >= 1)) {
+            if (dir >= 1) {
+                this.client.setScreen(new AwakenRollScreen(dir));
+            } else {
+                this.client.setScreen(new AwakenScreen());
+            }
+        } else {
+            this.close();
+        }
+    }
+
+    // ---------- 生命周期 ----------
 
     @Override
     public void removed() {
         super.removed();
-        DouluoUiClient.sendDialogClose();
+        if (!suppressClosePacket) {
+            DouluoUiClient.onDialogScreenClosed(this);
+        }
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // ---------- 视觉小说式背景：暗色渐变 + 光晕带 ----------
-        drawVerticalGradient(context, 0, 0, this.width, this.height, 0xF2080E1C, 0xF2050812);
+    public void tick() {
+        super.tick();
+        Page cur = current();
+        if (cur == null) {
+            return;
+        }
         long now = System.currentTimeMillis();
-        float pulse = 0.5f + 0.5f * (float) Math.sin((now - openedAtMs) / 900.0);
-        int glow = 0x10 + (int) (pulse * 0x10);
-        context.fill(0, 0, this.width, 110, (glow << 24) | 0x2A4F86);
-        context.fill(0, this.height - 120, this.width, this.height, (glow << 24) | 0x1A2F5A);
-
-        float lx = (mouseX - originX) / uiScale;
-        float ly = (mouseY - originY) / uiScale;
-
-        var matrices = context.getMatrices();
-        matrices.push();
-        matrices.translate(originX, originY, 0.0f);
-        matrices.scale(uiScale, uiScale, 1.0f);
-
-        int pw = Math.round(PANEL_W);
-        int ph = Math.round(panelH);
-
-        // ---------- 面板外框 ----------
-        context.fill(-4, 4, pw + 5, ph + 5, 0x88000000);
-        drawVerticalGradient(context, 0, 0, pw, ph, 0xF1162744, 0xF2081020);
-        context.drawBorder(0, 0, pw, ph, 0xFFD9B45A);
-        context.drawBorder(3, 3, pw - 6, ph - 6, 0x775EA8E0);
-        drawCorner(context, 0, 0, 1, 1);
-        drawCorner(context, pw, 0, -1, 1);
-        drawCorner(context, 0, ph, 1, -1);
-        drawCorner(context, pw, ph, -1, -1);
-        // 左侧与右侧分隔
-        context.fill(LEFT_W + 16, 14, LEFT_W + 17, ph - 14, 0x55D9B45A);
-
-        // ---------- 左侧：角色/章节立绘卡 ----------
-        int cardX = 16;
-        int cardY = 16;
-        int cardW = LEFT_W;
-        int cardH = ph - 32;
-        drawVerticalGradient(context, cardX, cardY, cardW, cardH, 0xE8223D66, 0xE80D1830);
-        context.drawBorder(cardX, cardY, cardW, cardH, 0xFFB78B3C);
-        context.drawBorder(cardX + 3, cardY + 3, cardW - 6, cardH - 6, 0x445EA8E0);
-
-        int sealCx = cardX + cardW / 2;
-        String sp = clip(speaker, this.textRenderer, cardW - 24);
-        String role = clip(speakerRole, this.textRenderer, cardW - 24);
-        if (portrait != null) {
-            // v49：角色立绘（Boss 图库 / 武魂图库 / 网上检索动画截图裁切，440×368 → 220×184）
-            int imgX = cardX + 4;
-            int imgY = cardY + 4;
-            int imgW = cardW - 8;
-            int imgH = 184;
-            context.fill(imgX - 1, imgY - 1, imgX + imgW + 1, imgY + imgH + 1, 0xFF091120);
-            context.drawTexture(portrait, imgX, imgY, imgW, imgH, 0f, 0f, 440, 368, 440, 368);
-            context.drawBorder(imgX - 1, imgY - 1, imgW + 2, imgH + 2, 0xFFD9B45A);
-            context.fill(imgX, imgY + imgH - 16, imgX + imgW, imgY + imgH, 0x88081020);
-            context.drawCenteredTextWithShadow(this.textRenderer, "◆ 对 话 ◆", sealCx, imgY + imgH - 11, 0xFFFFE9A8);
-            // 角色名 / 身份
-            context.drawCenteredTextWithShadow(this.textRenderer, sp, sealCx, cardY + 197, COL_GOLD);
-            context.drawCenteredTextWithShadow(this.textRenderer, role, sealCx, cardY + 213, 0xFF9FD4FF);
-            context.fill(cardX + 24, cardY + 229, cardX + cardW - 24, cardY + 230, 0x66D9B45A);
-            context.drawCenteredTextWithShadow(this.textRenderer, "◈ 剧情交互 ◈", sealCx, cardY + 238, 0xFF8FB7E8);
-            context.drawCenteredTextWithShadow(this.textRenderer, "右键交互 · 剧情进行中", sealCx, cardY + cardH - 22, 0xFF7189A8);
-        } else {
-            int sealCy = cardY + 96;
-            int sealR = 56;
-            drawDiamond(context, sealCx, sealCy, sealR + 9, 0x33FFE29A);
-            drawDiamond(context, sealCx, sealCy, sealR + 4, 0xBBFFD86B);
-            drawDiamond(context, sealCx, sealCy, sealR, 0xFF162D52);
-            // 中心大字（角色名首字）
-            String seal = String.valueOf(sealChar());
-            var m2 = context.getMatrices();
-            m2.push();
-            m2.translate(sealCx - 24, sealCy - 30, 0f);
-            m2.scale(4.0f, 4.0f, 1.0f);
-            context.drawTextWithShadow(this.textRenderer, seal, 0, 0, 0xFFFFE9A8);
-            m2.pop();
-
-            // 角色名 / 身份
-            context.drawCenteredTextWithShadow(this.textRenderer, sp, sealCx, cardY + 184, COL_GOLD);
-            context.drawCenteredTextWithShadow(this.textRenderer, role, sealCx, cardY + 200, 0xFF9FD4FF);
-            context.fill(cardX + 24, cardY + 218, cardX + cardW - 24, cardY + 219, 0x66D9B45A);
-            context.drawCenteredTextWithShadow(this.textRenderer, "◆ 对 话 ◆", sealCx, cardY + 229, 0xFF8FB7E8);
-            // 底部装饰文字
-            context.drawCenteredTextWithShadow(this.textRenderer, "右键交互 · 剧情进行中", sealCx, cardY + cardH - 26, 0xFF7189A8);
-        }
-
-        // ---------- 右侧：标题栏 ----------
-        int rx = RIGHT_X;
-        int rw = RIGHT_W;
-        context.drawTextWithShadow(this.textRenderer, "◈  " + clip(title, this.textRenderer, rw - 90), rx, 18, COL_GOLD);
-        context.drawTextWithShadow(this.textRenderer, "ESC 离开", rx + rw - 58, 18, COL_DIM);
-        context.fill(rx, 36, rx + rw, 37, 0x66D9B45A);
-
-        // ---------- 右侧内容区（可滚动，裁剪） ----------
-        int clipLeft = Math.round(originX + (rx - 2) * uiScale);
-        int clipRight = Math.round(originX + (rx + rw + 2) * uiScale);
-        int clipTop = Math.round(originY + (bodyTopLogical - 2) * uiScale);
-        int clipBottom = Math.round(originY + (bodyTopLogical + viewH + 2) * uiScale);
-        context.enableScissor(clipLeft, clipTop, clipRight, clipBottom);
-
-        hovered = null;
-        int choiceIdx = 0;
-        for (Item it : items) {
-            float topY = bodyTopLogical + it.top - scroll;
-            if (topY + it.height < bodyTopLogical - 2 || topY > bodyTopLogical + viewH + 2) {
-                if (it.click) {
-                    choiceIdx++;
-                }
-                continue;
+        if (!textComplete) {
+            float speed = CHARS_PER_SECOND * ((fastMode || Screen.hasControlDown()) ? FAST_MULTIPLIER : 1f);
+            if ((now - pageStartedAtMs) * speed >= cur.glyphCount * 1000f) {
+                completeText(now);
             }
-            if (it.click) {
-                choiceIdx++;
-                int bx = rx;
-                int bw = Math.round(bodyW);
-                int by = Math.round(topY);
-                int bh = Math.round(it.height);
-                boolean inView = ly >= bodyTopLogical && ly <= bodyTopLogical + viewH;
-                boolean hov = inView && lx >= bx && lx <= bx + bw && ly >= topY && ly <= topY + it.height;
-                if (hov) {
-                    hovered = it;
-                }
-                context.fill(bx, by, bx + bw, by + bh, hov ? 0xFF2C4D7E : 0xD0182E52);
-                context.drawBorder(bx, by, bw, bh, hov ? 0xFFFFE29A : 0xFFD9B45A);
-                context.fill(bx, by, bx + 4, by + bh, hov ? 0xFFFFE29A : 0xFFD9B45A);
-                // 选项编号徽记
-                context.fill(bx + 10, by + 5, bx + 28, by + bh - 5, 0xCC0D1B33);
-                context.drawCenteredTextWithShadow(this.textRenderer, String.valueOf(Math.min(9, choiceIdx)),
-                        bx + 19, by + bh / 2 - 4, hov ? 0xFFFFE9A8 : 0xFFB9D4F4);
-                float ty = topY + 8.5f;
-                for (OrderedText ot : it.wrapped) {
-                    context.drawText(this.textRenderer, ot, bx + 34, Math.round(ty), COL_TEXT, false);
-                    ty += LINE_H;
-                }
-            } else {
-                float ty = topY + 2f;
-                for (OrderedText ot : it.wrapped) {
-                    context.drawText(this.textRenderer, ot, rx + 4, Math.round(ty), COL_TEXT, false);
-                    ty += LINE_H;
+            return;
+        }
+        if (historyOpen) {
+            return;
+        }
+        if (autoMode && cur.options.isEmpty()) {
+            long wait = AUTO_ADVANCE_MS + (pageIndex >= pages.size() - 1 ? 450L : 0L);
+            if (now - textDoneAtMs >= wait) {
+                if (pageIndex < pages.size() - 1) {
+                    startPage(pageIndex + 1);
+                } else {
+                    closeFromUser();
                 }
             }
         }
-        context.disableScissor();
-
-        // ---------- 滚动条 ----------
-        if (maxScroll > 0.5f) {
-            int sx = rx + rw - 5;
-            int trackTop = Math.round(bodyTopLogical);
-            int trackH = Math.round(viewH);
-            context.fill(sx, trackTop, sx + 3, trackTop + trackH, 0x66000000);
-            int thumbH = Math.max(16, (int) (trackH * viewH / Math.max(1f, contentH)));
-            int thumbY = trackTop + (int) ((trackH - thumbH) * (scroll / maxScroll));
-            context.fill(sx, thumbY, sx + 3, thumbY + thumbH, 0xFFD9B45A);
-        }
-
-        // ---------- 底部提示 ----------
-        String hint;
-        if (buttons.isEmpty()) {
-            hint = "按 ESC 离开对话";
-        } else {
-            hint = "点击选项，或按 1~" + Math.min(9, buttons.size()) + " 选择 ｜ 滚轮翻页 ｜ ESC 离开"
-                    + (maxScroll > 0.5f ? " ｜ 还有更多内容" : "");
-        }
-        context.drawCenteredTextWithShadow(this.textRenderer, hint, rx + rw / 2, ph - 13, COL_DIM);
-
-        matrices.pop();
-        super.render(context, mouseX, mouseY, delta);
     }
 
-    private static String clip(String s, net.minecraft.client.font.TextRenderer tr, int maxW) {
+    // ---------- 输入 ----------
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (historyOpen) {
+            if (keyCode == GLFW.GLFW_KEY_H || keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                historyOpen = false;
+                return true;
+            }
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_H) {
+            toggleHistory();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_A) {
+            autoMode = !autoMode;
+            if (autoMode && textComplete) {
+                textDoneAtMs = System.currentTimeMillis();
+            }
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_F) {
+            fastMode = !fastMode;
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            closeFromUser();
+            return true;
+        }
+        if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_9) {
+            int idx = keyCode - GLFW.GLFW_KEY_1;
+            Page cur = current();
+            if (cur != null && idx < cur.options.size() && textComplete) {
+                long now = System.currentTimeMillis();
+                if (now >= optionRevealMs(idx) + OPTION_SLIDE_MS) {
+                    activateOption(cur.options.get(idx));
+                }
+            }
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_SPACE || keyCode == GLFW.GLFW_KEY_ENTER
+                || keyCode == GLFW.GLFW_KEY_KP_ENTER || keyCode == GLFW.GLFW_KEY_RIGHT) {
+            advance();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) {
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        if (historyOpen) {
+            historyOpen = false;
+            return true;
+        }
+        Option hovered = hoveredOption((int) mouseX, (int) mouseY);
+        if (hovered != null) {
+            activateOption(hovered);
+            return true;
+        }
+        advance();
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (historyOpen) {
+            historyScroll = MathHelper.clamp(historyScroll - (int) Math.round(amount * 28), 0, Math.max(0, historyMaxScroll));
+            return true;
+        }
+        Page cur = current();
+        if (cur != null) {
+            int max = maxOptionScroll(cur);
+            if (max > 0 && mouseX >= optX - 8) {
+                optionScroll = MathHelper.clamp(optionScroll - (int) Math.round(amount * 24), 0, max);
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, amount);
+    }
+
+    private void toggleHistory() {
+        historyOpen = !historyOpen;
+        if (historyOpen) {
+            buildHistoryCache();
+            historyScroll = 0;
+        }
+    }
+
+    private void buildHistoryCache() {
+        historyLines = new ArrayList<>();
+        historyColors = new ArrayList<>();
+        int histW = Math.max(180, Math.min(this.width - 80, 720) - 36);
+        for (int idx : visitedPages) {
+            if (idx < 0 || idx >= pages.size()) {
+                continue;
+            }
+            Page p = pages.get(idx);
+            List<OrderedText> sp = this.textRenderer.wrapLines(Text.literal("◆ " + p.title), histW);
+            for (OrderedText ot : sp) {
+                historyLines.add(ot);
+                historyColors.add(COL_SPEAKER);
+            }
+            for (VisLine vl : p.lines) {
+                StringBuilder sb = new StringBuilder();
+                for (Glyph g : vl.glyphs) {
+                    sb.append(g.s);
+                }
+                if (sb.length() == 0) {
+                    historyLines.add(OrderedText.EMPTY);
+                    historyColors.add(COL_TEXT);
+                    continue;
+                }
+                for (OrderedText ot : this.textRenderer.wrapLines(Text.literal(sb.toString()), histW)) {
+                    historyLines.add(ot);
+                    historyColors.add(COL_TEXT);
+                }
+            }
+            historyLines.add(OrderedText.EMPTY);
+            historyColors.add(COL_TEXT);
+        }
+        int histPanelH = Math.max(120, this.height - barH * 2 - 60);
+        int viewH = histPanelH - 44;
+        historyMaxScroll = Math.max(0, historyLines.size() * LINE_H - viewH);
+    }
+
+    // ---------- 渲染 ----------
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        long now = System.currentTimeMillis();
+        // 上下各 8% 黑边（世界保持可见、不暂停）
+        context.fill(0, 0, this.width, barH, 0xFF000000);
+        context.fill(0, this.height - barH, this.width, this.height, 0xFF000000);
+
+        if (pages.isEmpty()) {
+            return;
+        }
+        Page cur = current();
+        if (cur == null) {
+            return;
+        }
+        if (!textComplete) {
+            float speed = CHARS_PER_SECOND * ((fastMode || Screen.hasControlDown()) ? FAST_MULTIPLIER : 1f);
+            if ((now - pageStartedAtMs) * speed >= cur.glyphCount * 1000f) {
+                completeText(now);
+            }
+        }
+        if (historyOpen) {
+            renderHistory(context);
+            renderTopBottomAccent(context);
+            return;
+        }
+        renderPortrait(context, cur);
+        renderGlassPanel(context, cur, now, mouseX, mouseY);
+        renderOptions(context, cur, now, mouseX, mouseY);
+    }
+
+    private void renderTopBottomAccent(DrawContext context) {
+        // 黑边内侧极细金线，保持“上下黑边”清晰但不喧宾夺主
+        context.fill(0, barH, this.width, barH + 1, 0x44D9B45A);
+        context.fill(0, this.height - barH - 1, this.width, this.height - barH, 0x44D9B45A);
+    }
+
+    private void renderPortrait(DrawContext context, Page cur) {
+        if (!portraitVisible || cur.portrait == null) {
+            return;
+        }
+        int x = portraitX, y = portraitY, w = portraitW, h = portraitH;
+        context.fill(x + 3, y + 4, x + w + 3, y + h + 4, 0x66000000);
+        context.fill(x - 1, y - 1, x + w + 1, y + h + 1, COL_GOLD);
+        context.fill(x, y, x + w, y + h, 0xFF081120);
+        try {
+            context.drawTexture(cur.portrait, x, y, w, h, 0f, 0f, 440, 368, 440, 368);
+        } catch (Throwable ignored) {
+        }
+        context.fillGradient(x, y + h - 16, x + w, y + h, 0x00000000, 0xCC081020);
+        context.drawCenteredTextWithShadow(this.textRenderer, "◆ 对 话 ◆", x + w / 2, y + h - 11, 0xFFFFE9A8);
+    }
+
+    private void renderGlassPanel(DrawContext context, Page cur, long now, int mouseX, int mouseY) {
+        int x = panelX, y = panelY, w = panelW, h = panelH;
+        // 投影 + 磨砂玻璃两层渐变 + 顶部高光
+        context.fill(x + 4, y + 5, x + w + 4, y + h + 5, 0x55000000);
+        context.fillGradient(x, y, x + w, y + h, 0xD21A2B45, 0xE00A1322);
+        context.fillGradient(x + 1, y + 1, x + w - 1, y + Math.min(26, h / 4), 0x35FFFFFF, 0x00FFFFFF);
+        context.fillGradient(x + 1, y + h - Math.min(28, h / 4), x + w - 1, y + h - 1, 0x00000000, 0x33000000);
+        context.drawBorder(x, y, w, h, 0xFFD9B45A);
+        context.drawBorder(x + 2, y + 2, w - 4, h - 4, 0x665EA8E0);
+        context.fill(x + 3, y + 3, x + w - 3, y + 4, 0x66A9D6FF);
+        drawCorner(context, x, y, 1, 1);
+        drawCorner(context, x + w - 1, y, -1, 1);
+        drawCorner(context, x, y + h - 1, 1, -1);
+        drawCorner(context, x + w - 1, y + h - 1, -1, -1);
+
+        // 说话人 + 对话徽记 + 分隔线
+        String badge = "◆ 对话";
+        int bw = this.textRenderer.getWidth(badge);
+        String speaker = clip(cur.title, this.textRenderer, Math.max(60, w - BODY_PAD * 2 - bw - 10));
+        context.drawText(this.textRenderer, speaker, x + BODY_PAD, y + BODY_PAD - 2, COL_SPEAKER, true);
+        context.drawText(this.textRenderer, badge, x + w - BODY_PAD - bw, y + BODY_PAD, COL_SUB, false);
+        context.fill(x + BODY_PAD, y + BODY_PAD + 14, x + w - BODY_PAD, y + BODY_PAD + 15, 0x55D9B45A);
+
+        // 正文：45 字/秒逐字显示
+        float speed = CHARS_PER_SECOND * ((fastMode || Screen.hasControlDown()) ? FAST_MULTIPLIER : 1f);
+        int shown;
+        if (textComplete) {
+            shown = cur.glyphCount;
+        } else {
+            shown = Math.min(cur.glyphCount, (int) ((now - pageStartedAtMs) * speed / 1000f));
+        }
+        int ty = bodyY;
+        int bottomLimit = bodyY + bodyH;
+        for (VisLine vl : cur.lines) {
+            if (ty + LINE_H > bottomLimit + LINE_H) {
+                break;
+            }
+            for (Glyph g : vl.glyphs) {
+                if (g.ordinal >= shown) {
+                    break;
+                }
+                context.drawText(this.textRenderer, g.s, bodyX + g.x, ty, g.color, true);
+                if (g.bold) {
+                    context.drawText(this.textRenderer, g.s, bodyX + g.x + 1, ty, g.color, true);
+                }
+            }
+            ty += LINE_H;
+        }
+        // 打字完成但无选项时的继续/结束提示
+        if (textComplete && cur.options.isEmpty()) {
+            String tip = pageIndex < pages.size() - 1 ? "▼ 空格 / 点击继续" : "■ 空格 / 点击结束";
+            int tw = this.textRenderer.getWidth(tip);
+            int blink = (int) ((now / 600L) % 2);
+            if (pageIndex < pages.size() - 1 || blink == 0) {
+                context.drawText(this.textRenderer, tip, x + w - BODY_PAD - tw, y + h - BODY_PAD - 9, COL_HINT, false);
+            }
+        }
+
+        // 底部提示栏（左：按键说明；右：页码）
+        StringBuilder hint = new StringBuilder();
+        if (textComplete && cur.options.isEmpty()) {
+            hint.append("空格继续 · ");
+        } else {
+            hint.append("H 历史 · ");
+        }
+        hint.append(autoMode ? "[A 自动开]" : "A 自动").append(" · ");
+        hint.append(fastMode ? "[F 快进开]" : "F 快进").append(" · 1-9 选择 · ESC 离开");
+        String hintStr = clip(hint.toString(), this.textRenderer, Math.max(40, w - BODY_PAD * 2 - 44));
+        context.drawText(this.textRenderer, hintStr, x + BODY_PAD, y + h - BODY_PAD - 9, COL_HINT, false);
+        String pageStr = (pageIndex + 1) + "/" + pages.size();
+        context.drawText(this.textRenderer, pageStr, x + w - BODY_PAD - this.textRenderer.getWidth(pageStr),
+                y + h - BODY_PAD - 9, 0xFFB7C6DB, false);
+    }
+
+    private void renderOptions(DrawContext context, Page cur, long now, int mouseX, int mouseY) {
+        if (cur.options.isEmpty() || !textComplete) {
+            return;
+        }
+        int baseY = optionBaseY(cur);
+        // 裁剪到右侧选项区域，避免滚动时越界
+        context.enableScissor(optX - 2, optY - 2, this.width, optY + optH + 2);
+        int y = baseY;
+        for (int i = 0; i < cur.options.size(); i++) {
+            Option opt = cur.options.get(i);
+            long start = optionRevealMs(i);
+            int h = opt.height;
+            if (now >= start) {
+                float p = MathHelper.clamp((now - start) / (float) OPTION_SLIDE_MS, 0f, 1f);
+                float eased = 1f - (1f - p) * (1f - p) * (1f - p);
+                int dx = Math.round((1f - eased) * 46f);
+                int x = optX + dx;
+                boolean revealed = p >= 0.999f;
+                boolean hover = revealed && !opt.used && mouseX >= optX && mouseX < optX + optW
+                        && mouseY >= y && mouseY < y + h;
+
+                context.fill(x + 2, y + 3, x + optW + 2, y + h + 3, 0x55000000);
+                int top, bottom, border;
+                if (opt.used) {
+                    top = 0xC020222A;
+                    bottom = 0xD0161820;
+                    border = 0xFF58606E;
+                } else if (opt.highlight) {
+                    top = hover ? 0xF03B567C : 0xE02D4160;
+                    bottom = hover ? 0xF0283C58 : 0xD0182940;
+                    border = 0xFFE8C46A;
+                } else {
+                    top = hover ? 0xE0284B75 : 0xD01A3051;
+                    bottom = hover ? 0xE01B3658 : 0xC0102038;
+                    border = hover ? 0xFFB9E2FF : 0xFF6C9BD1;
+                }
+                context.fillGradient(x, y, x + optW, y + h, top, bottom);
+                context.drawBorder(x, y, optW, h, border);
+                if (opt.highlight && !opt.used) {
+                    context.fill(x, y, x + 3, y + h, 0xFFFFD166);
+                }
+                if (hover) {
+                    context.drawBorder(x - 1, y - 1, optW + 2, h + 2, 0x88FFFFFF);
+                }
+                // 序号徽章（1–9 可用数字键；更多候选仅以圆点提示可滚动）
+                int badgeW = 15, badgeH = 14;
+                int bx = x + 7;
+                int by = y + (h - badgeH) / 2;
+                context.fill(bx, by, bx + badgeW, by + badgeH, opt.used ? 0xFF353A44 : 0xCC0C1728);
+                context.drawBorder(bx, by, badgeW, badgeH, opt.used ? 0xFF58606E : (opt.highlight ? 0xFFE8C46A : 0xFF6C9BD1));
+                String num = opt.used ? "✓" : (i < 9 ? String.valueOf(i + 1) : "·");
+                context.drawCenteredTextWithShadow(this.textRenderer, num, bx + badgeW / 2, by + 3,
+                        opt.used ? 0xFF8C95A3 : 0xFFFFE9A8);
+                // 选项文字（保留原 tellraw 的颜色样式；已选置灰）
+                int textY = y + (h - opt.wrapped.size() * LINE_H) / 2 + 1;
+                int defaultColor = opt.used ? 0xFF8892A0 : (hover ? 0xFFFFFFFF : 0xFFEAF4FF);
+                for (OrderedText ot : opt.wrapped) {
+                    context.drawText(this.textRenderer, ot, bx + badgeW + 7, textY, defaultColor, true);
+                    textY += LINE_H;
+                }
+            }
+            y += h + OPTION_GAP;
+        }
+        context.disableScissor();
+        // 选项超出时显示滚动提示
+        if (maxOptionScroll(cur) > 0) {
+            String up = optionScroll > 0 ? "▲" : "　";
+            String down = optionScroll < maxOptionScroll(cur) ? "▼" : "　";
+            context.drawText(this.textRenderer, up, optX + optW - 10, optY - 2, COL_HINT, false);
+            context.drawText(this.textRenderer, down, optX + optW - 10, optY + optH - 9, COL_HINT, false);
+        }
+    }
+
+    private void renderHistory(DrawContext context) {
+        int w = Math.min(this.width - 60, 760);
+        int h = Math.max(120, this.height - barH * 2 - 60);
+        int x = (this.width - w) / 2;
+        int y = barH + 30;
+        context.fill(0, barH, this.width, this.height - barH, 0x88050A12);
+        context.fill(x + 4, y + 5, x + w + 4, y + h + 5, 0x66000000);
+        context.fillGradient(x, y, x + w, y + h, 0xF0182742, 0xF20A1120);
+        context.drawBorder(x, y, w, h, 0xFFD9B45A);
+        context.drawBorder(x + 2, y + 2, w - 4, h - 4, 0x665EA8E0);
+        context.drawText(this.textRenderer, "对话历史", x + 18, y + 13, COL_SPEAKER, true);
+        String tip = "滚轮翻看 · H / ESC 返回";
+        context.drawText(this.textRenderer, tip, x + w - 18 - this.textRenderer.getWidth(tip), y + 14, COL_HINT, false);
+        context.fill(x + 16, y + 28, x + w - 16, y + 29, 0x55D9B45A);
+
+        int viewTop = y + 34;
+        int viewH = h - 44;
+        int histW = w - 36;
+        // 重新计算最大滚动（窗口尺寸变化时）
+        historyMaxScroll = Math.max(0, historyLines.size() * LINE_H - viewH);
+        historyScroll = MathHelper.clamp(historyScroll, 0, historyMaxScroll);
+        context.enableScissor(x + 10, viewTop, x + w - 10, viewTop + viewH);
+        int ty = viewTop - historyScroll;
+        for (int i = 0; i < historyLines.size(); i++) {
+            if (ty + LINE_H >= viewTop && ty <= viewTop + viewH) {
+                int col = i < historyColors.size() ? historyColors.get(i) : COL_TEXT;
+                context.drawText(this.textRenderer, historyLines.get(i), x + 18, ty, col, false);
+            }
+            ty += LINE_H;
+        }
+        context.disableScissor();
+        if (historyMaxScroll > 0) {
+            int barX = x + w - 10;
+            int barHgt = Math.max(20, (int) ((float) viewH * viewH / Math.max(1, historyLines.size() * LINE_H)));
+            int barY = viewTop + (int) ((float) (viewH - barHgt) * historyScroll / historyMaxScroll);
+            context.fill(barX, viewTop, barX + 3, viewTop + viewH, 0x33000000);
+            context.fill(barX, barY, barX + 3, barY + barHgt, 0xCCD9B45A);
+        }
+    }
+
+    private static String clip(String s, TextRenderer tr, int maxW) {
         if (s == null) {
             return "";
         }
@@ -488,99 +1087,13 @@ public class DialogScreen extends Screen {
         return b + "…";
     }
 
-    private static void drawDiamond(DrawContext context, int cx, int cy, int r, int color) {
-        for (int dy = -r; dy <= r; dy++) {
-            int half = r - Math.abs(dy);
-            context.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, color);
-        }
-    }
-
-    /** v27：本对话框是否为数据包的「武魂觉醒」方向选择菜单。 */
-    public boolean isAwakenMenu() {
-        return awakenMenu;
-    }
-
-    private void activate(Item it) {
-        if (it == null || it.command == null) {
-            return;
-        }
-        int dir = parseAwakenDir(it.command);
-        try {
-            if (this.client != null && this.client.player != null) {
-                String c = it.command.startsWith("/") ? it.command.substring(1) : it.command;
-                this.client.player.networkHandler.sendChatCommand(c);
-            }
-        } catch (Throwable ignored) {
-        }
-        this.close();
-        // v27：在觉醒方向菜单里点了某个方向 → 立刻打开抽奖界面（转盘 → 减速定格 → 揭晓结果）
-        if (this.client != null && (awakenMenu || dir >= 1)) {
-            if (dir >= 1) {
-                this.client.setScreen(new AwakenRollScreen(dir));
-            } else {
-                this.client.setScreen(new AwakenScreen());
-            }
-        }
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && hovered != null) {
-            activate(hovered);
-            return true;
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        if (maxScroll > 0.5f) {
-            scroll = MathHelper.clamp((float) (scroll - amount * 24.0), 0f, maxScroll);
-            return true;
-        }
-        return super.mouseScrolled(mouseX, mouseY, amount);
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
-            this.close();
-            return true;
-        }
-        if (keyCode >= org.lwjgl.glfw.GLFW.GLFW_KEY_1 && keyCode <= org.lwjgl.glfw.GLFW.GLFW_KEY_9) {
-            int idx = keyCode - org.lwjgl.glfw.GLFW.GLFW_KEY_1;
-            if (idx < buttons.size()) {
-                activate(buttons.get(idx));
-                return true;
-            }
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    private static void drawVerticalGradient(DrawContext context, int x, int y, int w, int h, int top, int bottom) {
-        int bands = Math.max(1, h / 4);
-        for (int i = 0; i < bands; i++) {
-            float t = i / (float) Math.max(1, bands - 1);
-            int color = lerpColor(top, bottom, t);
-            int y0 = y + h * i / bands;
-            int y1 = y + h * (i + 1) / bands;
-            context.fill(x, y0, x + w, y1, color);
-        }
-    }
-
-    private static int lerpColor(int a, int b, float t) {
-        int aa = (a >>> 24) & 0xFF, ar = (a >>> 16) & 0xFF, ag = (a >>> 8) & 0xFF, ab = a & 0xFF;
-        int ba = (b >>> 24) & 0xFF, br = (b >>> 16) & 0xFF, bg = (b >>> 8) & 0xFF, bb = b & 0xFF;
-        int ca = (int) (aa + (ba - aa) * t);
-        int cr = (int) (ar + (br - ar) * t);
-        int cg = (int) (ag + (bg - ag) * t);
-        int cb = (int) (ab + (bb - ab) * t);
-        return (ca << 24) | (cr << 16) | (cg << 8) | cb;
-    }
-
     private static void drawCorner(DrawContext context, int x, int y, int dx, int dy) {
         int len = 14;
-        context.fill(Math.min(x, x + dx * len), y, Math.max(x, x + dx * len), y + 2, 0xFFD9B45A);
-        context.fill(x, Math.min(y, y + dy * len), x + 2, Math.max(y, y + dy * len), 0xFFD9B45A);
+        int hx0 = dx > 0 ? x : x - len;
+        int hy0 = dy > 0 ? y : y - 2;
+        context.fill(hx0, hy0, hx0 + len, hy0 + 2, COL_GOLD);
+        int vx0 = dx > 0 ? x : x - 2;
+        int vy0 = dy > 0 ? y : y - len;
+        context.fill(vx0, vy0, vx0 + 2, vy0 + len, COL_GOLD);
     }
 }

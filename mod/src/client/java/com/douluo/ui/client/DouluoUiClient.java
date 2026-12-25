@@ -79,6 +79,12 @@ public class DouluoUiClient implements ClientModInitializer {
     private static final int SOULBONE_SLOT_COUNT = SoulBoneData.PART_COUNT;
     /** v21：最近一次由服务端 DialogBridge 发来的整段对话内容，供 J 键重开 */
     public static java.util.List<Text> lastDialogLines = null;
+    /** V1.3.5：最近一次对话快照（会话/页/已用选项），供 J 重开与商城返回原节点 */
+    public static DialogScreen.Snapshot lastDialogSnapshot = null;
+    /** V1.3.5：点击选项时暂存的快照；若随后收到 SHOP_OPEN 且间隔 <2.5s 则视为对话内开商城 */
+    private static DialogScreen.Snapshot lastChoiceSnapshot = null;
+    private static long lastDialogChoiceAtMs = 0L;
+    private static DialogScreen.Snapshot shopReturnSnapshot = null;
 
     /** v1.3.4：通知服务端关闭对话状态（解除对话无敌）。 */
     public static void sendDialogClose() {
@@ -91,6 +97,83 @@ public class DouluoUiClient implements ClientModInitializer {
             ClientPlayNetworking.send(DouluoUiMod.DIALOG_CLOSE_CHANNEL, buf);
         } catch (Throwable ignored) {
         }
+    }
+
+    /** V1.3.5：发送对话选项（服务端按会话校验并执行对应命令）。 */
+    public static void sendDialogChoice(int sessionId, int optionIndex) {
+        try {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc == null || mc.getNetworkHandler() == null) {
+                return;
+            }
+            PacketByteBuf buf = new PacketByteBuf(io.netty.buffer.Unpooled.buffer());
+            buf.writeInt(sessionId);
+            buf.writeInt(optionIndex);
+            ClientPlayNetworking.send(DouluoUiMod.DIALOG_CHOICE_CHANNEL, buf);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** V1.3.5：从商城返回原对话 / 按 J 重开上次对话：恢复服务端会话与无敌。 */
+    public static void sendDialogReopen(int sessionId) {
+        try {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc == null || mc.getNetworkHandler() == null || sessionId <= 0) {
+                return;
+            }
+            PacketByteBuf buf = new PacketByteBuf(io.netty.buffer.Unpooled.buffer());
+            buf.writeInt(sessionId);
+            ClientPlayNetworking.send(DouluoUiMod.DIALOG_REOPEN_CHANNEL, buf);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** V1.3.5：非对话来源的模态界面（商城）关闭，彻底结束会话与无敌。 */
+    public static void sendDialogModalClose() {
+        try {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc == null || mc.getNetworkHandler() == null) {
+                return;
+            }
+            ClientPlayNetworking.send(DouluoUiMod.DIALOG_MODAL_CLOSE_CHANNEL,
+                    new PacketByteBuf(io.netty.buffer.Unpooled.buffer()));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** DialogScreen 点击选项时登记快照；商城打开时用于判断是否为“对话内开商城”。 */
+    public static void onDialogChoiceActivated(DialogScreen.Snapshot snapshot) {
+        lastDialogSnapshot = snapshot;
+        lastChoiceSnapshot = snapshot;
+        lastDialogChoiceAtMs = System.currentTimeMillis();
+    }
+
+    /** DialogScreen 被玩家正常关闭（ESC/选项前进到纯文本）时更新最近快照并发送关闭包。 */
+    public static void onDialogScreenClosed(DialogScreen ds) {
+        DialogScreen.Snapshot snap = ds.makeSnapshot();
+        lastDialogSnapshot = snap;
+        lastDialogLines = snap.lines;
+        lastChoiceSnapshot = null;
+        shopReturnSnapshot = null;
+        sendDialogClose();
+    }
+
+    /** SHOP_OPEN 到达时调用：若刚刚点过对话选项，则把该快照记为关店后要返回的节点。 */
+    public static void prepareShopOpenFromChoice() {
+        long now = System.currentTimeMillis();
+        if (lastChoiceSnapshot != null && now - lastDialogChoiceAtMs <= 2500L) {
+            shopReturnSnapshot = lastChoiceSnapshot;
+        } else {
+            shopReturnSnapshot = null;
+        }
+        lastChoiceSnapshot = null;
+    }
+
+    /** ShopScreen 关闭时取回调快照；为 null 表示本次商城不是从对话节点打开的。 */
+    public static DialogScreen.Snapshot consumeShopReturnSnapshot() {
+        DialogScreen.Snapshot snap = shopReturnSnapshot;
+        shopReturnSnapshot = null;
+        return snap;
     }
 
     /** v1.3.4：请求服务端拾取悬浮魂环（entityId<0 表示就近拾取，V 键用；右键用命中的实体 id）。 */
@@ -722,20 +805,46 @@ public class DouluoUiClient implements ClientModInitializer {
                     }
                 });
         // v21：接收服务端打包的“原聊天栏交互”整段内容，弹出 DialogScreen UI 面板
+        // V1.3.5：协议 v2（魔数 + sessionId + flags + revision + 行数 + JSON 行），并兼容旧版首 int 行数格式
         ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.DIALOG_CHANNEL,
                 (client, handler, buf, responseSender) -> {
-                    int n = buf.readInt();
+                    final int sessionId;
+                    final int flags;
+                    final int n;
                     java.util.List<Text> lines = new java.util.ArrayList<>();
-                    for (int i = 0; i < n && buf.isReadable(); i++) {
-                        try {
-                            lines.add(Text.Serializer.fromJson(buf.readString(262144)));
-                        } catch (Throwable ignored) {
+                    try {
+                        int first = buf.readInt();
+                        if (first == com.douluo.ui.DialogBridge.DIALOG_PROTOCOL_MAGIC) {
+                            sessionId = buf.readInt();
+                            flags = buf.readInt();
+                            buf.readInt(); // revision（保留字段，供调试/日志）
+                            n = buf.readInt();
+                        } else {
+                            sessionId = 0;
+                            flags = 0;
+                            n = first;
                         }
+                        for (int i = 0; i < n && buf.isReadable(); i++) {
+                            try {
+                                lines.add(Text.Serializer.fromJson(buf.readString(262144)));
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    } catch (Throwable t) {
+                        return;
+                    }
+                    if (lines.isEmpty()) {
+                        return;
                     }
                     lastDialogLines = lines;
+                    lastDialogSnapshot = new DialogScreen.Snapshot(sessionId, flags, 0, lines, java.util.Collections.emptySet());
+                    lastChoiceSnapshot = null;
                     client.execute(() -> {
                         if (client.player != null && !lines.isEmpty()) {
-                            DialogScreen ds = new DialogScreen(lines);
+                            if (client.currentScreen instanceof DialogScreen old) {
+                                old.markSuperseded();
+                            }
+                            DialogScreen ds = new DialogScreen(lines, sessionId, flags);
                             // v27：数据包的「武魂觉醒」菜单 → 直接打开专属的卡片式觉醒界面
                             client.setScreen(ds.isAwakenMenu() ? new AwakenScreen() : ds);
                         }
@@ -745,6 +854,9 @@ public class DouluoUiClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.OPEN_AWAKEN_CHANNEL,
                 (client, handler, buf, responseSender) -> client.execute(() -> {
                     if (client.player != null) {
+                        if (client.currentScreen instanceof DialogScreen old) {
+                            old.markSuperseded();
+                        }
                         client.setScreen(new AwakenScreen());
                     }
                 }));
@@ -848,7 +960,13 @@ public class DouluoUiClient implements ClientModInitializer {
                     } catch (Throwable t) {
                         return;
                     }
-                    client.execute(() -> client.setScreen(new ShopScreen(shopId)));
+                    client.execute(() -> {
+                        if (client.currentScreen instanceof DialogScreen old) {
+                            old.markSuperseded();
+                        }
+                        prepareShopOpenFromChoice();
+                        client.setScreen(new ShopScreen(shopId));
+                    });
                 });
         // v1.3.0：旧版 16 位原版村民商人（交易以金魂币物品结算）→ 自动改为打开新商城的「旧城商队兑换」页，
         // 商品与价格沿用旧交易（使用金币栏余额扣款），避免金币栏改革后原版交易界面无法付款。
@@ -899,6 +1017,9 @@ public class DouluoUiClient implements ClientModInitializer {
             NPC_BOXES = java.util.Collections.emptyList();
             statusCacheAt = 0L;
             lastDialogLines = null;
+            lastDialogSnapshot = null;
+            lastChoiceSnapshot = null;
+            shopReturnSnapshot = null;
             MobOverlayRenderer.clearBoss();
             BossBgmManager.stop(client);
             HonorTitleClient.clear();
@@ -1006,9 +1127,12 @@ public class DouluoUiClient implements ClientModInitializer {
         }
         leaveHeld = leaveDown;
 
-        // v21 J 键：重新打开最近一次对话/菜单 UI（ESC 关掉后不用重新找 NPC）
-        if (dialogDown && !dialogHeld && lastDialogLines != null && !lastDialogLines.isEmpty()) {
-            client.setScreen(new DialogScreen(lastDialogLines));
+        // v21 J 键：重新打开最近一次对话/菜单 UI（ESC 关掉后 30 秒内可重开并恢复无敌）
+        if (dialogDown && !dialogHeld && lastDialogSnapshot != null && !lastDialogSnapshot.lines.isEmpty()
+                && System.currentTimeMillis() - lastDialogSnapshot.createdAtMs <= 30000L) {
+            DialogScreen ds = new DialogScreen(lastDialogSnapshot);
+            client.setScreen(ds);
+            sendDialogReopen(lastDialogSnapshot.sessionId);
         }
         dialogHeld = dialogDown;
 

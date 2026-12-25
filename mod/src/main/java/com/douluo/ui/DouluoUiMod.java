@@ -3,6 +3,7 @@ package com.douluo.ui;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -118,6 +119,12 @@ public class DouluoUiMod implements ModInitializer {
     public static final Identifier NPC_BOXES_CHANNEL = new Identifier("douluoui", "npc_boxes");
     /** v1.3.4：客户端 -> 服务端 关闭当前对话/觉醒界面（解除对话无敌）。 */
     public static final Identifier DIALOG_CLOSE_CHANNEL = new Identifier("douluoui", "dialog_close");
+    /** V1.3.5：客户端 -> 服务端 对话选项选择（int sessionId, int optionIndex），命令由服务端会话校验执行。 */
+    public static final Identifier DIALOG_CHOICE_CHANNEL = new Identifier("douluoui", "dialog_choice");
+    /** V1.3.5：客户端 -> 服务端 从商店返回原对话节点 / 按 J 重开上次对话（int sessionId）。 */
+    public static final Identifier DIALOG_REOPEN_CHANNEL = new Identifier("douluoui", "dialog_reopen");
+    /** V1.3.5：客户端 -> 服务端 非对话来源的模态界面（商城）关闭，彻底结束会话与无敌。 */
+    public static final Identifier DIALOG_MODAL_CLOSE_CHANNEL = new Identifier("douluoui", "dialog_modal_close");
     /** v1.3.4：服务端 -> 客户端 直接打开武魂觉醒方向界面（右键圣魂村武魂觉醒师）。 */
     public static final Identifier OPEN_AWAKEN_CHANNEL = new Identifier("douluoui", "open_awaken");
     /** v1.3.4：客户端 -> 服务端 拾取悬浮魂环（int entityId）。 */
@@ -234,6 +241,7 @@ public class DouluoUiMod implements ModInitializer {
                     return;
                 }
                 DialogBridge.markDialogOpen(player);
+                DialogBridge.noteModalOpen(player);
                 try {
                     ServerPlayNetworking.send(player, OPEN_AWAKEN_CHANNEL, new PacketByteBuf(Unpooled.buffer()));
                 } catch (Throwable ignored) {
@@ -651,6 +659,14 @@ public class DouluoUiMod implements ModInitializer {
 
         // v26：击杀魂兽额外掉落经验（按年限 10 → 120）
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> SoulBeastManager.onDeath(entity, source));
+        // V1.3.5：Boss 战场阵亡 → 复活后 0.5 秒弹出失败重试对话；进服 → 5 秒无敌人开场独白
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof ServerPlayerEntity sp) {
+                DialogBridge.onPlayerDeath(sp);
+            }
+        });
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> DialogBridge.onPlayerRespawn(newPlayer));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> DialogBridge.onPlayerJoin(handler.player));
         // v1.3.4：对话/觉醒界面打开期间玩家无敌；魂环吸收 P2 风险模式：受击会中断吸收但仍受伤害
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity sp) {
@@ -1021,6 +1037,40 @@ public class DouluoUiMod implements ModInitializer {
                 server.execute(() -> DialogBridge.closeDialog(player));
             }
         });
+        // V1.3.5：对话选项（服务端会话校验 + 一次性选项防连点）
+        ServerPlayNetworking.registerGlobalReceiver(DIALOG_CHOICE_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            if (player == null || buf == null) {
+                return;
+            }
+            final int sessionId;
+            final int optionIndex;
+            try {
+                sessionId = buf.readInt();
+                optionIndex = buf.readInt();
+            } catch (Throwable t) {
+                return;
+            }
+            server.execute(() -> DialogBridge.handleChoice(server, player, sessionId, optionIndex));
+        });
+        // V1.3.5：从商城返回原对话节点 / 按 J 重开上次对话
+        ServerPlayNetworking.registerGlobalReceiver(DIALOG_REOPEN_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            if (player == null || buf == null) {
+                return;
+            }
+            final int sessionId;
+            try {
+                sessionId = buf.readInt();
+            } catch (Throwable t) {
+                return;
+            }
+            server.execute(() -> DialogBridge.reopenDialog(server, player, sessionId));
+        });
+        // V1.3.5：非对话来源的模态界面关闭 → 彻底收尾
+        ServerPlayNetworking.registerGlobalReceiver(DIALOG_MODAL_CLOSE_CHANNEL, (server, player, handler, buf, responseSender) -> {
+            if (player != null) {
+                server.execute(() -> DialogBridge.modalClose(player));
+            }
+        });
 
         // v1.3.4：客户端靠近按 V / 准星右键悬浮魂环 → 服务端校验归属、距离、背包并拾取
         ServerPlayNetworking.registerGlobalReceiver(RING_PICKUP_CHANNEL, (server, player, handler, buf, responseSender) -> {
@@ -1196,6 +1246,65 @@ public class DouluoUiMod implements ModInitializer {
             }
             return ActionResult.CONSUME;
         });
+
+        // V1.3.5：无头探针测试命令（仅 -Ddouluo.test.forceUiClient=true 时注册，正式游戏不可用）
+        if (Boolean.getBoolean("douluo.test.forceUiClient")) {
+            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+                dispatcher.register(net.minecraft.server.command.CommandManager.literal("douluo_dialog_test")
+                        .then(net.minecraft.server.command.CommandManager.argument("player", net.minecraft.command.argument.EntityArgumentType.player())
+                                .then(net.minecraft.server.command.CommandManager.literal("info").executes(ctx -> {
+                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                    ctx.getSource().sendFeedback(() -> Text.literal("[dialog-test] " + DialogBridge.debugInfo(target)), false);
+                                    return 1;
+                                }))
+                                .then(net.minecraft.server.command.CommandManager.literal("choice")
+                                        .then(net.minecraft.server.command.CommandManager.argument("index", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                                                .executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int index = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "index");
+                                                    DialogBridge.handleChoice(ctx.getSource().getServer(), target, DialogBridge.activeSessionId(target), index);
+                                                    return 1;
+                                                })))
+                                .then(net.minecraft.server.command.CommandManager.literal("choice_session")
+                                        .then(net.minecraft.server.command.CommandManager.argument("session", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                                                .then(net.minecraft.server.command.CommandManager.argument("index", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                                                        .executes(ctx -> {
+                                                            ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                            int session = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "session");
+                                                            int index = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "index");
+                                                            DialogBridge.handleChoice(ctx.getSource().getServer(), target, session, index);
+                                                            return 1;
+                                                        }))))
+                                .then(net.minecraft.server.command.CommandManager.literal("reopen")
+                                        .then(net.minecraft.server.command.CommandManager.argument("session", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0))
+                                                .executes(ctx -> {
+                                                    ServerPlayerEntity target = net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player");
+                                                    int session = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "session");
+                                                    DialogBridge.reopenDialog(ctx.getSource().getServer(), target, session);
+                                                    return 1;
+                                                })))
+                                .then(net.minecraft.server.command.CommandManager.literal("modal_open").executes(ctx -> {
+                                    DialogBridge.noteModalOpen(net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player"));
+                                    return 1;
+                                }))
+                                .then(net.minecraft.server.command.CommandManager.literal("modal_close").executes(ctx -> {
+                                    DialogBridge.modalClose(net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player"));
+                                    return 1;
+                                }))
+                                .then(net.minecraft.server.command.CommandManager.literal("close").executes(ctx -> {
+                                    DialogBridge.closeDialog(net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player"));
+                                    return 1;
+                                }))
+                                .then(net.minecraft.server.command.CommandManager.literal("fake_death").executes(ctx -> {
+                                    DialogBridge.onPlayerDeath(net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player"));
+                                    return 1;
+                                }))
+                                .then(net.minecraft.server.command.CommandManager.literal("fake_respawn").executes(ctx -> {
+                                    DialogBridge.onPlayerRespawn(net.minecraft.command.argument.EntityArgumentType.getPlayer(ctx, "player"));
+                                    return 1;
+                                }))));
+            });
+        }
 
         // 3) 服务端循环：区域保护破坏标记 + 属性成长/飞行 + 实体特效 + 数值同步
         ServerTickEvents.END_SERVER_TICK.register(server -> {

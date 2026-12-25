@@ -1,0 +1,67 @@
+PASS src_protocol_magic
+PASS src_multi_page_headers
+PASS src_typewriter_45cps
+PASS src_option_delays_005_008
+PASS src_option_width_200_300
+PASS src_world_not_paused
+PASS src_black_bars_8pct
+PASS src_portrait_preserved
+PASS src_keys_hist_auto_fast
+PASS src_history_auto_fast_keys
+PASS src_server_choice_once
+PASS src_server_modal_and_reopen
+PASS src_shop_calls_modal
+PASS src_shop_screen_returns_dialog
+PASS src_client_snapshot
+PASS src_intro_monologue
+PASS src_defeat_retry
+PASS src_victory_epilogue
+PASS src_boss_epilogues_13 | 13
+PASS pack_v135
+PASS dp_reward_markers_13
+PASS dp_god_headers_5
+PASS dp_start_multi_speaker
+PASS dp_ensure_count_53
+PASS dp_ensure_no_unscoped_selectors
+PASS dp_ensure_scoped_with_positioned
+PASS jar_has_DialogBridge.class
+PASS jar_has_BossEpilogues.class
+PASS jar_has_DialogScreen.class
+PASS jar_has_ShopScreen.class
+PASS jar_dialog_log_tag
+PASS jar_has_perf_watchdog
+PASS jar_has_questguide_cache
+PASS server_started | 25.6
+PASS no_boot_errors
+PASS intro_opened_5s | ['[23:20:07] [Server thread/INFO]: [douluo-dialog] open UI player=mp1 lines=4 session=1 options=1']
+PASS intro_state_active_invincible | [23:20:10] [Server thread/INFO]: [dialog-test] invincible=true active=1 options=1 rev=0 modal=false next=1 used=0 closed=0 victory_due=false defeat_due=false
+PASS close_clears_invincible | [23:20:11] [Server thread/INFO]: [dialog-test] invincible=false active=0 closed=1 victory_due=false defeat_due=false
+PASS probe_dialog_opened | ['[23:20:14] [Server thread/INFO]: [douluo-dialog] open UI player=mp1 lines=1 session=2 options=1']
+PASS probe_dialog_invincible | [23:20:14] [Server thread/INFO]: [dialog-test] invincible=true active=2 options=1 rev=0 modal=false next=1 used=0 closed=0 victory_due=false defeat_due=false
+PASS damage_blocked_during_dialog | ['[23:20:15] [Server thread/INFO]: Target is invulnerable to the given damage type']
+PASS damage_applies_after_dialog | ['[23:20:16] [Server thread/INFO]: Applied 2.0 damage to mp1']
+PASS session_opened_options2 | ['[23:20:16] [Server thread/INFO]: [douluo-dialog] open UI player=mp1 lines=1 session=3 options=2']
+PASS session_state_rev0 | [23:20:17] [Server thread/INFO]: [dialog-test] invincible=true active=3 options=2 rev=0 modal=false next=2 used=00 closed=0 victory_due=false defeat_due=false
+PASS close_keeps_reopen_snapshot | [23:20:18] [Server thread/INFO]: [dialog-test] invincible=false active=0 closed=3 victory_due=false defeat_due=false
+PASS reopen_restores | [23:20:19] [Server thread/INFO]: [dialog-test] invincible=true active=3 options=2 rev=0 modal=false next=2 used=00 closed=0 victory_due=false defeat_due=false
+PASS choice_executed | ['[23:20:19] [Server thread/INFO]: [douluo-dialog] choice player=mp1 session=3 rev=1 option=0 cmd=/say PROBE_A_OK', '[23:20:20] [Server thread/INFO]: [Not Secure] [mp1] PROBE_A_OK']
+PASS choice_grace_clears | [23:20:21] [Server thread/INFO]: [dialog-test] invincible=false active=0 closed=0 victory_due=false defeat_due=false
+PASS shop_dialog_opened | ['[23:20:22] [Server thread/INFO]: [douluo-dialog] open UI player=mp1 lines=5 session=4 options=1']
+PASS shop_choice_executed | ['[23:20:22] [Server thread/INFO]: [douluo-dialog] choice player=mp1 session=4 rev=1 option=0 cmd=/douluo_shop mats']
+PASS modal_keeps_invincible | [23:20:24] [Server thread/INFO]: [dialog-test] invincible=true active=4 options=1 rev=1 modal=true next=1 used=1 closed=0 victory_due=false defeat_due=false
+PASS duplicate_choice_rejected | ['[23:20:24] [Server thread/INFO]: [douluo-dialog] choice_reject player=mp1 session=4 option=0 reason=duplicate_one_time']
+PASS reject_keeps_state | [23:20:25] [Server thread/INFO]: [dialog-test] invincible=true active=4 options=1 rev=1 modal=true next=1 used=1 closed=0 victory_due=false defeat_due=false
+PASS shop_return_resumes | [23:20:26] [Server thread/INFO]: [dialog-test] invincible=true active=4 options=1 rev=1 modal=false next=1 used=1 closed=0 victory_due=false defeat_due=false
+PASS tool_merchant_opened
+PASS modal_close_clears | [23:20:29] [Server thread/INFO]: [dialog-test] invincible=false active=0 closed=0 victory_due=false defeat_due=false
+PASS tangchen_multi_page_session | (7, 6, 1)
+PASS victory_scheduled | ['[23:20:31] [Server thread/INFO]: [douluo-dialog] post_win_scheduled player=mp1 boss=titan_ape', '[23:20:31] [Server thread/INFO]: [douluo-dialog] open UI player=mp1 lines=5 session=7 options=1']
+PASS victory_dialog_opened | ['[23:20:31] [Server thread/INFO]: [douluo-dialog] post_win_scheduled player=mp1 boss=titan_ape', '[23:20:31] [Server thread/INFO]: [douluo-dialog] open UI player=mp1 lines=5 session=7 options=1']
+PASS victory_dialog_active | [23:20:32] [Server thread/INFO]: [dialog-test] invincible=true active=7 options=1 rev=0 modal=false next=1 used=0 closed=0 victory_due=false defeat_due=false
+PASS arena_death_recorded | ['[23:20:34] [Server thread/INFO]: [douluo-dialog] arena_death player=mp1 boss=1', '[23:20:35] [Server thread/INFO]: [douluo-dialog] open UI player=mp1 lines=5 session=8 options=2']
+PASS defeat_dialog_opened | ['[23:20:34] [Server thread/INFO]: [douluo-dialog] arena_death player=mp1 boss=1', '[23:20:35] [Server thread/INFO]: [douluo-dialog] open UI player=mp1 lines=5 session=8 options=2']
+PASS defeat_dialog_active | [23:20:35] [Server thread/INFO]: [dialog-test] invincible=true active=8 options=2 rev=0 modal=false next=2 used=00 closed=0 victory_due=false defeat_due=false
+PASS regression_npc_lougao_single | 1
+PASS no_runtime_errors
+
+=== V1.3.5 PROBE: ALL_PASS ===

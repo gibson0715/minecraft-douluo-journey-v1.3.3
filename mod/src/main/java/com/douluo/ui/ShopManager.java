@@ -32,6 +32,11 @@ public final class ShopManager {
             player.sendMessage(Text.literal("§e当前客户端未安装斗罗 UI 模组，无法打开图形商城；请使用整合包自带客户端。"), true);
             return;
         }
+        // V1.3.5：商城继承对话无敌并标记模态，关闭后可由客户端返回原对话节点
+        try {
+            DialogBridge.noteModalOpen(player);
+        } catch (Throwable ignored) {
+        }
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         buf.writeString(shop, 32);
         ServerPlayNetworking.send(player, DouluoUiMod.SHOP_OPEN_CHANNEL, buf);

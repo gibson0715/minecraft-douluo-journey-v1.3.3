@@ -14,3 +14,4 @@ scoreboard players set @s dl_xtg 1
 tellraw @s {"text":"◈ 玄天功 · 已习得：此后每次修炼修为 +5，冷却缩短至 2 秒（永久生效）。","italic":false,"color":"light_purple","bold":true}
 playsound douluo:true_body master @s ~ ~ ~ 1.0 1.35
 particle minecraft:electric_spark ~ ~1 ~ 1.2 1.2 1.2 0.2 40
+tellraw @a[distance=..80] {"text":"[[DL_POST_WIN:tang_san]]","italic":false,"color":"dark_gray"}

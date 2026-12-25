@@ -8,3 +8,4 @@ tellraw @s [{"text":"◈ 讨伐成功：『胡列娜』！获得 ","italic":fals
 title @s title {"text":"讨 伐 成 功","italic":false,"color":"gold","bold":true}
 title @s subtitle {"text":"胡列娜","italic":false,"color":"red"}
 title @s times 8 45 15
+tellraw @a[distance=..80] {"text":"[[DL_POST_WIN:hu_lie_na]]","italic":false,"color":"dark_gray"}

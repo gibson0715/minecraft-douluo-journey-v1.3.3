@@ -72,7 +72,15 @@ public class ShopScreen extends Screen {
                     && client.player.currentScreenHandler instanceof net.minecraft.screen.MerchantScreenHandler) {
                 client.player.closeHandledScreen();
             }
-            client.setScreen(null);
+            // V1.3.5：从对话选项打开的商城，关店后回到原对话节点（保留页/已选状态并恢复无敌）
+            DialogScreen.Snapshot ret = DouluoUiClient.consumeShopReturnSnapshot();
+            if (ret != null) {
+                client.setScreen(new DialogScreen(ret));
+                DouluoUiClient.sendDialogReopen(ret.sessionId);
+            } else {
+                DouluoUiClient.sendDialogModalClose();
+                client.setScreen(null);
+            }
         }
     }
 
