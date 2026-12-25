@@ -40,6 +40,8 @@ public final class DialogBridge {
     }
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
+    /** v48：未握手 UI 客户端的玩家只警告一次，方便从日志直接判断 DialogScreen 为什么没弹。 */
+    private static final java.util.Set<UUID> NO_UI_WARNED = new java.util.HashSet<>();
     /** v1.3.4：当前处于对话/觉醒 UI 的玩家 → 自动解除无敌的服务端 tick 上限（防断线/异常残留）。 */
     private static final Map<UUID, Integer> DIALOG_DEADLINES = new HashMap<>();
     private static final int DIALOG_TIMEOUT_TICKS = 1200;
@@ -111,6 +113,9 @@ public final class DialogBridge {
         }
         try {
             if (!DouluoUiMod.hasUiClient(player)) {
+                if (NO_UI_WARNED.add(player.getUuid())) {
+                    DouluoUiMod.LOGGER.warn("[douluo-dialog] player={} 尚未完成 UI 握手，tellraw 暂按原版聊天发送", player.getName().getString());
+                }
                 return false; // 客户端没装模组：保持原版聊天栏交互
             }
             String json = Text.Serializer.toJson(message);
@@ -175,6 +180,7 @@ public final class DialogBridge {
                     for (String s : p.jsons) {
                         buf.writeString(s, 262144);
                     }
+                    DouluoUiMod.LOGGER.info("[douluo-dialog] open UI player={} lines={}", pl.getName().getString(), p.jsons.size());
                     ServerPlayNetworking.send(pl, DouluoUiMod.DIALOG_CHANNEL, buf);
                     markDialogOpen(pl);
                 } else {

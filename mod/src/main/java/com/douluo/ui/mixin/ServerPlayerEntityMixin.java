@@ -9,38 +9,30 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * v21 「聊天栏交互 → UI 界面」：截住发给单个玩家的 tellraw 消息（数据包 NPC 对话 / 觉醒菜单 / 商店 / 帮助等），
- * 交给 DialogBridge 缓冲成一段后用 dialog 包发给客户端，以 DialogScreen 面板弹出按钮界面。
- * 仅拦截带 clickEvent 或 "italic":false 的数据包 tellraw；玩家聊天、系统消息、动作栏(overlay=true) 不受影响。
+ * v21 / v48 修复「聊天栏交互 → 视觉小说 UI」：
+ * 数据包 NPC 对话 / 商店 / 觉醒菜单 / 帮助 都是 `tellraw @s`，而原版 TellRawCommand 直接调用
+ * ServerPlayerEntity.sendMessageToClient(Text, boolean)，并不经过 sendMessage(Text, boolean)。
+ * v21~v47 只拦了 sendMessage，导致 tellraw 全部照常打进聊天栏、DialogScreen 从未真正弹出
+ * （只有商人因为聊天里的按钮可直接点击打开商城，看起来才“有 UI”）。
+ * 现在统一在 sendMessageToClient 入口截获：带 clickEvent 或 "italic":false 的数据包 tellraw
+ * 交给 DialogBridge 缓冲 3 tick 后以 dialog 包发给客户端，弹出视觉小说式 DialogScreen。
+ * 动作栏（overlay=true）不受影响；/trigger 指令回执仍静默丢弃。
  */
 @Mixin(ServerPlayerEntity.class)
 public class ServerPlayerEntityMixin {
     @Inject(method = "sendMessageToClient(Lnet/minecraft/text/Text;Z)V", at = @At("HEAD"), cancellable = true)
-    private void douluo$silenceTriggerFeedback(Text message, boolean overlay, CallbackInfo ci) {
-        if (overlay || message == null) {
-            return;
-        }
-        try {
-            // 指令反馈走 CommandOutput.sendMessage(Text) -> sendMessageToClient，不经 sendMessage(Text, boolean)
-            if (DialogBridge.isSilentTriggerFeedback((ServerPlayerEntity) (Object) this, message)) {
-                ci.cancel();
-            }
-        } catch (Throwable ignored) {
-        }
-    }
-
-    @Inject(method = "sendMessage(Lnet/minecraft/text/Text;Z)V", at = @At("HEAD"), cancellable = true)
     private void douluo$captureChatUi(Text message, boolean overlay, CallbackInfo ci) {
         if (overlay || message == null) {
             return;
         }
         try {
-            // 屏蔽 /trigger dl_trigger 的原版指令回执（技能/按钮操作不再在聊天栏/日志刷出“已将 dl_trigger 设为 N”）
-            if (DialogBridge.isSilentTriggerFeedback((ServerPlayerEntity) (Object) this, message)) {
+            ServerPlayerEntity self = (ServerPlayerEntity) (Object) this;
+            // 屏蔽 /trigger dl_trigger 的原版指令回执（技能/对话按钮不再在聊天栏与日志刷屏）
+            if (DialogBridge.isSilentTriggerFeedback(self, message)) {
                 ci.cancel();
                 return;
             }
-            if (DialogBridge.capture((ServerPlayerEntity) (Object) this, message)) {
+            if (DialogBridge.capture(self, message)) {
                 ci.cancel();
             }
         } catch (Throwable ignored) {

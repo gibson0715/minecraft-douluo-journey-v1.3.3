@@ -35,6 +35,7 @@ import java.util.Set;
  * Client side entry: keybindings, HUD (mana bar + bottom-left status), left skill sidebar and panel hotkey.
  */
 public class DouluoUiClient implements ClientModInitializer {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("douluoui-client");
     public static KeyBinding KEY_PANEL;
     public static KeyBinding KEY_SKILL1;
     public static KeyBinding KEY_SKILL2;
@@ -115,13 +116,15 @@ public class DouluoUiClient implements ClientModInitializer {
             }
             if (direct instanceof net.minecraft.entity.decoration.InteractionEntity ie) {
                 // v1.3.4 热修：海神三叉戟点击体等 NPC 交互实体不能被当成魂环拾取
-                if (isNpcEntity(ie)) {
+                // v48：客户端实体没有服务端命令标签，改用同步过来的 NPC 命中盒 id 判断
+                if (isNpcEntity(ie) || isSyncedNpcId(ie.getId())) {
                     return false;
                 }
                 sendRingPickup(ie.getId());
                 return true;
             }
-            if (direct != null && (direct instanceof net.minecraft.entity.LivingEntity || isNpcEntity(direct))) {
+            if (direct != null && (direct instanceof net.minecraft.entity.LivingEntity || isNpcEntity(direct)
+                    || isSyncedNpcId(direct.getId()))) {
                 return false;
             }
             // 手持待吸收的魂环物品时不抢右键（交给 SoulRingAbsorbManager 开始盘膝吸收）
@@ -218,107 +221,69 @@ public class DouluoUiClient implements ClientModInitializer {
         return null;
     }
 
+    /** v48：服务端同步过来的 NPC 命中盒（客户端实体没有命令标签，不能自己按 tag 找）。 */
+    public static final class NpcBox {
+        public final int entityId;
+        public final int kind;
+        public final Box box;
+        public final double maxReach;
+
+        NpcBox(int entityId, int kind, Box box, double maxReach) {
+            this.entityId = entityId;
+            this.kind = kind;
+            this.box = box;
+            this.maxReach = maxReach;
+        }
+    }
+
+    private static volatile List<NpcBox> NPC_BOXES = java.util.Collections.emptyList();
+
+    private static boolean isSyncedNpcId(int entityId) {
+        for (NpcBox nb : NPC_BOXES) {
+            if (nb.entityId == entityId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
-     * v47 修订：按真实三维碰撞盒（AABB）做准星射线命中，不再使用“竖直列 + 垂距打分”。
+     * v48 修订：使用服务端每秒同步的 NPC 命中盒做准星判定。
      *
-     * 旧算法把每个 NPC 当成一根很宽的竖直圆柱（半径 1.05），圣魂村 4 个 NPC 与 3 处线索只隔 1~3 格，
-     * 相邻圆柱互相重叠：瞄准老杰克/阿七会被旁边的材料/魂导器商人（商城）抢走，瞄准“可疑的血迹”会被
-     * 1 格外的村长抢走；大明/二明这类巨型 NPC 也因列采样/半径判定不稳定而时灵时不灵。
-     * 现在每个可交互对象使用与其可见模型匹配的独立 AABB（普通 NPC 半宽 0.48、线索半宽 0.40、
-     * 巨型 Boss 类 10 格），沿玩家准星射线做 slab 求交，取沿视线最近的一个。盒子互不重叠，
-     * 准星指着谁就交互谁；点击模型或头顶名字所在高度都能命中。
+     * v47 的教训：Minecraft 的命令标签（Tags）只在服务端存在，客户端实体的 getCommandTags() 永远为空，
+     * 所以 v47 客户端 findAimedNpc 永远选不到人，真正触发交互的只有服务端 UseItem/UseBlock 兜底；
+     * 空手右键空气时客户端连包都不发，于是手感时灵时不灵。现在服务端算好盒子（server/collectNpcHits）
+     * 同步给客户端，客户端像原版瞄准村民一样直接用准星选盒子，不需要读任何标签。
      */
     private static Entity findAimedNpc(Entity direct) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc == null || mc.player == null || mc.world == null) {
             return null;
         }
-        Vec3d eye = mc.player.getEyePos();
-        Vec3d look = mc.player.getRotationVec(1.0f).normalize();
-        Box search = mc.player.getBoundingBox().expand(28.0, 32.0, 28.0);
-        List<Entity> entities = mc.world.getOtherEntities(mc.player, search,
-                e -> isNpcRoot(e) || isNpcEntity(e));
-        if (entities.isEmpty()) {
+        List<NpcBox> boxes = NPC_BOXES;
+        if (direct != null && !direct.isRemoved()) {
+            // 原版准星已经直接选中某个同步候选（村民/交互实体）→ 立即采用，最接近原版手感
+            for (NpcBox nb : boxes) {
+                if (nb.entityId == direct.getId()) {
+                    return direct;
+                }
+            }
+        }
+        if (boxes.isEmpty()) {
             return null;
         }
-        List<Entity> roots = new ArrayList<>();
-        List<Entity> labels = new ArrayList<>();
-        for (Entity e : entities) {
-            try {
-                if (isNpcRoot(e)) {
-                    roots.add(e);
-                } else if (e.getCommandTags().contains("dl_story_name")) {
-                    labels.add(e);
-                }
-            } catch (Throwable ignored) {
-            }
-        }
+        Vec3d eye = mc.player.getEyePos();
+        Vec3d look = mc.player.getRotationVec(1.0f).normalize();
         Entity best = null;
         double bestT = Double.MAX_VALUE;
-        for (Entity e : roots) {
-            Set<String> tags;
-            try {
-                tags = e.getCommandTags();
-            } catch (Throwable t) {
+        // 1) 精确命中：准星射线穿过碰撞盒，取最近
+        for (NpcBox nb : boxes) {
+            Entity e = mc.world.getEntityById(nb.entityId);
+            if (e == null || e.isRemoved()) {
                 continue;
             }
-            boolean clue = tags.contains("dl_story_clue");
-            boolean storyMarker = tags.contains("dl_story_npc");
-            boolean trident = tags.contains("dl_sg_trident_click");
-            Vec3d base = e.getPos();
-            double halfW;
-            double y0 = base.y;
-            double y1;
-            double maxReach;
-            if (clue) {
-                String clueTag = null;
-                for (String t : tags) {
-                    if (t.startsWith("dl_clue_") && !t.equals("dl_story_clue")) {
-                        clueTag = t;
-                        break;
-                    }
-                }
-                double top = base.y + 1.0;
-                if (clueTag != null) {
-                    top = labelTop(labels, "dl_label_" + clueTag, top);
-                }
-                halfW = 0.40;
-                y1 = top;
-                maxReach = 6.5;
-            } else if (storyMarker) {
-                String suffix = storySuffixOf(tags);
-                double nameTop = base.y + 2.1;
-                if (suffix != null) {
-                    nameTop = labelTop(labels, "dl_story_name_" + suffix, nameTop);
-                }
-                boolean tall = nameTop - base.y > 6.0;
-                if (tall) {
-                    // 大明/二明等巨型 Boss：模型 17.5 倍放大，碰撞盒覆盖模型与名字，25~27 格可交互
-                    halfW = 10.0;
-                    y0 = base.y;
-                    y1 = Math.max(nameTop + 0.6, base.y + 20.0);
-                    maxReach = 27.0;
-                } else {
-                    // 普通剧情 NPC：半宽 0.48，比相邻 NPC/线索留出空隙，互不重叠
-                    halfW = 0.48;
-                    y0 = base.y - 0.1;
-                    y1 = nameTop;
-                    maxReach = 8.0;
-                }
-            } else if (trident) {
-                halfW = 0.60;
-                y1 = base.y + 1.6;
-                maxReach = 7.0;
-            } else {
-                // 势力村民 / 觉醒师：原版村民碰撞箱 0.6×1.95，名字额外留 0.5 格
-                halfW = 0.42;
-                y1 = base.y + 2.5;
-                maxReach = 7.5;
-            }
-            Box box = new Box(base.x - halfW, y0, base.z - halfW,
-                    base.x + halfW, y1, base.z + halfW);
-            double t = rayBoxDistance(eye, look, box);
-            if (t < 0.0 || t > maxReach) {
+            double t = rayBoxDistance(eye, look, nb.box);
+            if (t < 0.0 || t > nb.maxReach) {
                 continue;
             }
             if (t < bestT) {
@@ -329,16 +294,50 @@ public class DouluoUiClient implements ClientModInitializer {
         if (best != null) {
             return best;
         }
-        // 兜底：原版准星已直接选中某个 NPC 根实体（如三叉戟 InteractionEntity）时仍可交互
-        if (direct != null && !direct.isRemoved()) {
-            try {
-                if (isNpcRoot(direct)) {
-                    return direct;
-                }
-            } catch (Throwable ignored) {
+        // 2) 宽松吸附：与服务器 serverAimAssistScore 相同阈值，差一点点没压到盒子边缘也算选中
+        double bestScore = Double.MAX_VALUE;
+        for (NpcBox nb : boxes) {
+            Entity e = mc.world.getEntityById(nb.entityId);
+            if (e == null || e.isRemoved()) {
+                continue;
+            }
+            double sc = aimAssistScore(eye, look, nb);
+            if (sc >= 0.0 && sc < bestScore) {
+                bestScore = sc;
+                best = e;
             }
         }
-        return null;
+        return best;
+    }
+
+    private static double aimAssistScore(Vec3d eye, Vec3d look, NpcBox nb) {
+        double slack;
+        switch (nb.kind) {
+            case 3: slack = 2.4; break;
+            case 0: slack = 0.26; break;
+            case 2: slack = 0.50; break;
+            case 4: slack = 0.35; break;
+            default: slack = 0.42; break;
+        }
+        Box b = nb.box;
+        double cx = (b.minX + b.maxX) * 0.5;
+        double cz = (b.minZ + b.maxZ) * 0.5;
+        double ylo = b.minY + 0.2;
+        double yhi = b.maxY - 0.2;
+        if (yhi < ylo) yhi = ylo;
+        double best = -1.0;
+        for (int i = 0; i < 6; i++) {
+            double yy = ylo + (yhi - ylo) * i / 5.0;
+            Vec3d to = new Vec3d(cx - eye.x, yy - eye.y, cz - eye.z);
+            double t = to.dotProduct(look);
+            if (t <= 0.15 || t > nb.maxReach) continue;
+            double perp = to.subtract(look.multiply(t)).length();
+            if (perp <= slack) {
+                double sc = perp + t * 0.02;
+                if (best < 0 || sc < best) best = sc;
+            }
+        }
+        return best;
     }
 
     /** 在名牌列表里找指定名牌标签，返回其顶部高度（名字文字底部 y + 0.65）。 */
@@ -547,6 +546,7 @@ public class DouluoUiClient implements ClientModInitializer {
             buf.writeVarInt(hit.getId());
             ClientPlayNetworking.send(DouluoUiMod.NPC_INTERACT_CHANNEL, buf);
             mc.player.swingHand(Hand.MAIN_HAND);
+            LOG.info("[douluo-client] npc_interact entity={} type={}", hit.getId(), hit.getType());
             return true;
         } catch (Throwable t) {
             return false;
@@ -689,6 +689,32 @@ public class DouluoUiClient implements ClientModInitializer {
                     int wid = buf.readVarInt();
                     int slot = buf.readVarInt();
                     client.execute(() -> SkillAnimPlayer.play(client, eid, wid, slot));
+                });
+        // v48：接收服务端每秒同步的附近 NPC 命中盒（客户端不能读实体命令标签，必须由服务端下发）
+        ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.NPC_BOXES_CHANNEL,
+                (client, handler, buf, responseSender) -> {
+                    try {
+                        int n = buf.readVarInt();
+                        List<NpcBox> list = new ArrayList<>(Math.max(0, Math.min(n, 256)));
+                        for (int i = 0; i < n; i++) {
+                            int eid = buf.readVarInt();
+                            int kind = buf.readVarInt();
+                            double x0 = buf.readDouble();
+                            double y0 = buf.readDouble();
+                            double z0 = buf.readDouble();
+                            double x1 = buf.readDouble();
+                            double y1 = buf.readDouble();
+                            double z1 = buf.readDouble();
+                            double reach = buf.readDouble();
+                            list.add(new NpcBox(eid, kind, new Box(x0, y0, z0, x1, y1, z1), reach));
+                        }
+                        boolean wasEmpty = NPC_BOXES.isEmpty();
+                        NPC_BOXES = list;
+                        if (wasEmpty && !list.isEmpty()) {
+                            LOG.info("[douluo-client] 收到 NPC 命中盒 {} 个（右键交互已就绪）", list.size());
+                        }
+                    } catch (Throwable ignored) {
+                    }
                 });
         // v21：接收服务端打包的“原聊天栏交互”整段内容，弹出 DialogScreen UI 面板
         ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.DIALOG_CHANNEL,
@@ -849,6 +875,7 @@ public class DouluoUiClient implements ClientModInitializer {
         // v27：进服握手 —— 主动告诉服务端“本客户端装有 UI 模组”，
         // 服务端记录 UUID 后，对话框（DialogScreen / AwakenScreen）、觉醒抽奖、Boss 血条等下发不再依赖 canSend
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            NPC_BOXES = java.util.Collections.emptyList();
             try {
                 client.execute(() -> {
                     try {
@@ -864,6 +891,7 @@ public class DouluoUiClient implements ClientModInitializer {
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ScoreUtil.clearSync();
+            NPC_BOXES = java.util.Collections.emptyList();
             statusCacheAt = 0L;
             lastDialogLines = null;
             MobOverlayRenderer.clearBoss();

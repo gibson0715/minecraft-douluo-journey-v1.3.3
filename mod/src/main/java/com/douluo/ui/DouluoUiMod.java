@@ -112,6 +112,8 @@ public class DouluoUiMod implements ModInitializer {
     public static final Identifier SHOP_BUY_CHANNEL = new Identifier("douluoui", "shop_buy");
     /** v1.3.4：客户端 -> 服务端 右键 NPC/剧情模型交互（int entityId）。 */
     public static final Identifier NPC_INTERACT_CHANNEL = new Identifier("douluoui", "npc_interact");
+    /** v48：服务端 -> 客户端 同步附近 NPC 命中盒（实体 id、kind、AABB、最远交互距离）。 */
+    public static final Identifier NPC_BOXES_CHANNEL = new Identifier("douluoui", "npc_boxes");
     /** v1.3.4：客户端 -> 服务端 关闭当前对话/觉醒界面（解除对话无敌）。 */
     public static final Identifier DIALOG_CLOSE_CHANNEL = new Identifier("douluoui", "dialog_close");
     /** v1.3.4：服务端 -> 客户端 直接打开武魂觉醒方向界面（右键圣魂村武魂觉醒师）。 */
@@ -127,6 +129,10 @@ public class DouluoUiMod implements ModInitializer {
     public static boolean hasUiClient(ServerPlayerEntity player) {
         if (player == null) {
             return false;
+        }
+        // 仅自动化探针使用：让无网络连接的假玩家也可被 DialogBridge 捕获，用于验证 tellraw→DialogScreen 链路
+        if (Boolean.getBoolean("douluo.test.forceUiClient")) {
+            return true;
         }
         if (UI_CLIENTS.contains(player.getUuid())) {
             return true;
@@ -243,7 +249,7 @@ public class DouluoUiMod implements ModInitializer {
                 LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=trident", player.getName().getString(), entityId, tags);
                 try {
                     server.getCommandManager().executeWithPrefix(
-                            server.getCommandSource().withEntity(player).withPosition(player.getPos()),
+                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withSilent(),
                             "function douluo:gameplay/seagod/trial7_pull");
                 } catch (Throwable ignored) {
                 }
@@ -253,7 +259,7 @@ public class DouluoUiMod implements ModInitializer {
                 LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=clue", player.getName().getString(), entityId, tags);
                 try {
                     server.getCommandManager().executeWithPrefix(
-                            server.getCommandSource().withEntity(player).withPosition(player.getPos()),
+                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withSilent(),
                             "function douluo:gameplay/storyline/clue_interact");
                 } catch (Throwable ignored) {
                 }
@@ -267,14 +273,14 @@ public class DouluoUiMod implements ModInitializer {
                     player.addCommandTag(clickTag);
                     try {
                         server.getCommandManager().executeWithPrefix(
-                                server.getCommandSource().withEntity(player).withPosition(player.getPos()),
+                                server.getCommandSource().withEntity(player).withPosition(player.getPos()).withSilent(),
                                 "function douluo:gameplay/interact/use_story_clicked");
                     } finally {
                         player.getCommandTags().remove(clickTag);
                     }
                 } else {
                     server.getCommandManager().executeWithPrefix(
-                            server.getCommandSource().withEntity(player).withPosition(player.getPos()),
+                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withSilent(),
                             "function douluo:gameplay/interact/use_story");
                 }
             }
@@ -306,118 +312,240 @@ public class DouluoUiMod implements ModInitializer {
         return null;
     }
 
+    /** v48：同步给客户端的 NPC 命中盒条目。kind：0 线索 / 1 普通剧情 NPC / 2 势力村民 / 3 巨型 Boss / 4 海神三叉戟。 */
+    public static final class NpcHit {
+        public final Entity entity;
+        public final int kind;
+        public final Box box;
+        public final double maxReach;
+
+        NpcHit(Entity entity, int kind, Box box, double maxReach) {
+            this.entity = entity;
+            this.kind = kind;
+            this.box = box;
+            this.maxReach = maxReach;
+        }
+    }
+
     /**
-     * v47：服务端权威兜底交互。客户端右键时会先发 npc_interact 包；若由于其它模组拦截、网络包被取消、
-     * 或者玩家背着物品/方块正准星落在 NPC 身上导致只发出 UseItem/UseBlock 包，服务端在这里用同样的
-     * 三维碰撞盒射线重新判定一次（不依赖客户端选择），保证“准星指着谁就交互谁”。
+     * v48：统一计算玩家附近的 NPC 交互碰撞盒。
+     *
+     * 关键教训：Minecraft 只把命令标签（/tag、Tags NBT）保存在服务端，客户端实体上的
+     * getCommandTags() 永远为空！所以 v47 及更早版本的客户端“按标签找 NPC”全部失效，只能依赖服务端
+     * UseItem/UseBlock 兜底（空手右键空气时客户端连包都不发，于是表现为时灵时不灵）。
+     * 现在改由服务端算好盒子每秒同步给客户端，客户端不需要读任何标签就能像原版瞄准村民一样选中目标。
+     */
+    public static List<NpcHit> collectNpcHits(ServerPlayerEntity player) {
+        List<NpcHit> out = new ArrayList<>();
+        if (player == null || player.isRemoved()) {
+            return out;
+        }
+        ServerWorld sw = player.getServerWorld();
+        if (sw == null) {
+            return out;
+        }
+        Box search = player.getBoundingBox().expand(36.0, 30.0, 36.0);
+        List<Entity> entities = sw.getOtherEntities(player, search, e -> {
+            if (e == null || e.isRemoved()) return false;
+            Set<String> tg = e.getCommandTags();
+            return isInteractRootTag(tg) || tg.contains("dl_story_name");
+        });
+        if (entities.isEmpty()) {
+            return out;
+        }
+        List<Entity> labels = new ArrayList<>();
+        List<Entity> roots = new ArrayList<>();
+        for (Entity e : entities) {
+            Set<String> tg = e.getCommandTags();
+            if (isInteractRootTag(tg)) {
+                roots.add(e);
+            } else if (tg.contains("dl_story_name")) {
+                labels.add(e);
+            }
+        }
+        for (Entity e : roots) {
+            Set<String> tags = e.getCommandTags();
+            boolean clue = tags.contains("dl_story_clue");
+            boolean storyMarker = tags.contains("dl_story_npc");
+            boolean trident = tags.contains("dl_sg_trident_click");
+            Vec3d base = e.getPos();
+            double halfW;
+            double y0 = base.y;
+            double y1;
+            double maxReach;
+            int kind;
+            if (clue) {
+                String clueTag = null;
+                for (String t : tags) {
+                    if (t.startsWith("dl_clue_") && !t.equals("dl_story_clue")) {
+                        clueTag = t;
+                        break;
+                    }
+                }
+                double top = base.y + 1.0;
+                if (clueTag != null) {
+                    for (Entity l : labels) {
+                        if (l.getCommandTags().contains("dl_label_" + clueTag)) {
+                            top = Math.max(top, l.getY() + 0.65);
+                        }
+                    }
+                }
+                kind = 0;
+                halfW = 0.38;
+                y1 = top;
+                maxReach = 6.5;
+            } else if (storyMarker) {
+                String suffix = storyClickSuffix(tags);
+                double nameTop = base.y + 2.1;
+                if (suffix != null) {
+                    for (Entity l : labels) {
+                        if (l.getCommandTags().contains("dl_story_name_" + suffix)) {
+                            nameTop = Math.max(nameTop, l.getY() + 0.65);
+                        }
+                    }
+                }
+                if (nameTop - base.y > 6.0) {
+                    kind = 3;
+                    halfW = 10.0;
+                    y1 = Math.max(nameTop + 0.6, base.y + 20.0);
+                    maxReach = 27.0;
+                } else {
+                    kind = 1;
+                    halfW = 0.55;
+                    y0 = base.y - 0.2;
+                    y1 = nameTop + 0.15;
+                    maxReach = 8.5;
+                }
+            } else if (trident) {
+                kind = 4;
+                halfW = 0.60;
+                y1 = base.y + 1.6;
+                maxReach = 7.0;
+            } else {
+                kind = 2;
+                halfW = 0.45;
+                y1 = base.y + 2.6;
+                maxReach = 7.5;
+            }
+            Box box = new Box(base.x - halfW, y0, base.z - halfW,
+                    base.x + halfW, y1, base.z + halfW);
+            double hd = Math.hypot(base.x - player.getX(), base.z - player.getZ());
+            if (hd > maxReach + 4.0) {
+                continue;
+            }
+            if (player.getY() < box.minY - 10.0 || player.getY() > box.maxY + 10.0) {
+                continue;
+            }
+            out.add(new NpcHit(e, kind, box, maxReach));
+        }
+        return out;
+    }
+
+    /** v48：每秒把附近 NPC 命中盒同步给客户端（客户端实体没有命令标签，必须由服务端提供）。 */
+    private static void syncNpcBoxes(MinecraftServer server) {
+        try {
+            for (ServerPlayerEntity pl : server.getPlayerManager().getPlayerList()) {
+                if (pl == null || pl.isRemoved() || !hasUiClient(pl)) {
+                    continue;
+                }
+                List<NpcHit> hits = collectNpcHits(pl);
+                PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+                buf.writeVarInt(hits.size());
+                for (NpcHit h : hits) {
+                    buf.writeVarInt(h.entity.getId());
+                    buf.writeVarInt(h.kind);
+                    buf.writeDouble(h.box.minX);
+                    buf.writeDouble(h.box.minY);
+                    buf.writeDouble(h.box.minZ);
+                    buf.writeDouble(h.box.maxX);
+                    buf.writeDouble(h.box.maxY);
+                    buf.writeDouble(h.box.maxZ);
+                    buf.writeDouble(h.maxReach);
+                }
+                ServerPlayNetworking.send(pl, NPC_BOXES_CHANNEL, buf);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 给一个命中盒做“宽松吸附”判定：返回 0..1 的吻合度（越小越准），不命中返回 -1。 */
+    private static double serverAimAssistScore(Vec3d eye, Vec3d look, NpcHit h) {
+        double slack;
+        switch (h.kind) {
+            case 3: slack = 2.4; break;   // 巨型 Boss
+            case 0: slack = 0.26; break;  // 线索：不能抢旁边 NPC
+            case 2: slack = 0.50; break;  // 村民
+            case 4: slack = 0.35; break;  // 三叉戟
+            default: slack = 0.42; break; // 普通 NPC
+        }
+        double cx = (h.box.minX + h.box.maxX) * 0.5;
+        double cz = (h.box.minZ + h.box.maxZ) * 0.5;
+        double ylo = h.box.minY + 0.2;
+        double yhi = h.box.maxY - 0.2;
+        if (yhi < ylo) yhi = ylo;
+        double best = -1.0;
+        for (int i = 0; i < 6; i++) {
+            double yy = ylo + (yhi - ylo) * i / 5.0;
+            Vec3d to = new Vec3d(cx - eye.x, yy - eye.y, cz - eye.z);
+            double t = to.dotProduct(look);
+            if (t <= 0.15 || t > h.maxReach) continue;
+            double perp = to.subtract(look.multiply(t)).length();
+            if (perp <= slack) {
+                double sc = perp + t * 0.02;
+                if (best < 0 || sc < best) best = sc;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * v48：服务端权威兜底交互。客户端正常会发 npc_interact（依据服务端同步的命中盒）；
+     * 若客户端包没到，只要玩家右键时产生了 UseItem/UseBlock 包，服务端用同款盒子再判定一次。
      */
     private static boolean tryServerNpcInteract(ServerPlayerEntity player) {
         try {
             if (player == null || player.isRemoved() || player.isSpectator()) {
                 return false;
             }
-            ServerWorld sw = player.getServerWorld();
-            if (sw == null) {
-                return false;
-            }
             Vec3d eye = player.getEyePos();
             Vec3d look = player.getRotationVec(1.0f).normalize();
-            Box search = player.getBoundingBox().expand(28.0, 32.0, 28.0);
-            List<Entity> entities = sw.getOtherEntities(player, search, e -> {
-                if (e == null || e.isRemoved()) return false;
-                Set<String> tg = e.getCommandTags();
-                return isInteractRootTag(tg) || tg.contains("dl_story_name");
-            });
-            if (entities.isEmpty()) {
+            List<NpcHit> hits = collectNpcHits(player);
+            if (hits.isEmpty()) {
                 return false;
-            }
-            List<Entity> labels = new ArrayList<>();
-            List<Entity> roots = new ArrayList<>();
-            for (Entity e : entities) {
-                Set<String> tg = e.getCommandTags();
-                if (isInteractRootTag(tg)) {
-                    roots.add(e);
-                } else if (tg.contains("dl_story_name")) {
-                    labels.add(e);
-                }
             }
             Entity best = null;
             double bestT = Double.MAX_VALUE;
-            for (Entity e : roots) {
-                Set<String> tags = e.getCommandTags();
-                boolean clue = tags.contains("dl_story_clue");
-                boolean storyMarker = tags.contains("dl_story_npc");
-                boolean trident = tags.contains("dl_sg_trident_click");
-                Vec3d base = e.getPos();
-                double halfW;
-                double y0 = base.y;
-                double y1;
-                double maxReach;
-                if (clue) {
-                    String clueTag = null;
-                    for (String t : tags) {
-                        if (t.startsWith("dl_clue_") && !t.equals("dl_story_clue")) {
-                            clueTag = t;
-                            break;
-                        }
-                    }
-                    double top = base.y + 1.0;
-                    if (clueTag != null) {
-                        for (Entity l : labels) {
-                            if (l.getCommandTags().contains("dl_label_" + clueTag)) {
-                                top = Math.max(top, l.getY() + 0.65);
-                            }
-                        }
-                    }
-                    halfW = 0.40;
-                    y1 = top;
-                    maxReach = 6.5;
-                } else if (storyMarker) {
-                    String suffix = storyClickSuffix(tags);
-                    double nameTop = base.y + 2.1;
-                    if (suffix != null) {
-                        for (Entity l : labels) {
-                            if (l.getCommandTags().contains("dl_story_name_" + suffix)) {
-                                nameTop = Math.max(nameTop, l.getY() + 0.65);
-                            }
-                        }
-                    }
-                    if (nameTop - base.y > 6.0) {
-                        halfW = 10.0;
-                        y1 = Math.max(nameTop + 0.6, base.y + 20.0);
-                        maxReach = 27.0;
-                    } else {
-                        halfW = 0.48;
-                        y0 = base.y - 0.1;
-                        y1 = nameTop;
-                        maxReach = 8.0;
-                    }
-                } else if (trident) {
-                    halfW = 0.60;
-                    y1 = base.y + 1.6;
-                    maxReach = 7.0;
-                } else {
-                    halfW = 0.42;
-                    y1 = base.y + 2.5;
-                    maxReach = 7.5;
-                }
-                Box box = new Box(base.x - halfW, y0, base.z - halfW,
-                        base.x + halfW, y1, base.z + halfW);
-                double t = serverRayBoxDistance(eye, look, box);
-                if (t < 0.0 || t > maxReach) {
+            // 1) 精确命中：准星射线直接穿过碰撞盒，取最近的
+            for (NpcHit h : hits) {
+                double t = serverRayBoxDistance(eye, look, h.box);
+                if (t < 0.0 || t > h.maxReach) {
                     continue;
                 }
                 if (t < bestT) {
                     bestT = t;
-                    best = e;
+                    best = h.entity;
                 }
+            }
+            // 2) 宽松吸附：差一点点没压到盒子边缘也算命中（像原版靠近村民右键的手感）
+            if (best == null) {
+                double bestScore = Double.MAX_VALUE;
+                double bestT2 = 0.0;
+                for (NpcHit h : hits) {
+                    double sc = serverAimAssistScore(eye, look, h);
+                    if (sc >= 0.0 && sc < bestScore) {
+                        bestScore = sc;
+                        best = h.entity;
+                        bestT2 = sc;
+                    }
+                }
+                bestT = bestT2;
             }
             if (best == null) {
                 return false;
             }
             Long last = LAST_NPC_MS.get(player.getUuid());
             if (last != null && System.currentTimeMillis() - last < 250L) {
-                return true; // 250ms 内已处理过（客户端包先到），避免重复触发，但仍吞掉本次方块/物品交互
+                return true;
             }
             LOGGER.info("[douluo-npc] server fallback select entity={} type={} tags={} t={}",
                     best.getId(), best.getType(), best.getCommandTags(), String.format("%.2f", bestT));
@@ -1111,6 +1239,10 @@ public class DouluoUiMod implements ModInitializer {
             }
             if (server.getTicks() % 5 == 0) {
                 syncStats(server);
+                // v48：每秒向客户端同步附近 NPC 命中盒（客户端实体没有命令标签，不能自己判断）
+                if (server.getTicks() % 20 == 0) {
+                    syncNpcBoxes(server);
+                }
                 // v26 性能：Boss 血条同步降为每 10 tick 一次（0.5s），且只检索 MobEntity，减少 128 格盒检索开销
                 if (server.getTicks() % 10 == 0) {
                     try {
