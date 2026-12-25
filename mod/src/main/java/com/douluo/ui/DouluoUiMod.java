@@ -611,7 +611,9 @@ public class DouluoUiMod implements ModInitializer {
             "dl_combat_power",
             "dl_cd_skill5", "dl_cd_skill6", "dl_cd_skill7", "dl_cd_skill8", "dl_cd_skill9", "dl_cd_skill10",
             // v1.3.4 三重瓶颈主线进度（与客户端 ScoreUtil.STAT_NAMES 同序）
-            "dl_plot_step", "dl_plot_cap"
+            "dl_plot_step", "dl_plot_cap",
+            // v49：神位完成标记（客户端判定百级上限用，与客户端 ScoreUtil.STAT_NAMES 同序）
+            "dl_god_done"
     };
 
     @Override

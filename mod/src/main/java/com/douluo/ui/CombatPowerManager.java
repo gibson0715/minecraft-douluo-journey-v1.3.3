@@ -11,10 +11,10 @@ import net.minecraft.server.network.ServerPlayerEntity;
  * 只把总战力写入计分板 dl_combat_power 供魂师面板（C 界面）显示，不展示分项、不做多人倍率。
  * 每秒（20 tick）为在线玩家重算一次。
  *
- * v1.3.3 公式校准（①+② 的 ②）：
- *   魂骨属性会写进玩家面板属性；旧公式的属性分又按面板属性折算一遍、魂骨分再计一次，导致
- *   魂骨被双重计分（百万年躯干骨最明显）。现改为：属性分先扣除魂骨贡献的 8 项属性，
- *   只计等级成长 / 仙草 / 唐门被动等非魂骨属性；魂骨统一只通过“魂骨分”计一次。
+ * v1.3.4 热修 v49：战力图谱与 Boss 推荐战力重新校准：
+ *   等级分改为 魂力等级×20；属性分直接统计当前面板属性（含等级成长、魂骨、仙草、唐门被动、
+ *   神位+30% 全部实际加成），不再回减魂骨——旧做法在魂骨/神位属性同步有偏差时会把属性分扣穿，
+ *   出现「神位满配却只有 8000 多战力、打不过推荐战力」的倒挂；神位/神赐魂环/神技/领域/百胜分值上调。
  */
 public final class CombatPowerManager {
     private CombatPowerManager() {}
@@ -60,10 +60,10 @@ public final class CombatPowerManager {
         int awakened = SoulBoneManager.readScore(p, "dl_awakened");
         int rings = Math.max(0, Math.min(9, SoulBoneManager.readScore(p, "dl_rings")));
 
-        // ① 等级分
-        int levelScore = level * 10;
+        // ① 等级分（v49：每级 20 分，99 级 1980 / 100 级 2000）
+        int levelScore = level * 20;
 
-        // ② 属性分（按当前实际面板属性折算：含成长、仙草、唐门被动等全部持久加成）
+        // ② 属性分（v49：直接按当前实际面板属性折算，含成长、魂骨、仙草、唐门被动、神位+30% 等全部持久加成）
         double hp = Math.max(0.0, attr(p, EntityAttributes.GENERIC_MAX_HEALTH));
         double armor = Math.max(0.0, attr(p, EntityAttributes.GENERIC_ARMOR));
         double tough = Math.max(0.0, attr(p, EntityAttributes.GENERIC_ARMOR_TOUGHNESS));
@@ -72,27 +72,8 @@ public final class CombatPowerManager {
         double atkSpeed = Math.max(0.0, attr(p, EntityAttributes.GENERIC_ATTACK_SPEED) - 4.0);
         double kb = Math.max(0.0, attr(p, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE));
 
-        // v1.3.3 ②：扣除魂骨已注入面板的 8 项属性，避免“属性分 + 魂骨分”双重计分
-        double[] boneSum = new double[8];
-        for (int i = 0; i < SoulBoneData.PART_COUNT; i++) {
-            int q = Math.max(0, Math.min(SoulBoneData.QUALITY_TIERS, SoulBoneManager.qualityOf(p, i)));
-            if (q > 0) {
-                double[] b = SoulBoneData.bonus(i, q, SoulBoneManager.attrOf(p, i));
-                for (int k = 0; k < 8; k++) {
-                    boneSum[k] += b[k];
-                }
-            }
-        }
-        hp = Math.max(0.0, hp - boneSum[0]);
-        armor = Math.max(0.0, armor - boneSum[1]);
-        tough = Math.max(0.0, tough - boneSum[2]);
-        atk = Math.max(0.0, atk - boneSum[3]);
-        speed = Math.max(0.0, speed - boneSum[4]);
-        atkSpeed = Math.max(0.0, atkSpeed - boneSum[5]);
-        kb = Math.max(0.0, kb - boneSum[6]);
-
-        int attrScore = (int) Math.round(hp * 8.0 + armor * 16.0 + tough * 10.0 + atk * 50.0
-                + speed * 4000.0 + atkSpeed * 25.0 + kb * 100.0);
+        int attrScore = (int) Math.max(0.0, Math.round(hp * 8.0 + armor * 16.0 + tough * 10.0 + atk * 50.0
+                + speed * 4000.0 + atkSpeed * 25.0 + kb * 100.0));
 
         // ③ 魂环分
         int ringScore = 0;
@@ -109,24 +90,25 @@ public final class CombatPowerManager {
             }
         }
 
-        // ⑤ 武魂分（觉醒 50 + 已解锁魂技数 ×10 + 第 4 魂环解锁武魂真身 +100）
+        // ⑤ 武魂分（觉醒 50 + 已解锁魂技数 ×10 + 第 4 魂环解锁武魂真身 +100 + 神位加护 +100）
         int wuhunScore = 0;
         if (awakened == 1) {
             wuhunScore = 50 + rings * 10 + (rings >= 4 ? 100 : 0);
         }
+        if (SoulBoneManager.readScore(p, "dl_god") >= 1) wuhunScore += 100;
 
-        // ⑥ 特殊分（神位、神赐魂环/神技、玄天功、仙草、唐门绝学、杀神领域、百胜）
+        // ⑥ 特殊分（v49：神位、神赐魂环/神技、玄天功、仙草、唐门绝学、杀神领域、百胜）
         int special = 0;
-        if (SoulBoneManager.readScore(p, "dl_god") >= 1) special += 800;
-        if (SoulBoneManager.readScore(p, "dl_god_ring") >= 1) special += 200;
-        if (SoulBoneManager.readScore(p, "dl_god_skill") >= 1) special += 200;
-        if (SoulBoneManager.readScore(p, "dl_xtg") == 1) special += 150;
-        special += Integer.bitCount((int) (SoulBoneManager.herbBonusMask(p) & 0x1FL)) * 60;
-        special += Integer.bitCount((int) (SoulBoneManager.tangmenPassiveMask(p) & 0x7L)) * 70;
+        if (SoulBoneManager.readScore(p, "dl_god") >= 1) special += 1500;
+        if (SoulBoneManager.readScore(p, "dl_god_ring") >= 1) special += 300;
+        if (SoulBoneManager.readScore(p, "dl_god_skill") >= 1) special += 300;
+        if (SoulBoneManager.readScore(p, "dl_xtg") == 1) special += 200;
+        special += Integer.bitCount((int) (SoulBoneManager.herbBonusMask(p) & 0x1FL)) * 80;
+        special += Integer.bitCount((int) (SoulBoneManager.tangmenPassiveMask(p) & 0x7L)) * 100;
         var tags = p.getCommandTags();
-        if (tags.contains("dl_killing_domain")) special += 250;
-        if (tags.contains("dl_killing_domain_awakened")) special += 250;
-        if (tags.contains("dl_hundred")) special += 300;
+        if (tags.contains("dl_killing_domain")) special += 300;
+        if (tags.contains("dl_killing_domain_awakened")) special += 400;
+        if (tags.contains("dl_hundred")) special += 400;
 
         int total = levelScore + attrScore + ringScore + boneScore + wuhunScore + special;
         return Math.max(0, total);

@@ -559,7 +559,7 @@ public class DouluoUiClient implements ClientModInitializer {
     };
 
     public static final String[] REALM_NAMES = {
-            "魂士", "魂师", "大魂师", "魂尊", "魂宗", "魂王", "魂帝", "魂圣", "魂斗罗", "封号斗罗"
+            "魂士", "魂师", "大魂师", "魂尊", "魂宗", "魂王", "魂帝", "魂圣", "魂斗罗", "封号斗罗", "神级"
     };
 
     /** v29：16 武魂 × 10 个魂技（1~4 为原有魂技，5~10 依次为原著后续魂技与原创补全）。 */

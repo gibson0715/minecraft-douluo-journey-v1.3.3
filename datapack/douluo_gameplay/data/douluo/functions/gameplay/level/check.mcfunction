@@ -13,3 +13,4 @@ execute if score @s dl_power matches 70.. run advancement grant @s only douluo:g
 execute if score @s dl_power matches 80.. run advancement grant @s only douluo:gameplay/level_80
 execute if score @s dl_power matches 90.. run advancement grant @s only douluo:gameplay/level_90
 execute if score @s dl_power matches 99.. run advancement grant @s only douluo:gameplay/level_99
+execute if score @s dl_power matches 100.. run advancement grant @s only douluo:gameplay/level_100

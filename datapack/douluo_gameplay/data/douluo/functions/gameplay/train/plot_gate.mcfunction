@@ -54,3 +54,5 @@ execute if entity @s[tag=dl_plot_pass_9] run scoreboard players set @s dl_plot_s
 scoreboard players operation @s dl_plot_cap = @s dl_plot_step
 scoreboard players operation @s dl_plot_cap *= #10 dl_const
 execute if score @s dl_plot_cap matches 100.. run scoreboard players set @s dl_plot_cap 99
+# v1.3.4 v49：取得神位 + 九环圆满 → 主线瓶颈不再限制百级，解锁 Lv.100
+execute if score @s dl_god_done matches 1.. if score @s dl_rings matches 9.. run scoreboard players set @s dl_plot_cap 100

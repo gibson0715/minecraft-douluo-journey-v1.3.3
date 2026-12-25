@@ -17,7 +17,7 @@
 			dependencies: ["200000000000000A"],
 			description: [
 				"史莱克学院位于索托城南郊（约 -487,68,664），门口有门卫老周守着；「只收怪物，不收普通人。」",
-				"学院内有弗兰德院长与史莱克七怪；可在操场挑战唐三（推荐战力 1500），击败后永久习得玄天功。"
+				"学院内有弗兰德院长与史莱克七怪；可在操场挑战唐三（推荐战力 1400），击败后永久习得玄天功。"
 			],
 			tasks: [{ id: "500000000000001F", type: "biome", biome: "douluo:shrek_academy" }],
 			rewards: [{ id: "5000000000000020", type: "command", command: "/function douluo:gameplay/rewards/shrek", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000021", type: "command", command: "/function douluo:gameplay/train/qt_exp_80", elevate_perms: true, silent: true, auto: "disabled" }],
@@ -96,7 +96,7 @@
 			size: 1.0d,
 			dependencies: ["2000000000010002"],
 			description: [
-				"星斗大森林深处的中心湖（核心层）栖息着泰坦巨猿（1984,75,422，推荐战力 12000）与天青牛蟒（1984,74,442，推荐战力 11500）。",
+				"星斗大森林深处的中心湖（核心层）栖息着泰坦巨猿（1984,75,422，推荐战力 7000）与天青牛蟒（1984,74,442，推荐战力 6800）。",
 				"两位帝皇为 80 级 Boss，可组队挑战：队友越多 Boss 血量按人数倍增，击败后可获十万年魂环与丰厚奖励。"
 			],
 			tasks: [{ id: "500000000000002E", type: "biome", biome: "douluo:xingdou_lake" }],

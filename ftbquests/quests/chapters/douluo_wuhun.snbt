@@ -16,7 +16,7 @@
 			size: 1.0d,
 			dependencies: ["200000000003000C"],
 			description: [
-				"武魂城（约 3572,72,1046）矗立着教皇殿与武魂殿圣殿；档案官·沈墨与黄金一代胡列娜（推荐战力 900）、邪月（950）、焱（1200）都在城中。"
+				"武魂城（约 3572,72,1046）矗立着教皇殿与武魂殿圣殿；档案官·沈墨与黄金一代胡列娜（推荐战力 800）、邪月（850）、焱（1100）都在城中。"
 			],
 			tasks: [{ id: "50000000000000A6", type: "biome", biome: "douluo:wuhun_city" }],
 			rewards: [{ id: "50000000000000A7", type: "command", command: "/function douluo:gameplay/rewards/wuhun_city", elevate_perms: true, silent: true, auto: "disabled" }, { id: "50000000000000A8", type: "command", command: "/function douluo:gameplay/train/qt_exp_200", elevate_perms: true, silent: true, auto: "disabled" }],
@@ -31,7 +31,7 @@
 			size: 1.0d,
 			dependencies: ["2000000000040001"],
 			description: [
-				"教皇殿（约 3589,101,896）前，武魂殿的权柄在此彰显；教皇比比东（推荐战力 9000）坐镇于此。"
+				"教皇殿（约 3589,101,896）前，武魂殿的权柄在此彰显；教皇比比东（推荐战力 6000）坐镇于此。"
 			],
 			tasks: [{ id: "50000000000000A9", type: "biome", biome: "douluo:jiaohuang_dian" }],
 			rewards: [{ id: "50000000000000AA", type: "command", command: "/function douluo:gameplay/rewards/jiaohuang", elevate_perms: true, silent: true, auto: "disabled" }, { id: "50000000000000AB", type: "command", command: "/function douluo:gameplay/train/qt_exp_250", elevate_perms: true, silent: true, auto: "disabled" }],

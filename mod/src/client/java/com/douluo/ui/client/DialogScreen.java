@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 import java.util.ArrayList;
@@ -46,6 +47,8 @@ public class DialogScreen extends Screen {
     private String speakerRole = "剧情交互";
     /** v27：识别数据包「武魂觉醒」菜单 → 直接切到专属的卡片式觉醒界面（AwakenScreen）。 */
     private boolean awakenMenu = false;
+    /** v49：角色立绘贴图（来自 PortraitLibrary；null 时回退为首字菱形徽记）。 */
+    private Identifier portrait;
 
     private float uiScale = 1.0f;
     private float originX;
@@ -89,6 +92,7 @@ public class DialogScreen extends Screen {
             }
         }
         parseSpeaker(title);
+        portrait = PortraitLibrary.resolve(title, speaker);
         for (Text t : copy) {
             addLine(t);
         }
@@ -342,29 +346,48 @@ public class DialogScreen extends Screen {
         context.drawBorder(cardX + 3, cardY + 3, cardW - 6, cardH - 6, 0x445EA8E0);
 
         int sealCx = cardX + cardW / 2;
-        int sealCy = cardY + 96;
-        int sealR = 56;
-        drawDiamond(context, sealCx, sealCy, sealR + 9, 0x33FFE29A);
-        drawDiamond(context, sealCx, sealCy, sealR + 4, 0xBBFFD86B);
-        drawDiamond(context, sealCx, sealCy, sealR, 0xFF162D52);
-        // 中心大字（角色名首字）
-        String seal = String.valueOf(sealChar());
-        var m2 = context.getMatrices();
-        m2.push();
-        m2.translate(sealCx - 24, sealCy - 30, 0f);
-        m2.scale(4.0f, 4.0f, 1.0f);
-        context.drawTextWithShadow(this.textRenderer, seal, 0, 0, 0xFFFFE9A8);
-        m2.pop();
-
-        // 角色名 / 身份
         String sp = clip(speaker, this.textRenderer, cardW - 24);
-        context.drawCenteredTextWithShadow(this.textRenderer, sp, sealCx, cardY + 184, COL_GOLD);
         String role = clip(speakerRole, this.textRenderer, cardW - 24);
-        context.drawCenteredTextWithShadow(this.textRenderer, role, sealCx, cardY + 200, 0xFF9FD4FF);
-        context.fill(cardX + 24, cardY + 218, cardX + cardW - 24, cardY + 219, 0x66D9B45A);
-        context.drawCenteredTextWithShadow(this.textRenderer, "◆ 对 话 ◆", sealCx, cardY + 229, 0xFF8FB7E8);
-        // 底部装饰文字
-        context.drawCenteredTextWithShadow(this.textRenderer, "右键交互 · 剧情进行中", sealCx, cardY + cardH - 26, 0xFF7189A8);
+        if (portrait != null) {
+            // v49：角色立绘（Boss 图库 / 武魂图库 / 网上检索动画截图裁切，440×368 → 220×184）
+            int imgX = cardX + 4;
+            int imgY = cardY + 4;
+            int imgW = cardW - 8;
+            int imgH = 184;
+            context.fill(imgX - 1, imgY - 1, imgX + imgW + 1, imgY + imgH + 1, 0xFF091120);
+            context.drawTexture(portrait, imgX, imgY, imgW, imgH, 0f, 0f, 440, 368, 440, 368);
+            context.drawBorder(imgX - 1, imgY - 1, imgW + 2, imgH + 2, 0xFFD9B45A);
+            context.fill(imgX, imgY + imgH - 16, imgX + imgW, imgY + imgH, 0x88081020);
+            context.drawCenteredTextWithShadow(this.textRenderer, "◆ 对 话 ◆", sealCx, imgY + imgH - 11, 0xFFFFE9A8);
+            // 角色名 / 身份
+            context.drawCenteredTextWithShadow(this.textRenderer, sp, sealCx, cardY + 197, COL_GOLD);
+            context.drawCenteredTextWithShadow(this.textRenderer, role, sealCx, cardY + 213, 0xFF9FD4FF);
+            context.fill(cardX + 24, cardY + 229, cardX + cardW - 24, cardY + 230, 0x66D9B45A);
+            context.drawCenteredTextWithShadow(this.textRenderer, "◈ 剧情交互 ◈", sealCx, cardY + 238, 0xFF8FB7E8);
+            context.drawCenteredTextWithShadow(this.textRenderer, "右键交互 · 剧情进行中", sealCx, cardY + cardH - 22, 0xFF7189A8);
+        } else {
+            int sealCy = cardY + 96;
+            int sealR = 56;
+            drawDiamond(context, sealCx, sealCy, sealR + 9, 0x33FFE29A);
+            drawDiamond(context, sealCx, sealCy, sealR + 4, 0xBBFFD86B);
+            drawDiamond(context, sealCx, sealCy, sealR, 0xFF162D52);
+            // 中心大字（角色名首字）
+            String seal = String.valueOf(sealChar());
+            var m2 = context.getMatrices();
+            m2.push();
+            m2.translate(sealCx - 24, sealCy - 30, 0f);
+            m2.scale(4.0f, 4.0f, 1.0f);
+            context.drawTextWithShadow(this.textRenderer, seal, 0, 0, 0xFFFFE9A8);
+            m2.pop();
+
+            // 角色名 / 身份
+            context.drawCenteredTextWithShadow(this.textRenderer, sp, sealCx, cardY + 184, COL_GOLD);
+            context.drawCenteredTextWithShadow(this.textRenderer, role, sealCx, cardY + 200, 0xFF9FD4FF);
+            context.fill(cardX + 24, cardY + 218, cardX + cardW - 24, cardY + 219, 0x66D9B45A);
+            context.drawCenteredTextWithShadow(this.textRenderer, "◆ 对 话 ◆", sealCx, cardY + 229, 0xFF8FB7E8);
+            // 底部装饰文字
+            context.drawCenteredTextWithShadow(this.textRenderer, "右键交互 · 剧情进行中", sealCx, cardY + cardH - 26, 0xFF7189A8);
+        }
 
         // ---------- 右侧：标题栏 ----------
         int rx = RIGHT_X;

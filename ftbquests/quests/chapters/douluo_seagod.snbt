@@ -77,7 +77,7 @@
 			size: 1.0d,
 			dependencies: ["20000000000A000F"],
 			description: [
-				"前往武魂城·教皇殿击败教皇比比东（推荐战力 9000）。"
+				"前往武魂城·教皇殿击败教皇比比东（推荐战力 6000）。"
 			],
 			tasks: [{ id: "5000000000000170", type: "advancement", advancement: "douluo:gameplay/boss/bi_dong", criterion: "" }],
 			},
@@ -121,7 +121,7 @@
 			size: 1.0d,
 			dependencies: ["20000000000A000F"],
 			description: [
-				"前往瀚海城港口近海击败深海魔鲸王（推荐战力 15000）。"
+				"前往瀚海城港口近海击败深海魔鲸王（推荐战力 8000）。"
 			],
 			tasks: [{ id: "5000000000000173", type: "advancement", advancement: "douluo:gameplay/boss/deep_sea_whale", criterion: "" }],
 			},

@@ -65,7 +65,7 @@ public abstract class LivingEntityMixin {
             ScoreboardObjective obj = sb.getObjective("dl_power");
             if (obj == null) return amount;
             ScoreboardPlayerScore sc = sb.getPlayerScore(player.getName().getString(), obj);
-            int power = sc == null ? 0 : Math.max(0, Math.min(99, sc.getScore()));
+            int power = sc == null ? 0 : Math.max(0, Math.min(100, sc.getScore()));
             // 魂技伤害随魂力成长：基础 ×(1 + 魂力 × 2.5%)
             double mul = 1.0 + power * 0.025;
             // v27 魂环年份加成：Σ 已吸收魂环的年份强度（每条 2% ~ 35%，年份越高魂技越强）

@@ -1,7 +1,8 @@
 tag @s remove dl_cult_ok
 function douluo:gameplay/train/refresh
 execute if score @s dl_power < @s dl_cap run tag @s add dl_cult_ok
-execute unless entity @s[tag=dl_cult_ok] if score @s dl_rings matches 9 run tellraw @s {"text":"你的魂力已达 99 级极限，无需再修炼。","italic":false,"color":"gold"}
+execute unless entity @s[tag=dl_cult_ok] if score @s dl_power matches 100.. run tellraw @s {"text":"你的魂力已达 100 级神级极限，无需再修炼。","italic":false,"color":"gold"}
+execute unless entity @s[tag=dl_cult_ok] if score @s dl_power matches ..99 if score @s dl_rings matches 9 run tellraw @s [{"text":"已达当前等级上限 Lv.","italic":false,"color":"gold"},{"score":{"name":"@s","objective":"dl_cap"},"color":"yellow"},{"text":"（取得神位后可突破至 Lv.100），无需再修炼。","italic":false,"color":"gold"}]
 execute unless entity @s[tag=dl_cult_ok] unless score @s dl_rings matches 9 run tellraw @s [{"text":"已达当前等级上限 Lv.","italic":false,"color":"gold"},{"score":{"name":"@s","objective":"dl_power"},"color":"yellow"},{"text":" / ","italic":false,"color":"gray"},{"score":{"name":"@s","objective":"dl_cap"},"color":"gold"},{"text":"，请吸收下一魂环突破上限！","italic":false,"color":"gold"}]
 execute if entity @s[tag=dl_cult_ok] run scoreboard players set @s dl_cd_meditate 80
 execute if entity @s[tag=dl_cult_ok] if entity @s[tag=dl_xuantian] run scoreboard players set @s dl_cd_meditate 40

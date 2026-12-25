@@ -158,9 +158,12 @@ public class CultivatorScreen extends Screen {
         int cdMeditate = ScoreUtil.get(client, "dl_cd_meditate");
         int exp = ScoreUtil.get(client, "dl_exp");
         int expNeed = ScoreUtil.get(client, "dl_exp_need");
+        int godDone = ScoreUtil.get(client, "dl_god_done");
+        // v49：取得神位后等级上限 99 → 100（百级成神）；未获神位仍止步 99
+        int hardCap = godDone == 1 ? 100 : 99;
         int cap = ScoreUtil.get(client, "dl_cap");
         if (cap <= 0) {
-            cap = Math.min(99, (rings + 1) * 10);
+            cap = Math.min(hardCap, (rings + 1) * 10);
         }
         if (expNeed <= 0) {
             expNeed = 6;
@@ -290,7 +293,8 @@ public class CultivatorScreen extends Screen {
                     "Lv." + power + "/" + cap + "  " + realmName + "    魂环 " + rings + "/9" + (xtg == 1 ? "    玄天功·已习得" : ""),
                     rx, 50, COL_TEXT);
             String expLine = "修为 " + exp + " / " + expNeed
-                    + (rings < 9 && power >= cap ? "  ★已达当前上限，吸收第" + (rings + 1) + "魂环突破" : "");
+                    + (rings < 9 && power >= cap ? "  ★已达当前上限，吸收第" + (rings + 1) + "魂环突破"
+                    : (godDone == 1 && cap >= 100 && power >= 99 ? "  ★神位已解锁百级上限，继续修炼至 Lv.100" : ""));
             context.drawTextWithShadow(this.textRenderer, expLine, rx, 63, 0xFF9FE0FF);
 
             // 魂力条
@@ -321,7 +325,7 @@ public class CultivatorScreen extends Screen {
                 }
             }
 
-            int eff = Math.max(1, Math.min(99, power));
+            int eff = Math.max(1, Math.min(100, power));
             String statLine = String.format(Locale.ROOT,
                     "成长：生命 +%.1f  护甲 +%.1f  攻击 +%.1f  速度 +%.0f%%",
                     eff * 0.6, eff * 0.25, eff * 0.18, eff * 0.65);
@@ -392,7 +396,7 @@ public class CultivatorScreen extends Screen {
             }
             context.drawTextWithShadow(this.textRenderer, line1, gx + 7, GUIDE_Y + 15, 0xFFFFE28A);
             int plotStep = ScoreUtil.get(client, "dl_plot_step");
-            if (plotStep > 0 && cap < 99 && power >= cap) {
+            if (plotStep > 0 && cap < hardCap && power >= cap) {
                 context.drawTextWithShadow(this.textRenderer,
                         "【三重瓶颈】第" + plotStep + "/9 档：吸收下一魂环并完成主线/关键 Boss 后自动解封",
                         gx + 7, GUIDE_Y + 26, 0xFFFFB86B);
@@ -454,8 +458,8 @@ public class CultivatorScreen extends Screen {
 
         // ---------- 修炼按钮 ----------
         int btnX = (PANEL_W - MED_W) / 2;
-        boolean maxed = awakened == 1 && power >= 99;
-        boolean capBlocked = awakened == 1 && rings < 9 && cap < 99 && power >= cap;
+        boolean maxed = awakened == 1 && power >= hardCap;
+        boolean capBlocked = awakened == 1 && rings < 9 && cap < hardCap && power >= cap;
         boolean disabled = awakened != 1 || maxed || capBlocked;
         int btnBg;
         if (disabled) {
@@ -469,7 +473,7 @@ public class CultivatorScreen extends Screen {
         context.fill(btnX + 1, MED_Y + 1, btnX + MED_W - 1, MED_Y + 2, 0x66FFFFFF);
         context.drawBorder(btnX, MED_Y, MED_W, MED_H, medHovered && !disabled ? 0xFFFFE08A : 0xFF9AD7B5);
         String btnText = awakened != 1 ? "未觉醒 · 无法修炼"
-                : (maxed ? "魂力已达 99 级极限"
+                : (maxed ? "魂力已达 " + hardCap + " 级极限"
                 : (capBlocked ? "已达 Lv." + cap + " 上限 · 吸收魂环突破" : "修  炼"));
         context.drawCenteredTextWithShadow(this.textRenderer, btnText, PANEL_W / 2, MED_Y + 8, 0xFFFFFFFF);
 
@@ -562,8 +566,10 @@ public class CultivatorScreen extends Screen {
                 int power = ScoreUtil.get(client, "dl_power");
                 int rings = Math.min(9, Math.max(0, ScoreUtil.get(client, "dl_rings")));
                 int cap = ScoreUtil.get(client, "dl_cap");
-                if (cap <= 0) cap = Math.min(99, (rings + 1) * 10);
-                boolean blocked = awakened != 1 || power >= 99 || (rings < 9 && cap < 99 && power >= cap);
+                int godDone = ScoreUtil.get(client, "dl_god_done");
+                int hardCap = godDone == 1 ? 100 : 99;
+                if (cap <= 0) cap = Math.min(hardCap, (rings + 1) * 10);
+                boolean blocked = awakened != 1 || power >= hardCap || (rings < 9 && cap < hardCap && power >= cap);
                 if (!blocked) {
                     DouluoUiClient.sendTrigger(30);
                 }

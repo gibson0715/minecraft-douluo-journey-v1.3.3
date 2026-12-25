@@ -345,7 +345,7 @@ public final class SoulBoneManager {
         }
         int power = readScore(player, "dl_power");
         int cap = readScore(player, "dl_cap");
-        if (cap <= 0) cap = 99;
+        if (cap <= 0) cap = 100; // v49：神位后可达 100 级；正常情况 refresh 已写入 dl_cap
         if (power >= cap) {
             player.sendMessage(Text.literal("§6魂力已达当前上限 Lv." + power + " / " + cap + "，仙草药力无处可纳（未消耗）。"), false);
             return true;

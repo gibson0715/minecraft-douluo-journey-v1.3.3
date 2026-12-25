@@ -62,7 +62,10 @@ public final class GrowthManager {
             if (attrTick) {
                 int wuhun = readScore(scoreboard, player, "dl_wuhun");
                 int rings = Math.max(0, Math.min(9, readScore(scoreboard, player, "dl_rings")));
-                int effective = awakened == 1 ? Math.max(1, Math.min(99, power)) : 0;
+                // v1.3.4 v49：取得神位（dl_god_done=1）后等级上限由 99 突破至 100 级；未获神位仍止步 99
+                int godDone = readScore(scoreboard, player, "dl_god_done");
+                int maxLevel = godDone >= 1 ? 100 : 99;
+                int effective = awakened == 1 ? Math.max(1, Math.min(maxLevel, power)) : 0;
                 // v27 魂环年份加成写入计分板（dl_ring_bonus = 百分比整数，供修炼面板展示）
                 ScoreboardObjective bonusObj = scoreboard.getObjective("dl_ring_bonus");
                 if (bonusObj != null) {

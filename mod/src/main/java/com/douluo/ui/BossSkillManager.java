@@ -1098,7 +1098,7 @@ public final class BossSkillManager {
         for (ServerPlayerEntity sp : w.getPlayers()) {
             if (!sp.isAlive() || sp.isSpectator() || sp.isCreative()) continue;
             if (sp.squaredDistanceTo(boss) > 64.0 * 64.0) continue;
-            lv.add(Math.max(1, Math.min(99, GrowthManager.readScore(sp.getScoreboard(), sp, "dl_power"))));
+            lv.add(Math.max(1, Math.min(100, GrowthManager.readScore(sp.getScoreboard(), sp, "dl_power"))));
         }
         if (lv.isEmpty()) return 1;
         java.util.Collections.sort(lv);

@@ -139,6 +139,7 @@ public final class QuestGuideManager {
         int tmHarvest = Math.max(0, score(sb, p, "dl_tm_harvest"));
         int plotStep = Math.max(1, score(sb, p, "dl_plot_step"));
         int plotCap = Math.max(0, score(sb, p, "dl_plot_cap"));
+        int godDone = score(sb, p, "dl_god_done");
         int campWave = Math.max(0, score(sb, p, "dl_story_camp_wave"));
         int shards = Math.max(0, score(sb, p, "dl_story_shards"));
         Set<String> tags = p.getCommandTags();
@@ -188,6 +189,12 @@ public final class QuestGuideManager {
             return guide("三重瓶颈 · 等级上限 Lv." + plotCap, bottleneckRequirement(plotCap),
                     "按 C 打开魂师面板查看修为 · 完成条件后自动解封", DIM_OVERWORLD,
                     "主线进度 " + plotStep + "/9 · 当前 Lv." + power + " / 上限 Lv." + plotCap, 0, 0, 0, false, ACCENT_MAIN);
+        }
+        // ---- 3.6) v49：取得神位后的百级成神指引（99 → 100） ----
+        if (godDone >= 1 && power >= 99 && power < 100) {
+            return guide("神位之后 · 百级成神", "按 C 打开魂师面板继续修炼，将魂力突破至 Lv.100",
+                    "任意安全处 · 按 C 修炼", DIM_OVERWORLD, "当前 Lv." + power + " / 100 · 神位已解锁百级上限",
+                    0, 0, 0, false, ACCENT_MAIN);
         }
 
         // ---- 4) 主线《蚀魂暗线》 ----

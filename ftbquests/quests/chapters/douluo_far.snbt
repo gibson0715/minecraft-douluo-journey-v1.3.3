@@ -16,7 +16,7 @@
 			size: 1.0d,
 			dependencies: ["2000000000020017"],
 			description: [
-				"极北冰原严寒彻骨，冰系魂兽游荡（冰碧帝皇蝎约 2204,92,-3198，推荐战力 11000）。"
+				"极北冰原严寒彻骨，冰系魂兽游荡（冰碧帝皇蝎约 2204,92,-3198，推荐战力 6500）。"
 			],
 			tasks: [{ id: "5000000000000082", type: "biome", biome: "douluo:jibei" }],
 			rewards: [{ id: "5000000000000083", type: "command", command: "/function douluo:gameplay/rewards/jibei", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000084", type: "command", command: "/function douluo:gameplay/train/qt_exp_150", elevate_perms: true, silent: true, auto: "disabled" }],
@@ -73,7 +73,7 @@
 			size: 1.0d,
 			dependencies: ["2000000000020012"],
 			description: [
-				"无尽海深处的海神岛（约 -3850,118,232），海神的传承之地；大祭司波塞西（推荐战力 7800）常驻海神殿。"
+				"无尽海深处的海神岛（约 -3850,118,232），海神的传承之地；大祭司波塞西（推荐战力 5200）常驻海神殿。"
 			],
 			tasks: [{ id: "500000000000008E", type: "biome", biome: "douluo:haishen_island" }],
 			rewards: [{ id: "500000000000008F", type: "command", command: "/function douluo:gameplay/rewards/haishen_island", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000090", type: "command", command: "/function douluo:gameplay/train/qt_exp_180", elevate_perms: true, silent: true, auto: "disabled" }],

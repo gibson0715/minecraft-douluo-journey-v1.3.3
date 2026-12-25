@@ -117,7 +117,7 @@
 			dependencies: ["2000000000050006"],
 			description: [
 				"抵达杀神祭坛（0,18,-1250 附近），此处常驻杀戮之王「唐晨」NPC（44,18,-1244），并设有重返人间的归途血门。",
-				"与唐晨对话可查看百胜进度；达成百胜后点击「发起挑战」进入独立 Boss 战场（推荐战力 12500）。"
+				"与唐晨对话可查看百胜进度；达成百胜后点击「发起挑战」进入独立 Boss 战场（推荐战力 7500）。"
 			],
 			tasks: [{ id: "50000000000000DF", type: "biome", biome: "douluo:shalu_altar" }],
 			rewards: [{ id: "50000000000000E0", type: "command", command: "/function douluo:gameplay/rewards/shalu_altar", elevate_perms: true, silent: true, auto: "disabled" }, { id: "50000000000000E1", type: "command", command: "/function douluo:gameplay/train/qt_exp_300", elevate_perms: true, silent: true, auto: "disabled" }],
@@ -149,7 +149,7 @@
 			size: 1.0d,
 			dependencies: ["2000000000050008"],
 			description: [
-				"前往杀神祭坛与常驻 NPC「唐晨」对话，点击「发起挑战」进入独立 Boss 战场（超平坦、禁止破坏方块；推荐战力 12500）。",
+				"前往杀神祭坛与常驻 NPC「唐晨」对话，点击「发起挑战」进入独立 Boss 战场（超平坦、禁止破坏方块；推荐战力 7500）。",
 				"唐晨只接受百胜者的挑战；胜利后自动返回祭坛并领取奖励，同时「杀神领域」完全觉醒：范围扩至 16 格，自身力量提升至 II，领域内敌人虚弱 II + 缓慢。"
 			],
 			tasks: [{ id: "50000000000000E5", type: "advancement", advancement: "douluo:gameplay/boss/tang_chen", criterion: "" }],

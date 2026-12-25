@@ -14,6 +14,7 @@ execute if score @s dl_cd_skill10 matches 1.. run scoreboard players remove @s d
 execute unless score @s dl_exp_need matches 1.. run function douluo:gameplay/train/refresh
 execute unless score @s dl_exp_cfg matches 412 run function douluo:gameplay/train/refresh
 execute if score @s dl_power >= @s dl_cap run function douluo:gameplay/train/refresh
+execute if score @s dl_god_done matches 0 if score @s dl_cap matches 100.. run function douluo:gameplay/train/refresh
 execute if score @s dl_zhen_time matches 1 run function douluo:gameplay/zhen/end
 execute if score @s dl_zhen_time matches 1.. run scoreboard players remove @s dl_zhen_time 1
 scoreboard players operation @s dl_pvp_delta = @s dl_pvp_kills

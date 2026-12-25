@@ -2,8 +2,8 @@ tellraw @s {"text":"===== 毒斗罗 · 独孤博（药园） =====","color":"gol
 tellraw @s {"text":"独孤博负手立于泉边，碧绿毒雾在袖口若隐若现：“药园不欢迎莽夫。唐门守碑人认可你了？”","color":"white","bold":false,"italic":false}
 execute if score @s dl_tm_story matches ..2 run tellraw @s {"text":"“先通过唐门试炼，让守碑人放行再说。”","color":"gray","bold":false,"italic":false}
 execute if score @s dl_tm_story matches 3 run tellraw @s {"text":"“这泉眼一半极寒、一半极炎，寻常人沾着就死。可它养出的药草，是炼制魂药与淬体仙草的宝贝。”","color":"white","bold":false,"italic":false}
-execute if score @s dl_tm_story matches 3 run tellraw @s {"text":"“只是最近泉眼北侧盘着一条冰火毒蛟（推荐战力 3300），把药圃糟蹋得不成样子。你若能除掉它，药园便向你开放。”","color":"yellow","bold":false,"italic":false}
-execute if score @s dl_tm_story matches 3 run tellraw @s [{"text":"[挑战药园守护兽·冰火毒蛟]","color":"gold","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 141"},"hoverEvent":{"action":"show_text","contents":{"text":"传送至药园战斗位，挑战 24650 血守护兽（推荐战力 3300）","italic":false}}}]
+execute if score @s dl_tm_story matches 3 run tellraw @s {"text":"“只是最近泉眼北侧盘着一条冰火毒蛟（推荐战力 2800），把药圃糟蹋得不成样子。你若能除掉它，药园便向你开放。”","color":"yellow","bold":false,"italic":false}
+execute if score @s dl_tm_story matches 3 run tellraw @s [{"text":"[挑战药园守护兽·冰火毒蛟]","color":"gold","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 141"},"hoverEvent":{"action":"show_text","contents":{"text":"传送至药园战斗位，挑战 24650 血守护兽（推荐战力 2800）","italic":false}}}]
 execute if score @s dl_tm_story matches 4 run tellraw @s {"text":"“毒蛟还盘踞在泉眼北侧。小心它的毒雾与冰火爆发，别硬吃。”","color":"yellow","bold":false,"italic":false}
 execute if score @s dl_tm_story matches 4 run tellraw @s [{"text":"[重新挑战守护兽（重置战斗）]","color":"gold","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 141"},"hoverEvent":{"action":"show_text","contents":{"text":"重置并重新挑战冰火毒蛟","italic":false}}}]
 execute if score @s dl_tm_story matches 5.. run tellraw @s {"text":"“仙草每人首次炼化才有永久药力，重复服用不会叠加；药圃药草每 10 分钟可采一轮。”","color":"white","bold":false,"italic":false}

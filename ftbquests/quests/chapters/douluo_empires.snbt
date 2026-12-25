@@ -89,7 +89,7 @@
 			size: 1.0d,
 			dependencies: ["2000000000020001"],
 			description: [
-				"上三宗之一，七宝琉璃塔的宗门（约 598,84,-1695）；古榕（推荐战力 3200）镇守于此，药庐侍女·青禾也在附近。"
+				"上三宗之一，七宝琉璃塔的宗门（约 598,84,-1695）；古榕（推荐战力 2800）镇守于此，药庐侍女·青禾也在附近。"
 			],
 			tasks: [{ id: "500000000000004C", type: "biome", biome: "douluo:qibao" }],
 			rewards: [{ id: "500000000000004D", type: "command", command: "/function douluo:gameplay/rewards/qibao", elevate_perms: true, silent: true, auto: "disabled" }, { id: "500000000000004E", type: "command", command: "/function douluo:gameplay/train/qt_exp_100", elevate_perms: true, silent: true, auto: "disabled" }],
@@ -131,7 +131,7 @@
 			dependencies: ["200000000002000A"],
 			description: [
 				"冰火两仪眼（药园西门约 -526,70,-1685），仙品药草生长的宝地。",
-				"完成唐门试炼后可找独孤博挑战药园守护兽·冰火毒蛟（推荐战力 3300），胜利后每 10 分钟可采集一轮药草。"
+				"完成唐门试炼后可找独孤博挑战药园守护兽·冰火毒蛟（推荐战力 2800），胜利后每 10 分钟可采集一轮药草。"
 			],
 			tasks: [{ id: "5000000000000055", type: "biome", biome: "douluo:binghuo" }],
 			rewards: [{ id: "5000000000000056", type: "command", command: "/function douluo:gameplay/rewards/binghuo", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000057", type: "command", command: "/function douluo:gameplay/train/qt_exp_120", elevate_perms: true, silent: true, auto: "disabled" }],
@@ -176,7 +176,7 @@
 			size: 1.0d,
 			dependencies: ["200000000002000D"],
 			description: [
-				"上三宗之首，昊天锤的宗门，隐于群山之巅（约 2934,82,-1896）；唐昊（推荐战力 5000）在此守山。"
+				"上三宗之首，昊天锤的宗门，隐于群山之巅（约 2934,82,-1896）；唐昊（推荐战力 4200）在此守山。"
 			],
 			tasks: [{ id: "500000000000005E", type: "biome", biome: "douluo:haotian" }],
 			rewards: [{ id: "500000000000005F", type: "command", command: "/function douluo:gameplay/rewards/haotian", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000060", type: "command", command: "/function douluo:gameplay/train/qt_exp_150", elevate_perms: true, silent: true, auto: "disabled" }],
@@ -260,7 +260,7 @@
 			size: 1.0d,
 			dependencies: ["2000000000020010"],
 			description: [
-				"瀚海城是大陆通往无尽海的门户；港口近海盘踞着深海魔鲸王（推荐战力 15000）。"
+				"瀚海城是大陆通往无尽海的门户；港口近海盘踞着深海魔鲸王（推荐战力 8000）。"
 			],
 			tasks: [{ id: "5000000000000070", type: "biome", biome: "douluo:hanhai_city" }],
 			rewards: [{ id: "5000000000000071", type: "command", command: "/function douluo:gameplay/rewards/hanhai", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000072", type: "command", command: "/function douluo:gameplay/train/qt_exp_120", elevate_perms: true, silent: true, auto: "disabled" }],
