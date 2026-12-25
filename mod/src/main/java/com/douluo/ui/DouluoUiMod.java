@@ -74,6 +74,8 @@ public class DouluoUiMod implements ModInitializer {
     /** v34 性能：缓存每名玩家上次发送的魂师面板数值与 Boss 血条签名，未变化时不再每 5 tick 重发数据包。 */
     private static final Map<UUID, int[]> LAST_STATS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<UUID, String> LAST_BOSS = new java.util.concurrent.ConcurrentHashMap<>();
+    /** v50 性能：每名玩家上次下发的 NPC 命中盒列表签名；未变化时不再每秒构造并发送数据包。 */
+    private static final Map<UUID, Long> LAST_NPC_BOX_SIG = new java.util.concurrent.ConcurrentHashMap<>();
     /** v12 器武魂重击音效（原版与资源包音效） */
     private static final net.minecraft.sound.SoundEvent SOUND_METAL =
             net.minecraft.sound.SoundEvent.of(new Identifier("douluo", "skill_metal"));
@@ -449,6 +451,26 @@ public class DouluoUiMod implements ModInitializer {
                     continue;
                 }
                 List<NpcHit> hits = collectNpcHits(pl);
+                // v50：命中盒列表签名差分 —— 站立不动/未切换目标时列表完全一致，跳过组包与发包（每秒节省 1 包/人）
+                long sig = 1469598103934665603L;
+                for (int hi = 0; hi < hits.size(); hi++) {
+                    NpcHit h = hits.get(hi);
+                    sig = (sig ^ h.entity.getId()) * 1099511628211L;
+                    sig = (sig ^ h.kind) * 1099511628211L;
+                    sig = (sig ^ Double.doubleToLongBits(h.box.minX)) * 1099511628211L;
+                    sig = (sig ^ Double.doubleToLongBits(h.box.minY)) * 1099511628211L;
+                    sig = (sig ^ Double.doubleToLongBits(h.box.minZ)) * 1099511628211L;
+                    sig = (sig ^ Double.doubleToLongBits(h.box.maxX)) * 1099511628211L;
+                    sig = (sig ^ Double.doubleToLongBits(h.box.maxY)) * 1099511628211L;
+                    sig = (sig ^ Double.doubleToLongBits(h.box.maxZ)) * 1099511628211L;
+                    sig = (sig ^ Double.doubleToLongBits(h.maxReach)) * 1099511628211L;
+                }
+                sig = (sig ^ hits.size()) * 1099511628211L;
+                Long prevSig = LAST_NPC_BOX_SIG.get(pl.getUuid());
+                if (prevSig != null && prevSig.longValue() == sig) {
+                    continue;
+                }
+                LAST_NPC_BOX_SIG.put(pl.getUuid(), sig);
                 PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
                 buf.writeVarInt(hits.size());
                 for (NpcHit h : hits) {
@@ -949,6 +971,7 @@ public class DouluoUiMod implements ModInitializer {
                 UI_CLIENTS.remove(handler.player.getUuid());
                 LAST_STATS.remove(handler.player.getUuid());
                 LAST_BOSS.remove(handler.player.getUuid());
+                LAST_NPC_BOX_SIG.remove(handler.player.getUuid());
                 LAST_NPC_MS.remove(handler.player.getUuid());
                 DialogBridge.clear(handler.player.getUuid());
                 QuestGuideManager.forget(handler.player.getUuid());
@@ -970,6 +993,8 @@ public class DouluoUiMod implements ModInitializer {
             try {
                 if (player != null) {
                     UI_CLIENTS.add(player.getUuid());
+                    // v50：重新握手时强制下一次全量下发 NPC 命中盒
+                    LAST_NPC_BOX_SIG.remove(player.getUuid());
                 }
             } catch (Throwable ignored) {
             }

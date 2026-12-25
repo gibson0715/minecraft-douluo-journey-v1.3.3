@@ -1,14 +1,14 @@
-execute in minecraft:overworld positioned -487 68 664 as @e[type=minecraft:marker,tag=dl_story_tang_san,sort=nearest,limit=1] run tag @s add dl_keep_v16_tang_san
-execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=dl_story_tang_san,tag=!dl_keep_v16_tang_san]
-execute in minecraft:overworld run tag @e[type=minecraft:marker,tag=dl_keep_v16_tang_san,tag=dl_story_tang_san] remove dl_keep_v16_tang_san
-execute in minecraft:overworld positioned -487 68 664 as @e[type=minecraft:item_display,tag=dl_story_model_tang_san,sort=nearest,limit=1] run tag @s add dl_keep_v16_tang_san
-execute in minecraft:overworld run kill @e[type=minecraft:item_display,tag=dl_story_model_tang_san,tag=!dl_keep_v16_tang_san]
-execute in minecraft:overworld run tag @e[type=minecraft:item_display,tag=dl_keep_v16_tang_san,tag=dl_story_model_tang_san] remove dl_keep_v16_tang_san
-execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_san,limit=1] item.tag.CustomModelData set value 7002
-execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_san,limit=1] transformation.scale set value [0.95f,0.95f,0.95f]
-execute in minecraft:overworld positioned -487 68 664 as @e[type=minecraft:text_display,tag=dl_story_name_tang_san,sort=nearest,limit=1] run tag @s add dl_keep_v16_tang_san
-execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=dl_story_name_tang_san,tag=!dl_keep_v16_tang_san]
-execute in minecraft:overworld run tag @e[type=minecraft:text_display,tag=dl_keep_v16_tang_san,tag=dl_story_name_tang_san] remove dl_keep_v16_tang_san
+execute in minecraft:overworld positioned -487 68 664 as @e[type=minecraft:marker,tag=dl_story_tang_san,sort=nearest,limit=1,distance=..48] run tag @s add dl_keep_v16_tang_san
+execute in minecraft:overworld positioned -487 68 664 run kill @e[type=minecraft:marker,tag=dl_story_tang_san,tag=!dl_keep_v16_tang_san,distance=..48]
+execute in minecraft:overworld positioned -487 68 664 run tag @e[type=minecraft:marker,tag=dl_keep_v16_tang_san,tag=dl_story_tang_san,distance=..48] remove dl_keep_v16_tang_san
+execute in minecraft:overworld positioned -487 68 664 as @e[type=minecraft:item_display,tag=dl_story_model_tang_san,sort=nearest,limit=1,distance=..48] run tag @s add dl_keep_v16_tang_san
+execute in minecraft:overworld positioned -487 68 664 run kill @e[type=minecraft:item_display,tag=dl_story_model_tang_san,tag=!dl_keep_v16_tang_san,distance=..48]
+execute in minecraft:overworld positioned -487 68 664 run tag @e[type=minecraft:item_display,tag=dl_keep_v16_tang_san,tag=dl_story_model_tang_san,distance=..48] remove dl_keep_v16_tang_san
+execute in minecraft:overworld positioned -487 68 664 run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_san,limit=1,distance=..48] item.tag.CustomModelData set value 7002
+execute in minecraft:overworld positioned -487 68 664 run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_san,limit=1,distance=..48] transformation.scale set value [0.95f,0.95f,0.95f]
+execute in minecraft:overworld positioned -487 68 664 as @e[type=minecraft:text_display,tag=dl_story_name_tang_san,sort=nearest,limit=1,distance=..48] run tag @s add dl_keep_v16_tang_san
+execute in minecraft:overworld positioned -487 68 664 run kill @e[type=minecraft:text_display,tag=dl_story_name_tang_san,tag=!dl_keep_v16_tang_san,distance=..48]
+execute in minecraft:overworld positioned -487 68 664 run tag @e[type=minecraft:text_display,tag=dl_keep_v16_tang_san,tag=dl_story_name_tang_san,distance=..48] remove dl_keep_v16_tang_san
 execute in minecraft:overworld positioned -487 68 664 unless entity @e[type=minecraft:marker,tag=dl_story_tang_san,tag=dl_v15,distance=..10] run summon minecraft:marker ~ ~ ~ {Tags:["dl_story_npc","dl_story_tang_san","dl_v15"]}
 execute in minecraft:overworld positioned -487 68 664 unless entity @e[type=minecraft:item_display,tag=dl_story_model_tang_san,tag=dl_v15,distance=..24] run summon minecraft:item_display -487 68.47 664 {Tags:["dl_story_model","dl_story_model_tang_san","dl_v15"],item:{id:"minecraft:amethyst_shard",Count:1b,tag:{CustomModelData:7002}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[0.95f,0.95f,0.95f]},view_range:32.0f}
 execute in minecraft:overworld positioned -487 68 664 unless entity @e[type=minecraft:text_display,tag=dl_story_name_tang_san,tag=dl_v15,distance=..24] run summon minecraft:text_display -487 70.18 664 {Tags:["dl_story_name","dl_story_name_tang_san","dl_v15"],billboard:"center",alignment:"center",default_background:0b,background:0,shadow:1b,see_through:0b,view_range:32.0f,text:'{"text":"唐三","color":"gold","bold":true,"extra":[{"text":"\\n史莱克学院·蓝银皇","color":"gray","bold":false}]}'}

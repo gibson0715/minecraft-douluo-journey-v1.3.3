@@ -237,7 +237,7 @@ def main():
               DIST / "saves" / "斗罗大陆" / "datapacks" / "douluo_gameplay" / "pack.mcmeta",
               ST / "world" / "datapacks" / "douluo_gameplay" / "pack.mcmeta"]:
         txt = p.read_text(encoding="utf-8")
-        ok = "v45" in txt and "V1.3.4" in txt and "seagod" in txt
+        ok = "v50" in txt and "V1.3.4" in txt and "seagod" in txt
         print("  pack.mcmeta", p.parts[-6], ok)
         assert ok
 

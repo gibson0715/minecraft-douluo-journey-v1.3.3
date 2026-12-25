@@ -1,14 +1,14 @@
-execute in minecraft:overworld positioned 601 84 -1698 as @e[type=minecraft:marker,tag=dl_story_chen_xin,sort=nearest,limit=1] run tag @s add dl_keep_v16_chen_xin
-execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=dl_story_chen_xin,tag=!dl_keep_v16_chen_xin]
-execute in minecraft:overworld run tag @e[type=minecraft:marker,tag=dl_keep_v16_chen_xin,tag=dl_story_chen_xin] remove dl_keep_v16_chen_xin
-execute in minecraft:overworld positioned 601 84 -1698 as @e[type=minecraft:item_display,tag=dl_story_model_chen_xin,sort=nearest,limit=1] run tag @s add dl_keep_v16_chen_xin
-execute in minecraft:overworld run kill @e[type=minecraft:item_display,tag=dl_story_model_chen_xin,tag=!dl_keep_v16_chen_xin]
-execute in minecraft:overworld run tag @e[type=minecraft:item_display,tag=dl_keep_v16_chen_xin,tag=dl_story_model_chen_xin] remove dl_keep_v16_chen_xin
-execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_chen_xin,limit=1] item.tag.CustomModelData set value 7017
-execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_chen_xin,limit=1] transformation.scale set value [0.98f,0.98f,0.98f]
-execute in minecraft:overworld positioned 601 84 -1698 as @e[type=minecraft:text_display,tag=dl_story_name_chen_xin,sort=nearest,limit=1] run tag @s add dl_keep_v16_chen_xin
-execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=dl_story_name_chen_xin,tag=!dl_keep_v16_chen_xin]
-execute in minecraft:overworld run tag @e[type=minecraft:text_display,tag=dl_keep_v16_chen_xin,tag=dl_story_name_chen_xin] remove dl_keep_v16_chen_xin
+execute in minecraft:overworld positioned 601 84 -1698 as @e[type=minecraft:marker,tag=dl_story_chen_xin,sort=nearest,limit=1,distance=..48] run tag @s add dl_keep_v16_chen_xin
+execute in minecraft:overworld positioned 601 84 -1698 run kill @e[type=minecraft:marker,tag=dl_story_chen_xin,tag=!dl_keep_v16_chen_xin,distance=..48]
+execute in minecraft:overworld positioned 601 84 -1698 run tag @e[type=minecraft:marker,tag=dl_keep_v16_chen_xin,tag=dl_story_chen_xin,distance=..48] remove dl_keep_v16_chen_xin
+execute in minecraft:overworld positioned 601 84 -1698 as @e[type=minecraft:item_display,tag=dl_story_model_chen_xin,sort=nearest,limit=1,distance=..48] run tag @s add dl_keep_v16_chen_xin
+execute in minecraft:overworld positioned 601 84 -1698 run kill @e[type=minecraft:item_display,tag=dl_story_model_chen_xin,tag=!dl_keep_v16_chen_xin,distance=..48]
+execute in minecraft:overworld positioned 601 84 -1698 run tag @e[type=minecraft:item_display,tag=dl_keep_v16_chen_xin,tag=dl_story_model_chen_xin,distance=..48] remove dl_keep_v16_chen_xin
+execute in minecraft:overworld positioned 601 84 -1698 run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_chen_xin,limit=1,distance=..48] item.tag.CustomModelData set value 7017
+execute in minecraft:overworld positioned 601 84 -1698 run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_chen_xin,limit=1,distance=..48] transformation.scale set value [0.98f,0.98f,0.98f]
+execute in minecraft:overworld positioned 601 84 -1698 as @e[type=minecraft:text_display,tag=dl_story_name_chen_xin,sort=nearest,limit=1,distance=..48] run tag @s add dl_keep_v16_chen_xin
+execute in minecraft:overworld positioned 601 84 -1698 run kill @e[type=minecraft:text_display,tag=dl_story_name_chen_xin,tag=!dl_keep_v16_chen_xin,distance=..48]
+execute in minecraft:overworld positioned 601 84 -1698 run tag @e[type=minecraft:text_display,tag=dl_keep_v16_chen_xin,tag=dl_story_name_chen_xin,distance=..48] remove dl_keep_v16_chen_xin
 execute in minecraft:overworld positioned 601 84 -1698 unless entity @e[type=minecraft:marker,tag=dl_story_chen_xin,tag=dl_v15,distance=..10] run summon minecraft:marker ~ ~ ~ {Tags:["dl_story_npc","dl_story_chen_xin","dl_v15"]}
 execute in minecraft:overworld positioned 601 84 -1698 unless entity @e[type=minecraft:item_display,tag=dl_story_model_chen_xin,tag=dl_v15,distance=..24] run summon minecraft:item_display 601 84.49 -1698 {Tags:["dl_story_model","dl_story_model_chen_xin","dl_v15"],item:{id:"minecraft:amethyst_shard",Count:1b,tag:{CustomModelData:7017}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[0.98f,0.98f,0.98f]},view_range:32.0f}
 execute in minecraft:overworld positioned 601 84 -1698 unless entity @e[type=minecraft:text_display,tag=dl_story_name_chen_xin,tag=dl_v15,distance=..24] run summon minecraft:text_display 601 86.19 -1698 {Tags:["dl_story_name","dl_story_name_chen_xin","dl_v15"],billboard:"center",alignment:"center",default_background:0b,background:0,shadow:1b,see_through:0b,view_range:32.0f,text:'{"text":"尘心","color":"gold","bold":true,"extra":[{"text":"\\n七杀剑斗罗","color":"gray","bold":false}]}'}

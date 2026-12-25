@@ -1,14 +1,14 @@
-execute in minecraft:overworld positioned 2934 82 -1896 as @e[type=minecraft:marker,tag=dl_story_tang_hao,sort=nearest,limit=1] run tag @s add dl_keep_v16_tang_hao
-execute in minecraft:overworld run kill @e[type=minecraft:marker,tag=dl_story_tang_hao,tag=!dl_keep_v16_tang_hao]
-execute in minecraft:overworld run tag @e[type=minecraft:marker,tag=dl_keep_v16_tang_hao,tag=dl_story_tang_hao] remove dl_keep_v16_tang_hao
-execute in minecraft:overworld positioned 2934 82 -1896 as @e[type=minecraft:item_display,tag=dl_story_model_tang_hao,sort=nearest,limit=1] run tag @s add dl_keep_v16_tang_hao
-execute in minecraft:overworld run kill @e[type=minecraft:item_display,tag=dl_story_model_tang_hao,tag=!dl_keep_v16_tang_hao]
-execute in minecraft:overworld run tag @e[type=minecraft:item_display,tag=dl_keep_v16_tang_hao,tag=dl_story_model_tang_hao] remove dl_keep_v16_tang_hao
-execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_hao,limit=1] item.tag.CustomModelData set value 7010
-execute in minecraft:overworld run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_hao,limit=1] transformation.scale set value [1.02f,1.02f,1.02f]
-execute in minecraft:overworld positioned 2934 82 -1896 as @e[type=minecraft:text_display,tag=dl_story_name_tang_hao,sort=nearest,limit=1] run tag @s add dl_keep_v16_tang_hao
-execute in minecraft:overworld run kill @e[type=minecraft:text_display,tag=dl_story_name_tang_hao,tag=!dl_keep_v16_tang_hao]
-execute in minecraft:overworld run tag @e[type=minecraft:text_display,tag=dl_keep_v16_tang_hao,tag=dl_story_name_tang_hao] remove dl_keep_v16_tang_hao
+execute in minecraft:overworld positioned 2934 82 -1896 as @e[type=minecraft:marker,tag=dl_story_tang_hao,sort=nearest,limit=1,distance=..48] run tag @s add dl_keep_v16_tang_hao
+execute in minecraft:overworld positioned 2934 82 -1896 run kill @e[type=minecraft:marker,tag=dl_story_tang_hao,tag=!dl_keep_v16_tang_hao,distance=..48]
+execute in minecraft:overworld positioned 2934 82 -1896 run tag @e[type=minecraft:marker,tag=dl_keep_v16_tang_hao,tag=dl_story_tang_hao,distance=..48] remove dl_keep_v16_tang_hao
+execute in minecraft:overworld positioned 2934 82 -1896 as @e[type=minecraft:item_display,tag=dl_story_model_tang_hao,sort=nearest,limit=1,distance=..48] run tag @s add dl_keep_v16_tang_hao
+execute in minecraft:overworld positioned 2934 82 -1896 run kill @e[type=minecraft:item_display,tag=dl_story_model_tang_hao,tag=!dl_keep_v16_tang_hao,distance=..48]
+execute in minecraft:overworld positioned 2934 82 -1896 run tag @e[type=minecraft:item_display,tag=dl_keep_v16_tang_hao,tag=dl_story_model_tang_hao,distance=..48] remove dl_keep_v16_tang_hao
+execute in minecraft:overworld positioned 2934 82 -1896 run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_hao,limit=1,distance=..48] item.tag.CustomModelData set value 7010
+execute in minecraft:overworld positioned 2934 82 -1896 run data modify entity @e[type=minecraft:item_display,tag=dl_story_model_tang_hao,limit=1,distance=..48] transformation.scale set value [1.02f,1.02f,1.02f]
+execute in minecraft:overworld positioned 2934 82 -1896 as @e[type=minecraft:text_display,tag=dl_story_name_tang_hao,sort=nearest,limit=1,distance=..48] run tag @s add dl_keep_v16_tang_hao
+execute in minecraft:overworld positioned 2934 82 -1896 run kill @e[type=minecraft:text_display,tag=dl_story_name_tang_hao,tag=!dl_keep_v16_tang_hao,distance=..48]
+execute in minecraft:overworld positioned 2934 82 -1896 run tag @e[type=minecraft:text_display,tag=dl_keep_v16_tang_hao,tag=dl_story_name_tang_hao,distance=..48] remove dl_keep_v16_tang_hao
 execute in minecraft:overworld positioned 2934 82 -1896 unless entity @e[type=minecraft:marker,tag=dl_story_tang_hao,tag=dl_v15,distance=..10] run summon minecraft:marker ~ ~ ~ {Tags:["dl_story_npc","dl_story_tang_hao","dl_v15"]}
 execute in minecraft:overworld positioned 2934 82 -1896 unless entity @e[type=minecraft:item_display,tag=dl_story_model_tang_hao,tag=dl_v15,distance=..24] run summon minecraft:item_display 2934 82.51 -1896 {Tags:["dl_story_model","dl_story_model_tang_hao","dl_v15"],item:{id:"minecraft:amethyst_shard",Count:1b,tag:{CustomModelData:7010}},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.02f,1.02f,1.02f]},view_range:32.0f}
 execute in minecraft:overworld positioned 2934 82 -1896 unless entity @e[type=minecraft:text_display,tag=dl_story_name_tang_hao,tag=dl_v15,distance=..24] run summon minecraft:text_display 2934 84.21 -1896 {Tags:["dl_story_name","dl_story_name_tang_hao","dl_v15"],billboard:"center",alignment:"center",default_background:0b,background:0,shadow:1b,see_through:0b,view_range:32.0f,text:'{"text":"唐昊","color":"gold","bold":true,"extra":[{"text":"\\n昊天斗罗","color":"gray","bold":false}]}'}

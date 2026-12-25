@@ -43,6 +43,15 @@ public final class QuestGuideHud {
     private static String cachedProgress = "";
     private static String cachedLocation = "";
 
+    // v50 性能：坐标/距离/方向行按 250ms 或玩家明显移动/转向后才重算并截断，避免每帧 String.format + 测宽
+    private static QuestGuideData cachedTargetGuide = null;
+    private static String cachedTargetLine = "";
+    private static long cachedTargetAt = 0L;
+    private static double cachedTargetPx = 0.0, cachedTargetPy = 0.0, cachedTargetPz = 0.0;
+    private static float cachedTargetYaw = 0.0f;
+    private static boolean cachedTargetCrossDim = false;
+    private static String cachedTargetDim = "";
+
     private QuestGuideHud() {
     }
 
@@ -136,11 +145,10 @@ public final class QuestGuideHud {
             y += 10;
         }
 
-        // 坐标 + 距离 + 方向（同维度）或跨维度提示
+        // 坐标 + 距离 + 方向（同维度）或跨维度提示（v50：结果缓存，不再每帧拼字符串/测宽）
         if (g.hasTarget) {
-            String where = clip(tr, targetLine(client, g), TEXT_MAX_W);
             boolean crossDim = !sameDimension(client, g.dimension);
-            drawOutlinedString(tr, context, where, 0, y,
+            drawOutlinedString(tr, context, targetLineCached(tr, client, g, crossDim), 0, y,
                     crossDim ? 0xFFFFB86B : 0xFFD2DCEA);
         }
 
@@ -164,6 +172,35 @@ public final class QuestGuideHud {
         ctx.drawText(tr, text, x, y + 1, outline, false);
         ctx.drawText(tr, text, x, y - 1, outline, false);
         ctx.drawTextWithShadow(tr, text, x, y, color);
+    }
+
+    /**
+     * v50：坐标/距离/方向行缓存。指引对象变化、跨维度状态变化、超过 250ms、
+     * 或玩家移动超过 0.75 格 / 转向超过 6° 时才重算并截断。
+     */
+    private static String targetLineCached(TextRenderer tr, MinecraftClient client, QuestGuideData g, boolean crossDim) {
+        long now = System.currentTimeMillis();
+        double px = client.player.getX();
+        double py = client.player.getY();
+        double pz = client.player.getZ();
+        float yaw = client.player.getYaw();
+        String dim = g.dimension == null ? "" : g.dimension;
+        boolean dirty = g != cachedTargetGuide || crossDim != cachedTargetCrossDim || !dim.equals(cachedTargetDim)
+                || now - cachedTargetAt >= 250L
+                || Math.abs(px - cachedTargetPx) > 0.75 || Math.abs(py - cachedTargetPy) > 0.75
+                || Math.abs(pz - cachedTargetPz) > 0.75 || Math.abs(yaw - cachedTargetYaw) > 6.0f;
+        if (dirty) {
+            cachedTargetGuide = g;
+            cachedTargetAt = now;
+            cachedTargetPx = px;
+            cachedTargetPy = py;
+            cachedTargetPz = pz;
+            cachedTargetYaw = yaw;
+            cachedTargetCrossDim = crossDim;
+            cachedTargetDim = dim;
+            cachedTargetLine = clip(tr, targetLine(client, g), TEXT_MAX_W);
+        }
+        return cachedTargetLine;
     }
 
     private static String targetLine(MinecraftClient client, QuestGuideData g) {

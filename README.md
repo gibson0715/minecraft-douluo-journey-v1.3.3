@@ -3,7 +3,7 @@
 - **创作人**：渐渐
 - **特效与审核**：Terence
 - **游戏版本**：Minecraft 1.20.1（Fabric，fabric-loader 0.20.1）
-- **模组**：douluo-ui-1.17.2.jar ｜ 数据包 v45 ｜ 资源包 V1.3.3（整合包版本 `1.3.4`，V1.3.4 测试版）
+- **模组**：douluo-ui-1.17.2.jar（含 v50 性能看门狗等全部热修）｜ 数据包 v50 ｜ 资源包 V1.3.3（整合包版本 `1.3.4`，V1.3.4 测试版）
 - **GitHub**：https://github.com/gibson0715/minecraft-douluo-journey-v1.3.3
 - **Gitee**：https://gitee.com/gradually-6517/douluo-journey-v1.3.3
 

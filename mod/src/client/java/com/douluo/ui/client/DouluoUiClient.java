@@ -629,6 +629,9 @@ public class DouluoUiClient implements ClientModInitializer {
     private static int stPower, stRealm, stWuhun, stAwakened, stRings;
     private static int stMana, stManaMax, stXtg, stExp, stExpNeed, stCap;
     private static int stGold, stTool;
+    // v50 性能：HUD 文案与文字宽度随数值一起每 120ms 重建一次，渲染帧内不再拼接字符串 / 逐帧测宽
+    private static String stManaText = "", stLine1 = "", stLine2 = "", stGoldText = "", stToolText = null;
+    private static int stW1, stW2, stGoldW, stToolW;
 
     /** 某个魂技槽位解锁所需的魂环数（10 槽为九环圆满神技，其余等于槽位号）。 */
     public static int requiredRings(int slot) {
@@ -678,6 +681,8 @@ public class DouluoUiClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(DouluoUiClient::renderOverlays);
         // v22：怪物/Boss 头顶血条 + 玩家伤害飘字
         MobOverlayRenderer.init();
+        // v50：客户端帧耗时 / GC 看门狗（切维度记录 + 卡顿帧 [douluo-perf] 日志）
+        PerfWatchdog.init();
 
         // 接收服务端同步的魂师数值（面板 / HUD / 魂技轮盘显示用）
         ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.STATS_CHANNEL,
@@ -1368,11 +1373,35 @@ public class DouluoUiClient implements ClientModInitializer {
             stCap = ScoreUtil.get(client, "dl_cap");
             stGold = ScoreUtil.get(client, "dl_gold");
             stTool = ScoreUtil.get(client, "dl_tool");
+            // v50：文案 + 宽度一起缓存（每 120ms 一次），渲染帧内零字符串拼接 / 零逐帧测宽
+            int cap0 = stCap <= 0 ? 10 : stCap;
+            String realmName0 = (stRealm >= 0 && stRealm < REALM_NAMES.length) ? REALM_NAMES[stRealm] : "魂士";
+            String wuhunName0 = (stAwakened == 1 && stWuhun >= 1 && stWuhun < WUHUN_NAMES.length)
+                    ? WUHUN_NAMES[stWuhun] : "未觉醒";
+            stManaText = "魂力 " + stMana + " / " + Math.max(0, stManaMax);
+            if (stAwakened == 1) {
+                stLine1 = "Lv." + stPower + "/" + cap0 + " " + realmName0 + " · "
+                        + Math.min(9, Math.max(0, stRings)) + "环";
+                stLine2 = "武魂 " + wuhunName0 + " · 修为 " + stExp + "/" + Math.max(1, stExpNeed)
+                        + (stXtg == 1 ? " · 玄天功" : "");
+            } else {
+                stLine1 = "尚未觉醒武魂";
+                stLine2 = "右键觉醒师";
+            }
+            stGoldText = "金魂币 " + stGold;
+            if (stTool >= 1 && stTool <= com.douluo.ui.SoulToolData.TIERS) {
+                stToolText = "魂导器 " + com.douluo.ui.SoulToolData.nameOfTier(stTool)
+                        + " +" + com.douluo.ui.SoulToolData.capacityOfTier(stTool) + "格";
+            } else {
+                stToolText = null;
+            }
+            stW1 = client.textRenderer.getWidth(stLine1);
+            stW2 = client.textRenderer.getWidth(stLine2);
+            stGoldW = client.textRenderer.getWidth(stGoldText);
+            stToolW = stToolText == null ? 0 : client.textRenderer.getWidth(stToolText);
             statusCacheAt = nowMs;
         }
-        int power = stPower, realm = stRealm, wuhun = stWuhun, awakened = stAwakened, rings = stRings;
-        int mana = stMana, manaMax = stManaMax, xtg = stXtg, exp = stExp, expNeed = stExpNeed, cap = stCap;
-        if (cap <= 0) cap = 10;
+        int mana = stMana, manaMax = stManaMax;
 
         // ---- Mana (魂力) bar above the hearts ----
         int barW = 100;
@@ -1388,25 +1417,10 @@ public class DouluoUiClient implements ClientModInitializer {
         if (fillW > 0) {
             context.fill(barX, barY, barX + fillW, barY + barH, fillColor);
         }
-        String manaText = "魂力 " + mana + " / " + Math.max(0, manaMax);
-        context.drawCenteredTextWithShadow(client.textRenderer, manaText, sw / 2, barY - 11, 0xFFD6ECFF);
+        context.drawCenteredTextWithShadow(client.textRenderer, stManaText, sw / 2, barY - 11, 0xFFD6ECFF);
 
         // ---- Bottom-left: compact soul master level / realm and martial soul name ----
-        String realmName = (realm >= 0 && realm < REALM_NAMES.length) ? REALM_NAMES[realm] : "魂士";
-        String wuhunName = (awakened == 1 && wuhun >= 1 && wuhun < WUHUN_NAMES.length)
-                ? WUHUN_NAMES[wuhun] : "未觉醒";
-        String line1;
-        String line2;
-        if (awakened == 1) {
-            line1 = "Lv." + power + "/" + cap + " " + realmName + " · " + Math.min(9, Math.max(0, rings)) + "环";
-            line2 = "武魂 " + wuhunName + " · 修为 " + exp + "/" + Math.max(1, expNeed) + (xtg == 1 ? " · 玄天功" : "");
-        } else {
-            line1 = "尚未觉醒武魂";
-            line2 = "右键觉醒师";
-        }
-        int w1 = client.textRenderer.getWidth(line1);
-        int w2 = client.textRenderer.getWidth(line2);
-        int logicalW = Math.max(w1, w2) + 10;
+        int logicalW = Math.max(stW1, stW2) + 10;
         int logicalH = 25;
         float scale = 0.7f;
         int boxScreenW = Math.round(logicalW * scale);
@@ -1424,25 +1438,22 @@ public class DouluoUiClient implements ClientModInitializer {
         matrices.scale(scale, scale, 1.0f);
         context.fill(0, 0, logicalW, logicalH, 0x990B1220);
         context.drawBorder(0, 0, logicalW, logicalH, 0x805EA8E0);
-        context.drawTextWithShadow(client.textRenderer, line1, 4, 2, 0xFFFFD86B);
-        context.drawTextWithShadow(client.textRenderer, line2, 4, 13, 0xFFEAF6FF);
+        context.drawTextWithShadow(client.textRenderer, stLine1, 4, 2, 0xFFFFD86B);
+        context.drawTextWithShadow(client.textRenderer, stLine2, 4, 13, 0xFFEAF6FF);
         matrices.pop();
 
         // ---- Top-right: 金币栏（金魂币不占背包格子） + 已安装魂导器 ----
-        String goldText = "金魂币 " + stGold;
-        int gw = client.textRenderer.getWidth(goldText);
+        int gw = stGoldW;
         int gx = sw - gw - 16;
         int gy = 6;
         context.fill(gx - 8, gy - 3, gx + gw + 8, gy + 11, 0x990B1220);
         context.drawBorder(gx - 8, gy - 3, gw + 16, 14, 0xFFD9B45A);
-        context.drawTextWithShadow(client.textRenderer, goldText, gx, gy, 0xFFFFD86B);
-        if (stTool >= 1 && stTool <= com.douluo.ui.SoulToolData.TIERS) {
-            String toolText = "魂导器 " + com.douluo.ui.SoulToolData.nameOfTier(stTool)
-                    + " +" + com.douluo.ui.SoulToolData.capacityOfTier(stTool) + "格";
-            int tw = client.textRenderer.getWidth(toolText);
+        context.drawTextWithShadow(client.textRenderer, stGoldText, gx, gy, 0xFFFFD86B);
+        if (stToolText != null) {
+            int tw = stToolW;
             int tx = sw - tw - 12;
             context.fill(tx - 6, gy + 14, tx + tw + 6, gy + 26, 0x880B1220);
-            context.drawTextWithShadow(client.textRenderer, toolText, tx, gy + 16, 0xFF9FD4E8);
+            context.drawTextWithShadow(client.textRenderer, stToolText, tx, gy + 16, 0xFF9FD4E8);
         }
     }
 

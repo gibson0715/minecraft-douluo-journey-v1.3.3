@@ -160,6 +160,22 @@ public final class MobOverlayRenderer {
     // 血条闪烁的真正根因是魂环 health_boost 每秒续时触发原版最大生命钳制（已由 GrowthManager 属性修饰符修复），
     // 与 4 tick 缓存无关，因此恢复缓存不会让血条闪烁。
     private static final List<LivingEntity> NEARBY = new ArrayList<>();
+    /** v50 性能：复用去重集合，避免每 tick new HashSet。 */
+    private static final Set<UUID> SEEN = new HashSet<>();
+
+    /** 原地移除过期伤害飘字（v50：不再每 tick/每帧创建 removeIf lambda）。 */
+    private static void purgeExpiredDmgs(long now) {
+        int w = 0;
+        for (int i = 0; i < DMGS.size(); i++) {
+            Dmg d = DMGS.get(i);
+            if (now - d.bornMs <= DMG_LIFE_MS) {
+                DMGS.set(w++, d);
+            }
+        }
+        if (w < DMGS.size()) {
+            DMGS.subList(w, DMGS.size()).clear();
+        }
+    }
 
     // ------------------------------------------------------------------ 客户端 tick：血量监视 → 伤害飘字
     private static void onClientTick(MinecraftClient client) {
@@ -181,7 +197,8 @@ public final class MobOverlayRenderer {
             NEARBY.addAll(nearby);
             refreshHudMobs(player, NEARBY);
         }
-        Set<UUID> seen = new HashSet<>();
+        Set<UUID> seen = SEEN;
+        seen.clear();
         long now = System.currentTimeMillis();
         for (LivingEntity e : NEARBY) {
             if (e == null || e.isRemoved() || e.isSpectator()) continue;
@@ -240,7 +257,7 @@ public final class MobOverlayRenderer {
         // v1303：顶部 Boss 血条的受伤缓冲状态推进（取消受击整条闪白与扫光）
         updateBossState(client);
         // 过期飘字清理
-        DMGS.removeIf(d -> now - d.bornMs > DMG_LIFE_MS);
+        purgeExpiredDmgs(now);
         if (DMGS.size() > 10) {
             DMGS.subList(0, DMGS.size() - 10).clear();
         }
@@ -485,7 +502,7 @@ public final class MobOverlayRenderer {
 
         // ---- 2. 伤害数字：屏幕右侧空白处的小号播报栏（不跟随怪物、不遮准星） ----
         long now = System.currentTimeMillis();
-        DMGS.removeIf(d -> now - d.bornMs > DMG_LIFE_MS);
+        purgeExpiredDmgs(now);
         int sw2 = client.getWindow().getScaledWidth();
         int sh2 = client.getWindow().getScaledHeight();
         float anchorX = sw2 - 16f;
