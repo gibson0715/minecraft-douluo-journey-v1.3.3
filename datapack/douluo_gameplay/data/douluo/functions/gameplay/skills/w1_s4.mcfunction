@@ -1,23 +1,7 @@
 tag @s add dl_caster
-title @s actionbar {"text":"◆ 大须弥锤·炸环","color":"red","bold":true}
-function douluo:gameplay/skills/vfx_ult
-playsound douluo:skill_metal player @a ~ ~ ~ 1.15 1.0
-playsound douluo:true_body master @a ~ ~ ~ 0.65 1.15
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..16.7] at @s run damage @s 110.9 minecraft:player_attack by @p[tag=dl_caster]
-effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..16.7] minecraft:slowness 8 2 true
-effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..16.7] minecraft:weakness 8 2 true
-effect give @s minecraft:strength 12 2 true
-effect give @s minecraft:resistance 12 2 true
-effect give @s minecraft:absorption 12 3 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..13.1] at @s run tp @s ~ ~1.6 ~
-particle minecraft:dust 0.95 0.72 0.22 1.35 ~ ~1.2 ~ 4.8 2.0 4.8 0.08 120
-particle minecraft:explosion ~ ~1 ~ 1.5 0.8 1.5 0 4
-execute at @s positioned ~6.0 ~0.3 ~0.0 run particle minecraft:dust 0.95 0.72 0.22 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~4.24 ~0.3 ~4.24 run particle minecraft:dust 0.95 0.72 0.22 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~0.0 ~0.3 ~6.0 run particle minecraft:dust 0.95 0.72 0.22 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~-4.24 ~0.3 ~4.24 run particle minecraft:dust 0.95 0.72 0.22 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~-6.0 ~0.3 ~0.0 run particle minecraft:dust 0.95 0.72 0.22 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~-4.24 ~0.3 ~-4.24 run particle minecraft:dust 0.95 0.72 0.22 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~-0.0 ~0.3 ~-6.0 run particle minecraft:dust 0.95 0.72 0.22 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~4.24 ~0.3 ~-4.24 run particle minecraft:dust 0.95 0.72 0.22 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
+execute store result score @s dl_tmp run douluo_scene 1 4
 tag @s remove dl_caster
+execute if score @s dl_tmp matches 1 run playsound douluo:skill_cast player @a[distance=..32] ~ ~ ~ 0.45 1.25
+execute if score @s dl_tmp matches 1 run playsound douluo:skill_metal player @a[distance=..48] ~ ~ ~ 1.15 1.0
+execute if score @s dl_tmp matches 1 run advancement grant @s only douluo:gameplay/skill_first
+execute if score @s dl_tmp matches 1 run title @s actionbar {"text":"◆ 大须弥锤·炸环","italic":false,"color":"aqua"}

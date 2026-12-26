@@ -11,8 +11,6 @@ title @s times 10 60 20
 playsound douluo:true_body master @a ~ ~ ~ 1.05 1.12
 playsound douluo:ring_absorb master @a ~ ~ ~ 1.0 1.2
 playsound minecraft:ui.toast.challenge_complete master @a ~ ~ ~ 0.9 1.0
-particle minecraft:totem_of_undying ~ ~1.2 ~ 1.4 1.6 1.4 0.3 200
-particle minecraft:glow ~ ~1.2 ~ 1.8 1.8 1.8 0.22 140
-particle minecraft:end_rod ~ ~1.0 ~ 1.2 1.6 1.2 0.12 80
+douluo_scene divine_bloom
 tellraw @s [{"text":"【神赐魂环】","color":"gold","bold":true},{"text":"金色魂环已从头顶融入、常驻脚底！你的第十魂技·神技正式解锁。","color":"yellow"}]
 tellraw @s [{"text":"提示：","color":"gray"},{"text":"按数字键 0 或长按 R 呼出魂技轮盘选择第十魂技。","color":"white"}]

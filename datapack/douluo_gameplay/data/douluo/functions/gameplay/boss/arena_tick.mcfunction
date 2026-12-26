@@ -1,5 +1,3 @@
-execute in douluo:boss_arena as @e[type=minecraft:magma_cube,tag=dl_boss] at @s facing entity @p[tag=dl_in_arena] eyes run tp @s ~ ~ ~ ~ 0
-execute in douluo:boss_arena as @e[type=minecraft:magma_cube,tag=dl_boss] at @s unless entity @a[tag=dl_in_arena,distance=..13] if entity @a[tag=dl_in_arena,distance=..48] run tp @s ^ ^ ^0.10
 execute if score #arena dl_arena_busy matches 1 unless entity @a[tag=dl_in_arena] run function douluo:gameplay/boss/arena_reset
 execute if score #arena dl_arena_stage matches 1 run scoreboard players remove #arena dl_arena_timer 1
 execute if score #arena dl_arena_stage matches 1 if score #arena dl_arena_timer matches ..0 run function douluo:gameplay/boss/arena_spawn_attempt

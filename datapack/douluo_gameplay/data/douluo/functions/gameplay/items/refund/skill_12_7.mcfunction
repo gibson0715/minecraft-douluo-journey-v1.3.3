@@ -1,1 +1,1 @@
-give @s minecraft:snowball{CustomModelData:3007,display:{Name:'{"text":"第七魂技·黑影地潭手","italic":false,"color":"aqua"}',Lore:['{"text":"鬼魅 · 魂技 7/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 20 秒","italic":false,"color":"gray"}']}} 1
+give @s minecraft:snowball{CustomModelData:3007,display:{Name:'{"text":"第七魂技·鬼魅真身·黑影地潭手","italic":false,"color":"aqua"}',Lore:['{"text":"鬼魅 · 魂技 7/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 20 秒","italic":false,"color":"gray"}']}} 1

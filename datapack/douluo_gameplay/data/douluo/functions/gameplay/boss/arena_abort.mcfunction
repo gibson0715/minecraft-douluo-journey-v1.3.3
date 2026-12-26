@@ -13,4 +13,5 @@ execute if score #arena dl_arena_boss matches 11 in douluo:slaughter_city as @a[
 execute if score #arena dl_arena_boss matches 12 in minecraft:overworld as @a[tag=dl_in_arena] run tp @s -487 68 664 0 0
 execute if score #arena dl_arena_boss matches 13 in minecraft:overworld as @a[tag=dl_in_arena] run tp @s 3584 101 896 180 0
 tag @a remove dl_in_arena
+tag @a remove dl_arena_lead
 function douluo:gameplay/boss/arena_reset

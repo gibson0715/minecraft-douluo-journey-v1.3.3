@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "douluoui:memento_bi_dong"
+    },
+    "title": {
+      "text": "留影 · 比比东"
+    },
+    "description": {
+      "text": "首次讨伐成功，收藏「蛛皇冠冕」。可放入展示框，无属性加成。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "douluoui:journal/tang_san",
+  "rewards": {
+    "loot": [
+      "douluoui:mementos/bi_dong"
+    ]
+  }
+}

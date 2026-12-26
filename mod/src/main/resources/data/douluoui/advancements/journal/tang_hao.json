@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "douluoui:memento_tang_hao"
+    },
+    "title": {
+      "text": "留影 · 唐昊"
+    },
+    "description": {
+      "text": "首次讨伐成功，收藏「昊天碎岳」。可放入展示框，无属性加成。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "douluoui:journal/bi_dong",
+  "rewards": {
+    "loot": [
+      "douluoui:mementos/tang_hao"
+    ]
+  }
+}

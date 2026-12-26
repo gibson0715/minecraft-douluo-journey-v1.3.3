@@ -2,19 +2,12 @@ package com.douluo.ui;
 
 import io.netty.buffer.Unpooled;
 import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.packet.s2c.play.SubtitleS2CPacket;
-import net.minecraft.network.packet.s2c.play.TitleFadeS2CPacket;
-import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
-import net.minecraft.particle.DustParticleEffect;
-import net.minecraft.particle.ParticleTypes;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -22,14 +15,10 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Vector3f;
 
-import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -55,25 +44,15 @@ public final class SoulRingAbsorbManager {
         int sp;
         int tier;          // 1..5 普通，6 神赐
         boolean god;
-        DisplayEntity.ItemDisplayEntity display;
+        int slot;
+        Vec3d from;
         long nextChimeMs;
         int lastRemainTicks = -1;
-    }
-
-    private static final class FinishFx {
-        DisplayEntity.ItemDisplayEntity display;
-        ServerWorld world;
-        double x, y, z;
-        int tier;
-        long startMs;
-        int durationMs;
     }
 
     private static final Map<UUID, Absorb> ACTIVE = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> GOD_RETRY_AT = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> START_AT = new ConcurrentHashMap<>();
-    private static final List<FinishFx> FINISH = new ArrayList<>();
-
     private SoulRingAbsorbManager() {
     }
 
@@ -87,79 +66,53 @@ public final class SoulRingAbsorbManager {
 
     /** 右键背包中的魂环物品：开始入定吸收。 */
     public static boolean tryStart(ServerPlayerEntity p, ItemStack held) {
-        if (p == null || held == null || held.isEmpty()) return false;
-        try {
-            int cmd = CustomItems.cmdOf(held);
-            if (cmd < 2101 || cmd > 2106) return false;
-            if (ACTIVE.containsKey(p.getUuid()) || p.getCommandTags().contains("dl_absorbing")) {
-                actionbar(p, "§e你正在吸收魂环，请先完成或等待被打断。");
-                return true;
-            }
-            if (p.getCommandTags().contains("dl_in_dialog")) {
-                actionbar(p, "§e请先关闭对话界面再吸收魂环。");
-                return true;
-            }
-            long now = System.currentTimeMillis();
-            Long last = START_AT.get(p.getUuid());
-            if (last != null && now - last < 400L) {
-                return true;
-            }
-            MinecraftServer server = p.getServer();
-            if (server == null) return false;
-            Scoreboard sb = server.getScoreboard();
-            int awakened = GrowthManager.readScore(sb, p, "dl_awakened");
-            if (awakened < 1) {
-                actionbar(p, "§c你尚未觉醒武魂，无法吸收魂环。");
-                return true;
-            }
-            int rings = GrowthManager.readScore(sb, p, "dl_rings");
-            if (rings >= 9) {
-                actionbar(p, "§e你已九环圆满，无法再吸收更多常规魂环（第十魂环需完成神位考验）。");
-                return true;
-            }
-            NbtCompound nbt = held.getNbt();
-            int year = 0;
-            int sp = 0;
-            if (nbt != null) {
-                if (nbt.contains("dl_year")) year = nbt.getInt("dl_year");
-                if (nbt.contains("dl_sp")) sp = nbt.getInt("dl_sp");
-            }
-            int cmdTier = MathHelper.clamp(cmd - 2100, 1, 5);
-            int tier = year > 0 ? MathHelper.clamp(RingMeta.tierOfYear(year), 1, 5) : cmdTier;
-            int power = GrowthManager.readScore(sb, p, "dl_power");
-            int next = rings + 1;
-            int need = next * 10;
-            if (power < need) {
-                actionbar(p, "§c魂力不足！吸收第" + next + "魂环需要魂力 " + need + "（当前 " + power + "）");
-                return true;
-            }
-            if (next <= 3 && year >= 10000) {
-                actionbar(p, "§c越级吸收失败！第1~3魂环位最多承受 9999 年，这枚魂环高达 " + RingMeta.fmtYear(year) + " 年。");
-                return true;
-            }
-            if (next >= 4 && next <= 6 && year >= 100000) {
-                actionbar(p, "§c越级吸收失败！第4~6魂环位最多承受 99999 年，这枚魂环高达 " + RingMeta.fmtYear(year) + " 年。");
-                return true;
-            }
-            int duration = durationMsFor(year, cmdTier);
-            START_AT.put(p.getUuid(), now);
-            begin(p, cmd, year, sp, tier, duration, false);
-            return true;
-        } catch (Throwable ignored) {
-            return false;
-        }
+        return RingLead.useItem(p,held);
+    }
+    static boolean canDraw(ServerPlayerEntity p,int year){
+        if(p==null || !p.isAlive() || p.isSpectator())return false;
+        String why=refusal(p,year);
+        if(why==null)return true;
+        actionbar(p,why);return false;
+    }
+    private static String refusal(ServerPlayerEntity p,int year){
+        if(isAbsorbingTagged(p))return "§e你正在吸收魂环。";
+        if(p.getCommandTags().contains("dl_in_dialog") || BossBattle.inCut(p))return "§e请等当前演出结束再吸收。";
+        if(p.hasVehicle() || p.isFallFlying() || p.isSleeping())return "§e请先落地并离开载具。";
+        Long last=START_AT.get(p.getUuid());
+        if(last!=null && System.currentTimeMillis()-last<400L)return "§e请稍候再牵引魂环。";
+        if(CombatEvents.score(p,"dl_awakened")<1)return "§c你尚未觉醒武魂。";
+        int rings=CombatEvents.score(p,"dl_rings");
+        if(rings>=9)return "§e你已九环圆满。第十环需完成神位考验。";
+        int next=rings+1,power=CombatEvents.score(p,"dl_power");
+        if(power<next*10)return "§c第"+next+"魂环需要魂力 "+next*10+"（当前 "+power+"）";
+        if(next<=3 && year>=10_000)return "§c前三环最多承受 9,999 年。";
+        if(next<=6 && year>=100_000)return "§c第四至第六环最多承受 99,999 年。";
+        return null;
+    }
+    static boolean drawFrom(ServerPlayerEntity p,ItemStack held,Vec3d origin){
+        if(p==null || held==null || !held.isOf(Items.SNOWBALL))return false;
+        int cmd=CustomItems.cmdOf(held);
+        if(cmd<2101 || cmd>2106)return false;
+        NbtCompound nbt=held.getNbt();
+        int year=nbt==null?0:nbt.getInt("dl_year");
+        int sp=nbt==null?0:nbt.getInt("dl_sp");
+        if(!canDraw(p,year))return true;
+        int tier=MathHelper.clamp(year>0?RingMeta.tierOfYear(year):cmd-2100,1,5);
+        START_AT.put(p.getUuid(),System.currentTimeMillis());
+        begin(p,cmd,year,sp,tier,durationMsFor(year,tier),false,origin);
+        return true;
     }
 
     /** 神赐魂环（第十魂环）：由 god/finalize 打上 dl_god_ring_pending 后自动开始 50 秒吸收。 */
     private static void startGod(ServerPlayerEntity p) {
         try {
             if (p == null || ACTIVE.containsKey(p.getUuid())) return;
-            begin(p, 0, 0, 0, 6, 50_000, true);
+            begin(p, 0, 0, 0, 6, 50_000, true, null);
         } catch (Throwable ignored) {
         }
     }
 
-    private static void begin(ServerPlayerEntity p, int cmd, int year, int sp, int tier, int durationMs, boolean god) {
+    private static void begin(ServerPlayerEntity p, int cmd, int year, int sp, int tier, int durationMs, boolean god, Vec3d origin) {
         Absorb a = new Absorb();
         a.uuid = p.getUuid();
         a.player = p;
@@ -174,59 +127,35 @@ public final class SoulRingAbsorbManager {
         a.sp = sp;
         a.tier = tier;
         a.god = god;
+        a.from = origin;
+        a.slot = god ? 10 : CombatEvents.score(p,"dl_rings")+1;
         a.nextChimeMs = a.startMs + Math.max(2500L, durationMs / 3L);
+        RingLead.cancel(p,null);
         ACTIVE.put(a.uuid, a);
         p.addCommandTag("dl_absorbing");
         p.setPose(EntityPose.SITTING);
         p.setVelocity(0, 0, 0);
         p.velocityModified = true;
-        spawnAbsorbDisplay(a);
+        CombatEvents.meditation(p, style(a), durationMs / 50, durationMs / 50, a.from,a.year,a.god);
         playSoundAt(a.world, a.x, a.y + 1.0, a.z, "douluo:ring_absorb", "master", 1.0f, god ? 0.85f : 0.95f);
         try {
             a.world.playSound(null, a.x, a.y + 1.0, a.z, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                     SoundCategory.PLAYERS, 0.7f, 0.8f + tier * 0.08f);
         } catch (Throwable ignored) {
         }
-        if (god) {
-            actionbar(p, "§6神赐魂环正在头顶凝聚……盘膝入定 50 秒（受击会中断并重来）");
-            sendTitle(p, Text.literal("神赐魂环 · 入定承接").formatted(Formatting.GOLD, Formatting.BOLD),
-                    Text.literal("50 秒内不可移动 · 受击将中断").formatted(Formatting.YELLOW));
-        } else {
-            String tn = RingMeta.TIER_NAMES[MathHelper.clamp(tier, 1, 5)];
-            int sec = durationMs / 1000;
-            actionbar(p, "§b开始吸收" + tn + "魂环……盘膝入定 " + sec + " 秒（受击会打断，魂环不消耗）");
-            sendTitle(p, Text.literal("盘膝入定 · 吸收" + tn + "魂环").formatted(Formatting.AQUA, Formatting.BOLD),
-                    Text.literal("时长 " + sec + " 秒 · 受击将中断").formatted(Formatting.GRAY));
-        }
+        // One progress widget is enough. Do not cover the gathering ring with title packets.
+        if(!net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p,DouluoUiMod.RING_ABSORB_CHANNEL))
+            actionbar(p,"§b吸收中 · " + durationMs/1000 + " 秒，受击会中断。");
         sendSync(a, durationMs / 50);
     }
 
-    private static void spawnAbsorbDisplay(Absorb a) {
-        try {
-            DisplayEntity.ItemDisplayEntity d = new DisplayEntity.ItemDisplayEntity(EntityType.ITEM_DISPLAY, a.world);
-            d.setPosition(a.x, a.y + 2.6, a.z);
-            d.setNoGravity(true);
-            d.setInvulnerable(true);
-            d.addCommandTag("dl_absorb_ring");
-            ItemStack stack = new ItemStack(Items.AMETHYST_SHARD);
-            stack.getOrCreateNbt().putInt("CustomModelData", 4800 + MathHelper.clamp(a.tier, 1, 6));
-            d.getStackReference(0).set(stack);
-            SkillFxManager.applyDisplayEx(d, a.x, a.y + 2.6, a.z, 1.7f, 1.7f, 1.7f, 0f, 0f, false, 28.0f);
-            if (a.world.spawnEntity(d)) {
-                a.display = d;
-            } else {
-                d.discard();
-            }
-        } catch (Throwable ignored) {
-        }
+    private static int style(Absorb a) {
+        return a.god ? 6 : a.year >= 1_000_000 ? (a.sp==20?11:7) : a.tier;
     }
 
     public static void tick(MinecraftServer server) {
         if (server == null) return;
         long now = System.currentTimeMillis();
-        // 完成后的扩散特效
-        tickFinish(now);
-
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
             try {
                 Absorb a = ACTIVE.get(p.getUuid());
@@ -253,9 +182,7 @@ public final class SoulRingAbsorbManager {
         // 离线/切维度清理
         for (Iterator<Map.Entry<UUID, Absorb>> it = ACTIVE.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<UUID, Absorb> en = it.next();
-            Absorb a = en.getValue();
             if (server.getPlayerManager().getPlayer(en.getKey()) == null) {
-                discardDisplay(a);
                 it.remove();
             }
         }
@@ -286,7 +213,7 @@ public final class SoulRingAbsorbManager {
 
         long elapsed = now - a.startMs;
         if (elapsed >= a.durationMs) {
-            finish(p, a, now);
+            finish(p, a);
             return;
         }
         int remainTicks = Math.max(1, (int) ((a.durationMs - elapsed + 49L) / 50L));
@@ -296,38 +223,8 @@ public final class SoulRingAbsorbManager {
             sendSync(a, remainTicks);
         }
 
-        double prog = MathHelper.clamp(elapsed / (double) a.durationMs, 0.0, 1.0);
-        // 前 65% 悬浮头顶旋转，后 35% 逐渐下降融入体内
-        double drop = prog > 0.65 ? (prog - 0.65) / 0.35 : 0.0;
-        double headY = p.getY() + p.getHeight() + 0.72;
-        double ringY = headY - drop * 1.02;
-        float grow = 1.55f + 0.35f * (float) prog;
-        float yaw = (elapsed * 0.17f) % 360.0f;
-        double bob = 0.045 * Math.sin(elapsed * 0.004);
-        if (a.display == null || a.display.isRemoved()) {
-            spawnAbsorbDisplay(a);
-        }
-        if (a.display != null && !a.display.isRemoved()) {
-            SkillFxManager.applyDisplayEx(a.display, p.getX(), ringY + bob, p.getZ(),
-                    grow, grow, grow, yaw, 0f, false, 28.0f);
-        }
-
-        // 环绕粒子（每 2 tick 少量，避免卡顿）
-        if (server.getTicks() % 2 == 0) {
-            try {
-                DustParticleEffect dust = new DustParticleEffect(tierVec(a.tier), 1.0f);
-                double ang = elapsed * 0.006;
-                for (int i = 0; i < 3; i++) {
-                    double a2 = ang + i * (Math.PI * 2.0 / 3.0);
-                    double r = 0.65 + 0.1 * Math.sin(elapsed * 0.003 + i);
-                    a.world.spawnParticles(dust, p.getX() + Math.cos(a2) * r, ringY + 0.05 * Math.sin(elapsed * 0.01 + i),
-                            p.getZ() + Math.sin(a2) * r, 1, 0.0, 0.0, 0.0, 0.0);
-                }
-                if (server.getTicks() % 10 == 0) {
-                    a.world.spawnParticles(ParticleTypes.END_ROD, p.getX(), ringY, p.getZ(), 2, 0.45, 0.05, 0.45, 0.01);
-                }
-            } catch (Throwable ignored) {
-            }
+        if ((server.getTicks()+p.getId())%10 == 0) {
+            CombatEvents.meditation(p,style(a),remainTicks,totalTicks,a.from,a.year,a.god);
         }
         if (now >= a.nextChimeMs && elapsed < a.durationMs - 1500L) {
             a.nextChimeMs = now + Math.max(3000L, a.durationMs / 3L);
@@ -336,137 +233,60 @@ public final class SoulRingAbsorbManager {
         }
     }
 
-    private static void finish(ServerPlayerEntity p, Absorb a, long now) {
-        ACTIVE.remove(a.uuid);
-        p.getCommandTags().remove("dl_absorbing");
+    private static void finish(ServerPlayerEntity p, Absorb a) {
+        if (!ACTIVE.remove(a.uuid,a)) return;
+        p.removeScoreboardTag("dl_absorbing");
         p.setPose(EntityPose.STANDING);
-        p.setVelocity(0, 0, 0);
+        p.setVelocity(0,0,0);
         sendSyncZero(p);
-        try {
-            if (a.god) {
-                p.getCommandTags().remove("dl_god_ring_pending");
-                GOD_RETRY_AT.remove(p.getUuid());
-                runCmd(p.getServer(), "scoreboard players set " + p.getName().getString() + " dl_god_ring 1");
-                runCmd(p.getServer(), "scoreboard players set " + p.getName().getString() + " dl_god_skill 1");
-                runCmd(p.getServer(), "scoreboard players set " + p.getName().getString() + " dl_ring10 6");
-                runCmd(p.getServer(), "execute as " + p.getName().getString() + " run function douluo:gameplay/god/ring_done");
-            } else {
-                if (!removeOneRing(p, a.cmd, a.year, a.sp)) {
-                    discardDisplay(a);
-                    actionbar(p, "§c魂环已不在背包中，吸收取消。");
-                    return;
-                }
-                String name = p.getName().getString();
-                runCmd(p.getServer(), "scoreboard players set #ring_yr dl_tmp " + a.year);
-                runCmd(p.getServer(), "scoreboard players set #ring_sp dl_tmp " + a.sp);
-                runCmd(p.getServer(), "scoreboard players set " + name + " dl_tmp_q " + MathHelper.clamp(a.cmd - 2100, 1, 5));
-                runCmd(p.getServer(), "execute as " + name + " run function douluo:gameplay/ring/absorb_ok");
+        var server=p.getServer();
+        var source=p.getCommandSource().withLevel(2).withSilent();
+        // Execute in this player's world, then check the actual slot. A missing data
+        // pack or a moved item must not consume a ring or report a successful grant.
+        if (a.god) {
+            if (CombatEvents.score(p,"dl_god_ring")<1)
+                server.getCommandManager().executeWithPrefix(source,"function douluo:gameplay/god/ring_done");
+            if (CombatEvents.score(p,"dl_god_ring")<1) {
+                CombatEvents.meditation(p,style(a),0,1);
+                GOD_RETRY_AT.put(a.uuid,System.currentTimeMillis()+5000L);
+                actionbar(p,"§c神赐魂环未能归位，请检查神位考验与数据包。");
+                return;
             }
-        } catch (Throwable ignored) {
+            p.removeScoreboardTag("dl_god_ring_pending");
+            GOD_RETRY_AT.remove(a.uuid);
+            return;
         }
-
-        // 完成特效：魂环扩张升空 + 光柱 + 冲击波 + 环绕尘粒 + 音效 + 标题
+        int slot=findRing(p,a.cmd,a.year,a.sp);
+        if (slot<0 || CombatEvents.score(p,"dl_rings")!=a.slot-1
+                || CombatEvents.score(p,"dl_power")<10*a.slot) {
+            CombatEvents.meditation(p,style(a),0,1);
+            actionbar(p,slot<0?"§c魂环已不在背包中，吸收取消。":"§c魂环位或魂力发生变化，吸收取消。");
+            return;
+        }
+        ItemStack item=p.getInventory().getStack(slot);
+        int finalYear=RingMeta.boundYear(a.sp,a.year);
+        runCmd(server,"scoreboard players set #ring_yr dl_tmp "+finalYear);
+        runCmd(server,"scoreboard players set #ring_sp dl_tmp "+a.sp);
+        CombatEvents.score(p,"dl_tmp_q",MathHelper.clamp(a.tier,1,5));
+        server.getCommandManager().executeWithPrefix(source,"function douluo:gameplay/ring/absorb_ok");
+        if (CombatEvents.score(p,"dl_rings")!=a.slot || CombatEvents.score(p,"dl_ring"+a.slot)<1) {
+            CombatEvents.score(p,"dl_tmp_q",0);
+            CombatEvents.meditation(p,style(a),0,1);
+            actionbar(p,"§c魂环位写入失败，魂环未消耗。请检查数据包。");
+            return;
+        }
+        item.decrement(1);
+        p.getInventory().markDirty();
         try {
-            if (a.display != null && !a.display.isRemoved()) {
-                FinishFx fx = new FinishFx();
-                fx.display = a.display;
-                fx.world = a.world;
-                fx.x = p.getX();
-                fx.y = p.getY();
-                fx.z = p.getZ();
-                fx.tier = a.tier;
-                fx.startMs = now;
-                fx.durationMs = 950;
-                FINISH.add(fx);
-            } else {
-                discardDisplay(a);
-            }
-            spawnFinishParticles(a.world, p.getX(), p.getY(), p.getZ(), a.tier);
             playSoundAt(a.world, p.getX(), p.getY() + 1.0, p.getZ(), "douluo:ring_absorb", "master", 1.0f, 1.28f);
             a.world.playSound(null, p.getX(), p.getY() + 1.0, p.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
                     SoundCategory.PLAYERS, 0.85f, 1.0f);
             if (!a.god) {
-                int tierName = MathHelper.clamp(a.tier, 1, 5);
-                String ringName = RingMeta.TIER_NAMES[tierName] + "魂环"
-                        + (a.sp > 0 ? "·" + RingMeta.speciesName(a.sp) : "")
-                        + (a.year > 0 ? "（" + RingMeta.fmtYear(a.year) + "年）" : "");
-                Formatting fc = switch (tierName) {
-                    case 1 -> Formatting.WHITE;
-                    case 2 -> Formatting.YELLOW;
-                    case 3 -> Formatting.LIGHT_PURPLE;
-                    case 4 -> Formatting.DARK_PURPLE;
-                    default -> Formatting.RED;
-                };
-                sendTitle(p, Text.literal("吸收完成 · " + ringName).formatted(fc, Formatting.BOLD),
-                        Text.literal("第" + (GrowthManager.readScore(p.getServer().getScoreboard(), p, "dl_rings"))
-                                + "魂环已归位 · 魂技威力提升").formatted(Formatting.GOLD));
-                actionbar(p, "§a✔ 吸收完成！" + ringName + " 已归位，魂环常驻脚底。");
+                String label = a.sp>0?RingMeta.speciesName(a.sp):"魂环";
+                actionbar(p,"§e第 "+a.slot+" 环归位  §f"+label+(finalYear>0?"  §6"+RingMeta.fmtYear(finalYear)+" 年":""));
             }
         } catch (Throwable ignored) {
         }
-    }
-
-    private static void tickFinish(long now) {
-        for (Iterator<FinishFx> it = FINISH.iterator(); it.hasNext(); ) {
-            FinishFx fx = it.next();
-            if (fx.display == null || fx.display.isRemoved()) {
-                it.remove();
-                continue;
-            }
-            long elapsed = now - fx.startMs;
-            if (elapsed >= fx.durationMs) {
-                try {
-                    fx.display.discard();
-                } catch (Throwable ignored) {
-                }
-                it.remove();
-                continue;
-            }
-            float t = MathHelper.clamp(elapsed / (float) fx.durationMs, 0.0f, 1.0f);
-            float ease = 1.0f - (1.0f - t) * (1.0f - t);
-            float scale = 2.25f + 3.3f * ease;
-            double y = fx.y + 1.55 + 2.4 * ease;
-            float yaw = (elapsed * 0.45f) % 360.0f;
-            SkillFxManager.applyDisplayEx(fx.display, fx.x, y, fx.z, scale, scale, scale, yaw, 0f, false, 36.0f);
-        }
-    }
-
-    private static void spawnFinishParticles(ServerWorld world, double x, double y, double z, int tier) {
-        try {
-            DustParticleEffect dust = new DustParticleEffect(tierVec(tier), 1.25f);
-            // 三圈向外扩散的冲击波尘环
-            double[] radii = {0.9, 1.8, 2.8};
-            int[] counts = {14, 20, 28};
-            for (int k = 0; k < radii.length; k++) {
-                double r = radii[k];
-                int cnt = counts[k];
-                for (int i = 0; i < cnt; i++) {
-                    double ang = Math.PI * 2.0 * i / cnt;
-                    world.spawnParticles(dust, x + Math.cos(ang) * r, y + 0.25 + k * 0.22,
-                            z + Math.sin(ang) * r, 1, 0.0, 0.02, 0.0, 0.0);
-                }
-            }
-            // 垂直光柱
-            for (int i = 0; i < 18; i++) {
-                world.spawnParticles(ParticleTypes.END_ROD, x + (i % 2 == 0 ? 0.15 : -0.15), y + 0.3 + i * 0.32,
-                        z + (i % 3 == 0 ? 0.15 : -0.12), 1, 0.05, 0.0, 0.05, 0.01);
-            }
-            world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, x, y + 1.1, z, 1, 0.2, 0.3, 0.2, 0.35);
-            world.spawnParticles(ParticleTypes.GLOW, x, y + 1.2, z, 24, 0.9, 1.0, 0.9, 0.12);
-            world.spawnParticles(ParticleTypes.END_ROD, x, y + 1.0, z, 30, 1.3, 1.2, 1.3, 0.18);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static Vector3f tierVec(int tier) {
-        return switch (MathHelper.clamp(tier, 1, 6)) {
-            case 1 -> new Vector3f(0.94f, 0.96f, 1.0f);
-            case 2 -> new Vector3f(1.0f, 0.84f, 0.24f);
-            case 3 -> new Vector3f(0.76f, 0.36f, 1.0f);
-            case 4 -> new Vector3f(0.30f, 0.06f, 0.42f);
-            case 5 -> new Vector3f(1.0f, 0.16f, 0.16f);
-            default -> new Vector3f(1.0f, 0.80f, 0.22f);
-        };
     }
 
     /** P2 风险模式：受击打断。 */
@@ -475,11 +295,8 @@ public final class SoulRingAbsorbManager {
         Absorb a = ACTIVE.get(p.getUuid());
         if (a == null) return;
         cancelInternal(p, a, true);
-        actionbar(p, "§c✖ 魂环吸收被打断！进度清零，魂环未消耗" + (a.god ? "（5 秒后重新入定）" : "，可重新右键吸收"));
-        sendTitle(p, Text.literal("吸收被打断").formatted(Formatting.RED, Formatting.BOLD),
-                Text.literal(a.god ? "神赐魂环保留 · 5 秒后重新入定" : "魂环未消耗 · 可重新右键吸收").formatted(Formatting.GRAY));
+        actionbar(p, a.god?"§e入定中断 · 神赐魂环保留，5 秒后重试":"§e入定中断 · 魂环保留在背包");
         try {
-            a.world.spawnParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 1.0, p.getZ(), 24, 0.7, 0.7, 0.7, 0.03);
             playSoundAt(a.world, p.getX(), p.getY() + 1.0, p.getZ(), "minecraft:block.beacon.deactivate", "master", 0.8f, 0.6f);
         } catch (Throwable ignored) {
         }
@@ -487,7 +304,7 @@ public final class SoulRingAbsorbManager {
 
     private static void cancelInternal(ServerPlayerEntity p, Absorb a, boolean wasInterrupt) {
         ACTIVE.remove(a.uuid);
-        discardDisplay(a);
+        CombatEvents.meditation(p,style(a),0,1);
         try {
             p.getCommandTags().remove("dl_absorbing");
             if (p.getPose() == EntityPose.SITTING) {
@@ -503,13 +320,25 @@ public final class SoulRingAbsorbManager {
         }
     }
 
+    /** An interrupted save can contain the pose/tag but no live ritual. Preserve the item and divine quest. */
+    static void restorePlayer(ServerPlayerEntity p){
+        var a=ACTIVE.get(p.getUuid());
+        if(a!=null && a.player==p)return;
+        if(a!=null)ACTIVE.remove(p.getUuid(),a);
+        START_AT.remove(p.getUuid());
+        if(p.removeScoreboardTag("dl_absorbing")){
+            if(p.getPose()==EntityPose.SITTING)p.setPose(EntityPose.STANDING);
+            sendSyncZero(p);
+        }
+    }
+
     /** 离线/停服清理：不留实体与标签，神赐魂环 pending 保留以便下次进入自动重来。 */
     public static void onDisconnect(ServerPlayerEntity p) {
         if (p == null) return;
         try {
             Absorb a = ACTIVE.remove(p.getUuid());
             if (a != null) {
-                discardDisplay(a);
+                CombatEvents.meditation(p,style(a),0,1);
                 p.getCommandTags().remove("dl_absorbing");
                 p.setPose(EntityPose.STANDING);
                 sendSyncZero(p);
@@ -526,7 +355,7 @@ public final class SoulRingAbsorbManager {
                 for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
                     Absorb a = ACTIVE.remove(p.getUuid());
                     if (a != null) {
-                        discardDisplay(a);
+                        CombatEvents.meditation(p,style(a),0,1);
                         p.getCommandTags().remove("dl_absorbing");
                         p.setPose(EntityPose.STANDING);
                         sendSyncZero(p);
@@ -534,26 +363,14 @@ public final class SoulRingAbsorbManager {
                     }
                 }
             }
-            for (Absorb a : ACTIVE.values()) discardDisplay(a);
             ACTIVE.clear();
-            for (FinishFx fx : FINISH) {
-                if (fx.display != null && !fx.display.isRemoved()) fx.display.discard();
-            }
-            FINISH.clear();
+            GOD_RETRY_AT.clear();
             START_AT.clear();
         } catch (Throwable ignored) {
         }
     }
 
-    private static void discardDisplay(Absorb a) {
-        try {
-            if (a.display != null && !a.display.isRemoved()) a.display.discard();
-        } catch (Throwable ignored) {
-        }
-        a.display = null;
-    }
-
-    private static boolean removeOneRing(ServerPlayerEntity p, int cmd, int year, int sp) {
+    static int findRing(ServerPlayerEntity p, int cmd, int year, int sp) {
         try {
             for (int i = 0; i < p.getInventory().size(); i++) {
                 ItemStack st = p.getInventory().getStack(i);
@@ -566,16 +383,11 @@ public final class SoulRingAbsorbManager {
                     if (n.contains("dl_sp")) s = n.getInt("dl_sp");
                 }
                 if (y != year || s != sp) continue;
-                ItemStack removed = p.getInventory().removeStack(i, 1);
-                if (removed == null || removed.isEmpty()) {
-                    st.decrement(1);
-                }
-                p.getInventory().markDirty();
-                return true;
+                return i;
             }
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ignored) {
         }
-        return false;
+        return -1;
     }
 
     private static int durationMsFor(int year, int tier) {
@@ -626,15 +438,6 @@ public final class SoulRingAbsorbManager {
     private static void actionbar(ServerPlayerEntity p, String msg) {
         try {
             p.sendMessageToClient(Text.literal(msg), true);
-        } catch (Throwable ignored) {
-        }
-    }
-
-    private static void sendTitle(ServerPlayerEntity p, Text title, Text subtitle) {
-        try {
-            p.networkHandler.sendPacket(new TitleFadeS2CPacket(8, 42, 14));
-            p.networkHandler.sendPacket(new SubtitleS2CPacket(subtitle));
-            p.networkHandler.sendPacket(new TitleS2CPacket(title));
         } catch (Throwable ignored) {
         }
     }

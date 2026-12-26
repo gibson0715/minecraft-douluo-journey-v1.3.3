@@ -1,24 +1,7 @@
 tag @s add dl_caster
-title @s actionbar {"text":"◆ 白虎流星雨","color":"aqua","bold":true}
-function douluo:gameplay/skills/vfx_ult
-playsound douluo:skill_metal player @a ~ ~ ~ 1.15 1.0
-playsound douluo:true_body master @a ~ ~ ~ 0.65 1.15
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..15.8] at @s run damage @s 106.2 minecraft:player_attack by @p[tag=dl_caster]
-effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..15.8] minecraft:slowness 6 2 true
-effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..15.8] minecraft:weakness 6 2 true
-execute at @s positioned ~4.8 ~1.0 ~0.0 run particle minecraft:dust 0.92 0.94 1.00 1.6 ~ ~ ~ 1.2 2.0 1.2 0.12 22
-execute at @s positioned ~2.4 ~1.0 ~4.2 run particle minecraft:dust 0.92 0.94 1.00 1.6 ~ ~ ~ 1.2 2.0 1.2 0.12 22
-execute at @s positioned ~-2.4 ~1.0 ~4.2 run particle minecraft:dust 0.92 0.94 1.00 1.6 ~ ~ ~ 1.2 2.0 1.2 0.12 22
-execute at @s positioned ~-4.8 ~1.0 ~0.0 run particle minecraft:dust 0.92 0.94 1.00 1.6 ~ ~ ~ 1.2 2.0 1.2 0.12 22
-execute at @s positioned ~-2.4 ~1.0 ~-4.2 run particle minecraft:dust 0.92 0.94 1.00 1.6 ~ ~ ~ 1.2 2.0 1.2 0.12 22
-execute at @s positioned ~2.4 ~1.0 ~-4.2 run particle minecraft:dust 0.92 0.94 1.00 1.6 ~ ~ ~ 1.2 2.0 1.2 0.12 22
-particle minecraft:dust 0.92 0.94 1.00 1.35 ~ ~1.2 ~ 4.8 2.0 4.8 0.08 100
-execute at @s positioned ~6.2 ~0.3 ~0.0 run particle minecraft:dust 0.92 0.94 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~4.38 ~0.3 ~4.38 run particle minecraft:dust 0.92 0.94 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~0.0 ~0.3 ~6.2 run particle minecraft:dust 0.92 0.94 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~-4.38 ~0.3 ~4.38 run particle minecraft:dust 0.92 0.94 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~-6.2 ~0.3 ~0.0 run particle minecraft:dust 0.92 0.94 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~-4.38 ~0.3 ~-4.38 run particle minecraft:dust 0.92 0.94 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~-0.0 ~0.3 ~-6.2 run particle minecraft:dust 0.92 0.94 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
-execute at @s positioned ~4.38 ~0.3 ~-4.38 run particle minecraft:dust 0.92 0.94 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 34
+execute store result score @s dl_tmp run douluo_scene 4 4
 tag @s remove dl_caster
+execute if score @s dl_tmp matches 1 run playsound douluo:skill_cast player @a[distance=..32] ~ ~ ~ 0.45 1.25
+execute if score @s dl_tmp matches 1 run playsound douluo:skill_metal player @a[distance=..48] ~ ~ ~ 1.15 1.0
+execute if score @s dl_tmp matches 1 run advancement grant @s only douluo:gameplay/skill_first
+execute if score @s dl_tmp matches 1 run title @s actionbar {"text":"◆ 白虎流星雨","italic":false,"color":"aqua"}

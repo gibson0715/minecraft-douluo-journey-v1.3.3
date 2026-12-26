@@ -7,4 +7,6 @@ title @a[tag=dl_in_arena] title {"text":"挑 战 胜 利","italic":false,"color"
 title @a[tag=dl_in_arena] subtitle {"text":"已返回「深海魔鲸王」所在处","italic":false,"color":"gray"}
 title @a[tag=dl_in_arena] times 8 45 15
 tellraw @a[tag=dl_in_arena] {"text":"已从 Boss 战场返回「瀚海城港口外的近海」。","italic":false,"color":"aqua"}
+execute as @a[tag=dl_in_arena,tag=dl_relic_20] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_deep_sea_whale
 tag @a remove dl_in_arena
+tag @a remove dl_arena_lead

@@ -121,7 +121,7 @@
 			dependencies: ["2000000000040007"],
 			description: [
 				"魂力达到 80 级，突破为魂斗罗。",
-				"80 级可挑战星斗大森林的泰坦巨猿与天青牛蟒。"
+				"80 级可挑战泰坦巨猿，82 级可挑战天青牛蟒，两者各有十万年魂环。86 级再赴极北挑战冰帝。"
 			],
 			tasks: [{ id: "50000000000000BB", type: "advancement", advancement: "douluo:gameplay/level_80", criterion: "" }],
 			rewards: [{ id: "50000000000000BC", type: "command", command: "/function douluo:gameplay/rewards/level80", elevate_perms: true, silent: true, auto: "disabled" }, { id: "50000000000000BD", type: "command", command: "/function douluo:gameplay/train/qt_exp_350", elevate_perms: true, silent: true, auto: "disabled" }],

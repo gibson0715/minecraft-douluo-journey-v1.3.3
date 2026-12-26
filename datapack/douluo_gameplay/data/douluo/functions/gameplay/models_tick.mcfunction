@@ -1,9 +1,1 @@
-execute as @a[tag=dl_wuhun_on,tag=dl_slot_1] at @s run tp @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_1,distance=..6,sort=nearest,limit=1] ~ ~ ~ ~ 0
-execute as @a[tag=dl_wuhun_on,tag=dl_slot_2] at @s run tp @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_2,distance=..6,sort=nearest,limit=1] ~ ~ ~ ~ 0
-execute as @a[tag=dl_wuhun_on,tag=dl_slot_3] at @s run tp @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_3,distance=..6,sort=nearest,limit=1] ~ ~ ~ ~ 0
-execute as @a[tag=dl_wuhun_on,tag=dl_slot_4] at @s run tp @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_4,distance=..6,sort=nearest,limit=1] ~ ~ ~ ~ 0
-execute as @a[tag=dl_wuhun_on,tag=dl_slot_5] at @s run tp @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_5,distance=..6,sort=nearest,limit=1] ~ ~ ~ ~ 0
-execute as @a[tag=dl_wuhun_on,tag=dl_slot_6] at @s run tp @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_6,distance=..6,sort=nearest,limit=1] ~ ~ ~ ~ 0
-execute as @a[tag=dl_wuhun_on,tag=dl_slot_7] at @s run tp @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_7,distance=..6,sort=nearest,limit=1] ~ ~ ~ ~ 0
-execute as @a[tag=dl_wuhun_on,tag=dl_slot_8] at @s run tp @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_8,distance=..6,sort=nearest,limit=1] ~ ~ ~ ~ 0
 execute as @e[type=minecraft:item_display,tag=dl_ult_vfx] at @s run tp @s ~ ~ ~ ~4.0 ~

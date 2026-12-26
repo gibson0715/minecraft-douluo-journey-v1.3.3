@@ -4,9 +4,9 @@ tellraw @s {"text":"② 修炼魂力：按 C 打开魂师面板点击「修炼�
 tellraw @s {"text":"③ 三重瓶颈：每 10 级需同时满足「主线进度 + 关键 Boss + 下一魂环」才能突破（10/20/…/90 级共 9 档）；卡级时修为最多蓄满当前 1 级，不再溢出，突破后继续升级。击杀魂兽、挖矿、熔炼等原版经验按 1:1 转为魂师修为。","italic":false,"color":"yellow"}
 tellraw @s {"text":"④ 猎取魂环：主世界野外与森林（星斗大森林/猎魂森林/落日森林/皇家狩猎场/冰火两仪眼等）会自然生成带 S 级精模的魂兽；森林中魂兽极多且拥有森林专属品种（人面魔蛛、凤尾鸡冠蛇、紫晶翼狮、暗金恐爪熊、地穴蛛皇、噬魂妖花、黄金鳄王、玄冰蛇皇等），野外只少量生成曼陀罗蛇、幽冥狼、疾风魔狼、大地暴熊、紫雷鹰等常见品种；魂兽大多为中立生物（仅人面魔蛛、冰原冰蝎、暗金恐爪熊、地穴蛛皇、噬魂妖花 5 种天生敌对），被打后才会反击。击杀魂兽可获得经验、魂环与替代原版生物的掉落物。","italic":false,"color":"white"}
 tellraw @s {"text":"⑤ 吸收魂环：右键魂环，需魂力≥下一环位×10；每次只吸收 1 枚并占据下一个魂环位；第 1~9 魂环依次解锁第 1~9 魂技；第 10 魂技为「神技」，需先获得神位（海神/修罗神/天使神/罗刹神/食神/九彩神女，单线六选一）并完成神位考验后才会解锁，同时获得金色第十魂环「神赐魂环」与 +30% 全属性。","italic":false,"color":"white"}
-tellraw @s {"text":"⑥ 武魂召唤：按 G 一键召唤/收回武魂并开启魂环。六翼天使、蓝电霸王龙、邪火凤凰、白虎、蓝银皇、七宝琉璃塔等非器武魂为「变身」：角色直接化作对应金色/S 级武魂真身（第一人称不会遮挡视野），再按 G 收回；昊天锤、七杀剑为「手持武魂」：按 G 直接凝于主手，左键近战，再按 G 收回原物品。旧的「武魂印记」已取消。","italic":false,"color":"white"}
+tellraw @s {"text":"⑥ 武魂召唤：按 G 一键召唤/收回武魂并开启魂环。六翼天使、蓝电霸王龙、邪火凤凰、白虎、蓝银皇、七宝琉璃塔等非器武魂为「变身」：角色获得武魂附体外观（第一人称不会遮挡视野），再按 G 收回；昊天锤、七杀剑为「手持武魂」：按 G 直接凝于主手，左键近战，再按 G 收回原物品。旧的「武魂印记」已取消。","italic":false,"color":"white"}
 tellraw @s {"text":"⑦ 魂技：数字键 1~9、0 直接释放第 1~10 魂技（第 10 魂技·神技需完成神位考验后解锁）；也可长按 R 呼出屏幕左侧 10 格魂技侧边栏，用滚轮上下选择后松开 R 释放；消耗魂力，魂力不足无法施展。","italic":false,"color":"white"}
-tellraw @s {"text":"⑧ 魂技破坏：魂技只在主世界野外可破坏地形；城内区域、Boss 挑战维度与杀戮之都禁止破坏方块。","italic":false,"color":"gold"}
+tellraw @s {"text":"⑧ 默认仅演出裂纹与冲击波。管理员可用 /gamerule douluoSkillTerrain true 开启野外地形破坏，城镇和副本仍受保护。","italic":false,"color":"gold"}
 tellraw @s {"text":"⑨ 物品用法：请对空气或地面右键使用物品（不要对着箱子/门等可交互方块）。","italic":false,"color":"yellow"}
 tellraw @s {"text":"⑩ 常用指令：/function douluo:help 地标传送；/function douluo:shalu/help 杀戮之都；/trigger dl_trigger set 14 查看常驻 NPC 列表；/function douluo:tp/xingdou_lake 直达中心湖。","italic":false,"color":"gray"}
 tellraw @s [{"text":"[打开魂师面板] ","color":"aqua","bold":true,"clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 10"},"hoverEvent":{"action":"show_text","contents":"查看境界、魂环与魂技"}},{"text":"[补领任务书] ","color":"gold","clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 11"},"hoverEvent":{"action":"show_text","contents":"补发一本 FTB 任务书"}},{"text":"[觉醒指引]","color":"light_purple","clickEvent":{"action":"run_command","value":"/trigger dl_trigger set 12"},"hoverEvent":{"action":"show_text","contents":"查看新觉醒流程指引（找圣魂村武魂觉醒师）"}}]
@@ -46,7 +46,7 @@ tellraw @s {"text":"===== V1.3.0 新增：唐门工坊 · 魂骨体系 · 修为
 tellraw @s {"text":"㉔ 经验即修为：击杀生物、挖矿、熔炼等获得的原版经验按 1:1 转为魂师修为；击杀魂兽按「年份 × 0.01」结算（如 5000 年 = 50 修为，最低 1，封顶 500）；挑战 Boss 奖励 1000~5000 修为（按难度阶梯）；FTB 任务书奖励也统一转为修为。修为溢出保留，突破魂环后自动继续使用。","color":"white","bold":false,"italic":false}
 tellraw @s {"text":"㉕ 唐门工坊支线：天斗城工坊街找铁匠协会会长·楼高（1345,72,-1673）接委托，用「唐门·秘境令」右键进入唐门秘境；在遗址正门找守碑人·墨问接受唐门试炼（机关傀·墨问 19500 血），通过后前往冰火两仪眼药园找毒斗罗·独孤博，击败药园守护兽·冰火毒蛟（24650 血）开放药园——药草每 10 分钟可采一轮（普通药草 ×5、冰火灵液 ×1、金魂币 ×15）。","color":"aqua","bold":false,"italic":false}
 tellraw @s {"text":"㉖ 工坊与魂骨：按 C 打开魂师面板 →「工坊」可锻造 / 炼药（各 Lv.1~10，可双修）：锻造魂骨匣、唐门暗器（袖箭匣、诸葛神弩箭匣、暴雨梨花针、佛怒唐莲、秘境令）与绝学（玄玉手、控鹤擒龙），炼药（冰火灵液、疗伤药、魂力药剂、解毒剂、冰火玉露丸、九转还魂丹）；点击「魂骨」查看并吸收六部位魂骨（头 / 躯干 / 左右臂 / 左右腿 × 百年 / 千年 / 万年 / 十万年 × 九属性），右键魂骨匣抽取，右键魂骨吸收（高品质可替换低品质并返还旧骨），长按 B 呼出魂骨技侧栏，滚轮选择部位后松开释放魂骨技。","color":"white","bold":false,"italic":false}
-tellraw @s {"text":"㉗ V1.3.0 战力平衡：13 位 Boss 与全部魂兽按梯度整体加强（生命、攻击与技能倍率上调）；玩家每级成长与魂环 / 魂骨 / 仙草加成下调，40 级不再拥有三条血条；泰坦巨猿与天青牛蟒的挑战门槛提高到魂力 80 级（需先拥有十万年魂环实力再挑战）。","color":"yellow","bold":false,"italic":false}
+tellraw @s {"text":"㉗ 魂兽挑战 · 80 级泰坦巨猿、82 级天青牛蟒、86 级冰帝、90 级深海魔鲸王。双兽各十万年，冰帝完成融合达四十万年，魔鲸王百万年。","color":"yellow","bold":false,"italic":false}
 tellraw @s {"text":"㉘ Boss 战场升级：全部 Boss 场地加建 60 格高的史诗竞技场式围墙（常规 Boss 战场为半径 75 格圆形斗兽场，唐门试炼场与药园为 60 格高环形石墙）；Boss 场地 / 维度内禁止飞行（40 级解锁的飞行暂封），战斗结束或离开后自动恢复。","color":"yellow","bold":false,"italic":false}
 tellraw @s [{"text":"[打开唐门 · 魂骨 · 修为作弊指令]","color":"gold","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/function douluo:gameplay/help_cheats/tangmen"},"hoverEvent":{"action":"show_text","contents":{"text":"唐门剧情一键解锁、双 Boss 跳过、工坊满级、魂骨满配 / 重置、修为直加与秘境传送","italic":false}}}]
 tellraw @s [{"text":"[打开作弊指令大全]","color":"gold","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/function douluo:gameplay/help_cheats"},"hoverEvent":{"action":"show_text","contents":{"text":"按分类查看并一键执行全部作弊 / 快捷指令","italic":false}}}]
@@ -58,3 +58,4 @@ tellraw @s {"text":"㉚ 商人 NPC 与商城：圣魂村常驻两位商人——
 tellraw @s {"text":"㉛ 魂导器：人物背包界面（E）左侧新增专属魂导器槽位，只能安装 1 个。空间存储型魂导器共 5 档：明月囊 +20 格（1000 金魂币）、乾坤袋 +40 格（1800）、百宝锦囊 +60 格（2800）、瀚海乾坤囊 +80 格（3800）、二十四桥明月夜 +100 格（5000）。左键槽位：空槽安装 / 已安装则打开存储空间（支持整理、分页）；右键槽位卸下。空间内物品死亡不掉落。","color":"white","bold":false,"italic":false}
 tellraw @s [{"text":"[打开商城 · 金币栏 · 魂导器作弊指令]","color":"gold","bold":true,"italic":false,"clickEvent":{"action":"run_command","value":"/function douluo:gameplay/help_cheats/shop"},"hoverEvent":{"action":"show_text","contents":{"text":"查看并一键执行金币栏、商城、魂导器相关作弊 / 快捷指令","italic":false}}}]
 # v1302_shop_help_end
+tellraw @s {"text":"第七魂环吸收完成后，施放第七魂技可开启 15 秒武魂真身，冷却 60 秒。G 只控制附体或武器。","color":"gold"}

@@ -1,2 +1,4 @@
 tag @s remove dl_zhen_on
-title @s actionbar {"text":"武魂真身结束（冷却 60 秒）","italic":false,"color":"gray"}
+scoreboard players set @s dl_zhen_time 0
+scoreboard players set @s dl_form_wid 0
+title @s actionbar {"text":"武魂真身已收回","italic":false,"color":"gray"}

@@ -1,27 +1,7 @@
 tag @s add dl_caster
-title @s actionbar {"text":"◆ 神魔两斩","color":"red","bold":true}
-playsound douluo:skill_metal player @a ~ ~ ~ 1.15 1.0
-playsound douluo:true_body master @a ~ ~ ~ 0.55 1.2
-execute at @s anchored eyes positioned ^ ^ ^9.0 as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..4.0] run damage @s 212.0 minecraft:player_attack by @p[tag=dl_caster]
-effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..10.5] minecraft:wither 10 4 true
-effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..10.5] minecraft:slowness 10 4 true
-effect give @s minecraft:strength 18 4 true
-particle minecraft:dust 0.78 0.88 1.00 1.35 ~ ~1.48 ~ 4.65 2.0 4.65 0.08 86
-particle minecraft:crit ~ ~1.0 ~ 4.1850000000000005 2.325 4.1850000000000005 0.09 66
-execute at @s positioned ~5.45 ~0.3 ~0.0 run particle minecraft:dust 0.78 0.88 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 24
-execute at @s positioned ~3.85 ~0.3 ~3.85 run particle minecraft:dust 0.78 0.88 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 24
-execute at @s positioned ~0.0 ~0.3 ~5.45 run particle minecraft:dust 0.78 0.88 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 24
-execute at @s positioned ~-3.85 ~0.3 ~3.85 run particle minecraft:dust 0.78 0.88 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 24
-execute at @s positioned ~-5.45 ~0.3 ~0.0 run particle minecraft:dust 0.78 0.88 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 24
-execute at @s positioned ~-3.85 ~0.3 ~-3.85 run particle minecraft:dust 0.78 0.88 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 24
-execute at @s positioned ~-0.0 ~0.3 ~-5.45 run particle minecraft:dust 0.78 0.88 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 24
-execute at @s positioned ~3.85 ~0.3 ~-3.85 run particle minecraft:dust 0.78 0.88 1.00 1.5 ~ ~ ~ 0.45 0.45 0.45 0.02 24
-execute at @s anchored eyes positioned ^ ^ ^1.7 run particle minecraft:dust 0.78 0.88 1.00 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 8
-execute at @s anchored eyes positioned ^ ^ ^3.4 run particle minecraft:dust 0.78 0.88 1.00 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 8
-execute at @s anchored eyes positioned ^ ^ ^5.1 run particle minecraft:dust 0.78 0.88 1.00 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 8
-execute at @s anchored eyes positioned ^ ^ ^6.8 run particle minecraft:dust 0.78 0.88 1.00 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 8
-execute at @s anchored eyes positioned ^ ^ ^8.5 run particle minecraft:dust 0.78 0.88 1.00 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 8
-execute at @s anchored eyes positioned ^ ^ ^10.2 run particle minecraft:dust 0.78 0.88 1.00 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 8
-execute at @s anchored eyes positioned ^ ^ ^11.9 run particle minecraft:dust 0.78 0.88 1.00 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 8
-execute at @s anchored eyes positioned ^ ^ ^13.6 run particle minecraft:dust 0.78 0.88 1.00 1.4 ~ ~0.0 ~ 0.22 0.22 0.22 0.02 8
+execute store result score @s dl_tmp run douluo_scene 5 9
 tag @s remove dl_caster
+execute if score @s dl_tmp matches 1 run playsound douluo:skill_cast player @a[distance=..32] ~ ~ ~ 0.45 1.25
+execute if score @s dl_tmp matches 1 run playsound douluo:skill_metal player @a[distance=..48] ~ ~ ~ 1.15 1.0
+execute if score @s dl_tmp matches 1 run advancement grant @s only douluo:gameplay/skill_first
+execute if score @s dl_tmp matches 1 run title @s actionbar {"text":"◆ 神魔两斩","italic":false,"color":"gold"}

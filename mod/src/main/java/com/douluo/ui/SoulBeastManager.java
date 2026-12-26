@@ -401,7 +401,7 @@ public final class SoulBeastManager {
         for (Entity e : list) {
             if (e instanceof MobEntity mob) {
                 for (Entity p : new ArrayList<>(mob.getPassengerList())) {
-                    p.discard();
+                    detachPassenger(p);
                 }
             }
             e.discard();
@@ -571,6 +571,7 @@ public final class SoulBeastManager {
      */
     public static boolean isTargetAllowed(MobEntity mob, Entity target) {
         if (target == null) return true;
+        if (ElementSystem.distracted(mob,target)) return false;
         if (!mob.getCommandTags().contains("dl_soulbeast")) return true;
         if (isHostileSpecies(mob)) return true;
         return isProvoked(mob);
@@ -654,7 +655,8 @@ public final class SoulBeastManager {
         } else {
             Box box = dead.getBoundingBox().expand(80.0, 80.0, 80.0);
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                if (p.getWorld() == sw && p.getBoundingBox().intersects(box) && !p.isSpectator()) receivers.add(p);
+                if (p.getWorld() == sw && p.getBoundingBox().intersects(box) && p.isAlive() && !p.isSpectator()
+                        && (!ArenaAtlas.isArena(sw) || ArenaParty.current(p))) receivers.add(p);
             }
         }
         for (ServerPlayerEntity p : receivers) {
@@ -670,28 +672,33 @@ public final class SoulBeastManager {
 
     /**
      * v1.3.4 魂环悬浮掉落：魂兽/Boss 死亡掉落的雪球魂环不再作为普通掉落物留在地上，
-     * 而是立即转换为「悬浮一格高、旋转、按年份配色」的魂环（靠近按 V 或右键拾取）。
+     * 而是立即转换为「悬浮一格高、旋转、按年份配色」的魂环（靠近按拾取键或右键收存）。
      * 原版掉落物实体被移除；击杀者获得 60 秒优先拾取权。
      */
     private static void finalizeRingDrops(ServerWorld sw, net.minecraft.entity.LivingEntity dead, int sp, int year,
                                           ServerPlayerEntity killer) {
-        try {
-            net.minecraft.util.math.Box box = dead.getBoundingBox().expand(8.0, 4.0, 8.0);
-            for (net.minecraft.entity.ItemEntity ie : sw.getEntitiesByClass(net.minecraft.entity.ItemEntity.class, box, e -> true)) {
-                ItemStack st = ie.getStack();
-                if (st.isEmpty() || !st.isOf(net.minecraft.item.Items.SNOWBALL)) continue;
-                if (!st.hasNbt()) continue;
-                NbtCompound nbt = st.getNbt();
-                if (nbt == null || !nbt.contains("CustomModelData")) continue;
-                int cmd = nbt.getInt("CustomModelData");
-                if (cmd < 2101 || cmd > 2105) continue;
-                if (nbt.contains("dl_year")) continue; // 已经处理过的旧掉落物保留原样
-                int tier = cmd - 2100;
-                net.minecraft.util.math.Vec3d pos = ie.getPos();
-                ie.discard();
-                RingDropManager.spawnAt(sw, pos, year, sp, tier, killer);
+        // All bundled loot tables contain at most one ring. Match only a fresh
+        // drop from this creature, not stored rings or an unrelated neighbour.
+        var nearby=sw.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,dead.getBoundingBox().expand(1.1,1.8,1.1),
+                it->it.age<=1 && it.getStack().isOf(net.minecraft.item.Items.SNOWBALL));
+        nearby.sort(java.util.Comparator.comparingDouble(ie->ie.squaredDistanceTo(dead)));
+        for(var ie:nearby){
+            ItemStack st=ie.getStack();
+            NbtCompound n=st.getNbt();
+            if(n==null || n.contains("dl_year") && sp<17)continue;
+            int cmd=n.getInt("CustomModelData");
+            if(cmd<2101 || cmd>2105 || !n.contains("dl_loot_source"))continue;
+            if(RingMeta.speciesIdForKey(n.getString("dl_loot_source"))!=sp)continue;
+            if(sp>=17 && n.getInt("dl_sp")==sp && n.getInt("dl_year")>0)year=n.getInt("dl_year");
+            if(RingDropManager.spawnAt(sw,dead.getPos(),year,sp,cmd-2100,killer)){
+                if(st.getCount()==1)ie.discard();
+                else{ItemStack rest=st.copy();rest.decrement(1);ie.setStack(rest);}
+            }else{
+                ItemStack copy=st.copy();
+                RingMeta.writeRingItem(copy,year,sp);
+                ie.setStack(copy);
             }
-        } catch (Throwable ignored) {
+            return;
         }
     }
 
@@ -832,13 +839,24 @@ public final class SoulBeastManager {
                 SoulBeastManager::isPurgeableVanillaMob);
         for (MobEntity mob : list) {
             for (Entity p : new ArrayList<>(mob.getPassengerList())) {
-                p.discard();
+                detachPassenger(p);
             }
             mob.discard();
         }
     }
 
+    private static void detachPassenger(Entity passenger) {
+        // The model belongs to this carrier. A rider does not.
+        if (passenger instanceof DisplayEntity && passenger.getCommandTags().contains("dl_soulbeast_model")) {
+            passenger.discard();
+        } else {
+            passenger.stopRiding();
+        }
+    }
+
     private static boolean isPurgeableVanillaMob(MobEntity mob) {
+        if (mob.hasPassengers() || mob.hasVehicle() || mob.isLeashed() || mob.isPersistent()) return false;
+        if (mob.getAttacker() instanceof ServerPlayerEntity && mob.age - mob.getLastAttackedTime() <= 200) return false;
         // 所有 douluo 自己的实体（魂兽、Boss、NPC 等）均带 dl_ 标签，一律保留
         for (String tag : mob.getCommandTags()) {
             if (tag.startsWith("dl_")) return false;
@@ -986,7 +1004,7 @@ public final class SoulBeastManager {
             if (toDiscard != null) {
                 for (Entity e : toDiscard) {
                     if (e instanceof MobEntity mob) {
-                        for (Entity p : new ArrayList<>(mob.getPassengerList())) p.discard();
+                        for (Entity p : new ArrayList<>(mob.getPassengerList())) detachPassenger(p);
                     }
                     e.discard();
                 }

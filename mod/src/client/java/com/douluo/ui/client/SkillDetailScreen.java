@@ -97,7 +97,7 @@ public class SkillDetailScreen extends Screen {
         // 地形破坏信息（与 DouluoUiMod 槽位分级一致）
         MutableText brk = Text.literal("▪ ").setStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFF9AD7B5)).withBold(true));
         brk.append(Text.literal("地形破坏：").setStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFF9AD7B5)).withBold(true)));
-        brk.append(Text.literal(SkillEffectInfo.breakInfo(slot) + "（仅野外自然地形生效；城镇、宗门、Boss 战场等保护区域不受影响）")
+        brk.append(Text.literal(wuhun == 2 && slot == 5 ? "不破坏方块" : SkillEffectInfo.breakInfo(slot) + "（仅野外自然地形生效；城镇、宗门、Boss 战场等保护区域不受影响）")
                 .setStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xFFC9E8D8))));
         addWrapped(brk, contentW, cursor, 10, 0xFFC9E8D8, 2);
 
@@ -215,17 +215,17 @@ public class SkillDetailScreen extends Screen {
         String wname = (wuhun >= 1 && wuhun < DouluoUiClient.WUHUN_NAMES.length)
                 ? DouluoUiClient.WUHUN_NAMES[wuhun] : "未知";
         String attr = SkillEffectInfo.attribute(wuhun);
-        int cost = (slot >= 1 && slot < DouluoUiClient.SKILL_COST.length) ? DouluoUiClient.SKILL_COST[slot] : 0;
-        int baseTicks = (slot >= 1 && slot < DouluoUiClient.SKILL_CD_TICKS.length) ? DouluoUiClient.SKILL_CD_TICKS[slot] : 0;
+        int cost = SkillEffectInfo.cost(wuhun,slot);
+        int baseTicks = SkillEffectInfo.cooldown(wuhun,slot);
         int rings = Math.min(9, Math.max(0, ScoreUtil.get(client, "dl_rings")));
         int needRings = DouluoUiClient.requiredRings(slot);
-        boolean unlocked = rings >= needRings;
+        boolean unlocked = DouluoUiClient.skillUnlocked(client,slot,rings);
         String sub = "武魂 " + wname + " · " + attr + "属性 ｜ 魂力 " + cost + " · 冷却 "
-                + String.format(Locale.ROOT, "%.1f", baseTicks / 20.0) + "s ｜ " + (unlocked ? "已解锁" : "未解锁（需第 " + needRings + " 魂环）");
+                + String.format(Locale.ROOT, "%.1f", baseTicks / 20.0) + "s ｜ " + (unlocked ? "已解锁" : slot==10?"未解锁（需神赐魂环）":"未解锁（需第 " + needRings + " 魂环）");
         // 若副标题太长则缩小为一行自适应，全角字符按 9px 估算防止溢出
         if (this.textRenderer.getWidth(sub) > W - 44) {
             sub = "武魂 " + wname + " · " + attr + " ｜ 魂力 " + cost + " · 冷却 "
-                    + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s ｜ " + (unlocked ? "已解锁" : "未解锁·需" + needRings + "环");
+                    + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s ｜ " + (unlocked ? "已解锁" : slot==10?"需神赐环归位":"未解锁·需" + needRings + "环");
         }
         context.drawCenteredTextWithShadow(this.textRenderer, sub, W / 2, 36, unlocked ? 0xFFB9D7F5 : 0xFFD7B48A);
 

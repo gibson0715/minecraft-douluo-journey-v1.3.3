@@ -547,7 +547,7 @@ public final class DialogBridge {
             }
         }
         if (victoryKey != null) {
-            VICTORY_DUE.put(pl.getUuid(), new DueBattle(-1, victoryKey, now + 10));
+            VICTORY_DUE.put(pl.getUuid(), new DueBattle(-1, victoryKey, now + 26));
             DouluoUiMod.LOGGER.info("[douluo-dialog] post_win_scheduled player={} boss={}",
                     pl.getName().getString(), victoryKey);
         }

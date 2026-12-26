@@ -5,6 +5,7 @@
   "package": "com.douluo.ui.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "ArenaSurfaceMixin",
     "SpawnHelperMixin",
     "ServerPlayerEntityMixin",
     "LivingEntityMixin",

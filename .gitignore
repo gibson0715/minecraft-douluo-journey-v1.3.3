@@ -1,0 +1,15 @@
+# Isolated local compilers and preview output
+/mod/.gradle/
+/mod/run/
+/mod/out/
+/mod/build/classes/
+/mod/build/devlibs/
+/mod/build/generated/
+/mod/build/libs/
+/mod/build/loom-cache/
+/mod/build/reports/
+/mod/build/resources/
+/mod/build/test-results/
+/mod/build/tmp/
+/scripts/motion/**/__pycache__/
+*.pyc

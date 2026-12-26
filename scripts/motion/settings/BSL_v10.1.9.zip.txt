@@ -1,0 +1,8 @@
+# Arena, 60fps target.
+shadowDistance=128.0
+shadowMapResolution=1536
+FOG_DENSITY=0.75
+BLOOM_STRENGTH=0.50
+LENS_FLARE=false
+MOTION_BLUR=false
+DOF=false

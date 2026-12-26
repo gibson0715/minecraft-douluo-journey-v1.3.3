@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "douluoui:memento_titan_ape"
+    },
+    "title": {
+      "text": "留影 · 泰坦巨猿"
+    },
+    "description": {
+      "text": "首次讨伐成功，收藏「山岳拳印」。可放入展示框，无属性加成。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "douluoui:journal/root",
+  "rewards": {
+    "loot": [
+      "douluoui:mementos/titan_ape"
+    ]
+  }
+}

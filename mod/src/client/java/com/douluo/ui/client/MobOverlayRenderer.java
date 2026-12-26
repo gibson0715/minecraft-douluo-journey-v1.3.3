@@ -30,9 +30,7 @@ import java.util.UUID;
  * v23/v26 战斗信息浮层（纯客户端渲染）：
  * 1) 魂兽 / 怪物头顶血条：名字 + 渐变血条 + 当前/最大生命，按距离缩放，最多同时显示 24 条；
  *    v26：Boss 不再飘在头顶（巨兽的 20 格体型头顶会飞出屏幕），改由屏幕顶部固定的 Boss 血条显示；
- * 2) 伤害数字：客户端逐 tick 监视附近怪物生命值下降，把本次扣血压成数字（白/橙/金三档），
- *    显示在屏幕右侧空白处的紧凑播报栏（不跟随怪物头顶、不遮准星），最多同时 6 行、小字号；
- *    怪物被击杀时额外显示「击杀!」；
+ * 2) 魂技和普攻的伤害由服务端合计实际损血及吸收量，按施放者下发。野外仅保留准星目标的扣血反馈。
  * 3) v26 顶部固定 Boss 血条：服务端每 5 tick 通过 douluo:boss 通道下发最近存活的 dl_boss 实体 id + 名字，
  *    屏幕上方居中绘制「名字 + 金色边框大血条 + 受伤缓冲条 + 10% 刻度 + 血量数值/百分比 + 受击闪白」，
  *    只有进入 Boss 战（Boss 在 128 格内存活）才会出现；Boss 同时被纳入伤害数字监视。
@@ -76,7 +74,21 @@ public final class MobOverlayRenderer {
     private static final List<HudMob> HUD_MOBS = new ArrayList<>();
     private static long clientTicks = 0;
     private static final long DMG_LIFE_MS = 1150L;
-    private static final int DMG_MAX_SHOW = 6;
+    private static final int DMG_MAX_SHOW = 4;
+    private static final int[] barLeft=new int[MAX_BARS],barRight=new int[MAX_BARS],barY=new int[MAX_BARS];
+    static void receipt(float damage,int hits,int kills){
+        boolean group=hits>1;
+        int color=kills>0?0xFFFFD37D:damage>=100?0xFFFFDA91:0xFFF3F7FF;
+        String line=(group?"合计 ":"")+formatDmg(damage);
+        if(group)line+="  · "+hits+"击";
+        if(kills>0)line+="  斩"+(kills>1?" ×"+kills:"");
+        DMGS.add(new Dmg(line,color,System.currentTimeMillis(),kills>0?.89f:.79f));
+        if(DMGS.size()>DMG_MAX_SHOW)DMGS.remove(0);
+    }
+    private static boolean overlaps(int left,int right,int top,int count){
+        for(int i=0;i<count;i++)if(right>barLeft[i]-3 && left<barRight[i]+3 && Math.abs(top-barY[i])<26)return true;
+        return false;
+    }
 
     // ---- v26 顶部固定 Boss 血条状态（由 DouluoUiClient 的 douluo:boss 接收端更新） ----
     private static int bossId = -1;
@@ -188,7 +200,7 @@ public final class MobOverlayRenderer {
             return;
         }
         ClientPlayerEntity player = client.player;
-        boolean refresh = clientTicks % 4 == 0 || NEARBY.isEmpty();
+        boolean refresh = clientTicks % 4 == 0;
         if (refresh) {
             List<LivingEntity> nearby = client.world.getEntitiesByClass(LivingEntity.class,
                     player.getBoundingBox().expand(RANGE), e -> !(e instanceof ClientPlayerEntity)
@@ -197,62 +209,57 @@ public final class MobOverlayRenderer {
             NEARBY.addAll(nearby);
             refreshHudMobs(player, NEARBY);
         }
-        Set<UUID> seen = SEEN;
-        seen.clear();
-        long now = System.currentTimeMillis();
-        for (LivingEntity e : NEARBY) {
-            if (e == null || e.isRemoved() || e.isSpectator()) continue;
-            if (!isMonster(e)) continue;
-            UUID id = e.getUuid();
-            seen.add(id);
-            float hp = e.getHealth();
-            float max = Math.max(1.0f, e.getMaxHealth());
-            HpTrack t = TRACK.get(id);
-            if (t == null) {
-                t = new HpTrack();
-                t.hp = hp;
-                t.max = max;
-                TRACK.put(id, t);
-            } else {
-                // 最大生命变化（例如刚同步完成）时只重置基准，不飘字
-                if (Math.abs(t.max - max) > 0.01f && hp >= t.hp) {
+        long now=System.currentTimeMillis();
+        // The personal damage feed must never count another player's hit or a despawn.
+        if(CombatInput.fighting()){
+            if(!TRACK.isEmpty())TRACK.clear();
+        }else{
+            Set<UUID> seen = SEEN;
+            seen.clear();
+            for (LivingEntity e : NEARBY) {
+                if (e == null || e.isRemoved() || e.isSpectator()) continue;
+                if (!isMonster(e)) continue;
+                UUID id = e.getUuid();
+                seen.add(id);
+                float hp = e.getHealth();
+                float max = Math.max(1.0f, e.getMaxHealth());
+                HpTrack t = TRACK.get(id);
+                if (t == null) {
+                    t = new HpTrack();
                     t.hp = hp;
                     t.max = max;
-                } else if (hp < t.hp - 0.05f) {
-                    float dmg = t.hp - hp;
-                    double ratio = dmg / max;
-                    int color = 0xFFFFFFFF;
-                    float scale = 0.86f;
-                    if (dmg >= 40.0f || ratio >= 0.25) {
-                        color = 0xFFFFE14A; // 金：重击
-                        scale = 1.06f;
-                    } else if (dmg >= 15.0f || ratio >= 0.12) {
-                        color = 0xFFFFA53D; // 橙：中击
-                        scale = 0.96f;
+                    TRACK.put(id, t);
+                } else {
+                    // 最大生命变化（例如刚同步完成）时只重置基准，不飘字
+                    if (Math.abs(t.max - max) > 0.01f && hp >= t.hp) {
+                        t.hp = hp;
+                        t.max = max;
+                    } else if (hp < t.hp - 0.05f) {
+                        float dmg = t.hp - hp;
+                        double ratio = dmg / max;
+                        int color = 0xFFFFFFFF;
+                        float scale = 0.86f;
+                        if (dmg >= 40.0f || ratio >= 0.25) {
+                            color = 0xFFFFE14A; // 金：重击
+                            scale = 1.06f;
+                        } else if (dmg >= 15.0f || ratio >= 0.12) {
+                            color = 0xFFFFA53D; // 橙：中击
+                            scale = 0.96f;
+                        }
+                        String txt = formatDmg(dmg);
+                        if(CombatInput.focus(e))DMGS.add(new Dmg(txt, color, now, scale));
+                        t.hp = hp;
+                    } else if (hp > t.hp + 0.05f) {
+                        t.hp = hp; // 回血不飘字，只同步基准
                     }
-                    String txt = formatDmg(dmg);
-                    DMGS.add(new Dmg(txt, color, now, scale));
-                    t.hp = hp;
-                } else if (hp > t.hp + 0.05f) {
-                    t.hp = hp; // 回血不飘字，只同步基准
+                    t.max = max;
                 }
-                t.max = max;
+                t.lastSeenTick = clientTicks;
+                t.x = e.getX();
+                t.y = e.getY();
+                t.z = e.getZ();
             }
-            t.lastSeenTick = clientTicks;
-            t.x = e.getX();
-            t.y = e.getY();
-            t.z = e.getZ();
-        }
-        // 被击杀（实体在 1~3 tick 内从世界移除）：补一个「击杀」飘字
-        Iterator<Map.Entry<UUID, HpTrack>> it = TRACK.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<UUID, HpTrack> en = it.next();
-            if (seen.contains(en.getKey())) continue;
-            HpTrack t = en.getValue();
-            if (clientTicks - t.lastSeenTick <= 3 && t.hp > 0.0f) {
-                DMGS.add(new Dmg("击杀!", 0xFFFFD24A, now, 1.04f));
-            }
-            it.remove();
+            TRACK.keySet().retainAll(seen);
         }
         // v1303：顶部 Boss 血条的受伤缓冲状态推进（取消受击整条闪白与扫光）
         updateBossState(client);
@@ -275,7 +282,7 @@ public final class MobOverlayRenderer {
             hm.distSq = e.squaredDistanceTo(player);
             HUD_MOBS.add(hm);
         }
-        HUD_MOBS.sort(Comparator.comparingDouble(h -> h.distSq));
+        HUD_MOBS.sort(Comparator.comparingDouble(h -> CombatInput.focus(h.entity)?-1:h.distSq));
     }
 
     private static void updateBossState(MinecraftClient client) {
@@ -410,9 +417,10 @@ public final class MobOverlayRenderer {
 
     // ------------------------------------------------------------------ HUD 渲染
     private static void onHudRender(DrawContext context, float tickDelta) {
+        if (BossStage.showingIntro()) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null || client.player == null) return;
-        if (client.options.hudHidden) return;
+        if (client.options.hudHidden || client.currentScreen!=null) return;
 
         // ---- 1. 怪物 / Boss 血条（v38：使用每 4 tick 刷新的 HUD_MOBS 缓存，渲染线程零检索/零排序） ----
         TextRenderer tr = client.textRenderer;
@@ -420,7 +428,7 @@ public final class MobOverlayRenderer {
         int hudSh = client.getWindow().getScaledHeight();
         int drawn = 0;
         for (int i = 0; i < HUD_MOBS.size(); i++) {
-            if (drawn >= MAX_BARS) break;
+            if (drawn >= (CombatInput.fighting()?4:8)) break;
             HudMob hm = HUD_MOBS.get(i);
             LivingEntity e = hm.entity;
             if (e == null || e.isRemoved() || e.getHealth() <= 0.0f) continue;
@@ -428,11 +436,12 @@ public final class MobOverlayRenderer {
             if (bossId >= 0 && e.getId() == bossId) continue;
             double distSq = e.squaredDistanceTo(client.player);
             double dist = Math.sqrt(distSq);
-            ScreenPos sp = project(client, e.getX(), e.getY() + e.getHeight() + 0.42, e.getZ());
+            boolean focused=CombatInput.focus(e);
+            if(!focused && (dist>26 || (dist>12 && e.getHealth()>=e.getMaxHealth()) || e.isInvisibleTo(client.player)))continue;
+            var at=e.getLerpedPos(tickDelta);
+            ScreenPos sp = project(client, at.x, at.y + e.getHeight() + 0.42, at.z);
             if (sp == null) continue;
             if (sp.x < -40 || sp.x > hudSw + 40 || sp.y < -30 || sp.y > hudSh + 30) continue;
-            drawn++;
-
             boolean boss = hm.boss;
             int tier = hm.tier;
             int border;
@@ -457,7 +466,18 @@ public final class MobOverlayRenderer {
             float max = Math.max(1.0f, e.getMaxHealth());
             float ratio = MathHelper.clamp(hp / max, 0.0f, 1.0f);
             int x0 = sp.x - barW / 2;
-            int y0 = sp.y;
+            int half=Math.max(barW/2,Math.round(Math.min(144,tr.getWidth(e.getDisplayName()))*.36f));
+            if(sp.x-half<1||sp.x+half>=hudSw-1)continue;
+            int top=BossStage.engaged()?60:15;
+            int bottom=hudSh-89;
+            int y0=sp.y;
+            if(y0<top-20 || y0>bottom || bottom<top)continue;
+            y0=Math.max(top,y0);
+            if(overlaps(sp.x-half,sp.x+half,y0,drawn)){
+                y0-=26;
+                if(y0<top || overlaps(sp.x-half,sp.x+half,y0,drawn))continue;
+            }
+            barLeft[drawn]=sp.x-half;barRight[drawn]=sp.x+half;barY[drawn++]=y0;
 
             // 外框 + 底
             context.fill(x0 - 1, y0 - 1, x0 + barW + 1, y0 + barH + 1, border);
@@ -483,7 +503,8 @@ public final class MobOverlayRenderer {
             MatrixStack m = context.getMatrices();
             m.push();
             m.translate(sp.x, y0 - 11.5f, 0);
-            m.scale(0.78f, 0.78f, 1.0f);
+            float size=Math.min(.72f,2f*half/Math.max(1,tr.getWidth(e.getDisplayName())));
+            m.scale(size,size,1.0f);
             context.drawCenteredTextWithShadow(tr, e.getDisplayName(), 0, 0, boss ? 0xFFFFD24A : 0xFFF2F2F2);
             m.pop();
 
@@ -498,7 +519,7 @@ public final class MobOverlayRenderer {
         }
 
         // ---- 1.5 v26 顶部固定 Boss 血条 ----
-        drawTopBossBar(context, tr, client);
+        if(!BossStage.engaged() || !SceneOptions.current.hud) drawTopBossBar(context, tr, client);
 
         // ---- 2. 伤害数字：屏幕右侧空白处的小号播报栏（不跟随怪物、不遮准星） ----
         long now = System.currentTimeMillis();
@@ -506,7 +527,7 @@ public final class MobOverlayRenderer {
         int sw2 = client.getWindow().getScaledWidth();
         int sh2 = client.getWindow().getScaledHeight();
         float anchorX = sw2 - 16f;
-        float anchorY = sh2 * 0.42f;
+        float anchorY = sh2 * 0.48f;
         int slot = 0;
         for (int i = DMGS.size() - 1; i >= 0 && slot < DMG_MAX_SHOW; i--) {
             Dmg d = DMGS.get(i);
@@ -516,6 +537,7 @@ public final class MobOverlayRenderer {
             float pop = age < 0.10f ? 0.74f + 0.26f * (age / 0.10f) : 1.0f - Math.min(0.05f, (age - 0.10f) * 0.22f);
             float alpha = age > 0.68f ? Math.max(0f, 1f - (age - 0.68f) / 0.32f) : 1f;
             if (slot >= 3) alpha *= 0.72f;
+            if(alpha<.04f)continue;
             int col = ((int) Math.round(alpha * 255f) << 24) | (d.color & 0x00FFFFFF);
             float s = d.scale * pop;
             int tw = tr.getWidth(d.text);
