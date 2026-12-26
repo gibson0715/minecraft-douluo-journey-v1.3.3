@@ -1,6 +1,12 @@
 execute if score @s dl_cd_meditate matches 1.. run scoreboard players remove @s dl_cd_meditate 1
 execute if score @s dl_cd_possess matches 1.. run scoreboard players remove @s dl_cd_possess 1
 execute if score @s dl_cd_true matches 1.. run scoreboard players remove @s dl_cd_true 1
+execute if score @s dl_bc0 matches 1.. run scoreboard players remove @s dl_bc0 1
+execute if score @s dl_bc1 matches 1.. run scoreboard players remove @s dl_bc1 1
+execute if score @s dl_bc2 matches 1.. run scoreboard players remove @s dl_bc2 1
+execute if score @s dl_bc3 matches 1.. run scoreboard players remove @s dl_bc3 1
+execute if score @s dl_bc4 matches 1.. run scoreboard players remove @s dl_bc4 1
+execute if score @s dl_bc5 matches 1.. run scoreboard players remove @s dl_bc5 1
 execute if score @s dl_cd_skill1 matches 1.. run scoreboard players remove @s dl_cd_skill1 1
 execute if score @s dl_cd_skill2 matches 1.. run scoreboard players remove @s dl_cd_skill2 1
 execute if score @s dl_cd_skill3 matches 1.. run scoreboard players remove @s dl_cd_skill3 1
@@ -14,8 +20,8 @@ execute if score @s dl_cd_skill10 matches 1.. run scoreboard players remove @s d
 execute unless score @s dl_exp_need matches 1.. run function douluo:gameplay/train/refresh
 execute unless score @s dl_exp_cfg matches 412 run function douluo:gameplay/train/refresh
 execute if score @s dl_power >= @s dl_cap run function douluo:gameplay/train/refresh
-execute if score @s dl_zhen_time matches 1 run function douluo:gameplay/zhen/end
 execute if score @s dl_zhen_time matches 1.. run scoreboard players remove @s dl_zhen_time 1
+execute if entity @s[tag=dl_zhen_on] unless score @s dl_zhen_time matches 1.. run function douluo:gameplay/zhen/end
 scoreboard players operation @s dl_pvp_delta = @s dl_pvp_kills
 scoreboard players operation @s dl_pvp_delta -= @s dl_pvp_prev
 scoreboard players operation @s dl_pvp_prev = @s dl_pvp_kills

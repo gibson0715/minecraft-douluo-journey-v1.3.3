@@ -24,6 +24,10 @@ public class WorldRendererMixin {
     private void douluo$hideOwnWuhunDisplayInFirstPerson(Entity entity, double cameraX, double cameraY,
                                                         double cameraZ, float tickDelta, MatrixStack matrices,
                                                         VertexConsumerProvider vertexConsumers, CallbackInfo ci) {
+        if(com.douluo.ui.client.PlayerStage.render(entity,cameraX,cameraY,cameraZ,tickDelta,matrices,vertexConsumers)){
+            ci.cancel();return;
+        }
+        if(com.douluo.ui.client.BossStage.hides(entity.getId())){ci.cancel();return;}
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.options.getPerspective() != Perspective.FIRST_PERSON) {
             return;

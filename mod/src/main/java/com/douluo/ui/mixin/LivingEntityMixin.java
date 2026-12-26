@@ -59,6 +59,10 @@ public abstract class LivingEntityMixin {
     @ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true, index = 2)
     private float douluo$scaleSkillDamage(float amount, DamageSource source, float amountArg) {
         try {
+            if((Object)this instanceof LivingEntity target && !target.getWorld().isClient)
+                amount=com.douluo.ui.BossBattle.adjust(target,amount);
+            if (source.isOf(com.douluo.ui.CombatEvents.SPIRIT) || source.isOf(com.douluo.ui.CombatEvents.TRIAL)) return amount;
+            if ((Object)this instanceof ServerPlayerEntity p) return com.douluo.ui.CombatEvents.ordinary(p,source,amount);
             if (!(source.getAttacker() instanceof ServerPlayerEntity player)) return amount;
             if (!player.getCommandTags().contains("dl_caster")) return amount;
             Scoreboard sb = player.getScoreboard();
@@ -73,7 +77,7 @@ public abstract class LivingEntityMixin {
             // v27 魂环属性加成：主属性 100% + 其余属性 30% 特性收益（混搭也有回报）
             mul *= com.douluo.ui.RingMeta.totalDamageMultiplier(sb, player);
             // v1.3.3 武魂真身：15 秒内普攻与直伤魂技统一 ×1.20（由数据包 zhen/begin 打上 dl_zhen_on 标签）
-            if (player.getCommandTags().contains("dl_zhen_on")) mul *= 1.20;
+            if (com.douluo.ui.CombatEvents.inForm(player)) mul *= 1.20;
             return amount * (float) mul;
         } catch (Throwable ignored) {
             return amount;
@@ -143,6 +147,8 @@ public abstract class LivingEntityMixin {
                     mob.setAttacker(player);
                 }
             }
+            // Multi-hit skills apply their own final-strike impulse, never one per damage tick.
+            if(source.isOf(com.douluo.ui.CombatEvents.SPIRIT))return;
             Vec3d d = self.getPos().subtract(player.getPos());
             Vec3d flat = new Vec3d(d.x, 0.0, d.z);
             if (flat.lengthSquared() < 1e-4) {
@@ -169,5 +175,10 @@ public abstract class LivingEntityMixin {
         } catch (Throwable ignored) {
             // 击退失败不影响正常伤害结算
         }
+    }
+
+    @ModifyVariable(method="heal", at=@At("HEAD"), argsOnly=true,index=1)
+    private float douluo$healing(float value) {
+        return com.douluo.ui.ElementSystem.heal((LivingEntity)(Object)this,value);
     }
 }

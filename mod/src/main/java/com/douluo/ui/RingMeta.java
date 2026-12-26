@@ -88,7 +88,7 @@ public final class RingMeta {
             "大地暴熊", "冰晶雪狐", "紫晶翼狮", "疾风魔狼",
             "冰原冰蝎", "紫雷鹰", "暗金恐爪熊", "地穴蛛皇",
             "极北雪猿", "噬魂妖花", "黄金鳄王", "玄冰蛇皇",
-            "泰坦巨猿", "天青牛蟒", "冰碧帝皇蝎", "深海魔鲸", "胡列娜",
+            "泰坦巨猿", "天青牛蟒", "冰碧帝皇蝎", "深海魔鲸王", "胡列娜",
             "邪月", "焱", "骨斗罗·古榕", "昊天斗罗·唐昊", "海神斗罗·波塞西", "修罗斗罗·唐晨", "海神·唐三", "教皇·比比东"
     };
     private static final int[] SP_ATTR = {
@@ -111,7 +111,7 @@ public final class RingMeta {
             120, 120, 800, 800,
             800, 800, 3000, 3000,
             3000, 3000, 20000, 20000,
-            100000, 100000, 400000, 990000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000
+            100000, 100000, 399900, 1000000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000
     };
     private static final int[] SP_YMAX = {
             0,
@@ -119,7 +119,7 @@ public final class RingMeta {
             7000, 7000, 20000, 20000,
             20000, 20000, 80000, 80000,
             80000, 80000, 99000, 99000,
-            100000, 100000, 400000, 990000, 300000, 300000, 300000, 300000, 300000, 300000, 300000, 300000, 300000
+            100000, 100000, 399900, 1000000, 300000, 300000, 300000, 300000, 300000, 300000, 300000, 300000, 300000
     };
 
     private static final Map<String, Integer> KEY_TO_ID = new HashMap<>();
@@ -157,6 +157,11 @@ public final class RingMeta {
     }
 
     /** 年份 → 档位 1..5（0 = 无效年份）。 */
+    /** Only the Ice Empress's fresh imprint gains the final hundred years during fusion. */
+    public static int boundYear(int species,int acquired){
+        return species==19 && acquired==399900?400000:acquired;
+    }
+
     public static int tierOfYear(int y) {
         if (y <= 0) return 0;
         if (y < 100) return 1;
@@ -231,11 +236,15 @@ public final class RingMeta {
         nbt.putInt("CustomModelData", 2100 + tier);
         NbtCompound display = nbt.contains("display") ? nbt.getCompound("display") : new NbtCompound();
         display.putString("Name", Text.Serializer.toJson(
-                Text.literal(TIER_NAMES[tier] + "魂环·" + speciesName(sp) + "（" + fmtYear(year) + "年）")
+                Text.literal((year>=1000000?"百万年":TIER_NAMES[tier]) + "魂环·" + speciesName(sp) + "（" + fmtYear(year) + "年）")
                         .formatted(TIER_COLORS[tier], Formatting.BOLD)));
         NbtList lore = new NbtList();
         lore.add(NbtString.of(Text.Serializer.toJson(Text.literal(
-                "魂环年份：" + fmtYear(year) + " 年（" + TIER_NAMES[tier] + "）").formatted(Formatting.GRAY))));
+                "魂环年份：" + fmtYear(year) + " 年（" + (year>=1000000?"百万年":TIER_NAMES[tier]) + "）").formatted(Formatting.GRAY))));
+        if(sp==19 && year==399900)lore.add(NbtString.of(Text.Serializer.toJson(
+                Text.literal("冰帝印记 · 融合完成后为 400,000 年").formatted(Formatting.AQUA))));
+        if(sp==20 && year>=1000000)lore.add(NbtString.of(Text.Serializer.toJson(
+                Text.literal("魔鲸王 · 牵引时亮紫，归位时赤金").formatted(Formatting.GOLD))));
         if (attr > 0) {
             lore.add(NbtString.of(Text.Serializer.toJson(Text.literal(
                     "魂兽属性：" + ATTR_CN[attr] + " — " + ATTR_DESC[attr])
@@ -246,7 +255,9 @@ public final class RingMeta {
         lore.add(NbtString.of(Text.Serializer.toJson(Text.literal(
                 "吸收上限：第1~3环≤9999年 ｜ 第4~6环≤99999年 ｜ 第7环起不限").formatted(Formatting.DARK_GRAY))));
         lore.add(NbtString.of(Text.Serializer.toJson(Text.literal(
-                "右键吸收 · 自动占据下一魂环位 · 需魂力：下一环位 × 10").formatted(Formatting.GRAY))));
+                "潜行 + 右键引导跟随，再按一次收存").formatted(Formatting.AQUA))));
+        lore.add(NbtString.of(Text.Serializer.toJson(Text.literal(
+                "右键盘膝吸收 · 需魂力：下一环位 × 10").formatted(Formatting.GRAY))));
         display.put("Lore", lore);
         nbt.put("display", display);
     }
@@ -275,7 +286,7 @@ public final class RingMeta {
     /** 魂兽名条：基础名字 + 该个体自己的年份与档位（例：§7人面魔蛛 §8· §e128年 §8（百年））。 */
     public static String beastNameplate(String base, int year) {
         int t = Math.max(1, tierOfYear(year));
-        return base + " §8· " + tierColorCode(t) + fmtYear(year) + "年 §8（" + TIER_NAMES[t] + "）";
+        return base + " §8· " + tierColorCode(t) + fmtYear(year) + "年 §8（" + (year>=1_000_000?"百万年":TIER_NAMES[t]) + "）";
     }
 
     /**
@@ -454,6 +465,7 @@ public final class RingMeta {
         Vec3d mid = target.getPos().add(0.0, target.getHeight() * 0.55, 0.0);
         switch (attr) {
             case ATTR_POISON -> {
+                CombatEvents.fx(target,CombatEvents.POISON,80);
                 int amp = p >= 0.30 ? 1 : 0;
                 boolean vanillaOk = target.addStatusEffect(
                         new StatusEffectInstance(StatusEffects.POISON, 70 + (int) (p * 160), amp, false, true));
@@ -473,6 +485,7 @@ public final class RingMeta {
                         mid.x, mid.y, mid.z, 12, 0.5, 0.5, 0.5, 0.12);
             }
             case ATTR_ICE -> {
+                CombatEvents.fx(target,CombatEvents.SLOW,70);
                 int amp = p >= 0.30 ? 1 : 0;
                 target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 70 + (int) (p * 120), amp, false, true));
                 try {

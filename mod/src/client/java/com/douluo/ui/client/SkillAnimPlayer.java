@@ -1,78 +1,150 @@
 package com.douluo.ui.client;
 
-import net.minecraft.client.MinecraftClient;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
-import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
+import java.util.Set;
+import java.util.WeakHashMap;
 
-/**
- * v1.3.3：把 ACT-03 动作草稿（160 份 playerAnimator JSON，命名空间 dl_motion，dl_XX_YY 对应武魂 X 第 Y 技）
- * 在服务端发出“已受理施法”包后，于客户端播放到对应玩家身上。
- *
- * 采用反射调用 playerAnimator，避免把第三方模组变成硬依赖：未安装 playerAnimator 或资源包时静默跳过，不影响进服。
- */
+/** Optional playerAnimator 1.0.2 integration. A fresh player after respawn needs its own layer. */
 public final class SkillAnimPlayer {
+    private static final Logger LOG = LoggerFactory.getLogger("douluoui/motion");
+    private static final Map<AbstractClientPlayerEntity, Object> LAYERS = new WeakHashMap<>();
+    private static final Set<Identifier> MISSING = new HashSet<>();
+    private static final Bridge API = connect();
+    private static boolean failed;
+    private static final Map<AbstractClientPlayerEntity,Object> SPEEDS=new WeakHashMap<>();
+    private static int returnAt;
+    private static AbstractClientPlayerEntity held;
+    static void hitStop(AbstractClientPlayerEntity player,int frames){
+        PlayerStage.pause(player,frames);
+        if(API==null || !SceneOptions.current.hitStop || !SPEEDS.containsKey(player))return;
+        try{
+            API.rate.setFloat(SPEEDS.get(player),.055f);
+            held=player;returnAt=SceneDirector.time()+frames;
+        }catch(ReflectiveOperationException ignored){}
+    }
+    static void tick(){
+        if(held==null || SceneDirector.time()<returnAt)return;
+        release();
+    }
+    private static void release(){
+        if(held!=null && API!=null && SPEEDS.containsKey(held)){
+            try{API.rate.setFloat(SPEEDS.get(held),1f);}catch(ReflectiveOperationException ignored){}
+        }
+        held=null;
+    }
+
     private SkillAnimPlayer() {}
 
-    private static final Map<UUID, Object> LAYERS = new HashMap<>();
-    private static final Map<UUID, Object> STACKS = new HashMap<>();
-    private static volatile boolean disabled = false;
-
-    public static void play(MinecraftClient client, int entityId, int wid, int slot) {
-        if (disabled || client == null || client.world == null) {
-            return;
-        }
-        if (wid < 1 || wid > 16 || slot < 1 || slot > 10) {
-            return;
-        }
-        Entity e = client.world.getEntityById(entityId);
-        if (!(e instanceof AbstractClientPlayerEntity player)) {
-            return;
+    private static Bridge connect() {
+        if (!FabricLoader.getInstance().isModLoaded("player-animator")) {
+            LOG.warn("未加载 playerAnimator。保留内置分节骨骼动作，跳过外部动画层。");
+            return null;
         }
         try {
-            String animName = String.format("dl_%02d_%02d", wid, slot);
-            Class<?> regC = Class.forName("dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry");
-            Object anim = regC.getMethod("getAnimation", Identifier.class)
-                    .invoke(null, new Identifier("dl_motion", animName));
-            if (anim == null) {
-                return;
-            }
-            Class<?> kaC = Class.forName("dev.kosmx.playerAnim.core.data.KeyframeAnimation");
-            Class<?> iaC = Class.forName("dev.kosmx.playerAnim.api.layered.IAnimation");
-            Class<?> kpC = Class.forName("dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer");
-            Object kp = kpC.getConstructor(kaC).newInstance(anim);
+            return new Bridge();
+        } catch (ReflectiveOperationException | LinkageError ex) {
+            LOG.warn("playerAnimator 接口不兼容，无法绑定角色动作", ex);
+            return null;
+        }
+    }
 
-            Class<?> accessC = Class.forName("dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess");
-            Object stack = accessC.getMethod("getPlayerAnimLayer", net.minecraft.entity.player.PlayerEntity.class)
-                    .invoke(null, player);
-            if (stack == null) {
-                return;
+    public static boolean play(AbstractClientPlayerEntity player, int spirit, int slot, boolean arms) {
+        if (spirit < 1 || spirit > 16 || slot < 1 || slot > 10) return false;
+        PlayerStage.start(player,spirit,slot);
+        if(API==null)return false;
+        return playFile(player,String.format(Locale.ROOT,"dl_%02d_%02d",spirit,slot),arms);
+    }
+    static boolean action(AbstractClientPlayerEntity player,int wid,int step,boolean arms) {
+        if(wid<1 || wid>16 || step<1 || step>18)return false;
+        PlayerStage.start(player,wid,-step);
+        return API!=null && playFile(player,String.format(Locale.ROOT,"basic_%02d_%02d",wid,step),arms);
+    }
+    private static boolean playFile(AbstractClientPlayerEntity player,String name,boolean arms){
+        Identifier key = new Identifier("dl_motion",name);
+        try {
+            // Resolve by name each time to respect F3+T and resource pack overrides.
+            Object clip = API.lookup.invoke(null, key);
+            if (clip == null) {
+                if (MISSING.add(key)) LOG.warn("找不到动作 {}", key);
+                return false;
             }
-            Object layer = LAYERS.get(player.getUuid());
-            if (layer == null || STACKS.get(player.getUuid()) != stack) {
-                Class<?> mlC = Class.forName("dev.kosmx.playerAnim.api.layered.ModifierLayer");
-                layer = mlC.getConstructor().newInstance();
-                Method add = stack.getClass().getMethod("addAnimLayer", int.class, iaC);
-                add.invoke(stack, 0, layer);
-                LAYERS.put(player.getUuid(), layer);
-                STACKS.put(player.getUuid(), stack);
+            Object layer = LAYERS.get(player);
+            if (layer == null) {
+                Object stack = API.stack.invoke(null, player);
+                if (stack == null) return false;
+                layer = API.layer.newInstance();
+                API.add.invoke(stack, 1500, layer);
+                Object speed=API.speed.newInstance(1f);
+                API.attach.invoke(layer,speed);
+                SPEEDS.put(player,speed);
+                LAYERS.put(player, layer);
             }
-            Method set = layer.getClass().getMethod("setAnimation", iaC);
-            set.invoke(layer, kp);
-        } catch (ClassNotFoundException nf) {
-            // 未安装 playerAnimator：不影响正常游戏
-            disabled = true;
-        } catch (Throwable ignored) {
+            if(held==player)release();
+            Object track = API.track.newInstance(clip);
+            // Third-person-model first person explicitly asks RenderWorld to draw the actor
+            // over the camera. The jointed rig has its own first-person pass.
+            if (arms && !SceneOptions.current.skeleton) {
+                API.setMode.invoke(track, API.firstPerson);
+                API.setConfig.invoke(track, API.config.newInstance(true, true, true, true));
+            }
+            API.play.invoke(layer, track);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
+            if (!failed) LOG.warn("动作播放失败 {}", key, ex);
+            failed = true;
+            return false;
         }
     }
 
     public static void clear() {
+        release();SPEEDS.clear();
         LAYERS.clear();
-        STACKS.clear();
+        MISSING.clear();
+        failed = false;
+    }
+
+    private static final class Bridge {
+        final Method lookup, stack, add, play, setMode, setConfig;
+        final Constructor<?> track, layer, config;
+        final Object firstPerson;
+        final java.lang.reflect.Field rate;
+        final Constructor<?> speed;
+        final Method attach;
+
+        Bridge() throws ReflectiveOperationException {
+            String api = "dev.kosmx.playerAnim.";
+            Class<?> registry = Class.forName(api + "minecraftApi.PlayerAnimationRegistry");
+            Class<?> access = Class.forName(api + "minecraftApi.PlayerAnimationAccess");
+            Class<?> animation = Class.forName(api + "api.layered.IAnimation");
+            Class<?> player = Class.forName(api + "api.layered.KeyframeAnimationPlayer");
+            Class<?> modifier = Class.forName(api + "api.layered.ModifierLayer");
+            Class<?> mode = Class.forName(api + "api.firstPerson.FirstPersonMode");
+            Class<?> options = Class.forName(api + "api.firstPerson.FirstPersonConfiguration");
+            Class<?> speedType=Class.forName(api+"api.layered.modifier.SpeedModifier");
+            rate=speedType.getField("speed");
+            speed=speedType.getConstructor(float.class);
+            attach=modifier.getMethod("addModifierBefore",Class.forName(api+"api.layered.modifier.AbstractModifier"));
+            lookup = registry.getMethod("getAnimation", Identifier.class);
+            // getMethod requires the declared type (AbstractClientPlayerEntity, intermediary class_742).
+            stack = access.getMethod("getPlayerAnimLayer", AbstractClientPlayerEntity.class);
+            add = stack.getReturnType().getMethod("addAnimLayer", int.class, animation);
+            layer = modifier.getConstructor();
+            track = player.getConstructor(lookup.getReturnType());
+            play = modifier.getMethod("setAnimation", animation);
+            setMode = player.getMethod("setFirstPersonMode", mode);
+            setConfig = player.getMethod("setFirstPersonConfiguration", options);
+            config = options.getConstructor(boolean.class, boolean.class, boolean.class, boolean.class);
+            firstPerson = mode.getField("THIRD_PERSON_MODEL").get(null);
+        }
     }
 }

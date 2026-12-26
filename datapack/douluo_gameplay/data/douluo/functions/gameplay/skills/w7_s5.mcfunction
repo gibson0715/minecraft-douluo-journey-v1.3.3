@@ -1,9 +1,7 @@
 tag @s add dl_caster
-title @s actionbar {"text":"◆ 蓝银突刺阵","color":"green","bold":true}
-playsound douluo:skill_nature player @a ~ ~ ~ 1.15 1.0
-execute at @s anchored eyes positioned ^ ^ ^8.0 as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..3.4] run damage @s 131.3 minecraft:player_attack by @p[tag=dl_caster]
-effect give @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..8.0] minecraft:slowness 8 3 true
-execute as @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:item_display,type=!minecraft:armor_stand,type=!minecraft:marker,type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:villager,type=!minecraft:iron_golem,distance=..7.0] at @s run tp @s ~ ~1.4 ~
-particle minecraft:dust 0.22 0.58 0.98 1.35 ~ ~1.0 ~ 2.85 1.4 2.85 0.08 50
-particle minecraft:happy_villager ~ ~1.0 ~ 2.565 1.425 2.565 0.09 34
+execute store result score @s dl_tmp run douluo_scene 7 5
 tag @s remove dl_caster
+execute if score @s dl_tmp matches 1 run playsound douluo:skill_cast player @a[distance=..32] ~ ~ ~ 0.45 1.25
+execute if score @s dl_tmp matches 1 run playsound douluo:skill_nature player @a[distance=..48] ~ ~ ~ 1.15 1.0
+execute if score @s dl_tmp matches 1 run advancement grant @s only douluo:gameplay/skill_first
+execute if score @s dl_tmp matches 1 run title @s actionbar {"text":"◆ 蓝银突刺阵","italic":false,"color":"aqua"}

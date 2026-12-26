@@ -32,7 +32,7 @@
 			dependencies: ["200000000002000F"],
 			description: [
 				"魂力达到 40 级，突破为魂宗。",
-				"第四魂环位开启，武魂真身也将在第四环后解锁；40 级起解锁正常飞行。"
+				"第四魂环位开启，40 级起解锁正常飞行。武魂真身需要第七魂环。"
 			],
 			tasks: [{ id: "5000000000000085", type: "advancement", advancement: "douluo:gameplay/level_40", criterion: "" }],
 			rewards: [{ id: "5000000000000086", type: "command", command: "/function douluo:gameplay/rewards/level40", elevate_perms: true, silent: true, auto: "disabled" }, { id: "5000000000000087", type: "command", command: "/function douluo:gameplay/train/qt_exp_150", elevate_perms: true, silent: true, auto: "disabled" }],
@@ -46,7 +46,7 @@
 			shape: "circle",
 			size: 1.0d,
 			dependencies: ["2000000000030002"],
-			description: ["吸收第四魂环，解锁第四魂技与武魂真身。"],
+			description: ["吸收第四魂环，解锁第四魂技。"],
 			tasks: [{ id: "5000000000000088", type: "advancement", advancement: "douluo:gameplay/ring_4", criterion: "" }],
 			rewards: [{ id: "5000000000000089", type: "command", command: "/function douluo:gameplay/rewards/ring4", elevate_perms: true, silent: true, auto: "disabled" }, { id: "500000000000008A", type: "command", command: "/function douluo:gameplay/train/qt_exp_200", elevate_perms: true, silent: true, auto: "disabled" }],
 		},
@@ -59,7 +59,7 @@
 			shape: "circle",
 			size: 1.0d,
 			dependencies: ["2000000000030003"],
-			description: ["吸收第四魂环后，潜行 + 右键武魂印记发动武魂真身。", "巨大的武魂虚影将威压全场。"],
+			description: ["吸收第七魂环，施展第七魂技开启真身。持续 15 秒，独立冷却 60 秒。", "巨大的武魂虚影将威压全场。"],
 			tasks: [{ id: "500000000000008B", type: "advancement", advancement: "douluo:gameplay/true_body", criterion: "" }],
 			rewards: [{ id: "500000000000008C", type: "command", command: "/function douluo:gameplay/rewards/true_body", elevate_perms: true, silent: true, auto: "disabled" }, { id: "500000000000008D", type: "command", command: "/function douluo:gameplay/train/qt_exp_250", elevate_perms: true, silent: true, auto: "disabled" }],
 		},

@@ -69,7 +69,7 @@ public final class GrowthManager {
                 }
 
                 // v1.3.0 战力体系平衡（参考原著）：整体下调等级成长，40 级魂宗不再拥有夸张的三条血条
-                double hp = effective * 0.22;
+                double hp = effective * 0.30;
                 double armor = effective * 0.12;
                 double tough = effective * 0.04;
                 double speed = effective * 0.00045;
@@ -83,7 +83,7 @@ public final class GrowthManager {
                 apply(player, EntityAttributes.GENERIC_ATTACK_DAMAGE, ATTACK_UUID, "douluo.power.attack", attack);
                 apply(player, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, KB_UUID, "douluo.power.kb", kb);
                 // 魂环生命加成：1~3 环 +4、4~6 环 +8、7~8 环 +12、9 环 +16（与原被动档位一致）
-                double ringHp = rings >= 9 ? 16.0 : rings >= 7 ? 12.0 : rings >= 4 ? 8.0 : rings >= 1 ? 4.0 : 0.0;
+                double ringHp = Math.max(0,Math.min(9,rings)) * 2.5;
                 apply(player, EntityAttributes.GENERIC_MAX_HEALTH, RING_HP_UUID, "douluo.rings.health", ringHp);
 
                 // v12：兽武魂附体（元素铠甲）期间视为披在身上的器武魂，额外提高攻击与防御

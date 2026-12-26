@@ -25,6 +25,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(MinecraftClient.class)
 public abstract class MinecraftClientMixin {
+    @Inject(method = "doItemUse", at = @At("HEAD"), cancellable = true)
+    private void douluo$pickupRing(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        MinecraftClient mc = (MinecraftClient) (Object) this;
+        Entity direct = mc.crosshairTarget instanceof EntityHitResult hit ? hit.getEntity() : null;
+        if(com.douluo.ui.client.DouluoUiClient.tryPickupOnUse(direct))ci.cancel();
+    }
+
     @Inject(method = "doAttack", at = @At("HEAD"), cancellable = true)
     private void douluo$giantBossMeleeAssist(CallbackInfoReturnable<Boolean> cir) {
         try {

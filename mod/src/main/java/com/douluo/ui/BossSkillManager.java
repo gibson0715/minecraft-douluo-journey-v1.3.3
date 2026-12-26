@@ -498,6 +498,7 @@ public final class BossSkillManager {
 
     /** V1.3.1：唐门双 Boss 的方案甲叠加（血量随人数、领域、60% 二阶段、35% 狂暴）。不接管其数据包技能/模型动作。 */
     private static void tickAuxBoss(ServerWorld w, LivingEntity boss, Actor a, BossDef def) {
+        if(BossBattle.drive(boss,def.key,null))return;
         tickMultiScale(w, boss, a);
         if (a.target != null && (!a.target.isAlive() || a.target.getWorld() != w || a.target.distanceTo(boss) > 72.0)) {
             a.target = null;
@@ -553,6 +554,7 @@ public final class BossSkillManager {
                 a.cds[i]--;
             }
         }
+        if(BossBattle.drive(boss,def.key,a.model)){applyIdle(a,boss,def);return;}
         tickMultiScale(w, boss, a);
         boolean hasTarget = a.target != null && a.target.isAlive() && a.target.getWorld() == w
                 && a.target.distanceTo(boss) <= 72.0;
@@ -1041,7 +1043,7 @@ public final class BossSkillManager {
         }
     }
 
-    // v1.3.1 原著梯度：按魂力门槛拉开 Boss 强度（大明/二明 80 级档，冰帝 80 级档，深海魔鲸王 90 级档远强于双兽）
+    // v1.3.1 原著梯度：按魂力门槛拉开 Boss 强度（二明 80，大明 82，冰帝 86，深海魔鲸王 90 级档远强于双兽）
     private static final Map<String, Float> SKILL_DMG_MUL = Map.ofEntries(
             Map.entry("hu_lie_na", 1.15f), Map.entry("xie_yue", 1.15f),
             Map.entry("yan", 1.25f), Map.entry("tang_san", 1.30f),
@@ -1085,8 +1087,8 @@ public final class BossSkillManager {
             Map.entry("hu_lie_na", 20), Map.entry("xie_yue", 20), Map.entry("yan", 25),
             Map.entry("tang_san", 30), Map.entry("gu_rong", 50), Map.entry("tang_hao", 60),
             Map.entry("bo_sai_xi", 70), Map.entry("bi_dong", 75), Map.entry("tang_chen", 80),
-            Map.entry("ice_scorpion", 80), Map.entry("titan_ape", 80),
-            Map.entry("azure_bull_python", 80), Map.entry("deep_sea_whale", 90));
+            Map.entry("ice_scorpion", 86), Map.entry("titan_ape", 80),
+            Map.entry("azure_bull_python", 82), Map.entry("deep_sea_whale", 90));
 
     /** 多人血量倍率：1 + 0.70 × (N − 1)，单 / 双 / 四人为 1 / 1.7 / 3.1 倍。 */
     private static double partyFactor(int n) {

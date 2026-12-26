@@ -1,1 +1,1 @@
-give @s minecraft:snowball{CustomModelData:3004,display:{Name:'{"text":"第四魂技·碧磷蛇皇真身","italic":false,"color":"green"}',Lore:['{"text":"碧磷蛇皇 · 魂技 4/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 10 秒","italic":false,"color":"gray"}']}} 1
+give @s minecraft:snowball{CustomModelData:3004,display:{Name:'{"text":"第四魂技·蛇皇毒环","italic":false,"color":"green"}',Lore:['{"text":"碧磷蛇皇 · 魂技 4/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 10 秒","italic":false,"color":"gray"}']}} 1

@@ -1,0 +1,9 @@
+execute as @a[tag=dl_relic_28] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_tang_san
+execute as @a[tag=dl_relic_25] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_tang_hao
+execute as @a[tag=dl_relic_26] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_bo_sai_xi
+execute as @a[tag=dl_relic_29] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_bi_dong
+execute as @a[tag=dl_relic_27] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_tang_chen
+execute as @a[tag=dl_relic_19] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_ice_scorpion
+execute as @a[tag=dl_relic_17] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_titan_ape
+execute as @a[tag=dl_relic_18] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_azure_bull_python
+execute as @a[tag=dl_relic_20] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_deep_sea_whale

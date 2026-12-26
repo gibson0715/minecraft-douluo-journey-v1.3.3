@@ -109,10 +109,10 @@ public final class CombatPowerManager {
             }
         }
 
-        // ⑤ 武魂分（觉醒 50 + 已解锁魂技数 ×10 + 第 4 魂环解锁武魂真身 +100）
+        // ⑤ 武魂分（觉醒 50 + 已解锁魂技数 ×10 + 第 7 魂环解锁武魂真身 +100）
         int wuhunScore = 0;
         if (awakened == 1) {
-            wuhunScore = 50 + rings * 10 + (rings >= 4 ? 100 : 0);
+            wuhunScore = 50 + rings * 10 + (CombatEvents.seventhRing(p) ? 100 : 0);
         }
 
         // ⑥ 特殊分（神位、神赐魂环/神技、玄天功、仙草、唐门绝学、杀神领域、百胜）

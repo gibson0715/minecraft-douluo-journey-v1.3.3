@@ -1,9 +1,6 @@
 package com.douluo.ui;
 
 import net.minecraft.block.BlockState;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -69,13 +66,11 @@ public final class SkillFxManager {
     private static final Set<Integer> ARMOR_IDS = Set.of(2, 3, 4, 6, 8, 9, 11, 12, 16);
     /** 辅助/植物/食物系：在身前悬浮 */
     private static final Set<Integer> FLOAT_IDS = Set.of(7, 10, 13, 14, 15);
-    private static final int[] SKILL_CD = {0, 40, 80, 120, 200, 280, 340, 400, 480, 600, 800};
 
     private static final List<Fx> ACTIVE = new ArrayList<>();
     /** v1.3.3 优先修复 B：遍历 ACTIVE 期间新产生的拖尾/子特效先入队，遍历结束再合并，杜绝 ConcurrentModificationException。 */
     private static final List<Fx> PENDING = new ArrayList<>();
     private static final Map<UUID, PersistState> PERSIST = new HashMap<>();
-    private static final Map<UUID, int[]> PREV_CD = new HashMap<>();
     private static final Set<UUID> ORPHAN_KEEP = new HashSet<>();
 
     private SkillFxManager() {
@@ -84,12 +79,9 @@ public final class SkillFxManager {
     // ====================================================================== 对外入口
 
     public static void tick(MinecraftServer server) {
-        // 每个 tick 轮询冷却跳变，避免漏掉魂技释放瞬间
-        detectCasts(server);
+        // 魂技由数据包受理后直接广播。附体改用本地关节，保留旧实体清扫。
         tickActive();
-        tickPersistent(server);
-        // v29：第 5~10 槽 96 个扩展魂技的专属 3D 精模演出
-        UltSkillFxManager.tick(server);
+
         // v18 性能：每 20 tick 清扫一次“无主”残留特效（读档/崩服后 ACTIVE 已清空、实体却留在区块里的孤儿 dl_mod_fx）。
         // 只清理已加载区块内、且不在 ACTIVE 列表中的实体，绝不误伤正在播放的魂技特效。
         // v21 性能：孤儿清扫从每 20 tick 降为每 100 tick（5 秒）一次——残留只可能是读档/崩服遗留，无需高频扫描 96 格盒子
@@ -113,7 +105,7 @@ public final class SkillFxManager {
             try {
                 List<DisplayEntity.ItemDisplayEntity> list = world.getEntitiesByClass(
                         DisplayEntity.ItemDisplayEntity.class, pl.getBoundingBox().expand(96.0, 48.0, 96.0),
-                        e -> e.getCommandTags().contains(FX_TAG));
+                        e -> e.getCommandTags().contains(FX_TAG) || e.getCommandTags().contains("dl_wuhun_model"));
                 for (DisplayEntity.ItemDisplayEntity e : list) {
                     if (!live.contains(e.getUuid())) {
                         e.discard();
@@ -128,70 +120,12 @@ public final class SkillFxManager {
         ACTIVE.clear();
         PENDING.clear();
         PERSIST.clear();
-        PREV_CD.clear();
         ORPHAN_KEEP.clear();
-        UltSkillFxManager.clearAll(server);
         for (ServerWorld world : server.getWorlds()) {
             List<? extends Entity> list = world.getEntitiesByType(net.minecraft.entity.EntityType.ITEM_DISPLAY,
-                    e -> e.getCommandTags().contains(FX_TAG));
+                    e -> e.getCommandTags().contains(FX_TAG) || e.getCommandTags().contains("dl_wuhun_model"));
             for (Entity e : list) {
                 e.discard();
-            }
-        }
-    }
-
-    // ====================================================================== 施法检测
-
-    private static void detectCasts(MinecraftServer server) {
-        Scoreboard sb = server.getScoreboard();
-        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            int[] prev = PREV_CD.computeIfAbsent(player.getUuid(), k -> new int[11]);
-            int awakened = GrowthManager.readScore(sb, player, "dl_awakened");
-            int wid = GrowthManager.readScore(sb, player, "dl_wuhun");
-            int rings = GrowthManager.readScore(sb, player, "dl_rings");
-            for (int slot = 1; slot <= 10; slot++) {
-                int cur = GrowthManager.readScore(sb, player, "dl_cd_skill" + slot);
-                // v29：前 9 槽需环数 >= 槽位；第 10 槽为九环圆满后的神技（9 环即可解锁）
-                int needRings = slot == 10 ? 9 : slot;
-                if (cur > prev[slot] && cur >= SKILL_CD[slot] - 1 && awakened == 1
-                        && wid >= 1 && wid <= 16 && rings >= needRings) {
-                    try {
-                        if (slot <= 4) {
-                            castSkillFx(player, wid, slot);
-                        } else {
-                            UltSkillFxManager.castSkillFx(player, wid, slot);
-                        }
-                    } catch (Exception ignored) {
-                    }
-                    // v1.3.3：向附近客户端广播“已受理施法”，驱动动作与纯粒子（与旧特效并行，不改伤害）
-                    try {
-                        notifySkillCast(player, wid, slot);
-                        PureParticleFx.emit(player, wid, slot);
-                    } catch (Throwable ignored) {
-                    }
-                }
-                prev[slot] = cur;
-            }
-        }
-        // 清理离线玩家缓存
-        PREV_CD.keySet().removeIf(id -> server.getPlayerManager().getPlayer(id) == null);
-    }
-
-    /** v1.3.3：把“已受理施法”广播给同维度 64 格内的客户端（动作播放由客户端消费同一事件编号）。 */
-    private static void notifySkillCast(ServerPlayerEntity caster, int wid, int slot) {
-        if (!(caster.getWorld() instanceof ServerWorld world)) {
-            return;
-        }
-        for (ServerPlayerEntity p : world.getPlayers()) {
-            if (p.squaredDistanceTo(caster) <= 64.0 * 64.0) {
-                try {
-                    PacketByteBuf buf = PacketByteBufs.create();
-                    buf.writeVarInt(caster.getId());
-                    buf.writeVarInt(wid);
-                    buf.writeVarInt(slot);
-                    ServerPlayNetworking.send(p, DouluoUiMod.CAST_CHANNEL, buf);
-                } catch (Throwable ignored) {
-                }
             }
         }
     }
@@ -267,7 +201,7 @@ public final class SkillFxManager {
             int awakened = GrowthManager.readScore(sb, player, "dl_awakened");
             int wid = GrowthManager.readScore(sb, player, "dl_wuhun");
             boolean possess = player.getCommandTags().contains("dl_possessing");
-            boolean zhen = player.getCommandTags().contains("dl_zhenshining");
+            boolean zhen = false; // 真身改由客户端点阵绘制，忽略旧存档残留的展示标签。
             PersistState ps = PERSIST.get(player.getUuid());
             if (awakened != 1 || wid < 1 || wid > 16 || (!possess && !zhen)) {
                 if (ps != null) {

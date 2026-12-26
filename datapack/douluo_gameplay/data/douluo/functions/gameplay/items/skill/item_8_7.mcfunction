@@ -1,1 +1,1 @@
-give @s minecraft:snowball{CustomModelData:3007,display:{Name:'{"text":"第七魂技·碧磷紫毒·蛇皇毒潮","italic":false,"color":"green"}',Lore:['{"text":"碧磷蛇皇 · 魂技 7/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 20 秒","italic":false,"color":"gray"}']}} 1
+give @s minecraft:snowball{CustomModelData:3007,display:{Name:'{"text":"第七魂技·蛇皇真身·紫毒潮","italic":false,"color":"green"}',Lore:['{"text":"碧磷蛇皇 · 魂技 7/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 20 秒","italic":false,"color":"gray"}']}} 1

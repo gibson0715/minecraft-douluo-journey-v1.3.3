@@ -48,6 +48,10 @@ public class DouluoUiClient implements ClientModInitializer {
     public static KeyBinding KEY_SOULBONE;
     /** v1.3.3 第三批：在副本维度按 L 打开「离开副本」二次确认界面（默认 L，可改键） */
     public static KeyBinding KEY_LEAVE;
+    public static KeyBinding KEY_PICKUP;
+    private static boolean absorbGod;
+    private static int absorbRemainTicks,absorbTotalTicks=1,absorbTier,absorbYear;
+    public static boolean tryPickupOnUse(net.minecraft.entity.Entity direct){return LooseRings.pickup(direct);}
     private static boolean leaveHeld = false;
     private static boolean dialogHeld = false;
     private static boolean questHeld = false;
@@ -72,21 +76,21 @@ public class DouluoUiClient implements ClientModInitializer {
     /** v29：16 武魂 × 10 个魂技（1~4 为原有魂技，5~10 依次为原著后续魂技与原创补全）。 */
     public static final String[][] SKILL_NAMES = {
             {"泰坦之锤", "昊天护体", "乱披风锤法", "大须弥锤·炸环", "震地波", "昊天九绝", "器魂真身·昊天真身", "大须弥锤·碎星", "昊天九绝·破天", "神技·一锤定乾坤"},
-            {"雷霆龙爪", "雷霆万钧", "龙之怒", "蓝电霸王龙真身", "雷霆龙首", "雷龙吐息", "雷翼风暴", "蓝电神雷劫", "雷龙灭世", "神技·九天雷罚"},
-            {"凤凰火线", "凤凰啸天击", "浴火重生", "邪火凤凰真身", "凤凰流星雨", "凤凰穿云击", "凤翼天翔", "十首火凤凰", "凤凰领域", "神技·浴火涅槃·焚天"},
+            {"雷霆龙爪", "雷霆万钧", "龙之怒", "雷龙覆甲", "雷霆龙首", "雷龙吐息", "雷龙真身·雷翼风暴", "蓝电神雷劫", "雷龙灭世", "神技·九天雷罚"},
+            {"凤凰火线", "凤凰啸天击", "浴火重生", "凤凰火环", "凤凰流星雨", "凤凰穿云击", "凤凰真身·凤翼天翔", "十首火凤凰", "凤凰领域", "神技·浴火涅槃·焚天"},
             {"白虎烈光波", "白虎护身障", "白虎金刚变", "白虎流星雨", "白虎魔神变", "白虎破灭杀", "白虎真身", "白虎领域", "白虎裂天啸", "神技·白虎镇天吼"},
             {"七杀剑斩", "剑气纵横", "七杀剑意", "七杀剑阵", "威震四方", "万剑归宗", "七杀真身", "移山填海", "神魔两斩", "神技·人剑合一·七杀领域"},
-            {"圣光斩", "天使之翼", "圣光普照", "六翼天使真身", "神圣之剑", "天使咆哮", "天使虚像", "天使领域", "六翼审判", "神技·天使神装·圣裁"},
-            {"蓝银缠绕", "蓝银囚笼", "蓝银霸王枪", "蓝银皇真身", "蓝银突刺阵", "蓝银邪魔镜之灭", "蓝银虎鲸魔之摄", "蓝银天青龙之魂", "蓝银青龙缠之韧", "神技·蓝银领域·森罗万象"},
-            {"毒牙噬咬", "碧磷毒雾", "蛇皇威慑", "碧磷蛇皇真身", "蛇蟒天罡盾", "碧磷迷阵", "碧磷紫毒·蛇皇毒潮", "时光凝固", "碧磷神光", "神技·毒雾领域·万毒归墟"},
-            {"幽冥突刺", "幽冥百爪", "幽冥裂空斩", "幽冥灵猫真身", "幽冥影分身", "幽冥影相连", "幽冥附体", "幽冥千影·鬼步", "幽冥九命绝杀", "神技·幽冥白虎·裂空"},
-            {"奇茸飞针", "通天护体", "金蕊花阵", "奇茸通天菊真身", "寒英之聚", "金蕊泛流霞", "流光万丈", "菊花残满地伤", "两极静止领域", "神技·万华天裁"},
-            {"蛛丝束缚", "死亡毒刺", "死亡领域", "死亡蛛皇真身", "死亡毒雾", "死亡猎杀", "嗜血蛛刺", "蛛皇分身", "不死之身", "神技·罗刹魔镰·修罗审判"},
-            {"鬼影爪", "魅影迷踪", "怨灵冲击", "鬼魅真身", "巨变鬼手", "鬼门关", "黑影地潭手", "魑魅魍魉", "地狱魍魉", "神技·黑狱鬼甲·万鬼朝宗"},
-            {"力量增幅", "速度增幅", "防御增幅", "七宝琉璃真身", "攻击增幅·五曰攻", "属性增幅·六曰增", "九宝真身", "九宝神光护体", "九宝无敌神光", "神技·七宝领域·七宝神辉"},
-            {"海棠花雨", "九心回春", "海棠净化", "九心海棠真身", "海棠守护", "镜花水月", "落英缤纷·花雨葬", "九心轮回·涅槃花海", "九心领域·万花朝圣", "神技·九心海棠·长生渡"},
-            {"恢复大香肠", "解毒大香肠", "亢奋大香肠", "极品香肠盛宴", "急速飞行蘑菇肠", "超越极限墨绿肠", "复制镜像肠", "坚挺金苍蝇", "多一半钻石肠", "神技·食神盛宴·水晶毛虫肠"},
-            {"腰弓", "魅惑", "八段摔", "柔骨真身", "瞬移", "无敌金身", "柔骨锁", "虚无·爆杀八段摔", "九天之月", "神技·金丝魔网·月华天牢"}
+            {"圣光斩", "天使之翼", "圣光普照", "天使圣铠", "神圣之剑", "天使咆哮", "天使真身·圣翼虚像", "天使领域", "六翼审判", "神技·天使神装·圣裁"},
+            {"蓝银缠绕", "蓝银囚笼", "蓝银霸王枪", "蓝银藤网", "蓝银突刺阵", "蓝银邪魔镜之灭", "蓝银真身·虎鲸魔之摄", "蓝银天青龙之魂", "蓝银青龙缠之韧", "神技·蓝银领域·森罗万象"},
+            {"毒牙噬咬", "碧磷毒雾", "蛇皇威慑", "蛇皇毒环", "蛇蟒天罡盾", "碧磷迷阵", "蛇皇真身·紫毒潮", "时光凝固", "碧磷神光", "神技·毒雾领域·万毒归墟"},
+            {"幽冥突刺", "幽冥百爪", "幽冥裂空斩", "幽冥残像", "幽冥影分身", "幽冥影相连", "灵猫真身·幽冥附体", "幽冥千影·鬼步", "幽冥九命绝杀", "神技·幽冥白虎·裂空"},
+            {"奇茸飞针", "通天护体", "金蕊花阵", "金菊绽放", "寒英之聚", "金蕊泛流霞", "奇茸真身·流光万丈", "菊花残满地伤", "两极静止领域", "神技·万华天裁"},
+            {"蛛丝束缚", "死亡毒刺", "死亡领域", "蛛皇甲胄", "死亡毒雾", "死亡猎杀", "蛛皇真身·嗜血蛛刺", "蛛皇分身", "不死之身", "神技·罗刹魔镰·修罗审判"},
+            {"鬼影爪", "魅影迷踪", "怨灵冲击", "暗影帷幕", "巨变鬼手", "鬼门关", "鬼魅真身·黑影地潭手", "魑魅魍魉", "地狱魍魉", "神技·黑狱鬼甲·万鬼朝宗"},
+            {"力量增幅", "速度增幅", "防御增幅", "琉璃护阵", "攻击增幅·五曰攻", "属性增幅·六曰增", "琉璃塔真身", "九宝神光护体", "九宝无敌神光", "神技·七宝领域·七宝神辉"},
+            {"海棠花雨", "九心回春", "海棠净化", "海棠花幕", "海棠守护", "镜花水月", "海棠真身·落英缤纷", "九心轮回·涅槃花海", "九心领域·万花朝圣", "神技·九心海棠·长生渡"},
+            {"恢复大香肠", "解毒大香肠", "亢奋大香肠", "极品香肠盛宴", "急速飞行蘑菇肠", "超越极限墨绿肠", "食神真身·复制镜像肠", "坚挺金苍蝇", "多一半钻石肠", "神技·食神盛宴·水晶毛虫肠"},
+            {"腰弓", "魅惑", "八段摔", "柔骨回旋", "瞬移", "无敌金身", "柔骨真身·柔骨锁", "虚无·爆杀八段摔", "九天之月", "神技·金丝魔网·月华天牢"}
     };
 
     public static final String[] WUHUN_DESC = {
@@ -109,16 +113,13 @@ public class DouluoUiClient implements ClientModInitializer {
     };
 
     /** Mana cost for skill slot 1..10, mirrors dl_data.py SKILL_MANA_COST. */
-    public static final int[] SKILL_COST = {0, 8, 12, 18, 30, 36, 44, 52, 62, 78, 100};
-    /** Base cooldown (ticks) for skill slot 1..10, mirrors dl_data.py SKILL_CD. */
-    public static final int[] SKILL_CD_TICKS = {0, 40, 80, 120, 200, 280, 340, 400, 480, 600, 800};
 
     private static boolean wheelHeld = false;
     private static boolean wheelOpen = false;
     private static long wheelPressMs = 0L;
     private static int wheelSelection = 1;
     private static double wheelScrollAccum = 0.0;
-    /** v29：10 个魂技栏位全部开放（1~9 需对应魂环，第 10 槽为九环圆满解锁的神技）。 */
+    /** v29：10 个魂技栏位全部开放（1~9 需对应魂环，第 10 槽为神赐环归位后解锁的神技）。 */
     private static final int WHEEL_SLOT_COUNT = 10;
     private static final int ACTIVE_SKILL_SLOTS = 10;
     private static final int[] SIDEBAR_ACCENTS = {
@@ -137,13 +138,20 @@ public class DouluoUiClient implements ClientModInitializer {
     private static int stMana, stManaMax, stXtg, stExp, stExpNeed, stCap;
     private static int stGold, stTool;
 
-    /** 某个魂技槽位解锁所需的魂环数（10 槽为九环圆满神技，其余等于槽位号）。 */
+    /** 某个魂技槽位解锁所需的魂环数（第十槽还须神赐环归位，其余等于槽位号）。 */
     public static int requiredRings(int slot) {
         return slot >= 10 ? 9 : slot;
+    }
+    static boolean skillUnlocked(MinecraftClient client,int slot,int rings) {
+        return com.douluo.ui.CombatBook.unlocked(slot,rings,
+                slot==7?ScoreUtil.get(client,"dl_ring7"):0,
+                slot==10?ScoreUtil.get(client,"dl_god_skill"):0);
     }
 
     @Override
     public void onInitializeClient() {
+        SceneDirector.init();
+        PerfWatchdog.init();
         KEY_PANEL = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.douluoui.panel", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.douluoui"));
         KEY_SKILL1 = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -176,6 +184,8 @@ public class DouluoUiClient implements ClientModInitializer {
                 "key.douluoui.quest", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.douluoui"));
         KEY_SOULBONE = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.douluoui.soulbone", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.douluoui"));
+        KEY_PICKUP = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.douluoui.pickup", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_COMMA, "key.categories.douluoui"));
         KEY_LEAVE = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.douluoui.leave", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_L, "key.categories.douluoui"));
 
@@ -185,16 +195,32 @@ public class DouluoUiClient implements ClientModInitializer {
         MobOverlayRenderer.init();
 
         // 接收服务端同步的魂师数值（面板 / HUD / 魂技轮盘显示用）
+        ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.RING_ABSORB_CHANNEL,
+                (client, handler, buf, responseSender) -> {
+                    final int remain;
+                    final int total;
+                    final int tier;
+                    final int year;
+                    final boolean god;
+                    try {
+                        remain = buf.readInt();
+                        total = buf.readInt();
+                        tier = buf.readInt();
+                        year = buf.readInt();
+                        god = buf.readBoolean();
+                    } catch (Throwable t) {
+                        return;
+                    }
+                    client.execute(() -> {
+                        absorbRemainTicks = Math.max(0, remain);
+                        absorbTotalTicks = Math.max(1, total);
+                        absorbTier = tier;
+                        absorbYear = year;
+                        absorbGod = god;
+                    });
+                });
         ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.STATS_CHANNEL,
                 (client, handler, buf, responseSender) -> ScoreUtil.applySync(buf));
-        // v1.3.3：服务端已受理施法 -> 播放 ACT-03 动作（playerAnimator，缺失时静默跳过）
-        ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.CAST_CHANNEL,
-                (client, handler, buf, responseSender) -> {
-                    int eid = buf.readVarInt();
-                    int wid = buf.readVarInt();
-                    int slot = buf.readVarInt();
-                    client.execute(() -> SkillAnimPlayer.play(client, eid, wid, slot));
-                });
         // v21：接收服务端打包的“原聊天栏交互”整段内容，弹出 DialogScreen UI 面板
         ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.DIALOG_CHANNEL,
                 (client, handler, buf, responseSender) -> {
@@ -398,6 +424,8 @@ public class DouluoUiClient implements ClientModInitializer {
         boolean questDown = isBindingDown(client, KEY_QUEST);
         boolean soulboneDown = isBindingDown(client, KEY_SOULBONE);
         boolean leaveDown = isBindingDown(client, KEY_LEAVE);
+        LooseRings.key(client,KEY_PICKUP,!KEY_PICKUP.isUnbound() && isBindingDown(client,KEY_PICKUP));
+        if(client.player==null || client.world==null)absorbRemainTicks=0;
 
         if (client.player == null || client.world == null) {
             resetWheel();
@@ -534,10 +562,10 @@ public class DouluoUiClient implements ClientModInitializer {
             if (wheelOpen) {
                 if (wheelSelection >= 1 && wheelSelection <= ACTIVE_SKILL_SLOTS) {
                     int need = requiredRings(wheelSelection);
-                    if (ScoreUtil.get(client, "dl_rings") >= need) {
+                    if (skillUnlocked(client,wheelSelection,ScoreUtil.get(client,"dl_rings"))) {
                         castSkill(wheelSelection);
                     } else if (wheelSelection == 10) {
-                        client.player.sendMessage(Text.literal("§c需九环圆满后才可解锁第10魂技·神技"), true);
+                        client.player.sendMessage(Text.literal("§c第十魂技需要九环圆满并完成神赐魂环吸收"), true);
                     } else {
                         client.player.sendMessage(Text.literal("§c尚未吸收第" + need + "魂环，无法释放该魂技"), true);
                     }
@@ -682,6 +710,11 @@ public class DouluoUiClient implements ClientModInitializer {
             return;
         }
         // v29：1~4 槽仍为 41~44；5~10 槽对应数据包 dl_trigger 45~50
+        MinecraftClient client=MinecraftClient.getInstance();
+        if((slot==7 || slot==10) && client.player!=null && !skillUnlocked(client,slot,ScoreUtil.get(client,"dl_rings"))){
+            client.player.sendMessage(Text.literal(slot==7?"§c武魂真身需先吸收第七魂环":"§c第十魂技需九环圆满并完成神赐魂环吸收"),true);
+            return;
+        }
         sendTrigger(40 + slot);
     }
 
@@ -738,6 +771,7 @@ public class DouluoUiClient implements ClientModInitializer {
     // ====================================================================== HUD / overlays
 
     private static void renderOverlays(DrawContext context, float tickDelta) {
+        if (BossStage.showingIntro()) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.player == null || client.world == null) {
             return;
@@ -751,12 +785,13 @@ public class DouluoUiClient implements ClientModInitializer {
         int sw = context.getScaledWindowWidth();
         int sh = context.getScaledWindowHeight();
         drawStatusHud(context, client, sw, sh);
+        drawAbsorbHud(context, client, sw, sh);
         if (isInDungeonDimension(client)) {
             drawDungeonExitButton(context, client, sw, sh);
         }
         // v37：左上角小地图下方的任务指引（目标 / 地点 / 坐标距离方向）
         // 长按 R 魂技侧栏 / 长按 B 魂骨技侧栏位于同一区域时临时让位，避免任务指引遮挡列表
-        if (!wheelOpen && !soulboneOpen) {
+        if (!wheelOpen && !soulboneOpen && !(SceneOptions.current.hud && CombatInput.fighting())) {
             QuestGuideHud.render(context, client, sw, sh);
         }
         if (wheelOpen) {
@@ -803,22 +838,26 @@ public class DouluoUiClient implements ClientModInitializer {
         int mana = stMana, manaMax = stManaMax, xtg = stXtg, exp = stExp, expNeed = stExpNeed, cap = stCap;
         if (cap <= 0) cap = 10;
 
-        // ---- Mana (魂力) bar above the hearts ----
-        int barW = 100;
-        int barH = 5;
-        int barX = sw / 2 - barW / 2;
-        int barY = sh - 53;
-        int denom = Math.max(1, manaMax);
-        float ratio = Math.max(0.0f, Math.min(1.0f, mana / (float) denom));
-        context.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, 0xCC0B1220);
-        context.drawBorder(barX - 1, barY - 1, barW + 2, barH + 2, 0xFF9CC4EE);
-        int fillW = (int) Math.floor(barW * ratio);
-        int fillColor = ratio > 0.3f ? 0xFF39A7FF : 0xFFFF8A3D;
-        if (fillW > 0) {
-            context.fill(barX, barY, barX + fillW, barY + barH, fillColor);
+        if(VitalHud.enabled()) {
+            VitalHud.mana(context,sw,sh,mana,manaMax);
+        } else {
+            // ---- Mana (魂力) bar above the hearts ----
+            int barW = 100;
+            int barH = 5;
+            int barX = sw / 2 - barW / 2;
+            int barY = sh - 53;
+            int denom = Math.max(1, manaMax);
+            float ratio = Math.max(0.0f, Math.min(1.0f, mana / (float) denom));
+            context.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, 0xCC0B1220);
+            context.drawBorder(barX - 1, barY - 1, barW + 2, barH + 2, 0xFF9CC4EE);
+            int fillW = (int) Math.floor(barW * ratio);
+            int fillColor = ratio > 0.3f ? 0xFF39A7FF : 0xFFFF8A3D;
+            if (fillW > 0) {
+                context.fill(barX, barY, barX + fillW, barY + barH, fillColor);
+            }
+            String manaText = "魂力 " + mana + " / " + Math.max(0, manaMax);
+            context.drawCenteredTextWithShadow(client.textRenderer, manaText, sw / 2, barY - 11, 0xFFD6ECFF);
         }
-        String manaText = "魂力 " + mana + " / " + Math.max(0, manaMax);
-        context.drawCenteredTextWithShadow(client.textRenderer, manaText, sw / 2, barY - 11, 0xFFD6ECFF);
 
         // ---- Bottom-left: compact soul master level / realm and martial soul name ----
         String realmName = (realm >= 0 && realm < REALM_NAMES.length) ? REALM_NAMES[realm] : "魂士";
@@ -861,7 +900,13 @@ public class DouluoUiClient implements ClientModInitializer {
         String goldText = "金魂币 " + stGold;
         int gw = client.textRenderer.getWidth(goldText);
         int gx = sw - gw - 16;
+        // Leave room for buffs and debuffs in their own vanilla rows. Boss cues own this corner in a fight.
+        if (BossStage.engaged() || wheelOpen || soulboneOpen) return;
         int gy = 6;
+        for (var status : client.player.getStatusEffects()) {
+            if (status.shouldShowIcon()) gy = Math.max(gy, status.getEffectType().isBeneficial() ? 32 : 58);
+        }
+        if (client.isDemo()) gy += 15;
         context.fill(gx - 8, gy - 3, gx + gw + 8, gy + 11, 0x990B1220);
         context.drawBorder(gx - 8, gy - 3, gw + 16, 14, 0xFFD9B45A);
         context.drawTextWithShadow(client.textRenderer, goldText, gx, gy, 0xFFFFD86B);
@@ -875,6 +920,29 @@ public class DouluoUiClient implements ClientModInitializer {
         }
     }
 
+    private static void drawAbsorbHud(DrawContext context, MinecraftClient client, int sw, int sh) {
+        if (absorbRemainTicks > 0) {
+            int remain = Math.max(0, absorbRemainTicks);
+            int total = Math.max(1, absorbTotalTicks);
+            float prog = Math.max(0.0f, Math.min(1.0f, 1.0f - remain / (float) total));
+            String name = absorbGod ? "神赐魂环" : absorbYear>0 ?
+                    com.douluo.ui.RingMeta.fmtYear(absorbYear)+" 年" : "魂环";
+            String nameLabel="入定  ·  "+name;
+            int w=Math.min(sw-20,169),x=(sw-w)/2,y=Math.max(29,sh/8);
+            int color=absorbGod?0xFFFFD17B:0xFF8DDED9;
+            String remaining=String.format(Locale.ROOT,"%.1f s",remain/20.0f);
+            context.fill(x,y,x+w,y+28,0xD1081420);
+            context.fill(x,y,x+2,y+28,color);
+            context.drawTextWithShadow(client.textRenderer,nameLabel,x+7,y+4,color);
+            context.drawTextWithShadow(client.textRenderer,remaining,x+w-6-client.textRenderer.getWidth(remaining),y+4,0xFFFBE3AB);
+            context.fill(x+7,y+15,x+w-6,y+17,0xFF36495A);
+            context.fill(x+7,y+15,x+7+(int)((w-13)*prog),y+17,color);
+            drawScaledText(context,client,absorbGod?"受击中断，稍后重试":"受击中断，魂环保留",x+7,y+20,.72f,0xFFC1D0DC);
+            return;
+        }
+        LooseRings.hint(context,client,sw,sh,KEY_PICKUP);
+    }
+
     private static void drawScaledText(DrawContext context, MinecraftClient client, String text, int x, int y,
                                        float scale, int color) {
         var matrices = context.getMatrices();
@@ -886,7 +954,7 @@ public class DouluoUiClient implements ClientModInitializer {
     }
 
     /**
-     * v29 魂技左侧边栏：紧凑竖排 10 张卡片（1~9 需对应魂环，第 10 槽为九环圆满解锁的神技），
+     * v29 魂技左侧边栏：紧凑竖排 10 张卡片（1~9 需对应魂环，第 10 槽为神赐环归位后解锁的神技），
      * 滚轮上下滚动切换高亮栏位，数字键 1~9/0 也可直选。
      */
     private static void drawSkillSidebar(DrawContext context, MinecraftClient client, int sw, int sh) {
@@ -925,7 +993,7 @@ public class DouluoUiClient implements ClientModInitializer {
     private static void drawSidebarOption(DrawContext context, MinecraftClient client, int slot, int x, int y,
                                           int w, int h, int wuhun, int rings, boolean selected) {
         boolean activeSlot = slot >= 1 && slot <= ACTIVE_SKILL_SLOTS;
-        boolean unlocked = activeSlot && rings >= requiredRings(slot);
+        boolean unlocked = activeSlot && skillUnlocked(client,slot,rings);
         int accent = activeSlot ? SIDEBAR_ACCENTS[slot - 1] : 0xFF4B5563;
         int bg;
         int border;
@@ -983,7 +1051,7 @@ public class DouluoUiClient implements ClientModInitializer {
 
         int textX = bx + badge + 5;
         int cdTicks = unlocked ? Math.max(0, ScoreUtil.get(client, "dl_cd_skill" + slot)) : 0;
-        int baseTicks = (slot < SKILL_CD_TICKS.length) ? SKILL_CD_TICKS[slot] : 0;
+        int baseTicks = SkillEffectInfo.cooldown(wuhun,slot);
         if (h < 21) {
             // 屏幕较矮时压成单行紧凑卡片：左侧技能名 + 右侧剩余冷却秒数（技能名过长时自动缩放，避免压到右侧秒数或溢出卡片）
             boolean showRem = unlocked && cdTicks > 0;
@@ -1005,9 +1073,9 @@ public class DouluoUiClient implements ClientModInitializer {
             context.drawTextWithShadow(client.textRenderer, name, textX, y + 2, titleColor);
             String info;
             if (!unlocked) {
-                info = slot == 10 ? "未解锁 · 需九环圆满" : "未解锁 · 需第" + requiredRings(slot) + "魂环";
+                info = slot == 10 ? "未解锁 · 需神赐环归位" : "未解锁 · 需第" + requiredRings(slot) + "魂环";
             } else {
-                info = "耗" + SKILL_COST[slot] + " 冷" + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s"
+                info = "耗" + SkillEffectInfo.cost(wuhun,slot) + " 冷" + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s"
                         + (cdTicks > 0 ? " 剩" + String.format(Locale.ROOT, "%.1f", cdTicks / 20.0) + "s" : " 就绪");
             }
             // 按可用宽度自适应缩放，保证文字不超出侧边栏卡片范围
@@ -1114,11 +1182,20 @@ public class DouluoUiClient implements ClientModInitializer {
                 bx + (badge - numW) / 2, by + Math.max(0, (badge - 8) / 2),
                 owned ? 0xFF08111C : 0xFFC7D2DE);
 
+        int left = owned ? Math.max(0, ScoreUtil.get(client, "dl_bc" + part)) : 0;
+        String remaining = ((left + 1) / 2 / 10) + "." + ((left + 1) / 2 % 10) + "s";
         String title;
         String info;
         if (owned) {
             title = SoulBoneData.PART_NAMES[part] + " · " + SoulBoneData.skillName(part);
-            info = SoulBoneData.QUALITY_NAMES[quality - 1] + "魂骨 · 冷却 8 秒";
+            info = SoulBoneData.QUALITY_NAMES[quality - 1] + "魂骨 · " + (left > 0 ? "冷却 " + remaining : "已就绪");
+            if (left > 0) {
+                infoColor = 0xFFFFCF92;
+                if (h < 26) title = SoulBoneData.PART_NAMES[part] + " · " + remaining;
+                int ready = w - 6 - Math.min(w - 6, left * (w - 6) / SoulBoneData.COOLDOWN_TICKS);
+                context.fill(x + 3, y + h - 3, x + w - 3, y + h - 2, 0xFF20364C);
+                if (ready > 0) context.fill(x + 3, y + h - 3, x + 3 + ready, y + h - 2, 0xFFFFBC76);
+            }
         } else {
             title = SoulBoneData.PART_NAMES[part] + " · 未吸收";
             info = "该部位尚无魂骨";

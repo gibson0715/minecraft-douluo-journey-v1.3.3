@@ -99,7 +99,7 @@
 			dependencies: ["2000000000000005"],
 			description: [
 				"按 G 释放武魂附体，武魂模型将浮现并强化自身；再按 G 收回。",
-				"潜行 + 右键武魂印记可发动武魂真身（第四魂环解锁）。",
+				"吸收第七魂环后，施展第七魂技开启武魂真身。",
 				"吸收第四魂环后等级上限提升到 50 级，40 级起解锁正常飞行。"
 			],
 			tasks: [{ id: "5000000000000010", type: "advancement", advancement: "douluo:gameplay/possess", criterion: "" }],

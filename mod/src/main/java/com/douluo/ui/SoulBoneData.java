@@ -8,6 +8,7 @@ import java.util.List;
  * 六部位 × 四档年份品质 + 九种属性倾向，每块魂骨提供固定面板加成与一条魂骨技。
  */
 public final class SoulBoneData {
+    public static final int COOLDOWN_TICKS = 8 * 20;
     private SoulBoneData() {}
 
     public static final int PART_COUNT = 6;
@@ -56,10 +57,10 @@ public final class SoulBoneData {
     public static final String[] SKILL_DESCS = {
             "释放精神力震击周围 8 格敌人，造成伤害并使其发光、迟缓。",
             "凝聚骨甲护盾，获得伤害吸收与抗性提升。",
-            "向前方扇形范围撕出裂空爪痕，造成高额伤害与击退。",
-            "重拳轰击前方地面，震伤周围 5 格敌人并击退、迟缓。",
+            "向前方 100°、8 格内至多 5 个目标撕出裂空爪痕，造成高额伤害与击退。",
+            "重拳轰击前方地面，震伤周围 5.5 格内至多 6 个敌人并击退、迟缓。",
             "借魂骨之力向前方疾掠一段距离，并获得短暂速度提升。",
-            "踏空而起，获得升空与缓降，冲击周围敌人并短暂加速。"
+            "踏空而起，获得升空与缓降，冲击周围 5.5 格内至多 6 个敌人并使其迟缓。"
     };
 
     public static boolean isBoneCmd(int cmd) {
@@ -186,6 +187,8 @@ public final class SoulBoneData {
         return out;
     }
 
+    private static final int[] BONE_WIND={5,0,4,6,0,3};
+    public static int boneWind(int part) {return BONE_WIND[clampPart(part)];}
     public static String skillName(int part) {
         return SKILL_NAMES[clampPart(part)];
     }

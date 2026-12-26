@@ -1,15 +1,11 @@
 package com.douluo.ui;
 
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.scoreboard.Scoreboard;
@@ -19,16 +15,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +29,7 @@ import java.util.UUID;
  * - 六部位（头/躯干/左臂/右臂/左腿/右腿）各保存年份品质与属性倾向（dl_sb_q0..5 / dl_sb_a0..5）
  * - 右键魂骨吸收，高品质可替换低品质并返还旧魂骨；魂骨匣随机开出魂骨
  * - 将魂骨 + 仙草首次炼化 + 唐门被动汇总为持久属性修饰符
- * - 长按 B 呼出魂骨技侧栏，滚轮选择部位后松开释放对应魂骨技（8 秒冷却）
+ * - 长按 B 呼出魂骨技侧栏，滚轮选择部位后松开释放对应魂骨技（各部位独立冷却 8 秒）
  */
 public final class SoulBoneManager {
     private SoulBoneManager() {}
@@ -52,7 +42,6 @@ public final class SoulBoneManager {
     private static final String SCORE_LEGACY_COUNT = "dl_bone";
 
     private static final Map<UUID, double[]> BONUS_CACHE = new HashMap<>();
-    private static final Map<UUID, Long> CAST_NEXT_MS = new HashMap<>();
 
     private static final UUID[] PASSIVE_UUIDS = new UUID[8];
     static {
@@ -345,7 +334,7 @@ public final class SoulBoneManager {
         }
         int power = readScore(player, "dl_power");
         int cap = readScore(player, "dl_cap");
-        if (cap <= 0) cap = 99;
+        if (cap <= 0) cap = 99; // v49：神位后可达 100 级；正常情况 refresh 已写入 dl_cap
         if (power >= cap) {
             player.sendMessage(Text.literal("§6魂力已达当前上限 Lv." + power + " / " + cap + "，仙草药力无处可纳（未消耗）。"), false);
             return true;
@@ -435,7 +424,7 @@ public final class SoulBoneManager {
             player.sendMessage(Text.literal("§c你尚未吸收任何魂骨，右键魂骨或魂骨匣获取魂骨。"), true);
             return;
         }
-        castPart(server, player, bestPart, bestQ);
+        BoneActions.start(player, bestPart, bestQ);
     }
 
     /** v1.3.1 魂骨技侧栏：按客户端滚轮选中的部位（0..5）释放对应魂骨技；part 无效时退回自动选最高品质。 */
@@ -449,117 +438,11 @@ public final class SoulBoneManager {
             player.sendMessage(Text.literal("§c" + SoulBoneData.PART_NAMES[part] + "尚未吸收魂骨，无法释放其魂骨技。"), true);
             return;
         }
-        castPart(server, player, part, q);
-    }
-
-    private static void castPart(MinecraftServer server, ServerPlayerEntity player, int part, int quality) {
-        long now = System.currentTimeMillis();
-        Long next = CAST_NEXT_MS.get(player.getUuid());
-        if (next != null && now < next) {
-            long left = (next - now + 999) / 1000;
-            player.sendMessage(Text.literal("§7魂骨技冷却中，还需 " + left + " 秒。"), true);
-            return;
-        }
-        CAST_NEXT_MS.put(player.getUuid(), now + 8000L);
-        int q = quality;
-        boolean million = q >= 5; // v1.3.2：百万年魂骨技 = 百年基础 ×6
-        ServerWorld world = player.getServerWorld();
-        Vec3d eye = player.getEyePos();
-        Vec3d look = player.getRotationVec(1.0f);
-        switch (part) {
-            case 0 -> { // 精神冲击
-                float dmg = million ? 7.0f * 6.0f : 4.0f + 3.0f * q;
-                for (LivingEntity e : targetsAround(player, 8.0)) {
-                    e.damage(world.getDamageSources().playerAttack(player), dmg);
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 160, 0));
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 1));
-                    e.addVelocity(-e.getX() + player.getX(), 0.15, -e.getZ() + player.getZ());
-                    e.velocityModified = true;
-                }
-                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.2, player.getZ(), 40, 0.6, 0.6, 0.6, 0.08);
-                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_ILLUSIONER_CAST_SPELL, SoundCategory.PLAYERS, 0.9f, 1.25f);
-            }
-            case 1 -> { // 骨甲护盾
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 20 * (8 + 2 * q), q - 1, true, true, true));
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20 * (4 + q), 0, true, true, true));
-                world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(), 30, 0.5, 0.9, 0.5, 0.1);
-                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.7f, 1.35f);
-            }
-            case 2 -> { // 裂空爪
-                Vec3d center = eye.add(look.multiply(4.0));
-                for (LivingEntity e : targetsAround(player, 8.0)) {
-                    Vec3d d = e.getPos().add(0, e.getHeight() * 0.5, 0).subtract(center);
-                    if (d.lengthSquared() <= 16.0 || d.normalize().dotProduct(look) > 0.35) {
-                        e.damage(world.getDamageSources().playerAttack(player), million ? 10.5f * 6.0f : 6.0f + 4.5f * q);
-                        e.addVelocity(look.x * 0.8, 0.28, look.z * 0.8);
-                        e.velocityModified = true;
-                    }
-                }
-                for (int i = 1; i <= 6; i++) {
-                    Vec3d p = eye.add(look.multiply(i * 0.8));
-                    world.spawnParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y, p.z, 2, 0.25, 0.25, 0.25, 0.0);
-                }
-                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1.0f, 0.85f);
-            }
-            case 3 -> { // 崩山拳
-                for (LivingEntity e : targetsAround(player, 5.5)) {
-                    e.damage(world.getDamageSources().playerAttack(player), million ? 9.0f * 6.0f : 5.0f + 4.0f * q);
-                    e.addVelocity(look.x * 1.0, 0.45, look.z * 1.0);
-                    e.velocityModified = true;
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 1));
-                }
-                Vec3d p = player.getPos().add(look.multiply(2.2));
-                world.spawnParticles(ParticleTypes.EXPLOSION, p.x, player.getY() + 0.2, p.z, 3, 0.5, 0.2, 0.5, 0.0);
-                world.spawnParticles(ParticleTypes.CRIT, p.x, player.getY() + 0.4, p.z, 28, 1.1, 0.3, 1.1, 0.15);
-                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 0.55f, 1.5f);
-            }
-            case 4 -> { // 疾影步
-                player.addVelocity(look.x * 0.95, Math.max(0.16, look.y * 0.35 + 0.18), look.z * 0.95);
-                player.velocityModified = true;
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * (4 + q), 1, true, true, true));
-                world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.4, player.getZ(), 20, 0.4, 0.2, 0.4, 0.08);
-                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_ENDER_DRAGON_FLAP, SoundCategory.PLAYERS, 0.8f, 1.6f);
-            }
-            default -> { // 踏空
-                for (LivingEntity e : targetsAround(player, 5.5)) {
-                    e.damage(world.getDamageSources().playerAttack(player), million ? 5.0f * 6.0f : 3.0f + 2.0f * q);
-                    e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0));
-                    e.addVelocity(0, 0.25, 0);
-                    e.velocityModified = true;
-                }
-                player.addVelocity(look.x * 0.35, 0.82, look.z * 0.35);
-                player.velocityModified = true;
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 20 * 8, 0, true, false, true));
-                world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.2, player.getZ(), 26, 0.8, 0.2, 0.8, 0.08);
-                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.9f, 0.7f);
-            }
-        }
-        player.sendMessage(Text.literal("§d魂骨技·§e" + SoulBoneData.PART_NAMES[part] + "·" + SoulBoneData.skillName(part)
-                + " §7(" + SoulBoneData.QUALITY_NAMES[q - 1] + "品质)").formatted(Formatting.LIGHT_PURPLE), true);
-    }
-
-    private static List<LivingEntity> targetsAround(ServerPlayerEntity player, double radius) {
-        List<LivingEntity> out = new ArrayList<>();
-        Box box = player.getBoundingBox().expand(radius, 3.0, radius);
-        for (LivingEntity e : player.getServerWorld().getEntitiesByClass(LivingEntity.class, box, SoulBoneManager::validTarget)) {
-            if (e.squaredDistanceTo(player) <= radius * radius) {
-                out.add(e);
-            }
-        }
-        return out;
-    }
-
-    private static boolean validTarget(LivingEntity e) {
-        return e != null && e.isAlive() && !e.isSpectator()
-                && !(e instanceof PlayerEntity)
-                && !(e instanceof ArmorStandEntity)
-                && !(e instanceof VillagerEntity)
-                && !e.getCommandTags().contains("dl_npc");
+        BoneActions.start(player, part, q);
     }
 
     public static void clear(UUID uuid) {
         BONUS_CACHE.remove(uuid);
-        CAST_NEXT_MS.remove(uuid);
     }
 
     public static int countCmd(ServerPlayerEntity player, int cmd) {
@@ -599,5 +482,11 @@ public final class SoulBoneManager {
         if (held != null && !held.isEmpty()) {
             held.decrement(1);
         }
+    }
+
+    /** +1 attack point from gear contributes 1%, capped for comparison with ring growth. */
+    public static double combatBonus(ServerPlayerEntity player) {
+        double[] attributes=BONUS_CACHE.get(player.getUuid());
+        return attributes==null?0:Math.min(.25,Math.max(0,attributes[3]*.01));
     }
 }

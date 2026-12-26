@@ -113,3 +113,4 @@ execute if score #v1304_slow dl_tick matches 1 as @a at @s if dimension minecraf
 # v1302_shop_tick_begin
 function douluo:gameplay/shop/second_tick
 # v1302_shop_tick_end
+function douluo:gameplay/boss/relic_restore

@@ -1,1 +1,1 @@
-give @s minecraft:snowball{CustomModelData:3007,display:{Name:'{"text":"第七魂技·复制镜像肠","italic":false,"color":"gold"}',Lore:['{"text":"香肠 · 魂技 7/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 20 秒","italic":false,"color":"gray"}']}} 1
+give @s minecraft:snowball{CustomModelData:3007,display:{Name:'{"text":"第七魂技·食神真身·复制镜像肠","italic":false,"color":"gold"}',Lore:['{"text":"香肠 · 魂技 7/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 20 秒","italic":false,"color":"gray"}']}} 1

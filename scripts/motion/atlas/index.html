@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#0b131d">
+<title>魂师战录 · 斗罗之旅战斗手册</title>
+<style>/*INLINE_CSS*/</style>
+</head>
+<body>
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+  <symbol id="emblem" viewBox="0 0 64 64"><path d="M32 2 39 19 32 55 25 19Z M3 11 25 24 27 33 12 24ZM61 11 39 24 37 33 52 24ZM8 32 27 38 31 56 15 44ZM56 32 37 38 33 56 49 44Z" fill="currentColor"/><path d="M32 12V43" stroke="#594428" stroke-width="1"/><path d="M15 15 32 7 49 15 M10 28 6 38 32 61 58 38 54 28" fill="none" stroke="currentColor"/></symbol>
+  <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="export" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</defs>
+</svg>
+<header>
+<a class="brand" href="#spirits/5/2" title="返回七杀剑"><svg><use href="#emblem"/></svg><b>魂师战录</b></a>
+<nav aria-label="主目录">
+ <a href="#spirits" data-tab="spirits">武魂</a>
+ <a href="#bosses" data-tab="bosses">首领</a>
+ <a href="#lab" data-tab="lab">伤害试算</a>
+ <a href="#manual" data-tab="manual">实战手册</a>
+</nav>
+<button class="action export" id="dl"><svg><use href="#export"/></svg><span>导出表格</span></button>
+</header>
+<main id="desk">
+<aside id="aside">
+ <div class="search"><svg><use href="#lens"/></svg><input id="query" type="search" autocomplete="off" aria-label="搜索武魂或魂技" placeholder="搜索武魂或魂技"><kbd>/</kbd></div>
+ <div class="dirbar"><span id="directory"></span><span id="counts"></span></div>
+ <div id="entries" aria-label="条目"></div>
+</aside>
+<section class="reader" id="reader" aria-label="战斗资料" tabindex="-1"></section>
+</main>
+<dialog id="download"><form method="dialog"><button class="x" aria-label="关闭"><svg><use href="#cross"/></svg></button></form><small>斗罗之旅　/　离线资料</small><h2>选择导出内容</h2>
+<p>使用 UTF-8 编码，可用 Excel 直接打开。数值以本手册内置的战斗表为准。</p>
+<div id="exports"></div></dialog>
+<div id="notice" role="status"></div>
+<script type="application/json" id="data">__INLINE_DATA__</script>
+<script>/*INLINE_JS*/</script>
+</body>
+</html>

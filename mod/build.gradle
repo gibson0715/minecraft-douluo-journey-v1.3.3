@@ -35,6 +35,9 @@ dependencies {
 }
 
 processResources {
+    from(zipTree(file('../resourcepacks/Douluo_Motion.zip'))) {
+        include 'assets/dl_motion/player_animation/**'
+    }
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') {
         expand 'version': project.version
@@ -51,3 +54,14 @@ java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
 }
+tasks.register('verifyCombat', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.douluo.ui.CombatChecks'
+}
+tasks.register('verifyGuard', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.douluo.ui.GuardChecks'
+}
+check.dependsOn verifyGuard, verifyCombat

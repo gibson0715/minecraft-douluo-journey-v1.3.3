@@ -1,4 +1,2 @@
-tag @s add dl_zhen_on
-scoreboard players set @s dl_zhen_time 300
-scoreboard players set @s dl_cd_true 1200
-title @s actionbar {"text":"★ 武魂真身 · 15 秒（普攻与魂技伤害 ×1.20）","italic":false,"color":"gold","bold":true}
+# Only a seventh-ring cast can request the transformation. Keep the 60s form timer separate from the 20s skill.
+execute if entity @s[tag=dl_caster,tag=dl_cast7] if score @s dl_awakened matches 1 if score @s dl_wuhun matches 1..16 if score @s dl_rings matches 7.. if score @s dl_ring7 matches 1.. unless score @s dl_cd_true matches 1.. unless score @s dl_zhen_time matches 1.. run function douluo:gameplay/zhen/activate

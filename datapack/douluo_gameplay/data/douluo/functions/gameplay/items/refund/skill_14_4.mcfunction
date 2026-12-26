@@ -1,1 +1,1 @@
-give @s minecraft:snowball{CustomModelData:3004,display:{Name:'{"text":"第四魂技·九心海棠真身","italic":false,"color":"light_purple"}',Lore:['{"text":"九心海棠 · 魂技 4/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 10 秒","italic":false,"color":"gray"}']}} 1
+give @s minecraft:snowball{CustomModelData:3004,display:{Name:'{"text":"第四魂技·海棠花幕","italic":false,"color":"light_purple"}',Lore:['{"text":"九心海棠 · 魂技 4/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 10 秒","italic":false,"color":"gray"}']}} 1
