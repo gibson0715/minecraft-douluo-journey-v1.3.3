@@ -11,4 +11,4 @@ title @s title {"text":"讨 伐 成 功","italic":false,"color":"gold","bold":tr
 title @s subtitle {"text":"深海魔鲸王","italic":false,"color":"red"}
 title @s times 8 45 15
 tag @s add dl_boss_whale_win
-tellraw @a[distance=..80] {"text":"[[DL_POST_WIN:deep_sea_whale]]","italic":false,"color":"dark_gray"}
+tellraw @s {"text":"[[DL_POST_WIN:deep_sea_whale]]","italic":false,"color":"dark_gray"}

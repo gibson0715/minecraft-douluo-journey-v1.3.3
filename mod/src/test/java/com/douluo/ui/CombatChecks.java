@@ -199,6 +199,28 @@ public final class CombatChecks {
         check(RingTiming.height(64.06,65.02,4,98000)==64.06,"魂兽原地聚光");
         check(Math.abs(RingTiming.height(64.06,65.02,100,98000)-65.02)<1e-6,"魂兽升起高度");
     }
+    static void mixedFields(){
+        Vec3d point=new Vec3d(0,0,15);
+        for(int code:new int[]{603,709,1010,1406,1408,1610}){
+            var area=CombatBook.skill(code/100,code%100).geometry();
+            var path=new StrikeArea(area,ORIGIN,EYE,point,FORWARD,null);
+            check(StrikeArea.supportsAtImpact(code) && area.ground(),"impact support "+code);
+            check(point.equals(path.benefitCenter()),"ground center "+code);
+            check(path.inBenefitArea(code,ONE,point,foot(0,0,15)),"ally at target "+code);
+            check(path.inBenefitArea(code,ONE,point.add(area.radius()+.24,0,0),foot(area.radius()+.24,0,15)),"ally at rim "+code);
+            check(!path.inBenefitArea(code,ONE,ORIGIN,foot(0,0,0)),"no free heal at cast origin "+code);
+            check(!path.inBenefitArea(code,ONE,point.add(0,6,0),foot(0,6,15)),"no heal one floor above "+code);
+        }
+        var g=CombatBook.skill(6,10).geometry();
+        var path=new StrikeArea(g,ORIGIN,EYE,point,FORWARD,null);
+        check(path.inBenefitArea(610,ONE,new Vec3d(16,0,0),foot(16,0,0)),"beam team cleanse off-axis");
+        check(!path.inBenefitArea(610,ONE,new Vec3d(27,0,0),foot(27,0,0)),"beam cleanse limited to 26");
+        var ids=new HashSet<ElementSystem.PulseKey>();
+        for(int source:new int[]{ElementSystem.RING_SOURCE,ElementSystem.BASIC_SOURCE,309,301})
+            ids.add(new ElementSystem.PulseKey(ONE,new UUID(154,3),CombatEvents.BURN,source));
+        check(ids.size()==4,"ring, combo and independent skill burns coexist");
+    }
+
     public static void main(String[] args){
         check(RingTiming.tapped(true,false,false),"快点后同一帧松开也触发");
         check(RingTiming.tapped(false,true,false),"按下时无需等待长按");
@@ -207,8 +229,16 @@ public final class CombatChecks {
         check(!RingTiming.tapped(false,false,true),"松开不会结束跟随");
         check(!RingTiming.tapped(false,false,false),"闲置不自动入定");
         check(RingTiming.tapped(true,true,false),"松开后再点才确认");
+        check(!CombatBook.unlocked(10,9,4,0),"nine rings are not a divine skill");
+        check(CombatBook.unlocked(10,9,4,1),"completed ritual opens the tenth slot");
+        check(!CombatBook.unlocked(7,8,0,0),"missing seventh ring");
+        check(CombatBook.unlocked(7,7,4,0),"seventh ring enables the form");
+        check(ArenaParty.matches(true,5,5) && !ArenaParty.matches(true,4,5)
+            && !ArenaParty.matches(false,5,5) && !ArenaParty.matches(true,0,0),"party round continuity");
+        check(ArenaParty.needsLift(26,118) && !ArenaParty.needsLift(118,118)
+            && !ArenaParty.needsLift(26,26),"restore only a missed transition");
         ageClocks();
-        beams();edges();geometry();
+        beams();edges();geometry();mixedFields();
         System.out.println("PASS "+checks+" combat assertions across 160 skills, 81 boss moves & 39 rigs");
     }
 }

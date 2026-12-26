@@ -8,3 +8,4 @@ title @a[tag=dl_in_arena] subtitle {"text":"已返回「胡列娜」所在处","
 title @a[tag=dl_in_arena] times 8 45 15
 tellraw @a[tag=dl_in_arena] {"text":"已从 Boss 战场返回「武魂城大广场 / 教皇殿前」。","italic":false,"color":"aqua"}
 tag @a remove dl_in_arena
+tag @a remove dl_arena_lead

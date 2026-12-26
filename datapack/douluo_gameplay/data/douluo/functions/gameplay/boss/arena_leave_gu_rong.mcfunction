@@ -8,3 +8,4 @@ title @a[tag=dl_in_arena] subtitle {"text":"已返回「古榕」所在处","ita
 title @a[tag=dl_in_arena] times 8 45 15
 tellraw @a[tag=dl_in_arena] {"text":"已从 Boss 战场返回「七宝琉璃宗」。","italic":false,"color":"aqua"}
 tag @a remove dl_in_arena
+tag @a remove dl_arena_lead

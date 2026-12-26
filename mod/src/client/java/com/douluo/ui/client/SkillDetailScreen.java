@@ -219,13 +219,13 @@ public class SkillDetailScreen extends Screen {
         int baseTicks = SkillEffectInfo.cooldown(wuhun,slot);
         int rings = Math.min(9, Math.max(0, ScoreUtil.get(client, "dl_rings")));
         int needRings = DouluoUiClient.requiredRings(slot);
-        boolean unlocked = rings >= needRings;
+        boolean unlocked = DouluoUiClient.skillUnlocked(client,slot,rings);
         String sub = "武魂 " + wname + " · " + attr + "属性 ｜ 魂力 " + cost + " · 冷却 "
-                + String.format(Locale.ROOT, "%.1f", baseTicks / 20.0) + "s ｜ " + (unlocked ? "已解锁" : "未解锁（需第 " + needRings + " 魂环）");
+                + String.format(Locale.ROOT, "%.1f", baseTicks / 20.0) + "s ｜ " + (unlocked ? "已解锁" : slot==10?"未解锁（需神赐魂环）":"未解锁（需第 " + needRings + " 魂环）");
         // 若副标题太长则缩小为一行自适应，全角字符按 9px 估算防止溢出
         if (this.textRenderer.getWidth(sub) > W - 44) {
             sub = "武魂 " + wname + " · " + attr + " ｜ 魂力 " + cost + " · 冷却 "
-                    + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s ｜ " + (unlocked ? "已解锁" : "未解锁·需" + needRings + "环");
+                    + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s ｜ " + (unlocked ? "已解锁" : slot==10?"需神赐环归位":"未解锁·需" + needRings + "环");
         }
         context.drawCenteredTextWithShadow(this.textRenderer, sub, W / 2, 36, unlocked ? 0xFFB9D7F5 : 0xFFD7B48A);
 

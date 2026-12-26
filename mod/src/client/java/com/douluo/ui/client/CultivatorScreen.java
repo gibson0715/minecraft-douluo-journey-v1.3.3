@@ -342,7 +342,7 @@ public class CultivatorScreen extends Screen {
                 int i = slot - 1;
                 int sy = rowTop[i];
                 int needRings = DouluoUiClient.requiredRings(slot);
-                boolean unlocked = rings >= needRings && (slot != 7 || ScoreUtil.get(client, "dl_ring7") > 0);
+                boolean unlocked = DouluoUiClient.skillUnlocked(client,slot,rings);
                 String sname = (wuhun >= 1 && wuhun <= DouluoUiClient.SKILL_NAMES.length)
                         ? DouluoUiClient.SKILL_NAMES[wuhun - 1][slot - 1] : "？？？";
                 context.fill(ROW_X, sy, ROW_RIGHT, sy + ROW_H, unlocked ? 0xCC0F1B2F : 0x770A1018);
@@ -351,7 +351,7 @@ public class CultivatorScreen extends Screen {
                 int color;
                 if (!unlocked) {
                     line = slot == 10
-                            ? "[10] 未解锁 · 九环圆满后解锁第10魂技·神技"
+                            ? "[10] 未解锁 · 需九环圆满并完成神赐环吸收"
                             : "[" + slot + "] 未解锁 · 吸收第 " + needRings + " 魂环";
                     color = 0xFF77839A;
                 } else {
@@ -492,7 +492,7 @@ public class CultivatorScreen extends Screen {
         }
         context.drawCenteredTextWithShadow(this.textRenderer, hint, PANEL_W / 2, MED_Y + 28, 0xFFB8CBE0);
         context.drawCenteredTextWithShadow(this.textRenderer,
-                "G：武魂变身/收回并开魂环 ｜ 器武魂：左键轻击 / Shift+左键重击 ｜ 1~9/0 直放魂技 ｜ 10 槽神技需九环圆满",
+                "G：武魂变身/收回并开魂环 ｜ 器武魂：左键轻击 / Shift+左键重击 ｜ 1~9/0 直放魂技 ｜ 第十技需神赐环归位",
                 PANEL_W / 2, MED_Y + 40, 0xFF7F94AA);
 
         matrices.pop();

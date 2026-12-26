@@ -4,7 +4,7 @@ scoreboard players set #arena dl_arena_stage 1
 scoreboard players set #arena dl_arena_timer 20
 scoreboard players set #arena dl_arena_retry 0
 scoreboard players set #arena dl_arena_boss 10
-tag @a[distance=..16] add dl_in_arena
+function douluo:gameplay/boss/arena_party
 execute in douluo:boss_arena as @a[tag=dl_in_arena] run tp @s 12808.5 26 8192.5 0 0
 execute in douluo:boss_arena positioned 12808.5 26 8192.5 run playsound douluo:true_body master @a[tag=dl_in_arena] ~ ~ ~ 1.0 0.9
 title @a[tag=dl_in_arena] title {"text":"『波塞西』","italic":false,"color":"red","bold":true}

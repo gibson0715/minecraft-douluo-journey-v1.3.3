@@ -320,6 +320,18 @@ public final class SoulRingAbsorbManager {
         }
     }
 
+    /** An interrupted save can contain the pose/tag but no live ritual. Preserve the item and divine quest. */
+    static void restorePlayer(ServerPlayerEntity p){
+        var a=ACTIVE.get(p.getUuid());
+        if(a!=null && a.player==p)return;
+        if(a!=null)ACTIVE.remove(p.getUuid(),a);
+        START_AT.remove(p.getUuid());
+        if(p.removeScoreboardTag("dl_absorbing")){
+            if(p.getPose()==EntityPose.SITTING)p.setPose(EntityPose.STANDING);
+            sendSyncZero(p);
+        }
+    }
+
     /** 离线/停服清理：不留实体与标签，神赐魂环 pending 保留以便下次进入自动重来。 */
     public static void onDisconnect(ServerPlayerEntity p) {
         if (p == null) return;

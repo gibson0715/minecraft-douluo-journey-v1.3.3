@@ -5,6 +5,7 @@ execute in douluo:boss_arena as @e[type=minecraft:item_display,tag=dl_boss_model
 execute in douluo:boss_arena as @e[type=minecraft:marker,tag=dl_boss_anchor] at @s if dimension douluo:boss_arena run kill @s
 execute in douluo:boss_arena as @e[type=minecraft:item] at @s if dimension douluo:boss_arena run kill @s
 tag @a remove dl_in_arena
+tag @a remove dl_arena_lead
 scoreboard players set #arena dl_arena_busy 0
 scoreboard players set #arena dl_arena_stage 0
 scoreboard players set #arena dl_arena_timer 0

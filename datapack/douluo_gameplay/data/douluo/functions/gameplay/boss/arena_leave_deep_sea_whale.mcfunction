@@ -9,3 +9,4 @@ title @a[tag=dl_in_arena] times 8 45 15
 tellraw @a[tag=dl_in_arena] {"text":"已从 Boss 战场返回「瀚海城港口外的近海」。","italic":false,"color":"aqua"}
 execute as @a[tag=dl_in_arena,tag=dl_relic_20] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_deep_sea_whale
 tag @a remove dl_in_arena
+tag @a remove dl_arena_lead

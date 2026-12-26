@@ -16,4 +16,4 @@ title @s times 8 45 15
 tag @s add dl_killing_domain
 tag @s add dl_killing_domain_awakened
 tellraw @s {"text":"击败唐晨后，你的杀神领域进一步觉醒：自身力量提升至 II，领域范围扩展至 16 格并附带虚弱 II！","color":"dark_red","bold":true,"italic":false}
-tellraw @a[distance=..80] {"text":"[[DL_POST_WIN:tang_chen]]","italic":false,"color":"dark_gray"}
+tellraw @s {"text":"[[DL_POST_WIN:tang_chen]]","italic":false,"color":"dark_gray"}

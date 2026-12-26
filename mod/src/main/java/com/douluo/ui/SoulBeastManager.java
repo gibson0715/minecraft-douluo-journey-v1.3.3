@@ -571,6 +571,7 @@ public final class SoulBeastManager {
      */
     public static boolean isTargetAllowed(MobEntity mob, Entity target) {
         if (target == null) return true;
+        if (ElementSystem.distracted(mob,target)) return false;
         if (!mob.getCommandTags().contains("dl_soulbeast")) return true;
         if (isHostileSpecies(mob)) return true;
         return isProvoked(mob);
@@ -654,7 +655,8 @@ public final class SoulBeastManager {
         } else {
             Box box = dead.getBoundingBox().expand(80.0, 80.0, 80.0);
             for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
-                if (p.getWorld() == sw && p.getBoundingBox().intersects(box) && !p.isSpectator()) receivers.add(p);
+                if (p.getWorld() == sw && p.getBoundingBox().intersects(box) && p.isAlive() && !p.isSpectator()
+                        && (!ArenaAtlas.isArena(sw) || ArenaParty.current(p))) receivers.add(p);
             }
         }
         for (ServerPlayerEntity p : receivers) {

@@ -43,9 +43,36 @@ public final class SpiritHonors {
         var progress=p.getAdvancementTracker();
         if(!progress.getProgress(a).isDone() && progress.grantCriterion(a,"done"))sync(p);
     }
+    private static final String PENDING="dl_keep_medal_";
     static void victory(ServerPlayerEntity p,String id){
         int index=BossPattern.identity(id).number();
+        int bit=medalBit(index);
+        var award=entry(p,bit);
+        if(award!=null && p.getAdvancementTracker().getProgress(award).isDone())return;
+        if(award==null || p.getInventory().getEmptySlot()<0){
+            if(p.addCommandTag(PENDING+index))
+                CombatEvents.message(p,"§6纪念品已暂存，腾出一格背包后补发");
+            return;
+        }
+        deliver(p,index);
+    }
+    static void deliverPending(ServerPlayerEntity p){
+        if(p.isSpectator() || ArenaAtlas.isArena(p.getServerWorld()) || p.getInventory().getEmptySlot()<0)return;
+        // A saved tag outlives a disconnect. Deliver one trophy at a time and keep the normal loot untouched.
+        for(String tag:p.getCommandTags()){
+            if(!tag.startsWith(PENDING))continue;
+            int index;
+            try{index=Integer.parseInt(tag.substring(PENDING.length()));}
+            catch(NumberFormatException ignored){continue;}
+            if(index<1 || index>ENCOUNTERS || entry(p,medalBit(index))==null)continue;
+            deliver(p,index);
+            return;
+        }
+    }
+    private static void deliver(ServerPlayerEntity p,int index){
         earn(p,medalBit(index));
+        if(p.getAdvancementTracker().getProgress(entry(p,medalBit(index))).isDone())
+            p.removeScoreboardTag(PENDING+index);
         long all=(1L<<14)-2;
         if((flags(p)&all)==all)earn(p,18);
     }

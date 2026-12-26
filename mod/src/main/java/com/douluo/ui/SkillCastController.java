@@ -32,7 +32,7 @@ final class SkillCastController {
         var g=skill.geometry();
         if(f.wid==16 && g.shape().equals("突") && inForm(f.player))
             g=new CombatBook.Area("突",g.radius(),g.reach(),g.halfWidth(),g.length()+2,g.angleDeg(),g.jumpRadius());
-        StrikeArea path=StrikeArea.snapshot(f.player,g);
+        StrikeArea path=StrikeArea.snapshot(f.player,g,StrikeArea.supportsAtImpact(f.wid*100+skill.slot()));
         if((g.shape().equals("锁") || g.shape().equals("链")) && path.locked()==null){
             message(f.player,"§7准星附近没有可见目标");return null;
         }
@@ -115,7 +115,7 @@ final class SkillCastController {
             if(!target.isAlive())continue;
             boolean first=debuffed.add(target.getUuid());
             if(first && d.dotSeconds()>0)
-                ElementSystem.periodic(caster,target,d.dotPerSecond()*ratio*scale,d.dotSeconds(),f.wid==3?BURN:POISON);
+                ElementSystem.periodic(caster,target,d.dotPerSecond()*ratio*scale,d.dotSeconds(),f.wid==3?BURN:POISON,code);
             SkillEffects.impact(this,target,main,first,last,next);
             if(main && !triggered && d.hits()>0){
                 triggered=true;

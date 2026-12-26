@@ -9,3 +9,4 @@ title @a[tag=dl_in_arena] times 8 45 15
 tellraw @a[tag=dl_in_arena] {"text":"已从 Boss 战场返回「杀戮之都·杀神祭坛（需百胜）」。","italic":false,"color":"aqua"}
 execute as @a[tag=dl_in_arena,tag=dl_relic_27] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_tang_chen
 tag @a remove dl_in_arena
+tag @a remove dl_arena_lead

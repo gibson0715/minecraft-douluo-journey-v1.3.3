@@ -102,7 +102,7 @@ final class SkillEffects {
             case 607 -> slowFall(p,300);
             case 609 -> f.apply("resist",.15,60);
             case 805 -> f.shield(.16,100);
-            case 904 -> {fx(p,MIST,40);f.apply("decoy",1,40);}
+            case 904 -> {fx(p,MIST,40);fx(p,AFTERIMAGE,40);decoy(p,40);}
             case 907 -> speed(p,.22,300);
             case 908 -> f.cleanseUntil=t+12;
             case 1002 -> {f.shield(.15,100);thaw(p);}
@@ -110,7 +110,7 @@ final class SkillEffects {
             case 1104 -> {f.shield(.12,100);antiDot(p);}
             case 1109 -> f.reviveUntil=t+120;
             case 1202 -> {potion(p,StatusEffects.INVISIBILITY,40,0);f.apply("veil",1,40);}
-            case 1204 -> {f.apply("resist",.15,60);f.apply("decoy",1,60);fx(p,MIST,48);}
+            case 1204 -> {f.apply("resist",.15,60);f.apply("veilRange",1,60);fx(p,MIST,60);}
             case 1207 -> {speed(p,.20,300);f.escape=t+300;}
             case 1210 -> f.shield(.20,120);
             case 1501,1503 -> f.lastMeal=c.skill.slot();
@@ -120,7 +120,7 @@ final class SkillEffects {
             case 1609 -> slowFall(p,80);
         }
         if(f.wid<13 && !Set.of(408,410,603,604,607,608,610,709,710,1010).contains(k) || f.wid==16 && k!=1610)return;
-        List<ServerPlayerEntity> group=c.path.allies(p,c.skill.targetCap());
+        List<ServerPlayerEntity> group=c.path.allies(p,c.skill.targetCap(),k);
         for(int i=0;i<group.size();i++) {
             var a=group.get(i);Fighter ally=fighter(a);
             int choice=k==1507?1500+f.lastMeal:k;
@@ -182,7 +182,7 @@ final class SkillEffects {
             case 110 -> root(e,60,35);
             case 201,202,206 -> {mark(p,e,2,c.form?200:120);fx(e,THUNDER,10);if(k==201)slow(e,.15,30);}
             case 203 -> { if(mark)BossBattle.poise(e,8); }
-            case 205 -> { if(mark)root(e,20,7);fx(e,THUNDER,12); }
+            case 205 -> {if(mark)silence(e,20);fx(e,THUNDER,12);}
             case 209 -> {if(mark){BossBattle.poise(e,22);clearMark(p,e,2);}}
             case 302 -> lift(e,10,3);
             case 304 -> push(p,e,1);

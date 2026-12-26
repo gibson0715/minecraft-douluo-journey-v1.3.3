@@ -621,7 +621,7 @@ public class DouluoUiClient implements ClientModInitializer {
     private static long wheelPressMs = 0L;
     private static int wheelSelection = 1;
     private static double wheelScrollAccum = 0.0;
-    /** v29：10 个魂技栏位全部开放（1~9 需对应魂环，第 10 槽为九环圆满解锁的神技）。 */
+    /** v29：10 个魂技栏位全部开放（1~9 需对应魂环，第 10 槽为神赐环归位后解锁的神技）。 */
     private static final int WHEEL_SLOT_COUNT = 10;
     private static final int ACTIVE_SKILL_SLOTS = 10;
     private static final int[] SIDEBAR_ACCENTS = {
@@ -643,9 +643,14 @@ public class DouluoUiClient implements ClientModInitializer {
     private static String stManaText = "", stLine1 = "", stLine2 = "", stGoldText = "", stToolText = null;
     private static int stW1, stW2, stGoldW, stToolW;
 
-    /** 某个魂技槽位解锁所需的魂环数（10 槽为九环圆满神技，其余等于槽位号）。 */
+    /** 某个魂技槽位解锁所需的魂环数（第十槽还须神赐环归位，其余等于槽位号）。 */
     public static int requiredRings(int slot) {
         return slot >= 10 ? 9 : slot;
+    }
+    static boolean skillUnlocked(MinecraftClient client,int slot,int rings) {
+        return com.douluo.ui.CombatBook.unlocked(slot,rings,
+                slot==7?ScoreUtil.get(client,"dl_ring7"):0,
+                slot==10?ScoreUtil.get(client,"dl_god_skill"):0);
     }
 
     @Override
@@ -1140,10 +1145,10 @@ public class DouluoUiClient implements ClientModInitializer {
             if (wheelOpen) {
                 if (wheelSelection >= 1 && wheelSelection <= ACTIVE_SKILL_SLOTS) {
                     int need = requiredRings(wheelSelection);
-                    if (ScoreUtil.get(client, "dl_rings") >= need) {
+                    if (skillUnlocked(client,wheelSelection,ScoreUtil.get(client,"dl_rings"))) {
                         castSkill(wheelSelection);
                     } else if (wheelSelection == 10) {
-                        client.player.sendMessage(Text.literal("§c需九环圆满后才可解锁第10魂技·神技"), true);
+                        client.player.sendMessage(Text.literal("§c第十魂技需要九环圆满并完成神赐魂环吸收"), true);
                     } else {
                         client.player.sendMessage(Text.literal("§c尚未吸收第" + need + "魂环，无法释放该魂技"), true);
                     }
@@ -1288,6 +1293,11 @@ public class DouluoUiClient implements ClientModInitializer {
             return;
         }
         // v29：1~4 槽仍为 41~44；5~10 槽对应数据包 dl_trigger 45~50
+        MinecraftClient client=MinecraftClient.getInstance();
+        if((slot==7 || slot==10) && client.player!=null && !skillUnlocked(client,slot,ScoreUtil.get(client,"dl_rings"))){
+            client.player.sendMessage(Text.literal(slot==7?"§c武魂真身需先吸收第七魂环":"§c第十魂技需九环圆满并完成神赐魂环吸收"),true);
+            return;
+        }
         sendTrigger(40 + slot);
     }
 
@@ -1539,7 +1549,7 @@ public class DouluoUiClient implements ClientModInitializer {
     }
 
     /**
-     * v29 魂技左侧边栏：紧凑竖排 10 张卡片（1~9 需对应魂环，第 10 槽为九环圆满解锁的神技），
+     * v29 魂技左侧边栏：紧凑竖排 10 张卡片（1~9 需对应魂环，第 10 槽为神赐环归位后解锁的神技），
      * 滚轮上下滚动切换高亮栏位，数字键 1~9/0 也可直选。
      */
     private static void drawSkillSidebar(DrawContext context, MinecraftClient client, int sw, int sh) {
@@ -1578,8 +1588,7 @@ public class DouluoUiClient implements ClientModInitializer {
     private static void drawSidebarOption(DrawContext context, MinecraftClient client, int slot, int x, int y,
                                           int w, int h, int wuhun, int rings, boolean selected) {
         boolean activeSlot = slot >= 1 && slot <= ACTIVE_SKILL_SLOTS;
-        boolean unlocked = activeSlot && rings >= requiredRings(slot)
-                && (slot != 7 || ScoreUtil.get(client, "dl_ring7") > 0);
+        boolean unlocked = activeSlot && skillUnlocked(client,slot,rings);
         int accent = activeSlot ? SIDEBAR_ACCENTS[slot - 1] : 0xFF4B5563;
         int bg;
         int border;
@@ -1659,7 +1668,7 @@ public class DouluoUiClient implements ClientModInitializer {
             context.drawTextWithShadow(client.textRenderer, name, textX, y + 2, titleColor);
             String info;
             if (!unlocked) {
-                info = slot == 10 ? "未解锁 · 需九环圆满" : "未解锁 · 需第" + requiredRings(slot) + "魂环";
+                info = slot == 10 ? "未解锁 · 需神赐环归位" : "未解锁 · 需第" + requiredRings(slot) + "魂环";
             } else {
                 info = "耗" + SkillEffectInfo.cost(wuhun,slot) + " 冷" + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s"
                         + (cdTicks > 0 ? " 剩" + String.format(Locale.ROOT, "%.1f", cdTicks / 20.0) + "s" : " 就绪");

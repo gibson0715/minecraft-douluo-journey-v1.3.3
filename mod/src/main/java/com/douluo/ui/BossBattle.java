@@ -29,6 +29,7 @@ public final class BossBattle {
     private static final Map<UUID,BossBattle> ACTIVE=new HashMap<>();
     private static final String MODE="dl_resonance";
     private final LivingEntity actor;
+    private final int arenaRound;
     private final ServerWorld world;
     private final CombatBook.Enemy spec;
     private final BossPattern.Identity identity;
@@ -46,12 +47,14 @@ public final class BossBattle {
     private UUID force;
     private int forcedUntil;
     private int level,phase=1,posture,postureLock,active=IDLE,age,wind,duration,pass;
+    private int silentUntil;
     private int serial,moveCursor,modelId=-1,now,nextAction,nextBasic,domainAt,lastPoise,barrierUntil;
     private Vec3d from,axis,target;
     private double length,barrier;
     private boolean appeared,connected,executed;
     private BossBattle(LivingEntity e,CombatBook.Enemy data){
         actor=e;world=(ServerWorld)e.getWorld();spec=data;identity=BossPattern.identity(data.id());
+        arenaRound=ArenaAtlas.isArena(world)?ArenaParty.active(world):0;
         transition=EncounterPhase.LIST.get(data.id());trial=CombatBook.trial(data.id());
         secondLife=transition!=null && e.getCommandTags().contains(CHANGED);
         stageCenter=e.getPos();
@@ -146,9 +149,10 @@ public final class BossBattle {
         if(life!=null)life.setBaseValue(hp);
         e.setHealth(e.getMaxHealth());e.setAbsorptionAmount(0);e.extinguish();e.setVelocity(Vec3d.ZERO);
         ElementSystem.forget(e.getUuid());
+        for(int kind:new int[]{SLOW,ICE,POISON,BURN,MARK})fx(e,kind,0);
         b.active=SHIFT;b.age=0;b.wind=0;b.pass=0;b.serial++;b.from=e.getPos();
         b.stageCenter=e.getPos();b.duration=b.transition.ticks();b.posture=0;b.barrierUntil=0;
-        b.postureLock=0;b.domainAt=b.now+b.duration+155;b.phase=2;
+        b.postureLock=0;b.silentUntil=0;b.domainAt=b.now+b.duration+155;b.phase=2;
         b.moveCursor=b.spec.id().equals("deep_sea_whale")?4:2;
         Arrays.fill(b.ready,0);
         fx(e,SHATTER,14);b.send();
@@ -183,17 +187,20 @@ public final class BossBattle {
     }
     private List<ServerPlayerEntity> nearby(double r){
         return world.getPlayers(p->p.isAlive() && !p.isSpectator() && !p.getCommandTags().contains("dl_in_dialog")
+                && (arenaRound==0 || ArenaParty.current(p,arenaRound))
                 && (trial==null || p.getCommandTags().contains(trial.scene().tag()))
                 && actor.squaredDistanceTo(p)<r*r && (members.isEmpty() || members.contains(p.getUuid())))
                 .stream().sorted(Comparator.<ServerPlayerEntity>comparingDouble(p->p.squaredDistanceTo(actor))
-                        .thenComparingInt(LivingEntity::getId)).limit(8).toList();
+                        .thenComparingInt(LivingEntity::getId)).limit(ArenaParty.MAX).toList();
     }
     private void enter(List<ServerPlayerEntity> players){
         int[] levels=players.stream().mapToInt(p->MathHelper.clamp(score(p,"dl_power"),1,99)).sorted().toArray();
         int n=levels.length;
         int median=(levels[n/2]+levels[(n-1)/2])/2;
         int team=Math.min(99,Math.min(median,levels[0]+5));
-        boolean scaled=players.get(0).getCommandTags().contains(MODE);
+        var initiator=arenaRound==0?players.get(0):players.stream()
+                .filter(p->p.getCommandTags().contains(ArenaParty.LEADER)).findFirst().orElse(players.get(0));
+        boolean scaled=initiator.getCommandTags().contains(MODE);
         level=identity.number()<=13?(scaled?Math.max(spec.refLevel(),team):spec.refLevel()):(scaled?team:Math.min(team,spec.refLevel()));
         for(var p:players){
             members.add(p.getUuid());
@@ -233,6 +240,15 @@ public final class BossBattle {
         BossBattle b=ACTIVE.get(e.getUuid());
         if(b!=null && b.members.contains(p.getUuid())){b.force=p.getUuid();b.forcedUntil=b.now+duration;}
     }
+    static void silence(LivingEntity e,int ticks){
+        var b=ACTIVE.get(e.getUuid());
+        if(b==null || b.survival() || b.active==INTRO || b.active==SHIFT || b.active==DOWN)return;
+        b.silentUntil=Math.max(b.silentUntil,b.world.getServer().getTicks()+ticks);
+        // Already committed strikes, red warnings and ordinary attacks retain their timing.
+        if(b.active>=0 && b.age<b.wind && b.kind()!=GuardRules.RED)b.idle(4);
+        fx(e,STUN,ticks);
+        poise(e,7);
+    }
     static void interrupt(LivingEntity e){
         var b=ACTIVE.get(e.getUuid());
         if(b!=null && !b.survival() && b.active>=0 && b.age<b.wind && b.kind()!=GuardRules.RED){
@@ -268,9 +284,9 @@ public final class BossBattle {
         if(id<0)return;
         var center=new Vec3d(ArenaAtlas.center(id)+.5,ArenaAtlas.HIGH,ArenaAtlas.ORIGIN+.5);
         var lower=center.add(0,ArenaAtlas.START-ArenaAtlas.HIGH,0);
-        var team=world.getPlayers(p->p.isAlive() && !p.isSpectator() && p.getCommandTags().contains("dl_in_arena")
-                && p.squaredDistanceTo(lower)<80*80).stream().sorted(Comparator.comparingInt(LivingEntity::getId)).toList();
-        if(team.isEmpty() || team.stream().noneMatch(p->members.contains(p.getUuid())))return;
+        var team=world.getPlayers(p->p.isAlive() && !p.isSpectator() && ArenaParty.current(p,arenaRound)
+                && members.contains(p.getUuid()) && p.squaredDistanceTo(lower)<80*80).stream().sorted(Comparator.comparingInt(LivingEntity::getId)).toList();
+        if(team.isEmpty())return;
         var area=new net.minecraft.util.math.Box(lower,lower).expand(65,24,65);
         var anchors=world.getOtherEntities(actor,area,e->e.getCommandTags().contains("dl_boss_anchor_"+spec.id()));
         if(anchors.size()!=1)return;
@@ -291,13 +307,40 @@ public final class BossBattle {
         spawn=from=stageCenter=center;axis=new Vec3d(0,0,-1);target=center.add(0,0,-9);
         length=0;boundsTick=-1;volumes=null;
         for(int i=0;i<team.size();i++){
-            var p=team.get(i);var pos=landing[i];
-            p.stopRiding();p.setVelocity(Vec3d.ZERO);p.velocityModified=true;p.fallDistance=0;
-            p.teleport(world,pos.x,pos.y,pos.z,(float)Math.toDegrees(Math.atan2(pos.x-center.x,center.z-pos.z)),0);
-            p.fallDistance=0;
+            placeMember(team.get(i),landing[i],center);
         }
         send();
         fx(actor,SHATTER,18);
+    }
+    private void placeMember(ServerPlayerEntity p,Vec3d pos,Vec3d center){
+        p.stopRiding();p.setVelocity(Vec3d.ZERO);p.velocityModified=true;p.fallDistance=0;
+        p.teleport(world,pos.x,pos.y,pos.z,(float)Math.toDegrees(Math.atan2(pos.x-center.x,center.z-pos.z)),0);
+        p.fallDistance=0;
+    }
+    // A disconnect can straddle the midpoint. Restore seats from this round only.
+    // Never recompute the HP budget, replay loot or relocate someone already on the correct floor.
+    private void restoreSeats(){
+        if(arenaRound==0 || ArenaParty.active(world)!=arenaRound)return;
+        int site=ArenaParty.arenaScore(world,"dl_arena_boss");
+        if(site<1 || site>13 || Math.abs(ArenaAtlas.center(site)-spawn.x)>80)return;
+        Vec3d center=new Vec3d(ArenaAtlas.center(site)+.5,ArenaAtlas.HIGH,ArenaAtlas.ORIGIN+.5);
+        for(var p:world.getPlayers()){
+            if(!p.isAlive() || p.isSpectator() || !ArenaParty.current(p,arenaRound))continue;
+            if(!members.contains(p.getUuid())){
+                if(members.size()>=ArenaParty.MAX)continue;
+                members.add(p.getUuid());
+                int wid=score(p,"dl_wuhun");
+                if(wid>=13 && wid<=15)halfEcho.add(p.getUuid());
+            }
+            if(!secondLife || !ArenaParty.needsLift(p.getY(),spawn.y))continue;
+            for(int i=0;i<15;i++){
+                Vec3d pos=center.add((i%5-2)*2.25,0,-9-2*(i/5));
+                if(!clearLanding(pos) || world.getPlayers().stream().anyMatch(a->a!=p && a.squaredDistanceTo(pos)<1.44))continue;
+                placeMember(p,pos,center);
+                message(p,"§b已回到本场战斗的第二阶段");
+                break;
+            }
+        }
     }
     private boolean clearLanding(Vec3d at){
         var feet=net.minecraft.util.math.BlockPos.ofFloored(at);
@@ -306,6 +349,7 @@ public final class BossBattle {
     }
     private void tick(){
         now=world.getServer().getTicks();
+        if(arenaRound!=0 && (now%5==0 || !appeared))restoreSeats();
         if(!appeared){
             List<ServerPlayerEntity> p=nearby(60);
             if(!p.isEmpty())enter(p);
@@ -358,10 +402,10 @@ public final class BossBattle {
         face(opponent.getPos());
         double distance=actor.distanceTo(opponent);
         if(now>=nextAction){
-            if(spec.domainRadius()>0 && phase>=(trial==null?2:3) && now>=domainAt){domainAt=now+360;begin(DOMAIN,opponent);return;}
+            if(now>=silentUntil && spec.domainRadius()>0 && phase>=(trial==null?2:3) && now>=domainAt){domainAt=now+360;begin(DOMAIN,opponent);return;}
             boolean close=distance<=spec.reach()+.12;
             if(close && now>=nextBasic && (serial%2==0 || serial==1)){begin(BASIC_HIT,opponent);return;}
-            for(int i=0;i<ready.length;i++){
+            for(int i=0;now>=silentUntil && i<ready.length;i++){
                 int index=(moveCursor+i)%ready.length;var skill=spec.moves()[index];
                 if(spec.id().equals("deep_sea_whale") && secondLife!=(index>=4))continue;
                 if(spec.id().equals("tang_san") && !secondLife && index==2)continue;

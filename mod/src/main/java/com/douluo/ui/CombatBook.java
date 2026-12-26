@@ -91,6 +91,10 @@ public final class CombatBook {
     }
 
     private CombatBook() {}
+    public static boolean unlocked(int slot,int rings,int seventh,int divine){
+        return slot>=1 && slot<=10 && rings>=Math.min(9,slot)
+                && (slot!=7 || seventh>0) && (slot!=10 || divine==1);
+    }
     public static Weapon weapon(int wid) { return DATA.weapons[wid-1]; }
     public static Skill skill(int wid,int slot) { return weapon(wid).skills[slot-1]; }
     public static Enemy enemy(String key) { return ENEMIES.get(key); }

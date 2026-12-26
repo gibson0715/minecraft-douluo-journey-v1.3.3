@@ -175,6 +175,7 @@ function douluo:gameplay/setup/world_npcs
 scoreboard objectives add dl_story_near dummy
 scoreboard objectives add dl_story_shown dummy
 scoreboard objectives add dl_arena_busy dummy
+scoreboard objectives add dl_arena_round dummy
 scoreboard objectives add dl_arena_stage dummy
 scoreboard objectives add dl_arena_timer dummy
 scoreboard objectives add dl_arena_boss dummy

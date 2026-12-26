@@ -76,6 +76,9 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
         return safe;
     }
     static StrikeArea snapshot(ServerPlayerEntity actor,CombatBook.Area g) {
+        return snapshot(actor,g,false);
+    }
+    static StrikeArea snapshot(ServerPlayerEntity actor,CombatBook.Area g,boolean targetFriends) {
         Vec3d eye=actor.getEyePos(),origin=actor.getPos(),f=flatFromYaw(actor.getYaw());
         Vec3d aim=actor.getRotationVec(1).normalize();
         Vec3d end=origin;
@@ -90,6 +93,12 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
             boolean ally=g.shape().equals("友");
             Vec3d far=limit(actor,eye,eye.add(aim.multiply(g.reach())));
             LivingEntity target=best(actor,eye,aim,far.distanceTo(eye),ally,ally?.19:g.shape().equals("点")?.08:.145);
+            if(targetFriends && g.ground()){
+                // A mixed heal/strike may be aimed straight at a friendly body. Respect block occlusion.
+                LivingEntity friend=best(actor,eye,aim,far.distanceTo(eye),true,.055);
+                if(friend!=null && (target==null || friend.squaredDistanceTo(eye)<target.squaredDistanceTo(eye)))
+                    target=friend;
+            }
             if(target!=null){
                 end=target.getPos(); lock=target.getUuid();
             } else if(!ally) {
@@ -217,19 +226,35 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
         }
         return chosen.size()>cap?chosen.subList(0,cap):chosen;
     }
-    List<ServerPlayerEntity> allies(ServerPlayerEntity actor,int cap) {
-        Vec3d p=area.shape().equals("友")?end:origin;
+    static boolean supportsAtImpact(int code){
+        return switch(code){case 603,709,1010,1406,1408,1610 -> true;default -> false;};
+    }
+    Vec3d benefitCenter(){
+        return area.ground() || area.shape().equals("友")?end:origin;
+    }
+    boolean inBenefitArea(int code,UUID id,Vec3d feet,Box body){
+        if(area.ground()){
+            // Use the actual marker's disk and vertical tolerance for both effects of a mixed skill.
+            return touches(area,origin,eye,end,forward,locked,id,body);
+        }
+        // Sacred beam attacks down the line, but its cleanse and shield apply to the party in range.
+        if(code==610)return feet.squaredDistanceTo(origin)<=area.length()*area.length();
+        if(area.shape().equals("友") && area.radius()==0 && locked!=null && !locked.equals(id))return false;
+        return feet.squaredDistanceTo(benefitCenter())<=area.radius()*area.radius()+.25;
+    }
+    List<ServerPlayerEntity> allies(ServerPlayerEntity actor,int cap,int code) {
+        Vec3d p=benefitCenter();
+        Vec3d from=area.ground()?p.add(0,1,0):eye;
         List<ServerPlayerEntity> allies=new ArrayList<>();
         if(area.shape().equals("自"))return List.of(actor);
         for(ServerPlayerEntity a:actor.getServerWorld().getPlayers()){
             if(!a.isAlive() || a.isSpectator())continue;
-            if(locked!=null && area.shape().equals("友") && area.radius()==0 && !a.getUuid().equals(locked))continue;
-            if(a.squaredDistanceTo(p)>area.radius()*area.radius()+.25 || !visible(actor,eye,a.getEyePos()))continue;
+            if(!inBenefitArea(code,a.getUuid(),a.getPos(),a.getBoundingBox()) ||
+                    !visible(actor,from,a.getEyePos()))continue;
             allies.add(a);
         }
         allies.sort(Comparator.<ServerPlayerEntity>comparingInt(a->a.getUuid().equals(locked)?0:1)
                 .thenComparingDouble(a->a.squaredDistanceTo(p)).thenComparingInt(Entity::getId));
-        if(allies.isEmpty() && actor.squaredDistanceTo(p)<1)allies.add(actor);
         return allies.size()>cap?allies.subList(0,cap):allies;
     }
 }

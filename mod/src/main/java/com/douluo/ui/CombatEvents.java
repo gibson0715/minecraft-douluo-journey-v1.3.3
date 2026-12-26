@@ -35,7 +35,7 @@ public final class CombatEvents {
     public static final Identifier FORM=id("form_state"), BONE=id("bone_action"), POSE=id("guard_pose"), INPUT=id("martial_input"), STATE=id("martial_state"),
             OUTFIT=id("spirit_rig"), MEDITATION=id("meditation"), EFFECT=id("status_scene"), BASIC=id("basic_scene"), BOSS=id("encounter"), FEEDBACK=id("combat_notice"), RECEIPT=id("dealt");
     public static final int SLOW=1, ICE=2, POISON=3, BURN=4, THUNDER=5, HEAL=6, WARD=7, STUN=8,
-            PARRY=9, GUARD=10, EVADE=11, MARK=12, HIT=13, SHATTER=14, TETHER=15, EXECUTE=16, MIST=17;
+            PARRY=9, GUARD=10, EVADE=11, MARK=12, HIT=13, SHATTER=14, TETHER=15, EXECUTE=16, MIST=17, AFTERIMAGE=18;
     public static final RegistryKey<DamageType> SPIRIT=RegistryKey.of(RegistryKeys.DAMAGE_TYPE,id("spirit")),
             TRIAL=RegistryKey.of(RegistryKeys.DAMAGE_TYPE,id("trial"));
     private static final Set<UUID> FORMS=new HashSet<>();
@@ -88,6 +88,10 @@ public final class CombatEvents {
         RingDropManager.register();RingLead.register();
         SpiritHonors.init();
         TrialActors.init();
+        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
+            ArenaParty.join(handler.player);
+            SoulRingAbsorbManager.restorePlayer(handler.player);
+        });
         ServerPlayConnectionEvents.DISCONNECT.register((h,s)->clearPlayer(h.player));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity,source)->{
             if(entity instanceof ServerPlayerEntity p)clearPlayer(p);
@@ -125,6 +129,10 @@ public final class CombatEvents {
         return p.getCommandTags().contains("dl_zhen_on") && p.isAlive() && seventhRing(p)
                 && score(p,"dl_zhen_time")>0 && score(p,"dl_form_wid")==score(p,"dl_wuhun");
     }
+    static boolean veiled(ServerPlayerEntity p){
+        var f=FIGHTERS.get(p.getUuid());
+        return f!=null && f.player==p && f.bonus("veilRange")>0;
+    }
     static Fighter fighter(ServerPlayerEntity p){
         int wid=score(p,"dl_awakened")==1?score(p,"dl_wuhun"):0;
         Fighter f=FIGHTERS.get(p.getUuid());
@@ -138,8 +146,8 @@ public final class CombatEvents {
     private static int cast(ServerPlayerEntity p,int wid,int slot){
         Fighter f=fighter(p);
         if(f.wid!=wid || !f.active() || !p.getCommandTags().contains("dl_caster")
-                || score(p,"dl_rings")<Math.min(slot,9) || slot==10 && score(p,"dl_god_skill")!=1
-                || slot==7 && !seventhRing(p))return 0;
+                || !CombatBook.unlocked(slot,score(p,"dl_rings"),slot==7?score(p,"dl_ring7"):0,
+                    slot==10?score(p,"dl_god_skill"):0))return 0;
         if(BossBattle.inCut(p)){
             message(p,"§7演出中，魂力和冷却均未消耗");
             return 0;
@@ -309,6 +317,7 @@ public final class CombatEvents {
         for(ServerPlayerEntity p:server.getPlayerManager().getPlayerList()){
             if(!p.isAlive())continue;
             if(p.removeScoreboardTag("dl_sync_journal"))SpiritHonors.sync(p);
+            if(server.getTicks()%10==0)SpiritHonors.deliverPending(p);
             Fighter f=fighter(p);
             f.tick();
             sendReceipt(f);

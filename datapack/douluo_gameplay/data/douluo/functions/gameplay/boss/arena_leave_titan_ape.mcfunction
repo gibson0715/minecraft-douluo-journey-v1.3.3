@@ -9,3 +9,4 @@ title @a[tag=dl_in_arena] times 8 45 15
 tellraw @a[tag=dl_in_arena] {"text":"已从 Boss 战场返回「星斗大森林·中心湖（星斗大森林深处）」。","italic":false,"color":"aqua"}
 execute as @a[tag=dl_in_arena,tag=dl_relic_17] at @s unless dimension douluo:boss_arena run function douluo:gameplay/boss/relic_titan_ape
 tag @a remove dl_in_arena
+tag @a remove dl_arena_lead

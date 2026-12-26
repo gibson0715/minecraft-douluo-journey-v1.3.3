@@ -644,7 +644,7 @@ public class DouluoUiMod implements ModInitializer {
             // v49：神位完成标记（客户端判定百级上限用，与客户端 ScoreUtil.STAT_NAMES 同序）
             "dl_god_done",
             "dl_ring7", "dl_zhen_time", "dl_cd_true",
-            "dl_bc0", "dl_bc1", "dl_bc2", "dl_bc3", "dl_bc4", "dl_bc5"
+            "dl_bc0", "dl_bc1", "dl_bc2", "dl_bc3", "dl_bc4", "dl_bc5", "dl_god_skill"
     };
 
     @Override

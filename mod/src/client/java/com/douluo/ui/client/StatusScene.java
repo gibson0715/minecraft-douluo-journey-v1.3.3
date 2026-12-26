@@ -45,7 +45,9 @@ final class StatusScene {
         int start=prev!=null && prev.uuid.equals(uuid) && kind<=STUN?prev.start:now;
         boolean arriving=prev==null || prev.end<now || !prev.uuid.equals(uuid);
         if(arriving)SpiritSurfaces.status(entity,uuid,kind,pos,life);
-        LIVE.put(key,new Fx(entity,uuid,kind,start,now+life,pos));
+        int end=now+life;
+        if(!arriving && (kind==BURN || kind==POISON))end=Math.max(end,prev.end);
+        LIVE.put(key,new Fx(entity,uuid,kind,start,end,pos));
     }
     static void tick(MinecraftClient c){
         int t=SceneDirector.time();
@@ -72,9 +74,9 @@ final class StatusScene {
             int total=0;
             for(Fx f:LIVE.values()){
                 int kind=f.kind;
-                if(kind!=ICE && kind!=SHATTER && kind!=SLOW)continue;
+                if(kind!=ICE && kind!=SHATTER && kind!=SLOW && kind!=AFTERIMAGE)continue;
                 LivingEntity e=resolve(f);
-                Vec3d p=e==null?f.initial:e.getLerpedPos(ctx.tickDelta());
+                Vec3d p=e==null || kind==AFTERIMAGE?f.initial:e.getLerpedPos(ctx.tickDelta());
                 if(ctx.camera().getPos().squaredDistanceTo(p)>40*40 || ++total>28)continue;
                 double t=clock-f.start,life=min(1,min((t+1)/3,(f.end-clock)/2.));
                 if(life<.03)continue;
@@ -82,6 +84,10 @@ final class StatusScene {
                 double h=e==null?1.8:e.getHeight();
                 boolean near=ctx.camera().getPos().squaredDistanceTo(p)<4.1;
                 Matrix4f mat=m.basis(p,NORTH,1);
+                if(kind==AFTERIMAGE){
+                    phantom(m,mat,t,life,near);
+                    continue;
+                }
                 if(kind==ICE){
                     // Separate translucent mantle, opaque-looking edges, rising facets around the ankles.
                     m.alpha=near?39:74;
@@ -107,6 +113,34 @@ final class StatusScene {
             }
         }
     }
+    /** A point of interest for the navigation AI, drawn only here. No marker entity. */
+    private static void phantom(FacetBatch m,Matrix4f base,double t,double fade,boolean near){
+        double breath=.017*sin(t*.27);
+        int dark=0x442375, lilac=0xB588FE;
+        int old=m.alpha;
+        m.alpha=(int)((near?51:136)*fade);
+        Matrix4f chest=FacetBatch.joint(base,0,.69+breath,.19,-.14,0,0);
+        m.plate(chest,dark,0,0,0,.28,.265,.43,.70,8);
+        m.plate(chest,lilac,0,.15,.30,.19,.20,.18,.64,7);
+        m.plate(chest,0x663FB9,0,.27,.46,.242,.20,.19,.77,8);
+        for(int s:new int[]{-1,1}){
+            Matrix4f ear=FacetBatch.joint(chest,.148*s,.42,.445,0,0,-.29*s);
+            m.plate(ear,lilac,0,.104,0,.092,.14,.064,.04,4);
+            m.alpha=(int)((near?127:244)*fade);
+            m.plate(chest,0x91FCFF,s*.12,.29,.622,.053,.025,.021,.6,5);
+            m.alpha=(int)((near?51:136)*fade);
+            Matrix4f fore=FacetBatch.joint(base,.168*s,.35,.54,.31,0,.075*s);
+            m.plate(fore,dark,0,0,0,.091,.32,.093,.83,6);
+            m.plate(base,lilac,.19*s,.086,.48,.115,.063,.19,.70,6);
+            m.plate(base,dark,.207*s,.32,-.16,.17,.26,.236,.85,7);
+            m.plate(base,lilac,.216*s,.10,-.066,.16,.104,.18,.66,6);
+        }
+        for(int n=0;n<14;n++){
+            double v=n/13.,x=.45*sin(v*3.7+t*.086)*v;
+            m.plate(base,n>10?0xDFBCFF:lilac,x,.58+.88*v,-.11-.48*sin(v*PI*.69),.058,.078,.069,.83,5);
+        }
+        m.alpha=old;
+    }
     static void draw(LightBatch b,float delta){
         int floor=b.left()-Math.min(3100,b.left()/3);
         double now=SceneDirector.time()+delta;
@@ -116,12 +150,20 @@ final class StatusScene {
             if(e==null && f.kind<GUARD)continue;
             double t=now-f.start,span=max(1,f.end-f.start),k=max(0,min(1,t/span));
             double gain=max(0,min(1,(f.end-now)/min(5,span*.33)));
-            Vec3d p=e==null||f.kind==MIST?f.initial:e.getLerpedPos(delta);
+            Vec3d p=e==null||f.kind==MIST||f.kind==AFTERIMAGE?f.initial:e.getLerpedPos(delta);
             if(b.camera.squaredDistanceTo(p)>48*48)continue;
             double h=e==null?1.8:min(5,e.getHeight()),r=e==null?.6:min(2.6,.28+e.getWidth()*.58);
             Vec3d body=p.add(0,h*.55,0);
             int n=SceneOptions.current.quality==0?7:15;
             switch(f.kind){
+                case AFTERIMAGE -> {
+                    for(int i=0;i<3;i++)
+                        b.arc(p.add(0,.05+.13*i,0),.77-.08*i,.045,0xAA69FF,gain*.58,13,t*.09+i*2.09,2.6);
+                    for(int i=0;i<n;i++){
+                        double q=(t*.025+.618*i)%1,a=i*2.4+t*.058;
+                        b.dot(p.add(cos(a)*.56,.11+q*1.56,sin(a)*.59),.059,0xC8CAFF,gain*(1-q));
+                    }
+                }
                 case ICE,SLOW -> {
                     boolean freeze=f.kind==ICE;
                     b.ring(p.add(0,.045,0),r*1.33,.072,0x76DAFF,gain*.8,32);
