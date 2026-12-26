@@ -79,7 +79,7 @@ for trial, (key, label, cx, cz, color) in SITES.items():
         f"run title @s actionbar {{\"text\":\"离开{label}气场范围 · 每秒流失魂力\",\"color\":\"red\",\"bold\":true}}",
         f"execute if score @s dl_god_trial matches {trial} if score #gt_hp dl_tmp matches 1..4000 "
         f"positioned {cx}.5 -20.0 {cz}.5 if entity @s[distance=13..] "
-        f"run damage @s 3 minecraft:magic",
+        f"run damage @s 6 minecraft:magic",
     ]
 files["trial_boss_phase.mcfunction"] = "\n".join(body) + "\n"
 
