@@ -1,13 +1,13 @@
-execute if score #arena dl_arena_boss matches 1 run function douluo:gameplay/boss/spawn_titan_ape
-execute if score #arena dl_arena_boss matches 2 run function douluo:gameplay/boss/spawn_azure_bull_python
-execute if score #arena dl_arena_boss matches 3 run function douluo:gameplay/boss/spawn_ice_scorpion
-execute if score #arena dl_arena_boss matches 4 run function douluo:gameplay/boss/spawn_deep_sea_whale
-execute if score #arena dl_arena_boss matches 5 run function douluo:gameplay/boss/spawn_hu_lie_na
-execute if score #arena dl_arena_boss matches 6 run function douluo:gameplay/boss/spawn_xie_yue
-execute if score #arena dl_arena_boss matches 7 run function douluo:gameplay/boss/spawn_yan
-execute if score #arena dl_arena_boss matches 8 run function douluo:gameplay/boss/spawn_gu_rong
-execute if score #arena dl_arena_boss matches 9 run function douluo:gameplay/boss/spawn_tang_hao
-execute if score #arena dl_arena_boss matches 10 run function douluo:gameplay/boss/spawn_bo_sai_xi
-execute if score #arena dl_arena_boss matches 11 run function douluo:gameplay/boss/spawn_tang_chen
-execute if score #arena dl_arena_boss matches 12 run function douluo:gameplay/boss/spawn_tang_san
-execute if score #arena dl_arena_boss matches 13 run function douluo:gameplay/boss/spawn_bi_dong
+execute if score #arena dl_arena_boss matches 1 positioned 8200.5 26 8206.5 run function douluo:gameplay/boss/spawn_titan_ape
+execute if score #arena dl_arena_boss matches 2 positioned 8712.5 26 8206.5 run function douluo:gameplay/boss/spawn_azure_bull_python
+execute if score #arena dl_arena_boss matches 3 positioned 9224.5 26 8206.5 run function douluo:gameplay/boss/spawn_ice_scorpion
+execute if score #arena dl_arena_boss matches 4 positioned 9736.5 26 8206.5 run function douluo:gameplay/boss/spawn_deep_sea_whale
+execute if score #arena dl_arena_boss matches 5 positioned 10248.5 26 8206.5 run function douluo:gameplay/boss/spawn_hu_lie_na
+execute if score #arena dl_arena_boss matches 6 positioned 10760.5 26 8206.5 run function douluo:gameplay/boss/spawn_xie_yue
+execute if score #arena dl_arena_boss matches 7 positioned 11272.5 26 8206.5 run function douluo:gameplay/boss/spawn_yan
+execute if score #arena dl_arena_boss matches 8 positioned 11784.5 26 8206.5 run function douluo:gameplay/boss/spawn_gu_rong
+execute if score #arena dl_arena_boss matches 9 positioned 12296.5 26 8206.5 run function douluo:gameplay/boss/spawn_tang_hao
+execute if score #arena dl_arena_boss matches 10 positioned 12808.5 26 8206.5 run function douluo:gameplay/boss/spawn_bo_sai_xi
+execute if score #arena dl_arena_boss matches 11 positioned 13320.5 26 8206.5 run function douluo:gameplay/boss/spawn_tang_chen
+execute if score #arena dl_arena_boss matches 12 positioned 13832.5 26 8206.5 run function douluo:gameplay/boss/spawn_tang_san
+execute if score #arena dl_arena_boss matches 13 positioned 14344.5 26 8206.5 run function douluo:gameplay/boss/spawn_bi_dong

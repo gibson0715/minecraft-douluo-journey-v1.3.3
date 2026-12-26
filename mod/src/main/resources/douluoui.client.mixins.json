@@ -6,13 +6,19 @@
   "compatibilityLevel": "JAVA_17",
   "client": [
     "WorldRendererMixin",
+    "NameAccess",
+    "FirstPersonRigMixin",
     "MouseAccessor",
     "MouseScrollMixin",
     "PlayerEntityRendererMixin",
     "LivingEntityRendererMixin",
     "InventoryScreenMixin",
     "HandledScreenAccessor",
-    "MinecraftClientMixin"
+    "MinecraftClientMixin",
+    "VitalHudMixin",
+    "CameraMotionMixin",
+    "StageCameraMixin",
+    "PhotonTargetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

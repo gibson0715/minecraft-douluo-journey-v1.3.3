@@ -90,10 +90,10 @@ public final class CombatPowerManager {
             }
         }
 
-        // ⑤ 武魂分（觉醒 50 + 已解锁魂技数 ×10 + 第 4 魂环解锁武魂真身 +100 + 神位加护 +100）
+        // ⑤ 武魂分（觉醒 50 + 已解锁魂技数 ×10 + 第 7 魂环解锁武魂真身 +100 + 神位加护 +100）
         int wuhunScore = 0;
         if (awakened == 1) {
-            wuhunScore = 50 + rings * 10 + (rings >= 4 ? 100 : 0);
+            wuhunScore = 50 + rings * 10 + (CombatEvents.seventhRing(p) ? 100 : 0);
         }
         if (SoulBoneManager.readScore(p, "dl_god") >= 1) wuhunScore += 100;
 

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "douluoui:memento_deep_sea_whale"
+    },
+    "title": {
+      "text": "群星留痕"
+    },
+    "description": {
+      "text": "集齐十三位主首领的首胜记录。"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "douluoui:journal/manifest"
+}

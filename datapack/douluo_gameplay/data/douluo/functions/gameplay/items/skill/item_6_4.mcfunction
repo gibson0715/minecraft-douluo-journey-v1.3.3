@@ -1,1 +1,1 @@
-give @s minecraft:snowball{CustomModelData:3004,display:{Name:'{"text":"第四魂技·六翼天使真身","italic":false,"color":"red"}',Lore:['{"text":"六翼天使 · 魂技 4/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 10 秒","italic":false,"color":"gray"}']}} 1
+give @s minecraft:snowball{CustomModelData:3004,display:{Name:'{"text":"第四魂技·天使圣铠","italic":false,"color":"red"}',Lore:['{"text":"六翼天使 · 魂技 4/10","italic":false,"color":"gray"}','{"text":"右键释放 · 冷却 10 秒","italic":false,"color":"gray"}']}} 1

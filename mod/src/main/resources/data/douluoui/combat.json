@@ -1,0 +1,6527 @@
+{
+  "referenceDps": [
+    13.5044,
+    13.8338,
+    14.1632,
+    14.4925,
+    14.8219,
+    15.1513,
+    15.4807,
+    15.81,
+    16.1394,
+    16.4688,
+    19.351,
+    22.2332,
+    25.1153,
+    27.9975,
+    30.8797,
+    31.4411,
+    32.0026,
+    32.564,
+    33.1255,
+    33.6869,
+    36.9805,
+    40.2741,
+    43.5678,
+    46.8614,
+    50.155,
+    51.1363,
+    52.1175,
+    53.0988,
+    54.08,
+    55.0613,
+    58.8741,
+    62.6869,
+    66.4996,
+    70.3124,
+    74.1252,
+    75.5322,
+    76.9392,
+    78.3462,
+    79.7532,
+    81.1602,
+    86.292,
+    91.4237,
+    96.5555,
+    101.6872,
+    106.819,
+    108.6803,
+    110.5416,
+    112.4028,
+    114.2641,
+    116.1254,
+    122.8765,
+    129.6276,
+    136.3788,
+    143.1299,
+    149.881,
+    152.7366,
+    155.5922,
+    158.4479,
+    161.3035,
+    164.1591,
+    172.5191,
+    180.8791,
+    189.239,
+    197.599,
+    205.959,
+    209.4273,
+    212.8956,
+    216.364,
+    219.8323,
+    223.3006,
+    235.1872,
+    247.0738,
+    258.9604,
+    270.847,
+    282.7336,
+    287.3756,
+    292.0176,
+    296.6596,
+    301.3016,
+    305.9436,
+    321.6679,
+    337.3921,
+    353.1164,
+    368.8406,
+    384.5649,
+    390.2706,
+    395.9763,
+    401.6821,
+    407.3878,
+    413.0935,
+    433.7992,
+    454.505,
+    475.2107,
+    495.9165,
+    516.6222,
+    522.9614,
+    529.3005,
+    535.6396,
+    541.9788
+  ],
+  "bosses": [
+    {
+      "id": "hu_lie_na",
+      "name": "胡列娜",
+      "gate": 20,
+      "refLevel": 20,
+      "minRings": 1,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 82,
+      "paceTicks": 80,
+      "hp": 2780,
+      "basicPct": 9.0,
+      "reach": 4.0,
+      "speed": 0.26,
+      "kbResPct": 35,
+      "domainName": "妖狐魅域",
+      "domainRadius": 14.0,
+      "domainPct": 1.8,
+      "domainEffect": "虚弱6%共2秒",
+      "notes": "试炼投影禁用女巫投药、喝药和隐藏魔抗。贴身能打，魅惑转头躲，狐影锁地后有追击窗口。",
+      "moves": [
+        {
+          "key": "hu_lie_na_1",
+          "name": "魅惑之瞳",
+          "pct": 10.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 260,
+          "startRange": 15.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 13.0,
+            "angleDeg": 95.0
+          },
+          "lockTicks": 18,
+          "endLagTicks": 12,
+          "effects": "转身背对可免，减速15%共1.5秒",
+          "rageOnly": false,
+          "totalTicks": 31
+        },
+        {
+          "key": "hu_lie_na_2",
+          "name": "妖狐火",
+          "pct": 15.0,
+          "hits": 3,
+          "intervalTicks": 8,
+          "cdTicks": 200,
+          "startRange": 20.0,
+          "geom": {
+            "shape": "点",
+            "reach": 20.0,
+            "radius": 2.2
+          },
+          "lockTicks": 18,
+          "endLagTicks": 12,
+          "effects": "三点同时预告，沿横向间隔3格，不再追踪",
+          "rageOnly": false,
+          "totalTicks": 47
+        },
+        {
+          "key": "hu_lie_na_3",
+          "name": "狐影迷踪",
+          "pct": 14.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 240,
+          "startRange": 17.0,
+          "geom": {
+            "shape": "点",
+            "reach": 17.0,
+            "radius": 3.0
+          },
+          "lockTicks": 22,
+          "endLagTicks": 18,
+          "effects": "起手锁脚，减速20%共1秒，落空在落点停留",
+          "rageOnly": false,
+          "totalTicks": 41
+        },
+        {
+          "key": "hu_lie_na_4",
+          "name": "九尾天狐·真身",
+          "pct": 26.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 480,
+          "startRange": 16.0,
+          "geom": {
+            "shape": "身",
+            "radius": 7.0
+          },
+          "lockTicks": 34,
+          "endLagTicks": 26,
+          "effects": "正后方留90°缺口，不再叠加力量和药水",
+          "rageOnly": true,
+          "totalTicks": 61
+        }
+      ],
+      "bigPct": 26.0
+    },
+    {
+      "id": "xie_yue",
+      "name": "邪月",
+      "gate": 20,
+      "refLevel": 20,
+      "minRings": 1,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 90,
+      "paceTicks": 80,
+      "hp": 3030,
+      "basicPct": 10.0,
+      "reach": 4.2,
+      "speed": 0.29,
+      "kbResPct": 40,
+      "domainName": "血月刃域",
+      "domainRadius": 14.0,
+      "domainPct": 1.8,
+      "domainEffect": "减速10%共2秒",
+      "notes": "取消卫道士斧击叠伤，月刃只按刀路结算。去程和回程共享伤害上限。",
+      "moves": [
+        {
+          "key": "xie_yue_1",
+          "name": "月刃回旋",
+          "pct": 14.0,
+          "hits": 2,
+          "intervalTicks": 14,
+          "cdTicks": 160,
+          "startRange": 18.0,
+          "geom": {
+            "shape": "线",
+            "length": 18.0,
+            "halfWidth": 1.6
+          },
+          "lockTicks": 16,
+          "endLagTicks": 12,
+          "effects": "同一直线往返，回程按原路",
+          "rageOnly": false,
+          "totalTicks": 43
+        },
+        {
+          "key": "xie_yue_2",
+          "name": "双月连斩",
+          "pct": 16.0,
+          "hits": 2,
+          "intervalTicks": 10,
+          "cdTicks": 200,
+          "startRange": 7.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 6.0,
+            "angleDeg": 115.0
+          },
+          "lockTicks": 16,
+          "endLagTicks": 14,
+          "effects": "第二段向右转60°，首段即画双扇",
+          "rageOnly": false,
+          "totalTicks": 41
+        },
+        {
+          "key": "xie_yue_3",
+          "name": "月影步",
+          "pct": 13.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 220,
+          "startRange": 16.0,
+          "geom": {
+            "shape": "突",
+            "length": 12.0,
+            "halfWidth": 1.7
+          },
+          "lockTicks": 17,
+          "endLagTicks": 17,
+          "effects": "冲过后不回头，终点停留",
+          "rageOnly": false,
+          "totalTicks": 35
+        },
+        {
+          "key": "xie_yue_4",
+          "name": "血月降临",
+          "pct": 26.0,
+          "hits": 2,
+          "intervalTicks": 14,
+          "cdTicks": 440,
+          "startRange": 20.0,
+          "geom": {
+            "shape": "点",
+            "reach": 20.0,
+            "radius": 3.5
+          },
+          "lockTicks": 25,
+          "endLagTicks": 22,
+          "effects": "两次同点，第二段减速20%共1.5秒",
+          "rageOnly": true,
+          "totalTicks": 62
+        }
+      ],
+      "bigPct": 26.0
+    },
+    {
+      "id": "yan",
+      "name": "焱",
+      "gate": 25,
+      "refLevel": 25,
+      "minRings": 2,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 98,
+      "paceTicks": 86,
+      "hp": 5000,
+      "basicPct": 10.0,
+      "reach": 4.5,
+      "speed": 0.25,
+      "kbResPct": 50,
+      "domainName": "熔岩火域",
+      "domainRadius": 15.0,
+      "domainPct": 2.0,
+      "domainEffect": "灼热，回复降低10%共2秒",
+      "notes": "改成地面火区，覆盖所有火伤预算。关闭烈焰人的原生火弹、触碰和火免。",
+      "moves": [
+        {
+          "key": "yan_1",
+          "name": "炎爆弹",
+          "pct": 13.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 160,
+          "startRange": 19.0,
+          "geom": {
+            "shape": "点",
+            "reach": 19.0,
+            "radius": 2.5
+          },
+          "lockTicks": 19,
+          "endLagTicks": 11,
+          "effects": "命中不再附原版着火",
+          "rageOnly": false,
+          "totalTicks": 31
+        },
+        {
+          "key": "yan_2",
+          "name": "熔岩喷发",
+          "pct": 17.0,
+          "hits": 3,
+          "intervalTicks": 9,
+          "cdTicks": 240,
+          "startRange": 16.0,
+          "geom": {
+            "shape": "点",
+            "reach": 16.0,
+            "radius": 2.6
+          },
+          "lockTicks": 20,
+          "endLagTicks": 16,
+          "effects": "三个落点沿直线间隔4格，全部先预告",
+          "rageOnly": false,
+          "totalTicks": 55
+        },
+        {
+          "key": "yan_3",
+          "name": "烈焰风暴",
+          "pct": 18.0,
+          "hits": 4,
+          "intervalTicks": 8,
+          "cdTicks": 300,
+          "startRange": 9.0,
+          "geom": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "lockTicks": 24,
+          "endLagTicks": 16,
+          "effects": "每段旋转45°，两侧各留60°缺口",
+          "rageOnly": false,
+          "totalTicks": 65
+        },
+        {
+          "key": "yan_4",
+          "name": "火焰领主·真身",
+          "pct": 27.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 500,
+          "startRange": 14.0,
+          "geom": {
+            "shape": "身",
+            "radius": 8.0
+          },
+          "lockTicks": 34,
+          "endLagTicks": 27,
+          "effects": "脚下半径3格安全，结束后解除火区",
+          "rageOnly": true,
+          "totalTicks": 62
+        }
+      ],
+      "bigPct": 27.0
+    },
+    {
+      "id": "tang_san",
+      "name": "唐三",
+      "gate": 30,
+      "refLevel": 30,
+      "minRings": 2,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 112,
+      "paceTicks": 92,
+      "hp": 6200,
+      "basicPct": 9.0,
+      "reach": 4.5,
+      "speed": 0.28,
+      "kbResPct": 40,
+      "domainName": "蓝银领域",
+      "domainRadius": 15.0,
+      "domainPct": 2.0,
+      "domainEffect": "减速10%共2秒",
+      "notes": "囚笼可打破。对被困玩家至少留1.5秒解控时间再选下一招，删掉原版斧击。",
+      "moves": [
+        {
+          "key": "tang_san_1",
+          "name": "蓝银囚笼",
+          "pct": 11.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 240,
+          "startRange": 18.0,
+          "geom": {
+            "shape": "点",
+            "reach": 18.0,
+            "radius": 2.8
+          },
+          "lockTicks": 21,
+          "endLagTicks": 16,
+          "effects": "定身0.7秒，跳脱可解，禁止追击锁死",
+          "rageOnly": false,
+          "totalTicks": 38
+        },
+        {
+          "key": "tang_san_2",
+          "name": "八蛛矛",
+          "pct": 16.0,
+          "hits": 2,
+          "intervalTicks": 10,
+          "cdTicks": 200,
+          "startRange": 8.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 7.0,
+            "angleDeg": 130.0
+          },
+          "lockTicks": 18,
+          "endLagTicks": 14,
+          "effects": "扇形交叉，减速15%共1.5秒，毒伤含在总额",
+          "rageOnly": false,
+          "totalTicks": 43
+        },
+        {
+          "key": "tang_san_3",
+          "name": "乱披风·昊天之锤",
+          "pct": 19.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 240,
+          "startRange": 19.0,
+          "geom": {
+            "shape": "点",
+            "reach": 19.0,
+            "radius": 3.2
+          },
+          "lockTicks": 23,
+          "endLagTicks": 18,
+          "effects": "锁定落点，击退1.5格",
+          "rageOnly": false,
+          "totalTicks": 42
+        },
+        {
+          "key": "tang_san_4",
+          "name": "紫极神光",
+          "pct": 24.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 340,
+          "startRange": 20.0,
+          "geom": {
+            "shape": "线",
+            "length": 20.0,
+            "halfWidth": 1.8
+          },
+          "lockTicks": 24,
+          "endLagTicks": 20,
+          "effects": "锁定方向，正中失明0.5秒",
+          "rageOnly": false,
+          "totalTicks": 45
+        }
+      ],
+      "bigPct": 24.0
+    },
+    {
+      "id": "gu_rong",
+      "name": "古榕",
+      "gate": 50,
+      "refLevel": 50,
+      "minRings": 4,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 134,
+      "paceTicks": 102,
+      "hp": 15490,
+      "basicPct": 10.0,
+      "reach": 5.0,
+      "speed": 0.25,
+      "kbResPct": 60,
+      "domainName": "骨龙噬域",
+      "domainRadius": 16.0,
+      "domainPct": 2.2,
+      "domainEffect": "虚弱8%共2秒",
+      "notes": "骨刺保留看得见的起点和终点。移除流浪者远射与主动技能同时出现的额外伤害。",
+      "moves": [
+        {
+          "key": "gu_rong_1",
+          "name": "骨刺地突",
+          "pct": 15.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 160,
+          "startRange": 18.0,
+          "geom": {
+            "shape": "线",
+            "length": 18.0,
+            "halfWidth": 1.8
+          },
+          "lockTicks": 18,
+          "endLagTicks": 12,
+          "effects": "预告时定线，减速20%共2秒",
+          "rageOnly": false,
+          "totalTicks": 31
+        },
+        {
+          "key": "gu_rong_2",
+          "name": "骨龙摆尾",
+          "pct": 17.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 200,
+          "startRange": 9.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 8.0,
+            "angleDeg": 200.0
+          },
+          "lockTicks": 21,
+          "endLagTicks": 16,
+          "effects": "后方扇扫，头部方向安全，击退2格",
+          "rageOnly": false,
+          "totalTicks": 38
+        },
+        {
+          "key": "gu_rong_3",
+          "name": "骨龙咆哮",
+          "pct": 13.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 260,
+          "startRange": 14.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 13.0,
+            "angleDeg": 100.0
+          },
+          "lockTicks": 19,
+          "endLagTicks": 13,
+          "effects": "虚弱10%共3秒，击退1格",
+          "rageOnly": false,
+          "totalTicks": 33
+        },
+        {
+          "key": "gu_rong_4",
+          "name": "万骨穿心",
+          "pct": 25.0,
+          "hits": 5,
+          "intervalTicks": 8,
+          "cdTicks": 380,
+          "startRange": 21.0,
+          "geom": {
+            "shape": "点",
+            "reach": 21.0,
+            "radius": 3.5
+          },
+          "lockTicks": 25,
+          "endLagTicks": 19,
+          "effects": "第一刺锁定，后四刺固定十字偏移4格",
+          "rageOnly": false,
+          "totalTicks": 77
+        }
+      ],
+      "bigPct": 25.0
+    },
+    {
+      "id": "tang_hao",
+      "name": "唐昊",
+      "gate": 60,
+      "refLevel": 60,
+      "minRings": 5,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 150,
+      "paceTicks": 108,
+      "hp": 24100,
+      "basicPct": 11.0,
+      "reach": 5.5,
+      "speed": 0.26,
+      "kbResPct": 70,
+      "domainName": "昊天神威",
+      "domainRadius": 17.0,
+      "domainPct": 2.3,
+      "domainEffect": "减速12%共2秒",
+      "notes": "大须弥锤在抬手时只预判一次，圈外绝不扣血。护体期间留给玩家回复与换位。",
+      "moves": [
+        {
+          "key": "tang_hao_1",
+          "name": "乱披风锤法",
+          "pct": 18.0,
+          "hits": 4,
+          "intervalTicks": 10,
+          "cdTicks": 220,
+          "startRange": 8.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 7.0,
+            "angleDeg": 120.0
+          },
+          "lockTicks": 18,
+          "endLagTicks": 16,
+          "effects": "四击交替方向，侧后方安全",
+          "rageOnly": false,
+          "totalTicks": 65
+        },
+        {
+          "key": "tang_hao_2",
+          "name": "大须弥锤",
+          "pct": 29.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 380,
+          "startRange": 22.0,
+          "geom": {
+            "shape": "点",
+            "reach": 22.0,
+            "radius": 4.5
+          },
+          "lockTicks": 31,
+          "endLagTicks": 28,
+          "effects": "只预测4刻，锁定后不改点，击退2格",
+          "rageOnly": false,
+          "totalTicks": 60
+        },
+        {
+          "key": "tang_hao_3",
+          "name": "昊天护体",
+          "pct": 0.0,
+          "hits": 0,
+          "intervalTicks": 0,
+          "cdTicks": 480,
+          "startRange": 22.0,
+          "geom": {
+            "shape": "自"
+          },
+          "lockTicks": 10,
+          "endLagTicks": 12,
+          "effects": "减伤18%持续4秒，破韧可打断，不回血",
+          "rageOnly": false,
+          "totalTicks": 23
+        },
+        {
+          "key": "tang_hao_4",
+          "name": "锤震山河",
+          "pct": 20.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 260,
+          "startRange": 12.0,
+          "geom": {
+            "shape": "身",
+            "radius": 9.0
+          },
+          "lockTicks": 28,
+          "endLagTicks": 18,
+          "effects": "2.5格内安全，外圈击退1格",
+          "rageOnly": false,
+          "totalTicks": 47
+        }
+      ],
+      "bigPct": 29.0
+    },
+    {
+      "id": "bo_sai_xi",
+      "name": "波塞西",
+      "gate": 70,
+      "refLevel": 70,
+      "minRings": 6,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 166,
+      "paceTicks": 114,
+      "hp": 35790,
+      "basicPct": 10.0,
+      "reach": 6.0,
+      "speed": 0.25,
+      "kbResPct": 55,
+      "domainName": "海神领域",
+      "domainRadius": 18.0,
+      "domainPct": 2.4,
+      "domainEffect": "减速12%共2秒",
+      "notes": "禁用唤魔者原生召唤。两道潮汐分开预告，海神之光不再瞬时锁脚。",
+      "moves": [
+        {
+          "key": "bo_sai_xi_1",
+          "name": "海神三叉戟",
+          "pct": 16.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 160,
+          "startRange": 20.0,
+          "geom": {
+            "shape": "线",
+            "length": 20.0,
+            "halfWidth": 1.7
+          },
+          "lockTicks": 18,
+          "endLagTicks": 12,
+          "effects": "锁定方向，命中推开1格",
+          "rageOnly": false,
+          "totalTicks": 31
+        },
+        {
+          "key": "bo_sai_xi_2",
+          "name": "潮汐巨浪",
+          "pct": 20.0,
+          "hits": 2,
+          "intervalTicks": 16,
+          "cdTicks": 260,
+          "startRange": 22.0,
+          "geom": {
+            "shape": "线",
+            "length": 22.0,
+            "halfWidth": 2.5
+          },
+          "lockTicks": 22,
+          "endLagTicks": 16,
+          "effects": "两道平行浪间隔5格，第二道第38刻命中",
+          "rageOnly": false,
+          "totalTicks": 55
+        },
+        {
+          "key": "bo_sai_xi_3",
+          "name": "海神之光",
+          "pct": 25.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 340,
+          "startRange": 23.0,
+          "geom": {
+            "shape": "点",
+            "reach": 23.0,
+            "radius": 3.6
+          },
+          "lockTicks": 26,
+          "endLagTicks": 20,
+          "effects": "光柱落地后虚弱8%共2秒，不自疗",
+          "rageOnly": false,
+          "totalTicks": 47
+        },
+        {
+          "key": "bo_sai_xi_4",
+          "name": "沧海领域",
+          "pct": 19.0,
+          "hits": 4,
+          "intervalTicks": 12,
+          "cdTicks": 420,
+          "startRange": 14.0,
+          "geom": {
+            "shape": "身",
+            "radius": 9.0
+          },
+          "lockTicks": 26,
+          "endLagTicks": 16,
+          "effects": "4秒内逐段判定，身后两条宽3格安全带",
+          "rageOnly": false,
+          "totalTicks": 79
+        }
+      ],
+      "bigPct": 25.0
+    },
+    {
+      "id": "bi_dong",
+      "name": "比比东",
+      "gate": 75,
+      "refLevel": 75,
+      "minRings": 7,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 178,
+      "paceTicks": 122,
+      "hp": 48530,
+      "basicPct": 11.0,
+      "reach": 5.0,
+      "speed": 0.27,
+      "kbResPct": 65,
+      "domainName": "罗刹魔域",
+      "domainRadius": 18.0,
+      "domainPct": 2.5,
+      "domainEffect": "回复降低12%共2秒",
+      "notes": "取消劫掠兽碰撞伤害。蛛网和毒刃分开预警，毒伤不得绕过连招保护。",
+      "moves": [
+        {
+          "key": "bi_dong_1",
+          "name": "死亡蛛网",
+          "pct": 13.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 220,
+          "startRange": 20.0,
+          "geom": {
+            "shape": "点",
+            "reach": 20.0,
+            "radius": 3.0
+          },
+          "lockTicks": 22,
+          "endLagTicks": 13,
+          "effects": "定身0.8秒，可用位移解开",
+          "rageOnly": false,
+          "totalTicks": 36
+        },
+        {
+          "key": "bi_dong_2",
+          "name": "蛛皇毒刃",
+          "pct": 17.0,
+          "hits": 2,
+          "intervalTicks": 10,
+          "cdTicks": 180,
+          "startRange": 8.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 7.0,
+            "angleDeg": 125.0
+          },
+          "lockTicks": 17,
+          "endLagTicks": 14,
+          "effects": "第二刀虚弱10%共2秒，不再另跳原版毒",
+          "rageOnly": false,
+          "totalTicks": 42
+        },
+        {
+          "key": "bi_dong_3",
+          "name": "空间撕裂",
+          "pct": 20.0,
+          "hits": 3,
+          "intervalTicks": 10,
+          "cdTicks": 280,
+          "startRange": 19.0,
+          "geom": {
+            "shape": "点",
+            "reach": 19.0,
+            "radius": 2.8
+          },
+          "lockTicks": 21,
+          "endLagTicks": 15,
+          "effects": "三处裂隙等距环绕目标，间距5格",
+          "rageOnly": false,
+          "totalTicks": 57
+        },
+        {
+          "key": "bi_dong_4",
+          "name": "死亡蛛皇·真身",
+          "pct": 28.0,
+          "hits": 2,
+          "intervalTicks": 16,
+          "cdTicks": 520,
+          "startRange": 16.0,
+          "geom": {
+            "shape": "身",
+            "radius": 9.0
+          },
+          "lockTicks": 32,
+          "endLagTicks": 24,
+          "effects": "第一段只打内4格，第二段只打外环",
+          "rageOnly": true,
+          "totalTicks": 73
+        },
+        {
+          "key": "bi_dong_5",
+          "name": "教皇审判",
+          "pct": 23.0,
+          "hits": 3,
+          "intervalTicks": 12,
+          "cdTicks": 360,
+          "startRange": 22.0,
+          "geom": {
+            "shape": "点",
+            "reach": 22.0,
+            "radius": 3.5
+          },
+          "lockTicks": 25,
+          "endLagTicks": 21,
+          "effects": "锁点后从左到右偏移4格，末段减速25%共2秒",
+          "rageOnly": false,
+          "totalTicks": 71
+        }
+      ],
+      "bigPct": 28.0
+    },
+    {
+      "id": "tang_chen",
+      "name": "唐晨",
+      "gate": 80,
+      "refLevel": 80,
+      "minRings": 7,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 188,
+      "paceTicks": 126,
+      "hp": 54520,
+      "basicPct": 12.0,
+      "reach": 5.0,
+      "speed": 0.28,
+      "kbResPct": 65,
+      "domainName": "修罗杀域",
+      "domainRadius": 19.0,
+      "domainPct": 2.6,
+      "domainEffect": "虚弱10%共2秒",
+      "notes": "凋零按标记显示，额外伤害并入本招。红剑停顿时可从侧面打出破韧。",
+      "moves": [
+        {
+          "key": "tang_chen_1",
+          "name": "修罗斩",
+          "pct": 16.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 160,
+          "startRange": 20.0,
+          "geom": {
+            "shape": "线",
+            "length": 20.0,
+            "halfWidth": 1.9
+          },
+          "lockTicks": 17,
+          "endLagTicks": 12,
+          "effects": "穿刺后固定朝向，减疗10%共2秒",
+          "rageOnly": false,
+          "totalTicks": 30
+        },
+        {
+          "key": "tang_chen_2",
+          "name": "杀神领域",
+          "pct": 20.0,
+          "hits": 4,
+          "intervalTicks": 10,
+          "cdTicks": 340,
+          "startRange": 21.0,
+          "geom": {
+            "shape": "点",
+            "reach": 21.0,
+            "radius": 3.0
+          },
+          "lockTicks": 22,
+          "endLagTicks": 16,
+          "effects": "固定四点，按方形顶角顺序落下，边长5格",
+          "rageOnly": false,
+          "totalTicks": 69
+        },
+        {
+          "key": "tang_chen_3",
+          "name": "血色三连斩",
+          "pct": 21.0,
+          "hits": 3,
+          "intervalTicks": 10,
+          "cdTicks": 240,
+          "startRange": 9.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 8.0,
+            "angleDeg": 135.0
+          },
+          "lockTicks": 18,
+          "endLagTicks": 18,
+          "effects": "三段各转45°，后方留安全区",
+          "rageOnly": false,
+          "totalTicks": 57
+        },
+        {
+          "key": "tang_chen_4",
+          "name": "修罗真身",
+          "pct": 29.0,
+          "hits": 2,
+          "intervalTicks": 18,
+          "cdTicks": 500,
+          "startRange": 15.0,
+          "geom": {
+            "shape": "身",
+            "radius": 9.0
+          },
+          "lockTicks": 32,
+          "endLagTicks": 26,
+          "effects": "首段近身4格，次段外环，禁止同帧叠伤",
+          "rageOnly": true,
+          "totalTicks": 77
+        }
+      ],
+      "bigPct": 29.0
+    },
+    {
+      "id": "titan_ape",
+      "name": "泰坦巨猿",
+      "gate": 80,
+      "refLevel": 80,
+      "minRings": 7,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 198,
+      "paceTicks": 128,
+      "hp": 57900,
+      "basicPct": 12.0,
+      "reach": 6.0,
+      "speed": 0.24,
+      "kbResPct": 80,
+      "domainName": "泰坦重力域",
+      "domainRadius": 19.0,
+      "domainPct": 2.7,
+      "domainEffect": "减速12%共2秒",
+      "notes": "可打击体改为双足与躯干，命中任一部位共用血池。拳印与实际半径一致。｜二明 · 十万年。先守住落拳，再从两侧接近。",
+      "moves": [
+        {
+          "key": "titan_ape_1",
+          "name": "崩山重拳",
+          "pct": 19.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 200,
+          "startRange": 12.0,
+          "geom": {
+            "shape": "点",
+            "reach": 6.0,
+            "radius": 4.2
+          },
+          "lockTicks": 28,
+          "endLagTicks": 18,
+          "effects": "圆心固定正前6格，击退1.5格",
+          "rageOnly": false,
+          "totalTicks": 47
+        },
+        {
+          "key": "titan_ape_2",
+          "name": "震地践踏",
+          "pct": 18.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 180,
+          "startRange": 10.0,
+          "geom": {
+            "shape": "身",
+            "radius": 8.0
+          },
+          "lockTicks": 28,
+          "endLagTicks": 20,
+          "effects": "中心2格安全，可跳过地震波",
+          "rageOnly": false,
+          "totalTicks": 49
+        },
+        {
+          "key": "titan_ape_3",
+          "name": "战争咆哮",
+          "pct": 14.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 280,
+          "startRange": 16.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 15.0,
+            "angleDeg": 120.0
+          },
+          "lockTicks": 18,
+          "endLagTicks": 14,
+          "effects": "虚弱10%共2秒，击退2格",
+          "rageOnly": false,
+          "totalTicks": 33
+        },
+        {
+          "key": "titan_ape_4",
+          "name": "泰山压顶",
+          "pct": 30.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 440,
+          "startRange": 24.0,
+          "geom": {
+            "shape": "点",
+            "reach": 24.0,
+            "radius": 5.0
+          },
+          "lockTicks": 33,
+          "endLagTicks": 28,
+          "effects": "落点锁定，命中击退2格，落空允许反击",
+          "rageOnly": true,
+          "totalTicks": 62
+        }
+      ],
+      "bigPct": 30.0,
+      "cultivation": 100000,
+      "boundYear": 100000,
+      "species": 17
+    },
+    {
+      "id": "azure_bull_python",
+      "name": "天青牛蟒",
+      "gate": 82,
+      "refLevel": 82,
+      "minRings": 8,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 206,
+      "paceTicks": 132,
+      "hp": 66170,
+      "basicPct": 11.0,
+      "reach": 6.0,
+      "speed": 0.25,
+      "kbResPct": 75,
+      "domainName": "天青瘴域",
+      "domainRadius": 19.0,
+      "domainPct": 2.6,
+      "domainEffect": "回复降低12%共2秒",
+      "notes": "头、躯干、尾部分段受击且只扣一次。毒雾、扫尾与冲撞不同时选中同一玩家。｜大明 · 十万年。等级逐步提高，年份与二明一致。",
+      "moves": [
+        {
+          "key": "azure_bull_python_1",
+          "name": "牛角冲撞",
+          "pct": 20.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 180,
+          "startRange": 20.0,
+          "geom": {
+            "shape": "突",
+            "length": 18.0,
+            "halfWidth": 2.5
+          },
+          "lockTicks": 21,
+          "endLagTicks": 18,
+          "effects": "冲刺轨迹可穿小怪，撞墙提前停下",
+          "rageOnly": false,
+          "totalTicks": 40
+        },
+        {
+          "key": "azure_bull_python_2",
+          "name": "蟒尾横扫",
+          "pct": 17.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 180,
+          "startRange": 11.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 10.0,
+            "angleDeg": 215.0
+          },
+          "lockTicks": 24,
+          "endLagTicks": 17,
+          "effects": "以尾部为中心，头朝方向安全",
+          "rageOnly": false,
+          "totalTicks": 42
+        },
+        {
+          "key": "azure_bull_python_3",
+          "name": "天青雷息",
+          "pct": 27.0,
+          "hits": 3,
+          "intervalTicks": 12,
+          "cdTicks": 320,
+          "startRange": 24.0,
+          "geom": {
+            "shape": "线",
+            "length": 24.0,
+            "halfWidth": 2.1
+          },
+          "lockTicks": 22,
+          "endLagTicks": 22,
+          "effects": "固定方向分三次吐息，首段减速15%共2秒",
+          "rageOnly": false,
+          "totalTicks": 69
+        },
+        {
+          "key": "azure_bull_python_4",
+          "name": "碧磷毒雾",
+          "pct": 20.0,
+          "hits": 4,
+          "intervalTicks": 14,
+          "cdTicks": 360,
+          "startRange": 22.0,
+          "geom": {
+            "shape": "点",
+            "reach": 22.0,
+            "radius": 4.0
+          },
+          "lockTicks": 27,
+          "endLagTicks": 16,
+          "effects": "固定毒池，每跳单独验位置，离开即停伤",
+          "rageOnly": false,
+          "totalTicks": 86
+        }
+      ],
+      "bigPct": 27.0,
+      "cultivation": 100000,
+      "boundYear": 100000,
+      "species": 18
+    },
+    {
+      "id": "ice_scorpion",
+      "name": "冰碧帝皇蝎",
+      "gate": 86,
+      "refLevel": 86,
+      "minRings": 8,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 212,
+      "paceTicks": 123,
+      "hp": 79430,
+      "basicPct": 10.0,
+      "reach": 5.0,
+      "speed": 0.27,
+      "kbResPct": 60,
+      "domainName": "冰碧绝域",
+      "domainRadius": 18.0,
+      "domainPct": 2.5,
+      "domainEffect": "减速12%共2秒",
+      "notes": "冰冻以短控制和可见霜层呈现。冰晶护体不叠原版抗性，破韧可以拆盾。｜冰帝 · 399,900 年，完成融合后升至 400,000 年。",
+      "moves": [
+        {
+          "key": "ice_scorpion_1",
+          "name": "寒冰尾刺",
+          "pct": 17.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 160,
+          "startRange": 17.0,
+          "geom": {
+            "shape": "线",
+            "length": 17.0,
+            "halfWidth": 1.6
+          },
+          "lockTicks": 18,
+          "endLagTicks": 12,
+          "effects": "锁定方向，减速25%共2秒",
+          "rageOnly": false,
+          "totalTicks": 31
+        },
+        {
+          "key": "ice_scorpion_2",
+          "name": "冰皇震爆",
+          "pct": 20.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 220,
+          "startRange": 9.0,
+          "geom": {
+            "shape": "身",
+            "radius": 7.0
+          },
+          "lockTicks": 26,
+          "endLagTicks": 18,
+          "effects": "侧方留两条2.5格通道，冻结0.7秒",
+          "rageOnly": false,
+          "totalTicks": 45
+        },
+        {
+          "key": "ice_scorpion_3",
+          "name": "极冰风暴",
+          "pct": 26.0,
+          "hits": 5,
+          "intervalTicks": 12,
+          "cdTicks": 360,
+          "startRange": 22.0,
+          "geom": {
+            "shape": "点",
+            "reach": 22.0,
+            "radius": 3.0
+          },
+          "lockTicks": 23,
+          "endLagTicks": 20,
+          "effects": "固定首点，后四次交替左右偏移4格，禁止追身",
+          "rageOnly": false,
+          "totalTicks": 92
+        },
+        {
+          "key": "ice_scorpion_4",
+          "name": "冰晶护体",
+          "pct": 0.0,
+          "hits": 0,
+          "intervalTicks": 0,
+          "cdTicks": 480,
+          "startRange": 24.0,
+          "geom": {
+            "shape": "自"
+          },
+          "lockTicks": 12,
+          "endLagTicks": 16,
+          "effects": "减伤20%持续5秒，破韧即碎，不附原版护盾",
+          "rageOnly": false,
+          "totalTicks": 29
+        }
+      ],
+      "bigPct": 26.0,
+      "cultivation": 399900,
+      "boundYear": 400000,
+      "species": 19
+    },
+    {
+      "id": "deep_sea_whale",
+      "name": "深海魔鲸王",
+      "gate": 90,
+      "refLevel": 90,
+      "minRings": 8,
+      "requires": "觉醒且等级达标",
+      "targetSeconds": 225,
+      "paceTicks": 140,
+      "hp": 87400,
+      "basicPct": 12.0,
+      "reach": 6.5,
+      "speed": 0.23,
+      "kbResPct": 80,
+      "domainName": "深海噬海领域",
+      "domainRadius": 20.0,
+      "domainPct": 2.8,
+      "domainEffect": "减速12%共2秒",
+      "notes": "取消原版守卫者光束和反刺。漩涡固定中心，吞噬前停止吸引，留出完整逃离时间。｜百万年。牵引时紫光，归位后赤金。",
+      "moves": [
+        {
+          "key": "deep_sea_whale_1",
+          "name": "深海漩涡",
+          "pct": 18.0,
+          "hits": 4,
+          "intervalTicks": 12,
+          "cdTicks": 320,
+          "startRange": 24.0,
+          "geom": {
+            "shape": "点",
+            "reach": 24.0,
+            "radius": 4.0
+          },
+          "lockTicks": 28,
+          "endLagTicks": 16,
+          "effects": "每秒向中心拉0.6格，半径外不拉",
+          "rageOnly": false,
+          "totalTicks": 81
+        },
+        {
+          "key": "deep_sea_whale_2",
+          "name": "魔鲸摆尾",
+          "pct": 19.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 200,
+          "startRange": 12.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 10.0,
+            "angleDeg": 210.0
+          },
+          "lockTicks": 22,
+          "endLagTicks": 18,
+          "effects": "后方扇扫，头部方向安全，击退2格",
+          "rageOnly": false,
+          "totalTicks": 41
+        },
+        {
+          "key": "deep_sea_whale_3",
+          "name": "海啸冲击",
+          "pct": 22.0,
+          "hits": 2,
+          "intervalTicks": 18,
+          "cdTicks": 280,
+          "startRange": 26.0,
+          "geom": {
+            "shape": "线",
+            "length": 26.0,
+            "halfWidth": 3.0
+          },
+          "lockTicks": 24,
+          "endLagTicks": 19,
+          "effects": "平行两列间留3格安全带，第二列延迟18刻",
+          "rageOnly": false,
+          "totalTicks": 62
+        },
+        {
+          "key": "deep_sea_whale_4",
+          "name": "深海吞噬",
+          "pct": 30.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 480,
+          "startRange": 25.0,
+          "geom": {
+            "shape": "点",
+            "reach": 25.0,
+            "radius": 5.0
+          },
+          "lockTicks": 34,
+          "endLagTicks": 30,
+          "effects": "锁点后不移动，命中减速20%共2秒，不致盲",
+          "rageOnly": true,
+          "totalTicks": 65
+        },
+        {
+          "key": "deep_sea_whale_5",
+          "name": "八棱飞锤",
+          "pct": 18,
+          "hits": 2,
+          "intervalTicks": 14,
+          "cdTicks": 190,
+          "startRange": 22,
+          "geom": {
+            "shape": "线",
+            "length": 22,
+            "halfWidth": 1.35
+          },
+          "lockTicks": 20,
+          "endLagTicks": 16,
+          "effects": "先左后右，两道投锤错开两格。",
+          "rageOnly": false,
+          "totalTicks": 51
+        },
+        {
+          "key": "deep_sea_whale_6",
+          "name": "紫晶封潮",
+          "pct": 21,
+          "hits": 5,
+          "intervalTicks": 7,
+          "cdTicks": 260,
+          "startRange": 23,
+          "geom": {
+            "shape": "点",
+            "reach": 22,
+            "radius": 2.6
+          },
+          "lockTicks": 24,
+          "endLagTicks": 16,
+          "effects": "紫球封住四角，最后一颗落在原脚点。",
+          "rageOnly": false,
+          "totalTicks": 69
+        },
+        {
+          "key": "deep_sea_whale_7",
+          "name": "鲸心震环",
+          "pct": 19,
+          "hits": 2,
+          "intervalTicks": 16,
+          "cdTicks": 235,
+          "startRange": 12,
+          "geom": {
+            "shape": "身",
+            "radius": 9
+          },
+          "lockTicks": 24,
+          "endLagTicks": 19,
+          "effects": "胸铠双拳相撞，四格内圈后接外圈。",
+          "rageOnly": false,
+          "totalTicks": 60
+        },
+        {
+          "key": "deep_sea_whale_8",
+          "name": "双锤坠海",
+          "pct": 28,
+          "hits": 2,
+          "intervalTicks": 19,
+          "cdTicks": 340,
+          "startRange": 23,
+          "geom": {
+            "shape": "点",
+            "reach": 21,
+            "radius": 4.7
+          },
+          "lockTicks": 32,
+          "endLagTicks": 24,
+          "effects": "先锁定脚下，再落向前方五格，避开锁点即可。",
+          "rageOnly": false,
+          "totalTicks": 76
+        }
+      ],
+      "bigPct": 30.0,
+      "cultivation": 1000000,
+      "boundYear": 1000000,
+      "species": 20
+    },
+    {
+      "id": "tangmen_trial",
+      "name": "机关傀·墨问",
+      "gate": null,
+      "refLevel": 35,
+      "minRings": 3,
+      "requires": "唐门进度≥1",
+      "targetSeconds": 108,
+      "paceTicks": 92,
+      "hp": 8150,
+      "basicPct": 10.0,
+      "reach": 4.0,
+      "speed": 0.26,
+      "kbResPct": 50,
+      "domainName": "唐门机关域",
+      "domainRadius": 14.0,
+      "domainPct": 2.0,
+      "domainEffect": "减速10%共2秒",
+      "notes": "唐门进度达1开放，35级只作参考。旧每5秒固定齐射改为统一选招，避免与领域同刻叠加。",
+      "moves": [
+        {
+          "key": "tangmen_trial_1",
+          "name": "机关齐射",
+          "pct": 14.0,
+          "hits": 3,
+          "intervalTicks": 8,
+          "cdTicks": 200,
+          "startRange": 20.0,
+          "geom": {
+            "shape": "扇",
+            "radius": 18.0,
+            "angleDeg": 75.0
+          },
+          "lockTicks": 17,
+          "endLagTicks": 13,
+          "effects": "三发总伤14%，每发可侧移，减速10%共1秒",
+          "rageOnly": false,
+          "totalTicks": 47
+        },
+        {
+          "key": "tangmen_trial_2",
+          "name": "震荡爆破",
+          "pct": 22.0,
+          "hits": 1,
+          "intervalTicks": 0,
+          "cdTicks": 300,
+          "startRange": 10.0,
+          "geom": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "lockTicks": 26,
+          "endLagTicks": 19,
+          "effects": "背向留90°缺口，击退1.5格",
+          "rageOnly": false,
+          "totalTicks": 46
+        }
+      ],
+      "bigPct": 22.0
+    },
+    {
+      "id": "garden_guardian",
+      "name": "冰火毒蛟",
+      "gate": null,
+      "refLevel": 45,
+      "minRings": 4,
+      "requires": "唐门进度≥3",
+      "targetSeconds": 128,
+      "paceTicks": 100,
+      "hp": 13730,
+      "basicPct": 10.0,
+      "reach": 5.0,
+      "speed": 0.27,
+      "kbResPct": 55,
+      "domainName": "冰火毒域",
+      "domainRadius": 16.0,
+      "domainPct": 2.2,
+      "domainEffect": "回复降低10%共2秒",
+      "notes": "唐门进度达3开放，45级只作参考。取消旧的每4秒全域攻击，场上最多保留一片毒池。",
+      "moves": [
+        {
+          "key": "garden_guardian_1",
+          "name": "药园毒雾",
+          "pct": 16.0,
+          "hits": 4,
+          "intervalTicks": 12,
+          "cdTicks": 240,
+          "startRange": 18.0,
+          "geom": {
+            "shape": "点",
+            "reach": 18.0,
+            "radius": 3.5
+          },
+          "lockTicks": 25,
+          "endLagTicks": 16,
+          "effects": "定点毒池，移出停止受伤，不另叠原版毒",
+          "rageOnly": false,
+          "totalTicks": 78
+        },
+        {
+          "key": "garden_guardian_2",
+          "name": "冰火爆裂",
+          "pct": 24.0,
+          "hits": 2,
+          "intervalTicks": 14,
+          "cdTicks": 320,
+          "startRange": 12.0,
+          "geom": {
+            "shape": "身",
+            "radius": 7.0
+          },
+          "lockTicks": 28,
+          "endLagTicks": 20,
+          "effects": "首段只打内3格，第二段只打外环",
+          "rageOnly": false,
+          "totalTicks": 63
+        }
+      ],
+      "bigPct": 24.0
+    }
+  ],
+  "weapons": [
+    {
+      "wid": 1,
+      "name": "昊天锤",
+      "role": "强攻",
+      "style": "蓄力破韧",
+      "guide": "以重击和第三技打断抬手。破韧成功时再接炸环，避免把爆发交给护盾。",
+      "basic": {
+        "base": 20,
+        "ticks": 20,
+        "reach": 4.0
+      },
+      "skills": [
+        {
+          "id": "w1_s1",
+          "slot": 1,
+          "name": "泰坦之锤",
+          "oldName": "泰坦之锤",
+          "damage": {
+            "perHit": 50,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 7,
+          "cdTicks": 56,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "扇",
+            "radius": 5.0,
+            "angleDeg": 105.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 65,
+          "effects": "击退1格，破韧+5"
+        },
+        {
+          "id": "w1_s2",
+          "slot": 2,
+          "name": "昊天护体",
+          "oldName": "昊天护体",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 68,
+          "mp": 8,
+          "cdTicks": 200,
+          "startupTicks": 2,
+          "geometry": {
+            "shape": "自"
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "护盾16%持续4秒，抗打断1秒"
+        },
+        {
+          "id": "w1_s3",
+          "slot": 3,
+          "name": "乱披风锤法",
+          "oldName": "乱披风锤法",
+          "damage": {
+            "perHit": 30,
+            "hits": 3,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 12,
+          "cdTicks": 110,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "扇",
+            "radius": 5.5,
+            "angleDeg": 125.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 60,
+          "effects": "末击破韧+10，转向上限45°"
+        },
+        {
+          "id": "w1_s4",
+          "slot": 4,
+          "name": "大须弥锤·炸环",
+          "oldName": "大须弥锤·炸环",
+          "damage": {
+            "perHit": 130,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 17,
+          "cdTicks": 200,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 75,
+          "effects": "消耗当前护盾，破韧+16，不消耗魂环"
+        },
+        {
+          "id": "w1_s5",
+          "slot": 5,
+          "name": "震地波",
+          "oldName": "震地波",
+          "damage": {
+            "perHit": 152,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 20,
+          "cdTicks": 240,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "线",
+            "length": 14.0,
+            "halfWidth": 2.4
+          },
+          "targetCap": 5,
+          "secondaryPct": 75,
+          "effects": "前后两波，减速25%共3秒"
+        },
+        {
+          "id": "w1_s6",
+          "slot": 6,
+          "name": "昊天九绝",
+          "oldName": "昊天九绝",
+          "damage": {
+            "perHit": 20,
+            "hits": 9,
+            "intervalTicks": 2,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 24,
+          "cdTicks": 320,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "突",
+            "length": 8.0,
+            "halfWidth": 2.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "末段击退2格，前八段不击退"
+        },
+        {
+          "id": "w1_s7",
+          "slot": 7,
+          "name": "器魂真身·昊天真身",
+          "oldName": "器魂真身·昊天真身",
+          "damage": {
+            "perHit": 206,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 32,
+          "cdTicks": 1200,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "身",
+            "radius": 7.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 75,
+          "effects": "真身，重击额外破韧8，击退抵抗+50%"
+        },
+        {
+          "id": "w1_s8",
+          "slot": 8,
+          "name": "大须弥锤·碎星",
+          "oldName": "大须弥锤·碎星",
+          "damage": {
+            "perHit": 254,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 32,
+          "cdTicks": 440,
+          "startupTicks": 14,
+          "geometry": {
+            "shape": "点",
+            "reach": 18.0,
+            "radius": 6.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 80,
+          "effects": "落点击倒1秒，破韧+24"
+        },
+        {
+          "id": "w1_s9",
+          "slot": 9,
+          "name": "昊天九绝·破天",
+          "oldName": "昊天九绝·破天",
+          "damage": {
+            "perHit": 104,
+            "hits": 3,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 39,
+          "cdTicks": 600,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "线",
+            "length": 20.0,
+            "halfWidth": 3.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "穿过小怪，末段破韧+25"
+        },
+        {
+          "id": "w1_s10",
+          "slot": 10,
+          "name": "神技·一锤定乾坤",
+          "oldName": "神技·一锤定乾坤",
+          "damage": {
+            "perHit": 430,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 52,
+          "cdTicks": 1100,
+          "startupTicks": 16,
+          "geometry": {
+            "shape": "点",
+            "reach": 24.0,
+            "radius": 9.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 85,
+          "effects": "命中后封锁小怪位移3秒，破韧+35"
+        }
+      ],
+      "colors": [
+        16759133,
+        16769452
+      ]
+    },
+    {
+      "wid": 2,
+      "name": "蓝电霸王龙",
+      "role": "强攻",
+      "style": "连锁感电",
+      "guide": "把感电留在主目标上，次级雷弧只跳向没有命中过的敌人。独立首领吃完整主伤。",
+      "basic": {
+        "base": 16,
+        "ticks": 17,
+        "reach": 4.0
+      },
+      "skills": [
+        {
+          "id": "w2_s1",
+          "slot": 1,
+          "name": "雷霆龙爪",
+          "oldName": "雷霆龙爪",
+          "damage": {
+            "perHit": 44,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 48,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "扇",
+            "radius": 5.0,
+            "angleDeg": 100.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 60,
+          "effects": "挂感电6秒，减速15%共1.5秒"
+        },
+        {
+          "id": "w2_s2",
+          "slot": 2,
+          "name": "雷霆万钧",
+          "oldName": "雷霆万钧",
+          "damage": {
+            "perHit": 34,
+            "hits": 2,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 9,
+          "cdTicks": 80,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "链",
+            "reach": 16.0,
+            "jumpRadius": 5.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "弹射不回跳，刷新感电6秒"
+        },
+        {
+          "id": "w2_s3",
+          "slot": 3,
+          "name": "龙之怒",
+          "oldName": "龙之怒",
+          "damage": {
+            "perHit": 86,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 12,
+          "cdTicks": 140,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "身",
+            "radius": 5.5
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "自己移速+18%共5秒，感电目标破韧+8"
+        },
+        {
+          "id": "w2_s4",
+          "slot": 4,
+          "name": "雷龙覆甲",
+          "oldName": "蓝电霸王龙真身",
+          "damage": {
+            "perHit": 116,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 15,
+          "cdTicks": 200,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "护盾10%持续5秒，结束时电弧仅演出"
+        },
+        {
+          "id": "w2_s5",
+          "slot": 5,
+          "name": "雷霆龙首",
+          "oldName": "雷霆龙首",
+          "damage": {
+            "perHit": 144,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 19,
+          "cdTicks": 240,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "线",
+            "length": 16.0,
+            "halfWidth": 2.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "贯穿，感电目标沉默1秒"
+        },
+        {
+          "id": "w2_s6",
+          "slot": 6,
+          "name": "雷龙吐息",
+          "oldName": "雷龙吐息",
+          "damage": {
+            "perHit": 32,
+            "hits": 5,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 21,
+          "cdTicks": 280,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "扇",
+            "radius": 12.0,
+            "angleDeg": 65.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "每段可转向10°，刷新感电6秒"
+        },
+        {
+          "id": "w2_s7",
+          "slot": 7,
+          "name": "雷龙真身·雷翼风暴",
+          "oldName": "雷翼风暴",
+          "damage": {
+            "perHit": 48,
+            "hits": 4,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 1200,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "身",
+            "radius": 7.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 75,
+          "effects": "真身，感电持续延长到10秒，弹射多1人"
+        },
+        {
+          "id": "w2_s8",
+          "slot": 8,
+          "name": "蓝电神雷劫",
+          "oldName": "蓝电神雷劫",
+          "damage": {
+            "perHit": 82,
+            "hits": 3,
+            "intervalTicks": 8,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 29,
+          "cdTicks": 420,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "点",
+            "reach": 22.0,
+            "radius": 5.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "第三道眩晕1秒，同一敌人只控一次"
+        },
+        {
+          "id": "w2_s9",
+          "slot": 9,
+          "name": "雷龙灭世",
+          "oldName": "雷龙灭世",
+          "damage": {
+            "perHit": 288,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 36,
+          "cdTicks": 560,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "线",
+            "length": 24.0,
+            "halfWidth": 3.5
+          },
+          "targetCap": 7,
+          "secondaryPct": 75,
+          "effects": "感电目标额外破韧22，移除感电"
+        },
+        {
+          "id": "w2_s10",
+          "slot": 10,
+          "name": "神技·九天雷罚",
+          "oldName": "神技·九天雷罚",
+          "damage": {
+            "perHit": 44,
+            "hits": 9,
+            "intervalTicks": 3,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 48,
+          "cdTicks": 1040,
+          "startupTicks": 14,
+          "geometry": {
+            "shape": "点",
+            "reach": 26.0,
+            "radius": 8.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 75,
+          "effects": "锁区后九道落雷，最后定身1.5秒"
+        }
+      ],
+      "colors": [
+        6666495,
+        14219519
+      ]
+    },
+    {
+      "wid": 3,
+      "name": "邪火凤凰",
+      "role": "强攻",
+      "style": "持续灼烧",
+      "guide": "火伤按自定义灼烧结算，火焰免疫载体不再吃掉主段。所有灼烧数值已计入每招合计。",
+      "basic": {
+        "base": 15,
+        "ticks": 16,
+        "reach": 15.0
+      },
+      "skills": [
+        {
+          "id": "w3_s1",
+          "slot": 1,
+          "name": "凤凰火线",
+          "oldName": "凤凰火线",
+          "damage": {
+            "perHit": 32,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 4,
+            "dotSeconds": 3
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 50,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "线",
+            "length": 15.0,
+            "halfWidth": 1.3
+          },
+          "targetCap": 3,
+          "secondaryPct": 65,
+          "effects": "点燃3秒，路径不破坏方块"
+        },
+        {
+          "id": "w3_s2",
+          "slot": 2,
+          "name": "凤凰啸天击",
+          "oldName": "凤凰啸天击",
+          "damage": {
+            "perHit": 56,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 5,
+            "dotSeconds": 2
+          },
+          "echo": 0,
+          "mp": 9,
+          "cdTicks": 90,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "点",
+            "reach": 16.0,
+            "radius": 3.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 70,
+          "effects": "灼烧2秒，小怪浮空0.5秒"
+        },
+        {
+          "id": "w3_s3",
+          "slot": 3,
+          "name": "浴火重生",
+          "oldName": "浴火重生",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 84,
+          "mp": 13,
+          "cdTicks": 360,
+          "startupTicks": 2,
+          "geometry": {
+            "shape": "自"
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "清除持续伤，回复16%，抗火5秒"
+        },
+        {
+          "id": "w3_s4",
+          "slot": 4,
+          "name": "凤凰火环",
+          "oldName": "邪火凤凰真身",
+          "damage": {
+            "perHit": 84,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 8,
+            "dotSeconds": 4
+          },
+          "echo": 0,
+          "mp": 15,
+          "cdTicks": 200,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "火环外推1格，灼烧4秒"
+        },
+        {
+          "id": "w3_s5",
+          "slot": 5,
+          "name": "凤凰流星雨",
+          "oldName": "凤凰流星雨",
+          "damage": {
+            "perHit": 30,
+            "hits": 4,
+            "intervalTicks": 4,
+            "dotPerSecond": 6,
+            "dotSeconds": 4
+          },
+          "echo": 0,
+          "mp": 18,
+          "cdTicks": 240,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "点",
+            "reach": 20.0,
+            "radius": 5.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "锁定落区，灼烧4秒"
+        },
+        {
+          "id": "w3_s6",
+          "slot": 6,
+          "name": "凤凰穿云击",
+          "oldName": "凤凰穿云击",
+          "damage": {
+            "perHit": 144,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 6,
+            "dotSeconds": 4
+          },
+          "echo": 0,
+          "mp": 22,
+          "cdTicks": 300,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "突",
+            "length": 12.0,
+            "halfWidth": 2.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "沿途命中一次，落点缓降3秒"
+        },
+        {
+          "id": "w3_s7",
+          "slot": 7,
+          "name": "凤凰真身·凤翼天翔",
+          "oldName": "凤翼天翔",
+          "damage": {
+            "perHit": 156,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 8,
+            "dotSeconds": 5
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 1200,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "扇",
+            "radius": 14.0,
+            "angleDeg": 100.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "真身，滑翔15秒，持续伤减免20%"
+        },
+        {
+          "id": "w3_s8",
+          "slot": 8,
+          "name": "十首火凤凰",
+          "oldName": "十首火凤凰",
+          "damage": {
+            "perHit": 21,
+            "hits": 10,
+            "intervalTicks": 2,
+            "dotPerSecond": 8,
+            "dotSeconds": 4
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 440,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "点",
+            "reach": 22.0,
+            "radius": 6.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 75,
+          "effects": "十道火羽，总段数封顶10"
+        },
+        {
+          "id": "w3_s9",
+          "slot": 9,
+          "name": "凤凰领域",
+          "oldName": "凤凰领域",
+          "damage": {
+            "perHit": 188,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 20,
+            "dotSeconds": 5
+          },
+          "echo": 0,
+          "mp": 36,
+          "cdTicks": 600,
+          "startupTicks": 11,
+          "geometry": {
+            "shape": "身",
+            "radius": 9.0
+          },
+          "targetCap": 7,
+          "secondaryPct": 80,
+          "effects": "领域5秒，敌人减速25%，灼烧不叠层"
+        },
+        {
+          "id": "w3_s10",
+          "slot": 10,
+          "name": "神技·浴火涅槃·焚天",
+          "oldName": "神技·浴火涅槃·焚天",
+          "damage": {
+            "perHit": 320,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 16,
+            "dotSeconds": 5
+          },
+          "echo": 0,
+          "mp": 48,
+          "cdTicks": 1100,
+          "startupTicks": 14,
+          "geometry": {
+            "shape": "点",
+            "reach": 26.0,
+            "radius": 9.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 80,
+          "effects": "净化自己并回复20%，不触发复活"
+        }
+      ],
+      "colors": [
+        16740421,
+        16764778
+      ]
+    },
+    {
+      "wid": 4,
+      "name": "白虎",
+      "role": "防御强攻",
+      "style": "承伤反击",
+      "guide": "护盾、招架与减伤按来源计时。防御技能独立计算，先开护身障接近再打反击。",
+      "basic": {
+        "base": 18,
+        "ticks": 17,
+        "reach": 4.0
+      },
+      "skills": [
+        {
+          "id": "w4_s1",
+          "slot": 1,
+          "name": "白虎烈光波",
+          "oldName": "白虎烈光波",
+          "damage": {
+            "perHit": 46,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 50,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "线",
+            "length": 14.0,
+            "halfWidth": 1.7
+          },
+          "targetCap": 3,
+          "secondaryPct": 65,
+          "effects": "标记4秒，队友可见主目标"
+        },
+        {
+          "id": "w4_s2",
+          "slot": 2,
+          "name": "白虎护身障",
+          "oldName": "白虎护身障",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 62,
+          "mp": 8,
+          "cdTicks": 180,
+          "startupTicks": 2,
+          "geometry": {
+            "shape": "自"
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "护盾18%持续4秒，挡住一次击退"
+        },
+        {
+          "id": "w4_s3",
+          "slot": 3,
+          "name": "白虎金刚变",
+          "oldName": "白虎金刚变",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 82,
+          "mp": 12,
+          "cdTicks": 280,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "自"
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "减伤22%共6秒，普攻破韧+4"
+        },
+        {
+          "id": "w4_s4",
+          "slot": 4,
+          "name": "白虎流星雨",
+          "oldName": "白虎流星雨",
+          "damage": {
+            "perHit": 20,
+            "hits": 6,
+            "intervalTicks": 3,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 15,
+          "cdTicks": 180,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "点",
+            "reach": 18.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "六次落点合并，最后减速20%共3秒"
+        },
+        {
+          "id": "w4_s5",
+          "slot": 5,
+          "name": "白虎魔神变",
+          "oldName": "白虎魔神变",
+          "damage": {
+            "perHit": 148,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 19,
+          "cdTicks": 260,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "吸引仇恨3秒，自身减伤18%共4秒"
+        },
+        {
+          "id": "w4_s6",
+          "slot": 6,
+          "name": "白虎破灭杀",
+          "oldName": "白虎破灭杀",
+          "damage": {
+            "perHit": 86,
+            "hits": 2,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 23,
+          "cdTicks": 300,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "突",
+            "length": 8.0,
+            "halfWidth": 2.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 60,
+          "effects": "第二击破韧+18，首领不被抛飞"
+        },
+        {
+          "id": "w4_s7",
+          "slot": 7,
+          "name": "白虎真身",
+          "oldName": "白虎真身",
+          "damage": {
+            "perHit": 198,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 1200,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "身",
+            "radius": 7.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "真身，护盾20%持续6秒，抗打断3秒"
+        },
+        {
+          "id": "w4_s8",
+          "slot": 8,
+          "name": "白虎领域",
+          "oldName": "白虎领域",
+          "damage": {
+            "perHit": 60,
+            "hits": 4,
+            "intervalTicks": 6,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 440,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "身",
+            "radius": 8.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 65,
+          "effects": "领域6秒，队友减伤12%，吸引仇恨3秒"
+        },
+        {
+          "id": "w4_s9",
+          "slot": 9,
+          "name": "白虎裂天啸",
+          "oldName": "白虎裂天啸",
+          "damage": {
+            "perHit": 286,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 36,
+          "cdTicks": 560,
+          "startupTicks": 11,
+          "geometry": {
+            "shape": "扇",
+            "radius": 16.0,
+            "angleDeg": 125.0
+          },
+          "targetCap": 7,
+          "secondaryPct": 70,
+          "effects": "击退2格，破韧+26"
+        },
+        {
+          "id": "w4_s10",
+          "slot": 10,
+          "name": "神技·白虎镇天吼",
+          "oldName": "神技·白虎镇天吼",
+          "damage": {
+            "perHit": 382,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 48,
+          "cdTicks": 1040,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "身",
+            "radius": 10.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 80,
+          "effects": "队友护盾16%持续6秒，嘲讽4秒"
+        }
+      ],
+      "colors": [
+        13754100,
+        16773822
+      ]
+    },
+    {
+      "wid": 5,
+      "name": "七杀剑",
+      "role": "强攻",
+      "style": "穿透剑气",
+      "guide": "二技从身前连续扫到20格。三技可向前跟进。真身斩覆盖整条冲刺路径，身前身后不重复扣血。",
+      "basic": {
+        "base": 16,
+        "ticks": 16,
+        "reach": 4.5
+      },
+      "skills": [
+        {
+          "id": "w5_s1",
+          "slot": 1,
+          "name": "七杀剑斩",
+          "oldName": "七杀剑斩",
+          "damage": {
+            "perHit": 46,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 48,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "扇",
+            "radius": 6.0,
+            "angleDeg": 110.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 55,
+          "effects": "命中挂剑印6秒，不自动击退"
+        },
+        {
+          "id": "w5_s2",
+          "slot": 2,
+          "name": "剑气纵横",
+          "oldName": "剑气纵横",
+          "damage": {
+            "perHit": 64,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 9,
+          "cdTicks": 80,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "线",
+            "length": 20.0,
+            "halfWidth": 1.8
+          },
+          "targetCap": 3,
+          "secondaryPct": 50,
+          "effects": "主目标完整64，侧目标各32，飞剑只播特效"
+        },
+        {
+          "id": "w5_s3",
+          "slot": 3,
+          "name": "七杀剑意",
+          "oldName": "七杀剑意",
+          "damage": {
+            "perHit": 78,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 11,
+          "cdTicks": 120,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "线",
+            "length": 24.0,
+            "halfWidth": 1.6
+          },
+          "targetCap": 3,
+          "secondaryPct": 60,
+          "effects": "再次按键可突进至多6格，护盾10%持续4秒"
+        },
+        {
+          "id": "w5_s4",
+          "slot": 4,
+          "name": "七杀剑阵",
+          "oldName": "七杀剑阵",
+          "damage": {
+            "perHit": 120,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 15,
+          "cdTicks": 200,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "身",
+            "radius": 7.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "阵内减速25%共4秒，自己减伤20%共2秒"
+        },
+        {
+          "id": "w5_s5",
+          "slot": 5,
+          "name": "威震四方",
+          "oldName": "威震四方",
+          "damage": {
+            "perHit": 148,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 19,
+          "cdTicks": 240,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "身",
+            "radius": 7.5
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "小怪击退1.5格，剑印目标破韧+16"
+        },
+        {
+          "id": "w5_s6",
+          "slot": 6,
+          "name": "万剑归宗",
+          "oldName": "万剑归宗",
+          "damage": {
+            "perHit": 29,
+            "hits": 6,
+            "intervalTicks": 3,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 22,
+          "cdTicks": 300,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "点",
+            "reach": 22.0,
+            "radius": 4.5
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "六次追击只认同一主目标，副伤按落点"
+        },
+        {
+          "id": "w5_s7",
+          "slot": 7,
+          "name": "七杀真身",
+          "oldName": "七杀真身",
+          "damage": {
+            "perHit": 202,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 1200,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "突",
+            "length": 10.0,
+            "halfWidth": 2.2
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "真身，强化普攻射程至8格，剑印延至10秒"
+        },
+        {
+          "id": "w5_s8",
+          "slot": 8,
+          "name": "移山填海",
+          "oldName": "移山填海",
+          "damage": {
+            "perHit": 248,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 31,
+          "cdTicks": 440,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "扇",
+            "radius": 16.0,
+            "angleDeg": 100.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 75,
+          "effects": "末端定身1秒，剑印目标额外破韧12"
+        },
+        {
+          "id": "w5_s9",
+          "slot": 9,
+          "name": "神魔两斩",
+          "oldName": "神魔两斩",
+          "damage": {
+            "perHit": 150,
+            "hits": 2,
+            "intervalTicks": 6,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 37,
+          "cdTicks": 560,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "线",
+            "length": 24.0,
+            "halfWidth": 2.5
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "首段标记，次段按原方向贯穿并破韧20"
+        },
+        {
+          "id": "w5_s10",
+          "slot": 10,
+          "name": "神技·人剑合一·七杀领域",
+          "oldName": "神技·人剑合一·七杀领域",
+          "damage": {
+            "perHit": 104,
+            "hits": 4,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 50,
+          "cdTicks": 1100,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "身",
+            "radius": 10.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 75,
+          "effects": "领域6秒，剑印目标减速30%，自身抗打断"
+        }
+      ],
+      "colors": [
+        8904447,
+        15597055
+      ]
+    },
+    {
+      "wid": 6,
+      "name": "六翼天使",
+      "role": "强攻辅助",
+      "style": "净化与制空",
+      "guide": "主动救援和进攻共享同一套冷却。圣光先检查友军归属，避免给竞技场敌方回血。",
+      "basic": {
+        "base": 16,
+        "ticks": 17,
+        "reach": 5.0
+      },
+      "skills": [
+        {
+          "id": "w6_s1",
+          "slot": 1,
+          "name": "圣光斩",
+          "oldName": "圣光斩",
+          "damage": {
+            "perHit": 45,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 50,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "扇",
+            "radius": 6.0,
+            "angleDeg": 110.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 65,
+          "effects": "净化自己1层虚弱，内置冷却6秒"
+        },
+        {
+          "id": "w6_s2",
+          "slot": 2,
+          "name": "天使之翼",
+          "oldName": "天使之翼",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 62,
+          "mp": 7,
+          "cdTicks": 160,
+          "startupTicks": 2,
+          "geometry": {
+            "shape": "突",
+            "length": 8.0,
+            "halfWidth": 1.5
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "位移后缓降4秒，自己护盾8%共3秒"
+        },
+        {
+          "id": "w6_s3",
+          "slot": 3,
+          "name": "圣光普照",
+          "oldName": "圣光普照",
+          "damage": {
+            "perHit": 84,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 12,
+          "cdTicks": 140,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "点",
+            "reach": 16.0,
+            "radius": 4.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 60,
+          "effects": "区域内友军回复6%"
+        },
+        {
+          "id": "w6_s4",
+          "slot": 4,
+          "name": "天使圣铠",
+          "oldName": "六翼天使真身",
+          "damage": {
+            "perHit": 117,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 15,
+          "cdTicks": 200,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "附近友军护盾10%共4秒"
+        },
+        {
+          "id": "w6_s5",
+          "slot": 5,
+          "name": "神圣之剑",
+          "oldName": "神圣之剑",
+          "damage": {
+            "perHit": 144,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 18,
+          "cdTicks": 240,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "线",
+            "length": 18.0,
+            "halfWidth": 2.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "驱散一层可驱散护盾，破韧+10"
+        },
+        {
+          "id": "w6_s6",
+          "slot": 6,
+          "name": "天使咆哮",
+          "oldName": "天使咆哮",
+          "damage": {
+            "perHit": 32,
+            "hits": 5,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 21,
+          "cdTicks": 300,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "扇",
+            "radius": 12.0,
+            "angleDeg": 100.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "打断可打断读条，小怪沉默1秒"
+        },
+        {
+          "id": "w6_s7",
+          "slot": 7,
+          "name": "天使真身·圣翼虚像",
+          "oldName": "天使虚像",
+          "damage": {
+            "perHit": 192,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 1200,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "身",
+            "radius": 7.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "真身，缓降15秒，范围净化1层"
+        },
+        {
+          "id": "w6_s8",
+          "slot": 8,
+          "name": "天使领域",
+          "oldName": "天使领域",
+          "damage": {
+            "perHit": 58,
+            "hits": 4,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 29,
+          "cdTicks": 440,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "身",
+            "radius": 8.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "附近友军每秒回2%，持续5秒"
+        },
+        {
+          "id": "w6_s9",
+          "slot": 9,
+          "name": "六翼审判",
+          "oldName": "六翼审判",
+          "damage": {
+            "perHit": 95,
+            "hits": 3,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 36,
+          "cdTicks": 600,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "点",
+            "reach": 23.0,
+            "radius": 5.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "第三击眩晕1秒，自己减伤15%共3秒"
+        },
+        {
+          "id": "w6_s10",
+          "slot": 10,
+          "name": "神技·天使神装·圣裁",
+          "oldName": "神技·天使神装·圣裁",
+          "damage": {
+            "perHit": 376,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 47,
+          "cdTicks": 1100,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "线",
+            "length": 26.0,
+            "halfWidth": 3.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 75,
+          "effects": "全队净化2层，护盾12%持续5秒"
+        }
+      ],
+      "colors": [
+        16767866,
+        16776420
+      ]
+    },
+    {
+      "wid": 7,
+      "name": "蓝银皇",
+      "role": "控制",
+      "style": "缠绕与束缚",
+      "guide": "缠绕先建立标记，后续命中消耗标记换取控制或破韧。首领用破韧替代连续定身。",
+      "basic": {
+        "base": 14,
+        "ticks": 16,
+        "reach": 16.0
+      },
+      "skills": [
+        {
+          "id": "w7_s1",
+          "slot": 1,
+          "name": "蓝银缠绕",
+          "oldName": "蓝银缠绕",
+          "damage": {
+            "perHit": 41,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 46,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "锁",
+            "reach": 18.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "定身0.7秒，附带藤印6秒"
+        },
+        {
+          "id": "w7_s2",
+          "slot": 2,
+          "name": "蓝银囚笼",
+          "oldName": "蓝银囚笼",
+          "damage": {
+            "perHit": 60,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 9,
+          "cdTicks": 90,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "点",
+            "reach": 18.0,
+            "radius": 3.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 60,
+          "effects": "有藤印则定身1.2秒，否则减速30%共2秒"
+        },
+        {
+          "id": "w7_s3",
+          "slot": 3,
+          "name": "蓝银霸王枪",
+          "oldName": "蓝银霸王枪",
+          "damage": {
+            "perHit": 82,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 11,
+          "cdTicks": 120,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "线",
+            "length": 22.0,
+            "halfWidth": 1.5
+          },
+          "targetCap": 3,
+          "secondaryPct": 55,
+          "effects": "消耗藤印，破韧+14"
+        },
+        {
+          "id": "w7_s4",
+          "slot": 4,
+          "name": "蓝银藤网",
+          "oldName": "蓝银皇真身",
+          "damage": {
+            "perHit": 27,
+            "hits": 4,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 14,
+          "cdTicks": 180,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "点",
+            "reach": 19.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "网内减速30%共4秒，刷新藤印"
+        },
+        {
+          "id": "w7_s5",
+          "slot": 5,
+          "name": "蓝银突刺阵",
+          "oldName": "蓝银突刺阵",
+          "damage": {
+            "perHit": 45,
+            "hits": 3,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 17,
+          "cdTicks": 240,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "点",
+            "reach": 20.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "第三击挑起小怪0.6秒"
+        },
+        {
+          "id": "w7_s6",
+          "slot": 6,
+          "name": "蓝银邪魔镜之灭",
+          "oldName": "蓝银邪魔镜之灭",
+          "damage": {
+            "perHit": 156,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 21,
+          "cdTicks": 280,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "扇",
+            "radius": 13.0,
+            "angleDeg": 95.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "消耗藤印，沉默1秒"
+        },
+        {
+          "id": "w7_s7",
+          "slot": 7,
+          "name": "蓝银真身·虎鲸魔之摄",
+          "oldName": "蓝银虎鲸魔之摄",
+          "damage": {
+            "perHit": 186,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 29,
+          "cdTicks": 1200,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "身",
+            "radius": 8.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "真身，藤印可传播至4格内1人，不附伤"
+        },
+        {
+          "id": "w7_s8",
+          "slot": 8,
+          "name": "蓝银天青龙之魂",
+          "oldName": "蓝银天青龙之魂",
+          "damage": {
+            "perHit": 76,
+            "hits": 3,
+            "intervalTicks": 6,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 28,
+          "cdTicks": 420,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "线",
+            "length": 23.0,
+            "halfWidth": 2.6
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "命中小怪向中线拉2格，主目标破韧+18"
+        },
+        {
+          "id": "w7_s9",
+          "slot": 9,
+          "name": "蓝银青龙缠之韧",
+          "oldName": "蓝银青龙缠之韧",
+          "damage": {
+            "perHit": 272,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 34,
+          "cdTicks": 560,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "点",
+            "reach": 24.0,
+            "radius": 6.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "定身1.5秒，给圈内队友护盾12%共5秒"
+        },
+        {
+          "id": "w7_s10",
+          "slot": 10,
+          "name": "神技·蓝银领域·森罗万象",
+          "oldName": "神技·蓝银领域·森罗万象",
+          "damage": {
+            "perHit": 92,
+            "hits": 4,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 46,
+          "cdTicks": 1040,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "身",
+            "radius": 11.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 75,
+          "effects": "领域6秒，减速35%，队友每秒回复1.5%"
+        }
+      ],
+      "colors": [
+        4578994,
+        10352127
+      ]
+    },
+    {
+      "wid": 8,
+      "name": "碧磷蛇皇",
+      "role": "控制",
+      "style": "蛇毒与封锁",
+      "guide": "各技能的毒按施法编号独立结算，重放不吞旧毒。毒雾离开后只跳已挂上的次数。",
+      "basic": {
+        "base": 14,
+        "ticks": 16,
+        "reach": 14.0
+      },
+      "skills": [
+        {
+          "id": "w8_s1",
+          "slot": 1,
+          "name": "毒牙噬咬",
+          "oldName": "毒牙噬咬",
+          "damage": {
+            "perHit": 30,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 4,
+            "dotSeconds": 3
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 46,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "锁",
+            "reach": 14.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "施毒3秒，毒标记留6秒"
+        },
+        {
+          "id": "w8_s2",
+          "slot": 2,
+          "name": "碧磷毒雾",
+          "oldName": "碧磷毒雾",
+          "damage": {
+            "perHit": 44,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 5,
+            "dotSeconds": 4
+          },
+          "echo": 0,
+          "mp": 9,
+          "cdTicks": 90,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "点",
+            "reach": 17.0,
+            "radius": 3.5
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "毒4秒，区域减速20%共3秒"
+        },
+        {
+          "id": "w8_s3",
+          "slot": 3,
+          "name": "蛇皇威慑",
+          "oldName": "蛇皇威慑",
+          "damage": {
+            "perHit": 84,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 11,
+          "cdTicks": 130,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "扇",
+            "radius": 11.0,
+            "angleDeg": 105.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "有毒标记则恐惧0.8秒，否则减速25%共2秒"
+        },
+        {
+          "id": "w8_s4",
+          "slot": 4,
+          "name": "蛇皇毒环",
+          "oldName": "碧磷蛇皇真身",
+          "damage": {
+            "perHit": 78,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 8,
+            "dotSeconds": 4
+          },
+          "echo": 0,
+          "mp": 14,
+          "cdTicks": 190,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "环内敌人造成伤害降低10%共4秒"
+        },
+        {
+          "id": "w8_s5",
+          "slot": 5,
+          "name": "蛇蟒天罡盾",
+          "oldName": "蛇蟒天罡盾",
+          "damage": {
+            "perHit": 136,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 18,
+          "cdTicks": 260,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "身",
+            "radius": 5.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "获得护盾16%共5秒，受击不再重复反伤"
+        },
+        {
+          "id": "w8_s6",
+          "slot": 6,
+          "name": "碧磷迷阵",
+          "oldName": "碧磷迷阵",
+          "damage": {
+            "perHit": 100,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 12,
+            "dotSeconds": 5
+          },
+          "echo": 0,
+          "mp": 21,
+          "cdTicks": 300,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "点",
+            "reach": 19.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "毒5秒，首击致盲小怪1秒"
+        },
+        {
+          "id": "w8_s7",
+          "slot": 7,
+          "name": "蛇皇真身·紫毒潮",
+          "oldName": "碧磷紫毒·蛇皇毒潮",
+          "damage": {
+            "perHit": 150,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 8,
+            "dotSeconds": 5
+          },
+          "echo": 0,
+          "mp": 29,
+          "cdTicks": 1200,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "扇",
+            "radius": 14.0,
+            "angleDeg": 120.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "真身，毒标记期间普攻破韧+3"
+        },
+        {
+          "id": "w8_s8",
+          "slot": 8,
+          "name": "时光凝固",
+          "oldName": "时光凝固",
+          "damage": {
+            "perHit": 228,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 29,
+          "cdTicks": 480,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "身",
+            "radius": 8.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 65,
+          "effects": "凝固小怪1.5秒，对首领只破韧25"
+        },
+        {
+          "id": "w8_s9",
+          "slot": 9,
+          "name": "碧磷神光",
+          "oldName": "碧磷神光",
+          "damage": {
+            "perHit": 236,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 10,
+            "dotSeconds": 4
+          },
+          "echo": 0,
+          "mp": 35,
+          "cdTicks": 560,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "线",
+            "length": 24.0,
+            "halfWidth": 2.2
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "穿透，毒4秒，有毒标记则破韧+16"
+        },
+        {
+          "id": "w8_s10",
+          "slot": 10,
+          "name": "神技·毒雾领域·万毒归墟",
+          "oldName": "神技·毒雾领域·万毒归墟",
+          "damage": {
+            "perHit": 264,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 18,
+            "dotSeconds": 6
+          },
+          "echo": 0,
+          "mp": 46,
+          "cdTicks": 1080,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "点",
+            "reach": 24.0,
+            "radius": 9.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 80,
+          "effects": "毒6秒，领域内敌人治疗量降低35%"
+        }
+      ],
+      "colors": [
+        9495137,
+        13565835
+      ]
+    },
+    {
+      "wid": 9,
+      "name": "幽冥灵猫",
+      "role": "敏攻",
+      "style": "背击与脱离",
+      "guide": "突刺按经过的第一名敌人确定主目标。背击返还少量魂力，不能靠多个目标重复返还。",
+      "basic": {
+        "base": 13,
+        "ticks": 13,
+        "reach": 4.0
+      },
+      "skills": [
+        {
+          "id": "w9_s1",
+          "slot": 1,
+          "name": "幽冥突刺",
+          "oldName": "幽冥突刺",
+          "damage": {
+            "perHit": 46,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 44,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "突",
+            "length": 8.0,
+            "halfWidth": 1.3
+          },
+          "targetCap": 2,
+          "secondaryPct": 50,
+          "effects": "背击返还1蓝，每次限1次"
+        },
+        {
+          "id": "w9_s2",
+          "slot": 2,
+          "name": "幽冥百爪",
+          "oldName": "幽冥百爪",
+          "damage": {
+            "perHit": 11,
+            "hits": 6,
+            "intervalTicks": 2,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 9,
+          "cdTicks": 80,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "扇",
+            "radius": 5.0,
+            "angleDeg": 90.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 50,
+          "effects": "前五爪不击退，末爪挂爪印5秒"
+        },
+        {
+          "id": "w9_s3",
+          "slot": 3,
+          "name": "幽冥裂空斩",
+          "oldName": "幽冥裂空斩",
+          "damage": {
+            "perHit": 88,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 12,
+          "cdTicks": 130,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "线",
+            "length": 14.0,
+            "halfWidth": 1.5
+          },
+          "targetCap": 3,
+          "secondaryPct": 55,
+          "effects": "穿透，主目标有爪印则破韧+9"
+        },
+        {
+          "id": "w9_s4",
+          "slot": 4,
+          "name": "幽冥残像",
+          "oldName": "幽冥灵猫真身",
+          "damage": {
+            "perHit": 60,
+            "hits": 2,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 15,
+          "cdTicks": 180,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "突",
+            "length": 10.0,
+            "halfWidth": 1.5
+          },
+          "targetCap": 3,
+          "secondaryPct": 60,
+          "effects": "位移终点留1个残像2秒，仅吸引小怪"
+        },
+        {
+          "id": "w9_s5",
+          "slot": 5,
+          "name": "幽冥影分身",
+          "oldName": "幽冥影分身",
+          "damage": {
+            "perHit": 50,
+            "hits": 3,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 20,
+          "cdTicks": 240,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "锁",
+            "reach": 17.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "三个分身共享伤害预算，背击返还2蓝"
+        },
+        {
+          "id": "w9_s6",
+          "slot": 6,
+          "name": "幽冥影相连",
+          "oldName": "幽冥影相连",
+          "damage": {
+            "perHit": 88,
+            "hits": 2,
+            "intervalTicks": 6,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 23,
+          "cdTicks": 300,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "链",
+            "reach": 17.0,
+            "jumpRadius": 5.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 60,
+          "effects": "往返各一击，无额外弹射回伤"
+        },
+        {
+          "id": "w9_s7",
+          "slot": 7,
+          "name": "灵猫真身·幽冥附体",
+          "oldName": "幽冥附体",
+          "damage": {
+            "perHit": 206,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 31,
+          "cdTicks": 1200,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "突",
+            "length": 12.0,
+            "halfWidth": 2.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 60,
+          "effects": "真身，移速+22%，背击额外破韧6"
+        },
+        {
+          "id": "w9_s8",
+          "slot": 8,
+          "name": "幽冥千影·鬼步",
+          "oldName": "幽冥千影·鬼步",
+          "damage": {
+            "perHit": 42,
+            "hits": 6,
+            "intervalTicks": 3,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 31,
+          "cdTicks": 440,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "点",
+            "reach": 20.0,
+            "radius": 4.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 60,
+          "effects": "闪至目标侧后，命中过程免控0.6秒"
+        },
+        {
+          "id": "w9_s9",
+          "slot": 9,
+          "name": "幽冥九命绝杀",
+          "oldName": "幽冥九命绝杀",
+          "damage": {
+            "perHit": 35,
+            "hits": 9,
+            "intervalTicks": 2,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 39,
+          "cdTicks": 600,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "锁",
+            "reach": 20.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "最后一击破韧+25，位移全程不穿墙"
+        },
+        {
+          "id": "w9_s10",
+          "slot": 10,
+          "name": "神技·幽冥白虎·裂空",
+          "oldName": "神技·幽冥白虎·裂空",
+          "damage": {
+            "perHit": 144,
+            "hits": 3,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 51,
+          "cdTicks": 1100,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "突",
+            "length": 18.0,
+            "halfWidth": 3.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "主目标三击，队内有白虎时仅改变演出"
+        }
+      ],
+      "colors": [
+        11705343,
+        15653631
+      ]
+    },
+    {
+      "wid": 10,
+      "name": "奇茸通天菊",
+      "role": "远程强攻",
+      "style": "花印与爆发",
+      "guide": "先铺花印再收束。花瓣视觉可以跨过多个目标，服务器只对每名目标结算约定段数。",
+      "basic": {
+        "base": 15,
+        "ticks": 17,
+        "reach": 16.0
+      },
+      "skills": [
+        {
+          "id": "w10_s1",
+          "slot": 1,
+          "name": "奇茸飞针",
+          "oldName": "奇茸飞针",
+          "damage": {
+            "perHit": 44,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 48,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "线",
+            "length": 18.0,
+            "halfWidth": 1.2
+          },
+          "targetCap": 3,
+          "secondaryPct": 60,
+          "effects": "挂花印6秒，减速15%共1秒"
+        },
+        {
+          "id": "w10_s2",
+          "slot": 2,
+          "name": "通天护体",
+          "oldName": "通天护体",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 64,
+          "mp": 8,
+          "cdTicks": 200,
+          "startupTicks": 2,
+          "geometry": {
+            "shape": "自"
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "护盾15%持续5秒，解除减速"
+        },
+        {
+          "id": "w10_s3",
+          "slot": 3,
+          "name": "金蕊花阵",
+          "oldName": "金蕊花阵",
+          "damage": {
+            "perHit": 21,
+            "hits": 4,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 11,
+          "cdTicks": 130,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "点",
+            "reach": 18.0,
+            "radius": 4.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "花阵3秒，敌人减速25%，挂花印"
+        },
+        {
+          "id": "w10_s4",
+          "slot": 4,
+          "name": "金菊绽放",
+          "oldName": "奇茸通天菊真身",
+          "damage": {
+            "perHit": 116,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 15,
+          "cdTicks": 180,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "花印目标破韧+10，消耗花印"
+        },
+        {
+          "id": "w10_s5",
+          "slot": 5,
+          "name": "寒英之聚",
+          "oldName": "寒英之聚",
+          "damage": {
+            "perHit": 144,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 18,
+          "cdTicks": 240,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "点",
+            "reach": 20.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "将小怪向花心拉2格，挂花印6秒"
+        },
+        {
+          "id": "w10_s6",
+          "slot": 6,
+          "name": "金蕊泛流霞",
+          "oldName": "金蕊泛流霞",
+          "damage": {
+            "perHit": 33,
+            "hits": 5,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 22,
+          "cdTicks": 300,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "扇",
+            "radius": 15.0,
+            "angleDeg": 90.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "连续花瓣，首击减速30%共2秒"
+        },
+        {
+          "id": "w10_s7",
+          "slot": 7,
+          "name": "奇茸真身·流光万丈",
+          "oldName": "流光万丈",
+          "damage": {
+            "perHit": 49,
+            "hits": 4,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 1200,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "身",
+            "radius": 8.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 75,
+          "effects": "真身，花印延至10秒，自己减伤12%共6秒"
+        },
+        {
+          "id": "w10_s8",
+          "slot": 8,
+          "name": "菊花残满地伤",
+          "oldName": "菊花残满地伤",
+          "damage": {
+            "perHit": 40,
+            "hits": 6,
+            "intervalTicks": 3,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 420,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "点",
+            "reach": 22.0,
+            "radius": 6.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "消耗花印，目标沉默1秒"
+        },
+        {
+          "id": "w10_s9",
+          "slot": 9,
+          "name": "两极静止领域",
+          "oldName": "两极静止领域",
+          "damage": {
+            "perHit": 280,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 35,
+          "cdTicks": 560,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "身",
+            "radius": 9.0
+          },
+          "targetCap": 7,
+          "secondaryPct": 70,
+          "effects": "小怪静止1.5秒，首领只破韧28"
+        },
+        {
+          "id": "w10_s10",
+          "slot": 10,
+          "name": "神技·万华天裁",
+          "oldName": "神技·万华天裁",
+          "damage": {
+            "perHit": 78,
+            "hits": 5,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 48,
+          "cdTicks": 1080,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "点",
+            "reach": 26.0,
+            "radius": 8.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 80,
+          "effects": "第五击聚拢小怪3格，给友军护盾10%共5秒"
+        }
+      ],
+      "colors": [
+        16763478,
+        16773804
+      ]
+    },
+    {
+      "wid": 11,
+      "name": "死亡蛛皇",
+      "role": "控制强攻",
+      "style": "毒网与汲取",
+      "guide": "蛛印触发的治疗只按首个目标算一次。吸血随自身生命上限计算，避免打大血量首领瞬间回满。",
+      "basic": {
+        "base": 15,
+        "ticks": 17,
+        "reach": 14.0
+      },
+      "skills": [
+        {
+          "id": "w11_s1",
+          "slot": 1,
+          "name": "蛛丝束缚",
+          "oldName": "蛛丝束缚",
+          "damage": {
+            "perHit": 42,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 48,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "线",
+            "length": 16.0,
+            "halfWidth": 1.6
+          },
+          "targetCap": 3,
+          "secondaryPct": 60,
+          "effects": "首个目标定身0.6秒，挂蛛印6秒"
+        },
+        {
+          "id": "w11_s2",
+          "slot": 2,
+          "name": "死亡毒刺",
+          "oldName": "死亡毒刺",
+          "damage": {
+            "perHit": 48,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 6,
+            "dotSeconds": 3
+          },
+          "echo": 0,
+          "mp": 9,
+          "cdTicks": 84,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "锁",
+            "reach": 18.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "毒3秒，对带蛛印目标回复自身3%"
+        },
+        {
+          "id": "w11_s3",
+          "slot": 3,
+          "name": "死亡领域",
+          "oldName": "死亡领域",
+          "damage": {
+            "perHit": 66,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 6,
+            "dotSeconds": 4
+          },
+          "echo": 0,
+          "mp": 12,
+          "cdTicks": 140,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "身",
+            "radius": 5.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "毒4秒，范围敌人减速20%共3秒"
+        },
+        {
+          "id": "w11_s4",
+          "slot": 4,
+          "name": "蛛皇甲胄",
+          "oldName": "死亡蛛皇真身",
+          "damage": {
+            "perHit": 110,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 15,
+          "cdTicks": 200,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "护盾12%共5秒，净化1层持续伤"
+        },
+        {
+          "id": "w11_s5",
+          "slot": 5,
+          "name": "死亡毒雾",
+          "oldName": "死亡毒雾",
+          "damage": {
+            "perHit": 96,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 9,
+            "dotSeconds": 5
+          },
+          "echo": 0,
+          "mp": 19,
+          "cdTicks": 240,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "点",
+            "reach": 19.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "毒5秒，目标治疗量降低25%共4秒"
+        },
+        {
+          "id": "w11_s6",
+          "slot": 6,
+          "name": "死亡猎杀",
+          "oldName": "死亡猎杀",
+          "damage": {
+            "perHit": 86,
+            "hits": 2,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 23,
+          "cdTicks": 300,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "突",
+            "length": 11.0,
+            "halfWidth": 1.8
+          },
+          "targetCap": 4,
+          "secondaryPct": 60,
+          "effects": "目标有蛛印则破韧+16，并回复6%"
+        },
+        {
+          "id": "w11_s7",
+          "slot": 7,
+          "name": "蛛皇真身·嗜血蛛刺",
+          "oldName": "嗜血蛛刺",
+          "damage": {
+            "perHit": 200,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 31,
+          "cdTicks": 1200,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "扇",
+            "radius": 12.0,
+            "angleDeg": 115.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "真身，命中回复10%，普攻续蛛印"
+        },
+        {
+          "id": "w11_s8",
+          "slot": 8,
+          "name": "蛛皇分身",
+          "oldName": "蛛皇分身",
+          "damage": {
+            "perHit": 62,
+            "hits": 4,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 31,
+          "cdTicks": 440,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "点",
+            "reach": 21.0,
+            "radius": 5.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 65,
+          "effects": "分身只补四段，不保留独立攻击AI"
+        },
+        {
+          "id": "w11_s9",
+          "slot": 9,
+          "name": "不死之身",
+          "oldName": "不死之身",
+          "damage": {
+            "perHit": 288,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 38,
+          "cdTicks": 640,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "身",
+            "radius": 8.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 65,
+          "effects": "6秒内首次致死留1血并回15%，每战1次"
+        },
+        {
+          "id": "w11_s10",
+          "slot": 10,
+          "name": "神技·罗刹魔镰·修罗审判",
+          "oldName": "神技·罗刹魔镰·修罗审判",
+          "damage": {
+            "perHit": 352,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 12,
+            "dotSeconds": 4
+          },
+          "echo": 0,
+          "mp": 50,
+          "cdTicks": 1100,
+          "startupTicks": 12,
+          "geometry": {
+            "shape": "线",
+            "length": 26.0,
+            "halfWidth": 3.2
+          },
+          "targetCap": 7,
+          "secondaryPct": 75,
+          "effects": "毒4秒，治疗量降低40%共5秒"
+        }
+      ],
+      "colors": [
+        13464831,
+        16750780
+      ]
+    },
+    {
+      "wid": 12,
+      "name": "鬼魅",
+      "role": "敏攻控制",
+      "style": "换位与恐惧",
+      "guide": "换位先查落脚空间。对首领用破韧代替强制换位，避免首领脱离场地。",
+      "basic": {
+        "base": 14,
+        "ticks": 14,
+        "reach": 4.5
+      },
+      "skills": [
+        {
+          "id": "w12_s1",
+          "slot": 1,
+          "name": "鬼影爪",
+          "oldName": "鬼影爪",
+          "damage": {
+            "perHit": 45,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 46,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "扇",
+            "radius": 5.0,
+            "angleDeg": 110.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 60,
+          "effects": "挂鬼印5秒，减速15%共1秒"
+        },
+        {
+          "id": "w12_s2",
+          "slot": 2,
+          "name": "魅影迷踪",
+          "oldName": "魅影迷踪",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 62,
+          "mp": 7,
+          "cdTicks": 140,
+          "startupTicks": 2,
+          "geometry": {
+            "shape": "突",
+            "length": 9.0,
+            "halfWidth": 1.4
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "位移后隐身2秒，主动攻击即解除"
+        },
+        {
+          "id": "w12_s3",
+          "slot": 3,
+          "name": "怨灵冲击",
+          "oldName": "怨灵冲击",
+          "damage": {
+            "perHit": 43,
+            "hits": 2,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 11,
+          "cdTicks": 120,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "线",
+            "length": 16.0,
+            "halfWidth": 1.8
+          },
+          "targetCap": 4,
+          "secondaryPct": 60,
+          "effects": "鬼印目标恐惧0.8秒"
+        },
+        {
+          "id": "w12_s4",
+          "slot": 4,
+          "name": "暗影帷幕",
+          "oldName": "鬼魅真身",
+          "damage": {
+            "perHit": 118,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 14,
+          "cdTicks": 180,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "身",
+            "radius": 6.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "降低小怪索敌3秒，自身减伤15%共3秒"
+        },
+        {
+          "id": "w12_s5",
+          "slot": 5,
+          "name": "巨变鬼手",
+          "oldName": "巨变鬼手",
+          "damage": {
+            "perHit": 144,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 18,
+          "cdTicks": 240,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "点",
+            "reach": 18.0,
+            "radius": 4.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "抓取小怪至多3格，对首领破韧+14"
+        },
+        {
+          "id": "w12_s6",
+          "slot": 6,
+          "name": "鬼门关",
+          "oldName": "鬼门关",
+          "damage": {
+            "perHit": 84,
+            "hits": 2,
+            "intervalTicks": 6,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 22,
+          "cdTicks": 300,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "点",
+            "reach": 19.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 70,
+          "effects": "入口与出口各一击，减速30%共3秒"
+        },
+        {
+          "id": "w12_s7",
+          "slot": 7,
+          "name": "鬼魅真身·黑影地潭手",
+          "oldName": "黑影地潭手",
+          "damage": {
+            "perHit": 194,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 30,
+          "cdTicks": 1200,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "身",
+            "radius": 7.5
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "真身，移速+20%，脱离控制1次"
+        },
+        {
+          "id": "w12_s8",
+          "slot": 8,
+          "name": "魑魅魍魉",
+          "oldName": "魑魅魍魉",
+          "damage": {
+            "perHit": 62,
+            "hits": 4,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 31,
+          "cdTicks": 440,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "链",
+            "reach": 21.0,
+            "jumpRadius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "鬼印传播，已经命中过的目标不回跳"
+        },
+        {
+          "id": "w12_s9",
+          "slot": 9,
+          "name": "地狱魍魉",
+          "oldName": "地狱魍魉",
+          "damage": {
+            "perHit": 98,
+            "hits": 3,
+            "intervalTicks": 6,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 36,
+          "cdTicks": 560,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "点",
+            "reach": 23.0,
+            "radius": 6.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 70,
+          "effects": "末段恐惧1.2秒，消耗鬼印"
+        },
+        {
+          "id": "w12_s10",
+          "slot": 10,
+          "name": "神技·黑狱鬼甲·万鬼朝宗",
+          "oldName": "神技·黑狱鬼甲·万鬼朝宗",
+          "damage": {
+            "perHit": 100,
+            "hits": 4,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 49,
+          "cdTicks": 1060,
+          "startupTicks": 11,
+          "geometry": {
+            "shape": "身",
+            "radius": 10.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 75,
+          "effects": "自身护盾20%共6秒，聚拢小怪3格"
+        }
+      ],
+      "colors": [
+        10391027,
+        13951999
+      ]
+    },
+    {
+      "wid": 13,
+      "name": "七宝琉璃塔",
+      "role": "增幅辅助",
+      "style": "择人增幅",
+      "guide": "群体增益按队伍过滤。所有主动增伤和真身共享40%上限。未进化时第七环显示七宝真身，进化后改九宝外观。",
+      "basic": {
+        "base": 14,
+        "ticks": 17,
+        "reach": 16.0
+      },
+      "skills": [
+        {
+          "id": "w13_s1",
+          "slot": 1,
+          "name": "力量增幅",
+          "oldName": "力量增幅",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 40,
+          "mp": 6,
+          "cdTicks": 60,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "友",
+            "reach": 18.0,
+            "radius": 4.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 0,
+          "effects": "技能和普攻增伤12%共6秒，不能同名叠加"
+        },
+        {
+          "id": "w13_s2",
+          "slot": 2,
+          "name": "速度增幅",
+          "oldName": "速度增幅",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 58,
+          "mp": 8,
+          "cdTicks": 100,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "群",
+            "radius": 12.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 0,
+          "effects": "移速+22%持续5秒，移除缓慢"
+        },
+        {
+          "id": "w13_s3",
+          "slot": 3,
+          "name": "防御增幅",
+          "oldName": "防御增幅",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 75,
+          "mp": 11,
+          "cdTicks": 160,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "群",
+            "radius": 12.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 0,
+          "effects": "减伤18%共5秒"
+        },
+        {
+          "id": "w13_s4",
+          "slot": 4,
+          "name": "琉璃护阵",
+          "oldName": "七宝琉璃真身",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 104,
+          "mp": 14,
+          "cdTicks": 220,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "群",
+            "radius": 14.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 0,
+          "effects": "护盾14%持续5秒，抗打断1秒"
+        },
+        {
+          "id": "w13_s5",
+          "slot": 5,
+          "name": "攻击增幅·五曰攻",
+          "oldName": "攻击增幅·五曰攻",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 128,
+          "mp": 18,
+          "cdTicks": 280,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "友",
+            "reach": 20.0,
+            "radius": 5.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 0,
+          "effects": "伤害+18%持续6秒，与一技仅取较高者"
+        },
+        {
+          "id": "w13_s6",
+          "slot": 6,
+          "name": "属性增幅·六曰增",
+          "oldName": "属性增幅·六曰增",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 146,
+          "mp": 21,
+          "cdTicks": 340,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "群",
+            "radius": 14.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 0,
+          "effects": "清除1层负面，回蓝10点，施法者不回蓝"
+        },
+        {
+          "id": "w13_s7",
+          "slot": 7,
+          "name": "琉璃塔真身",
+          "oldName": "九宝真身",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 174,
+          "mp": 29,
+          "cdTicks": 1200,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "群",
+            "radius": 16.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 0,
+          "effects": "真身，队友增伤12%共10秒，减伤10%共6秒"
+        },
+        {
+          "id": "w13_s8",
+          "slot": 8,
+          "name": "九宝神光护体",
+          "oldName": "九宝神光护体",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 212,
+          "mp": 27,
+          "cdTicks": 460,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "友",
+            "reach": 22.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 0,
+          "effects": "护盾20%共6秒，前2秒减伤25%"
+        },
+        {
+          "id": "w13_s9",
+          "slot": 9,
+          "name": "九宝无敌神光",
+          "oldName": "九宝无敌神光",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 252,
+          "mp": 34,
+          "cdTicks": 700,
+          "startupTicks": 2,
+          "geometry": {
+            "shape": "友",
+            "reach": 22.0,
+            "radius": 0.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "指定一人免伤1.5秒，解控，个人免伤锁30秒"
+        },
+        {
+          "id": "w13_s10",
+          "slot": 10,
+          "name": "神技·七宝领域·七宝神辉",
+          "oldName": "神技·七宝领域·七宝神辉",
+          "damage": {
+            "perHit": 96,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 244,
+          "mp": 45,
+          "cdTicks": 1100,
+          "startupTicks": 9,
+          "geometry": {
+            "shape": "身",
+            "radius": 10.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 60,
+          "effects": "领域8秒，友军增伤20%、减伤15%，不叠同类"
+        }
+      ],
+      "colors": [
+        5819647,
+        15986683
+      ]
+    },
+    {
+      "wid": 14,
+      "name": "九心海棠",
+      "role": "治疗辅助",
+      "style": "治疗与救援",
+      "guide": "按生命比例治疗，溢出部分不转化。没有受伤队友时也可用治疗引出副弹。免死效果与蛛皇共用每战次数。",
+      "basic": {
+        "base": 14,
+        "ticks": 17,
+        "reach": 16.0
+      },
+      "skills": [
+        {
+          "id": "w14_s1",
+          "slot": 1,
+          "name": "海棠花雨",
+          "oldName": "海棠花雨",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 40,
+          "mp": 6,
+          "cdTicks": 60,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "友",
+            "reach": 18.0,
+            "radius": 3.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 0,
+          "effects": "主目标回7%，其余各回4%"
+        },
+        {
+          "id": "w14_s2",
+          "slot": 2,
+          "name": "九心回春",
+          "oldName": "九心回春",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 58,
+          "mp": 8,
+          "cdTicks": 100,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "友",
+            "reach": 20.0,
+            "radius": 0.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "每秒回复3%，持续4秒"
+        },
+        {
+          "id": "w14_s3",
+          "slot": 3,
+          "name": "海棠净化",
+          "oldName": "海棠净化",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 76,
+          "mp": 10,
+          "cdTicks": 140,
+          "startupTicks": 2,
+          "geometry": {
+            "shape": "群",
+            "radius": 12.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 0,
+          "effects": "净化2层，回复5%"
+        },
+        {
+          "id": "w14_s4",
+          "slot": 4,
+          "name": "海棠花幕",
+          "oldName": "九心海棠真身",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 104,
+          "mp": 14,
+          "cdTicks": 220,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "群",
+            "radius": 13.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 0,
+          "effects": "护盾12%持续5秒，移除减速"
+        },
+        {
+          "id": "w14_s5",
+          "slot": 5,
+          "name": "海棠守护",
+          "oldName": "海棠守护",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 128,
+          "mp": 17,
+          "cdTicks": 280,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "友",
+            "reach": 22.0,
+            "radius": 4.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 0,
+          "effects": "回复12%，减伤15%持续4秒"
+        },
+        {
+          "id": "w14_s6",
+          "slot": 6,
+          "name": "镜花水月",
+          "oldName": "镜花水月",
+          "damage": {
+            "perHit": 42,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 104,
+          "mp": 20,
+          "cdTicks": 340,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "点",
+            "reach": 20.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 60,
+          "effects": "范围友军每秒回复3%共4秒"
+        },
+        {
+          "id": "w14_s7",
+          "slot": 7,
+          "name": "海棠真身·落英缤纷",
+          "oldName": "落英缤纷·花雨葬",
+          "damage": {
+            "perHit": 60,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 116,
+          "mp": 29,
+          "cdTicks": 1200,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "身",
+            "radius": 9.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 65,
+          "effects": "真身，全队回复12%，自身治疗效果+15%共15秒"
+        },
+        {
+          "id": "w14_s8",
+          "slot": 8,
+          "name": "九心轮回·涅槃花海",
+          "oldName": "九心轮回·涅槃花海",
+          "damage": {
+            "perHit": 84,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 128,
+          "mp": 27,
+          "cdTicks": 480,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "点",
+            "reach": 22.0,
+            "radius": 6.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 65,
+          "effects": "区域友军6秒内首次致死留1血并回15%，每战1次"
+        },
+        {
+          "id": "w14_s9",
+          "slot": 9,
+          "name": "九心领域·万花朝圣",
+          "oldName": "九心领域·万花朝圣",
+          "damage": {
+            "perHit": 112,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 146,
+          "mp": 34,
+          "cdTicks": 600,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "身",
+            "radius": 10.0
+          },
+          "targetCap": 7,
+          "secondaryPct": 65,
+          "effects": "友军每秒回3%共6秒，首跳净化1层"
+        },
+        {
+          "id": "w14_s10",
+          "slot": 10,
+          "name": "神技·九心海棠·长生渡",
+          "oldName": "神技·九心海棠·长生渡",
+          "damage": {
+            "perHit": 152,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 188,
+          "mp": 45,
+          "cdTicks": 1100,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "身",
+            "radius": 12.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 70,
+          "effects": "全队回复25%，获得护盾16%持续6秒"
+        }
+      ],
+      "colors": [
+        16748978,
+        16774629
+      ]
+    },
+    {
+      "wid": 15,
+      "name": "香肠",
+      "role": "补给辅助",
+      "style": "资源与续航",
+      "guide": "每次制作直接发放一次效果，无限囤积改为队内限时使用。食物回蓝不触发额外回蓝，复制仅复制指定增益。",
+      "basic": {
+        "base": 14,
+        "ticks": 17,
+        "reach": 16.0
+      },
+      "skills": [
+        {
+          "id": "w15_s1",
+          "slot": 1,
+          "name": "恢复大香肠",
+          "oldName": "恢复大香肠",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 40,
+          "mp": 6,
+          "cdTicks": 60,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "友",
+            "reach": 18.0,
+            "radius": 3.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 0,
+          "effects": "回复8%，队友额外回3蓝，自己不回蓝"
+        },
+        {
+          "id": "w15_s2",
+          "slot": 2,
+          "name": "解毒大香肠",
+          "oldName": "解毒大香肠",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 59,
+          "mp": 8,
+          "cdTicks": 100,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "群",
+            "radius": 12.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 0,
+          "effects": "清毒和灼烧，获得持续伤减免25%共5秒"
+        },
+        {
+          "id": "w15_s3",
+          "slot": 3,
+          "name": "亢奋大香肠",
+          "oldName": "亢奋大香肠",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 77,
+          "mp": 11,
+          "cdTicks": 160,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "群",
+            "radius": 12.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 0,
+          "effects": "增伤12%共5秒，移速+15%共5秒"
+        },
+        {
+          "id": "w15_s4",
+          "slot": 4,
+          "name": "极品香肠盛宴",
+          "oldName": "极品香肠盛宴",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 104,
+          "mp": 14,
+          "cdTicks": 220,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "群",
+            "radius": 14.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 0,
+          "effects": "每秒回复2%共5秒，队友回6蓝，自己不回蓝"
+        },
+        {
+          "id": "w15_s5",
+          "slot": 5,
+          "name": "急速飞行蘑菇肠",
+          "oldName": "急速飞行蘑菇肠",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 128,
+          "mp": 17,
+          "cdTicks": 280,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "友",
+            "reach": 20.0,
+            "radius": 4.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 0,
+          "effects": "缓降和移速+25%共6秒，禁飞场只给移速"
+        },
+        {
+          "id": "w15_s6",
+          "slot": 6,
+          "name": "超越极限墨绿肠",
+          "oldName": "超越极限墨绿肠",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 148,
+          "mp": 20,
+          "cdTicks": 340,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "群",
+            "radius": 14.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 0,
+          "effects": "增伤16%共7秒，净化虚弱"
+        },
+        {
+          "id": "w15_s7",
+          "slot": 7,
+          "name": "食神真身·复制镜像肠",
+          "oldName": "复制镜像肠",
+          "damage": {
+            "perHit": 36,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 140,
+          "mp": 29,
+          "cdTicks": 1200,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "身",
+            "radius": 8.0
+          },
+          "targetCap": 6,
+          "secondaryPct": 60,
+          "effects": "真身，复制最近一或三技增益1次，复制不再发副弹"
+        },
+        {
+          "id": "w15_s8",
+          "slot": 8,
+          "name": "坚挺金苍蝇",
+          "oldName": "坚挺金苍蝇",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 214,
+          "mp": 27,
+          "cdTicks": 460,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "友",
+            "reach": 22.0,
+            "radius": 4.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 0,
+          "effects": "护盾18%共5秒，免控1秒"
+        },
+        {
+          "id": "w15_s9",
+          "slot": 9,
+          "name": "多一半钻石肠",
+          "oldName": "多一半钻石肠",
+          "damage": {
+            "perHit": 108,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 150,
+          "mp": 34,
+          "cdTicks": 600,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "身",
+            "radius": 9.0
+          },
+          "targetCap": 7,
+          "secondaryPct": 65,
+          "effects": "全队回复16%，减伤20%持续5秒"
+        },
+        {
+          "id": "w15_s10",
+          "slot": 10,
+          "name": "神技·食神盛宴·水晶毛虫肠",
+          "oldName": "神技·食神盛宴·水晶毛虫肠",
+          "damage": {
+            "perHit": 148,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 196,
+          "mp": 45,
+          "cdTicks": 1100,
+          "startupTicks": 8,
+          "geometry": {
+            "shape": "身",
+            "radius": 12.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 70,
+          "effects": "全队回20%，队友回25蓝，自己不回蓝"
+        }
+      ],
+      "colors": [
+        16753761,
+        16773304
+      ]
+    },
+    {
+      "wid": 16,
+      "name": "柔骨兔",
+      "role": "敏攻",
+      "style": "突进与连摔",
+      "guide": "抓投首领时改为原地连击。无敌金身只挡短窗口，不给持续免伤。瞬移受墙体和安全落点限制。",
+      "basic": {
+        "base": 13,
+        "ticks": 13,
+        "reach": 4.0
+      },
+      "skills": [
+        {
+          "id": "w16_s1",
+          "slot": 1,
+          "name": "腰弓",
+          "oldName": "腰弓",
+          "damage": {
+            "perHit": 46,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 6,
+          "cdTicks": 46,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "锁",
+            "reach": 5.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "小怪挑起0.5秒，首领只破韧6"
+        },
+        {
+          "id": "w16_s2",
+          "slot": 2,
+          "name": "魅惑",
+          "oldName": "魅惑",
+          "damage": {
+            "perHit": 0,
+            "hits": 0,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 60,
+          "mp": 7,
+          "cdTicks": 140,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "扇",
+            "radius": 10.0,
+            "angleDeg": 90.0
+          },
+          "targetCap": 3,
+          "secondaryPct": 0,
+          "effects": "魅惑小怪1秒，对首领破韧12"
+        },
+        {
+          "id": "w16_s3",
+          "slot": 3,
+          "name": "八段摔",
+          "oldName": "八段摔",
+          "damage": {
+            "perHit": 11,
+            "hits": 8,
+            "intervalTicks": 2,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 12,
+          "cdTicks": 130,
+          "startupTicks": 4,
+          "geometry": {
+            "shape": "锁",
+            "reach": 6.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "八段共用首次抓取判定，末段破韧+12"
+        },
+        {
+          "id": "w16_s4",
+          "slot": 4,
+          "name": "柔骨回旋",
+          "oldName": "柔骨真身",
+          "damage": {
+            "perHit": 60,
+            "hits": 2,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 15,
+          "cdTicks": 180,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "身",
+            "radius": 5.5
+          },
+          "targetCap": 4,
+          "secondaryPct": 60,
+          "effects": "横扫两段，自己减伤15%共2秒"
+        },
+        {
+          "id": "w16_s5",
+          "slot": 5,
+          "name": "瞬移",
+          "oldName": "瞬移",
+          "damage": {
+            "perHit": 150,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 19,
+          "cdTicks": 240,
+          "startupTicks": 3,
+          "geometry": {
+            "shape": "突",
+            "length": 10.0,
+            "halfWidth": 1.5
+          },
+          "targetCap": 3,
+          "secondaryPct": 55,
+          "effects": "穿过目标后最多再移1.5格，无法落地则停在前方"
+        },
+        {
+          "id": "w16_s6",
+          "slot": 6,
+          "name": "无敌金身",
+          "oldName": "无敌金身",
+          "damage": {
+            "perHit": 172,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 25,
+          "cdTicks": 600,
+          "startupTicks": 2,
+          "geometry": {
+            "shape": "身",
+            "radius": 5.0
+          },
+          "targetCap": 4,
+          "secondaryPct": 65,
+          "effects": "免伤1.2秒，随后移速+15%共2秒"
+        },
+        {
+          "id": "w16_s7",
+          "slot": 7,
+          "name": "柔骨真身·柔骨锁",
+          "oldName": "柔骨锁",
+          "damage": {
+            "perHit": 204,
+            "hits": 1,
+            "intervalTicks": 0,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 31,
+          "cdTicks": 1200,
+          "startupTicks": 6,
+          "geometry": {
+            "shape": "锁",
+            "reach": 12.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "真身，定身1.2秒，位移技能额外射程2格"
+        },
+        {
+          "id": "w16_s8",
+          "slot": 8,
+          "name": "虚无·爆杀八段摔",
+          "oldName": "虚无·爆杀八段摔",
+          "damage": {
+            "perHit": 32,
+            "hits": 8,
+            "intervalTicks": 2,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 32,
+          "cdTicks": 460,
+          "startupTicks": 5,
+          "geometry": {
+            "shape": "锁",
+            "reach": 14.0
+          },
+          "targetCap": 1,
+          "secondaryPct": 0,
+          "effects": "起手免控0.6秒，最后一击额外破韧20"
+        },
+        {
+          "id": "w16_s9",
+          "slot": 9,
+          "name": "九天之月",
+          "oldName": "九天之月",
+          "damage": {
+            "perHit": 102,
+            "hits": 3,
+            "intervalTicks": 5,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 38,
+          "cdTicks": 580,
+          "startupTicks": 7,
+          "geometry": {
+            "shape": "点",
+            "reach": 20.0,
+            "radius": 5.0
+          },
+          "targetCap": 5,
+          "secondaryPct": 65,
+          "effects": "落点减速30%共3秒，自己缓降4秒"
+        },
+        {
+          "id": "w16_s10",
+          "slot": 10,
+          "name": "神技·金丝魔网·月华天牢",
+          "oldName": "神技·金丝魔网·月华天牢",
+          "damage": {
+            "perHit": 82,
+            "hits": 5,
+            "intervalTicks": 4,
+            "dotPerSecond": 0,
+            "dotSeconds": 0
+          },
+          "echo": 0,
+          "mp": 50,
+          "cdTicks": 1100,
+          "startupTicks": 10,
+          "geometry": {
+            "shape": "点",
+            "reach": 24.0,
+            "radius": 8.0
+          },
+          "targetCap": 8,
+          "secondaryPct": 75,
+          "effects": "末段定身1.5秒，友军移速+20%共5秒"
+        }
+      ],
+      "colors": [
+        16749754,
+        16772047
+      ]
+    }
+  ],
+  "additional": [
+    {
+      "id": "shalu/spawn_t1",
+      "name": "血奴",
+      "gate": null,
+      "refLevel": 20,
+      "nine": false,
+      "requires": "杀戮竞技初级",
+      "targetSeconds": 16,
+      "paceTicks": 80,
+      "hp": 560,
+      "basicPct": 7.0,
+      "reach": 3.5,
+      "bigPct": 12.0,
+      "geometry": {
+        "shape": "扇",
+        "radius": 4.0,
+        "angleDeg": 90.0
+      },
+      "lockTicks": 16,
+      "cdTicks": 160,
+      "notes": "单人试招，落空停10刻",
+      "survival": false,
+      "scene": {
+        "key": "trial_01",
+        "number": 16,
+        "title": "赤沙初斗",
+        "action": "横腕抹喉",
+        "color": "Y",
+        "tint": 14917236,
+        "speed": 0.25,
+        "endLag": 10,
+        "counters": "离开正面扇区，收刀时还击。",
+        "tag": "dl_shalu_fighting"
+      }
+    },
+    {
+      "id": "shalu/spawn_t2",
+      "name": "血斗士",
+      "gate": null,
+      "refLevel": 35,
+      "nine": false,
+      "requires": "杀戮竞技中级",
+      "targetSeconds": 23,
+      "paceTicks": 80,
+      "hp": 1890,
+      "basicPct": 8.0,
+      "reach": 4.0,
+      "bigPct": 15.0,
+      "geometry": {
+        "shape": "突",
+        "length": 7.0,
+        "halfWidth": 1.6
+      },
+      "lockTicks": 18,
+      "cdTicks": 200,
+      "notes": "后撤再冲，留侧移空间",
+      "survival": false,
+      "scene": {
+        "key": "trial_02",
+        "number": 17,
+        "title": "沸血擂台",
+        "action": "退步贯心",
+        "color": "B",
+        "tint": 15434576,
+        "speed": 0.26,
+        "endLag": 15,
+        "counters": "后跳时不要追，等突刺交点再防御。",
+        "tag": "dl_shalu_fighting"
+      }
+    },
+    {
+      "id": "shalu/spawn_t3",
+      "name": "血修罗",
+      "gate": null,
+      "refLevel": 50,
+      "nine": false,
+      "requires": "杀戮竞技高级",
+      "targetSeconds": 32,
+      "paceTicks": 80,
+      "hp": 4220,
+      "basicPct": 9.0,
+      "reach": 4.5,
+      "bigPct": 18.0,
+      "geometry": {
+        "shape": "线",
+        "length": 12.0,
+        "halfWidth": 1.8
+      },
+      "lockTicks": 18,
+      "cdTicks": 220,
+      "notes": "35%血以下仅缩短普攻间隔",
+      "survival": false,
+      "scene": {
+        "key": "trial_03",
+        "number": 18,
+        "title": "杀戮竞技",
+        "action": "修罗断桥",
+        "color": "R",
+        "tint": 15618141,
+        "speed": 0.27,
+        "endLag": 16,
+        "counters": "亮线时横移。血怒只加快普攻。",
+        "tag": "dl_shalu_fighting"
+      }
+    },
+    {
+      "id": "shalu/spawn_amb1",
+      "name": "地狱场主·赤瞳",
+      "gate": null,
+      "refLevel": 40,
+      "nine": false,
+      "requires": "30胜后下场",
+      "targetSeconds": 42,
+      "paceTicks": 80,
+      "hp": 3580,
+      "basicPct": 9.0,
+      "reach": 4.5,
+      "bigPct": 18.0,
+      "geometry": {
+        "shape": "扇",
+        "radius": 7.0,
+        "angleDeg": 105.0
+      },
+      "lockTicks": 18,
+      "cdTicks": 200,
+      "notes": "正面二段合并为一次红斩",
+      "survival": false,
+      "scene": {
+        "key": "trial_04",
+        "number": 19,
+        "title": "三十胜",
+        "action": "赤瞳交剪",
+        "color": "R",
+        "tint": 16736598,
+        "speed": 0.27,
+        "endLag": 16,
+        "counters": "两刃交错只结算一次，往肩外闪。",
+        "tag": "dl_shalu_fighting"
+      }
+    },
+    {
+      "id": "shalu/spawn_amb2",
+      "name": "地狱场主·血魇",
+      "gate": null,
+      "refLevel": 55,
+      "nine": false,
+      "requires": "60胜后下场",
+      "targetSeconds": 54,
+      "paceTicks": 80,
+      "hp": 9180,
+      "basicPct": 10.0,
+      "reach": 5.0,
+      "bigPct": 21.0,
+      "geometry": {
+        "shape": "点",
+        "reach": 16.0,
+        "radius": 3.0
+      },
+      "lockTicks": 22,
+      "cdTicks": 240,
+      "notes": "血池一次伤害，不持续锁脚",
+      "survival": false,
+      "scene": {
+        "key": "trial_05",
+        "number": 20,
+        "title": "六十胜",
+        "action": "魇池溅血",
+        "color": "Y",
+        "tint": 13264037,
+        "speed": 0.27,
+        "endLag": 17,
+        "counters": "看清脚下血池再走，池心只判一次。",
+        "tag": "dl_shalu_fighting"
+      }
+    },
+    {
+      "id": "shalu/spawn_amb3",
+      "name": "地狱场主·阎罗",
+      "gate": null,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "90胜后下场",
+      "targetSeconds": 68,
+      "paceTicks": 80,
+      "hp": 16380,
+      "basicPct": 11.0,
+      "reach": 5.0,
+      "bigPct": 24.0,
+      "geometry": {
+        "shape": "线",
+        "length": 18.0,
+        "halfWidth": 2.3
+      },
+      "lockTicks": 22,
+      "cdTicks": 280,
+      "notes": "直刺后停22刻",
+      "survival": false,
+      "scene": {
+        "key": "trial_06",
+        "number": 21,
+        "title": "九十胜",
+        "action": "阎罗点命",
+        "color": "B",
+        "tint": 15680111,
+        "speed": 0.28,
+        "endLag": 22,
+        "counters": "枪尖直刺，蓝光触身时弹刀，收枪后追击。",
+        "tag": "dl_shalu_fighting"
+      }
+    },
+    {
+      "id": "shalu/hellroad/spawn_stage1",
+      "name": "地狱路·血煞",
+      "gate": null,
+      "refLevel": 60,
+      "nine": false,
+      "requires": "踏上桥头",
+      "targetSeconds": 42,
+      "paceTicks": 80,
+      "hp": 8130,
+      "basicPct": 9.0,
+      "reach": 4.0,
+      "bigPct": 15.0,
+      "geometry": {
+        "shape": "线",
+        "length": 12.0,
+        "halfWidth": 1.5
+      },
+      "lockTicks": 18,
+      "cdTicks": 200,
+      "notes": "限制水平击退至0.5格",
+      "survival": false,
+      "scene": {
+        "key": "trial_07",
+        "number": 22,
+        "title": "地狱路 · 初关",
+        "action": "血煞回锋",
+        "color": "B",
+        "tint": 15362116,
+        "speed": 0.23,
+        "endLag": 15,
+        "counters": "不要向桥下翻滚。守住正面，反手破势。",
+        "tag": "dl_hr_active"
+      }
+    },
+    {
+      "id": "shalu/hellroad/spawn_stage2",
+      "name": "地狱路·血瞳魔",
+      "gate": null,
+      "refLevel": 60,
+      "nine": false,
+      "requires": "地狱路第二关",
+      "targetSeconds": 56,
+      "paceTicks": 80,
+      "hp": 10230,
+      "basicPct": 10.0,
+      "reach": 4.5,
+      "bigPct": 18.0,
+      "geometry": {
+        "shape": "点",
+        "reach": 15.0,
+        "radius": 2.6
+      },
+      "lockTicks": 20,
+      "cdTicks": 240,
+      "notes": "定点后沿桥前后走出，不推离桥面",
+      "survival": false,
+      "scene": {
+        "key": "trial_08",
+        "number": 23,
+        "title": "地狱路 · 次关",
+        "action": "血瞳烙印",
+        "color": "Y",
+        "tint": 13853625,
+        "speed": 0.24,
+        "endLag": 17,
+        "counters": "红瞳亮起即定点，沿桥纵向穿过缺口。",
+        "tag": "dl_hr_active"
+      }
+    },
+    {
+      "id": "shalu/hellroad/spawn_stage3",
+      "name": "地狱路·镇路阎将",
+      "gate": null,
+      "refLevel": 60,
+      "nine": false,
+      "requires": "地狱路第三关",
+      "targetSeconds": 74,
+      "paceTicks": 92,
+      "hp": 12920,
+      "basicPct": 11.0,
+      "reach": 5.0,
+      "bigPct": 22.0,
+      "geometry": {
+        "shape": "扇",
+        "radius": 8.0,
+        "angleDeg": 110.0
+      },
+      "lockTicks": 22,
+      "cdTicks": 280,
+      "notes": "桥面禁强推，死亡事件推进",
+      "survival": false,
+      "scene": {
+        "key": "trial_09",
+        "number": 24,
+        "title": "地狱路 · 尾关",
+        "action": "山门封斩",
+        "color": "B",
+        "tint": 16752729,
+        "speed": 0.26,
+        "endLag": 20,
+        "counters": "近身架住斧刃。桥上不会被斧风强推。",
+        "tag": "dl_hr_active"
+      }
+    },
+    {
+      "id": "storyline/spawn_final_boss",
+      "name": "蚀魂化身·夜溟",
+      "gate": null,
+      "refLevel": 40,
+      "nine": false,
+      "requires": "夜溟剧情第12步",
+      "targetSeconds": 60,
+      "paceTicks": 80,
+      "hp": 5070,
+      "basicPct": 9.0,
+      "reach": 4.0,
+      "bigPct": 19.0,
+      "geometry": {
+        "shape": "突",
+        "length": 9.0,
+        "halfWidth": 1.6
+      },
+      "lockTicks": 19,
+      "cdTicks": 240,
+      "notes": "冲刺后落空停20刻",
+      "survival": false,
+      "scene": {
+        "key": "trial_10",
+        "number": 25,
+        "title": "腥红之核",
+        "action": "裂隙逐魂",
+        "color": "R",
+        "tint": 15549269,
+        "speed": 0.29,
+        "endLag": 20,
+        "counters": "沿冲刺线垂直闪开，趁他落空时清理触手。",
+        "tag": "dl_story_boss_fight"
+      }
+    },
+    {
+      "id": "seagod/stage_4_start",
+      "name": "邪魔虎鲸王",
+      "gate": 70,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "海神四考",
+      "targetSeconds": 70,
+      "paceTicks": 80,
+      "hp": 16770,
+      "basicPct": 10.0,
+      "reach": 5.0,
+      "bigPct": 22.0,
+      "geometry": {
+        "shape": "突",
+        "length": 16.0,
+        "halfWidth": 2.4
+      },
+      "lockTicks": 22,
+      "cdTicks": 240,
+      "notes": "撞墙后停24刻",
+      "survival": false,
+      "scene": {
+        "key": "trial_11",
+        "number": 26,
+        "title": "第四考",
+        "action": "破浪夺礁",
+        "color": "R",
+        "tint": 5162730,
+        "speed": 0.32,
+        "endLag": 24,
+        "counters": "正面撞击不能防，诱它撞墙。狂暴后进内圈。",
+        "tag": "dl_sg_t4"
+      }
+    },
+    {
+      "id": "seagod/t5_spawn_0",
+      "name": "海马斗罗",
+      "gate": 70,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "五考第1柱",
+      "targetSeconds": 20,
+      "paceTicks": 80,
+      "hp": 5500,
+      "basicPct": 8.0,
+      "reach": 4.0,
+      "bigPct": 13.0,
+      "geometry": {
+        "shape": "线",
+        "length": 16.0,
+        "halfWidth": 1.5
+      },
+      "lockTicks": 16,
+      "cdTicks": 180,
+      "notes": "水柱，击退1格",
+      "survival": false,
+      "scene": {
+        "key": "trial_12",
+        "number": 27,
+        "title": "海马圣柱",
+        "action": "涌泉一线",
+        "color": "B",
+        "tint": 6870252,
+        "speed": 0.23,
+        "endLag": 11,
+        "counters": "水柱固定向前，迎击或侧闪，别背对水流。",
+        "tag": "dl_sg_t5"
+      }
+    },
+    {
+      "id": "seagod/t5_spawn_1",
+      "name": "海星斗罗",
+      "gate": 70,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "五考第2柱",
+      "targetSeconds": 22,
+      "paceTicks": 80,
+      "hp": 5920,
+      "basicPct": 8.0,
+      "reach": 4.0,
+      "bigPct": 14.0,
+      "geometry": {
+        "shape": "点",
+        "reach": 16.0,
+        "radius": 2.4
+      },
+      "lockTicks": 18,
+      "cdTicks": 180,
+      "notes": "星落，锁点后可走出",
+      "survival": false,
+      "scene": {
+        "key": "trial_13",
+        "number": 28,
+        "title": "海星圣柱",
+        "action": "坠星潮印",
+        "color": "Y",
+        "tint": 16623000,
+        "speed": 0.22,
+        "endLag": 13,
+        "counters": "等星印锁定再退。范围外可以安全反击。",
+        "tag": "dl_sg_t5"
+      }
+    },
+    {
+      "id": "seagod/t5_spawn_2",
+      "name": "海女斗罗",
+      "gate": 70,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "五考第3柱",
+      "targetSeconds": 24,
+      "paceTicks": 80,
+      "hp": 6450,
+      "basicPct": 9.0,
+      "reach": 4.0,
+      "bigPct": 15.0,
+      "geometry": {
+        "shape": "扇",
+        "radius": 11.0,
+        "angleDeg": 90.0
+      },
+      "lockTicks": 18,
+      "cdTicks": 200,
+      "notes": "反向走出音波",
+      "survival": false,
+      "scene": {
+        "key": "trial_14",
+        "number": 29,
+        "title": "海女圣柱",
+        "action": "镇海长音",
+        "color": "R",
+        "tint": 16156862,
+        "speed": 0.22,
+        "endLag": 14,
+        "counters": "避开正面音锥，朝施术一侧斜进。",
+        "tag": "dl_sg_t5"
+      }
+    },
+    {
+      "id": "seagod/t5_spawn_3",
+      "name": "海鬼斗罗",
+      "gate": 70,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "五考第4柱",
+      "targetSeconds": 26,
+      "paceTicks": 80,
+      "hp": 7020,
+      "basicPct": 9.0,
+      "reach": 4.0,
+      "bigPct": 16.0,
+      "geometry": {
+        "shape": "突",
+        "length": 10.0,
+        "halfWidth": 1.7
+      },
+      "lockTicks": 18,
+      "cdTicks": 200,
+      "notes": "侧移躲开追击",
+      "survival": false,
+      "scene": {
+        "key": "trial_15",
+        "number": 30,
+        "title": "海鬼圣柱",
+        "action": "潜潮追魂",
+        "color": "B",
+        "tint": 9675519,
+        "speed": 0.29,
+        "endLag": 14,
+        "counters": "压低身形即将出手。垂直侧闪或迎面格挡。",
+        "tag": "dl_sg_t5"
+      }
+    },
+    {
+      "id": "seagod/t5_spawn_4",
+      "name": "海矛斗罗",
+      "gate": 70,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "五考第5柱",
+      "targetSeconds": 28,
+      "paceTicks": 80,
+      "hp": 7520,
+      "basicPct": 9.0,
+      "reach": 4.5,
+      "bigPct": 17.0,
+      "geometry": {
+        "shape": "线",
+        "length": 18.0,
+        "halfWidth": 1.8
+      },
+      "lockTicks": 19,
+      "cdTicks": 220,
+      "notes": "穿刺，方向固定",
+      "survival": false,
+      "scene": {
+        "key": "trial_16",
+        "number": 31,
+        "title": "海矛圣柱",
+        "action": "穿云一掷",
+        "color": "B",
+        "tint": 7331583,
+        "speed": 0.25,
+        "endLag": 17,
+        "counters": "矛尖抬起时已锁方向。短闪让出中线。",
+        "tag": "dl_sg_t5"
+      }
+    },
+    {
+      "id": "seagod/t5_spawn_5",
+      "name": "海幻斗罗",
+      "gate": 70,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "五考第6柱",
+      "targetSeconds": 32,
+      "paceTicks": 80,
+      "hp": 8700,
+      "basicPct": 10.0,
+      "reach": 4.5,
+      "bigPct": 18.0,
+      "geometry": {
+        "shape": "点",
+        "reach": 18.0,
+        "radius": 3.0
+      },
+      "lockTicks": 22,
+      "cdTicks": 220,
+      "notes": "只亮真落点",
+      "survival": false,
+      "scene": {
+        "key": "trial_17",
+        "number": 32,
+        "title": "海幻圣柱",
+        "action": "蜃楼归墟",
+        "color": "Y",
+        "tint": 12294143,
+        "speed": 0.23,
+        "endLag": 17,
+        "counters": "看地上唯一实心标记，别追着外圈跑。",
+        "tag": "dl_sg_t5"
+      }
+    },
+    {
+      "id": "seagod/t5_spawn_6",
+      "name": "海龙斗罗",
+      "gate": 70,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "五考第7柱",
+      "targetSeconds": 38,
+      "paceTicks": 80,
+      "hp": 10030,
+      "basicPct": 10.0,
+      "reach": 5.0,
+      "bigPct": 20.0,
+      "geometry": {
+        "shape": "扇",
+        "radius": 13.0,
+        "angleDeg": 105.0
+      },
+      "lockTicks": 22,
+      "cdTicks": 240,
+      "notes": "龙息，结束后清场",
+      "survival": false,
+      "scene": {
+        "key": "trial_18",
+        "number": 33,
+        "title": "海龙圣柱",
+        "action": "苍龙吐息",
+        "color": "R",
+        "tint": 4778195,
+        "speed": 0.26,
+        "endLag": 19,
+        "counters": "向龙首侧面走，吐息结束后靠近。",
+        "tag": "dl_sg_t5"
+      }
+    },
+    {
+      "id": "seagod/stage_6_boss",
+      "name": "波塞西·海神投影",
+      "gate": 70,
+      "refLevel": 70,
+      "nine": false,
+      "requires": "六考生存60秒",
+      "targetSeconds": 60,
+      "paceTicks": 80,
+      "hp": 100000,
+      "basicPct": 10.0,
+      "reach": 5.0,
+      "bigPct": 18.0,
+      "geometry": {
+        "shape": "线",
+        "length": 18.0,
+        "halfWidth": 2.0
+      },
+      "lockTicks": 20,
+      "cdTicks": 200,
+      "notes": "无敌投影，活满60秒即过",
+      "survival": true,
+      "scene": {
+        "key": "trial_19",
+        "number": 34,
+        "title": "第六考",
+        "action": "潮生一炷香",
+        "color": "Y",
+        "tint": 7390975,
+        "speed": 0.21,
+        "endLag": 18,
+        "counters": "投影不受伤。躲开潮线，守满六十秒。",
+        "tag": "dl_sg_t6"
+      }
+    },
+    {
+      "id": "seagod/t8_ready",
+      "name": "深海魔鲸王·神考幻影",
+      "gate": 90,
+      "refLevel": 90,
+      "nine": true,
+      "requires": "八考九环至少一骨",
+      "targetSeconds": 110,
+      "paceTicks": 92,
+      "hp": 54160,
+      "basicPct": 11.0,
+      "reach": 5.5,
+      "bigPct": 25.0,
+      "geometry": {
+        "shape": "点",
+        "reach": 21.0,
+        "radius": 4.0
+      },
+      "lockTicks": 28,
+      "cdTicks": 320,
+      "notes": "无吸附，锁点后不追踪",
+      "survival": false,
+      "scene": {
+        "key": "trial_20",
+        "number": 35,
+        "title": "第八考",
+        "action": "鲸坠九渊",
+        "color": "R",
+        "tint": 11368959,
+        "speed": 0.26,
+        "endLag": 22,
+        "counters": "看清落点再离开。幻影只落一次，不会吸附。",
+        "tag": "dl_sg_t8_ready"
+      }
+    }
+  ]
+}

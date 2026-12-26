@@ -123,7 +123,7 @@ public final class PerfWatchdog {
         }
     }
 
-    private static void onHud(DrawContext context, float tickDelta) {
+    static void onHud(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null || client.world == null || client.player == null || client.options == null
                 || client.options.hudHidden || client.currentScreen != null) {

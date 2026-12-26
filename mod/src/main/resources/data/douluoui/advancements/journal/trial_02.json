@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "douluoui:memento_trial_02"
+    },
+    "title": {
+      "text": "留影 · 血斗士"
+    },
+    "description": {
+      "text": "首次讨伐成功，收藏「断枪染沙」。可放入展示框，无属性加成。"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "douluoui:journal/trial_01",
+  "rewards": {
+    "loot": [
+      "douluoui:mementos/trial_02"
+    ]
+  }
+}

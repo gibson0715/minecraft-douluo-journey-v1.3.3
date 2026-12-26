@@ -62,14 +62,13 @@ import java.util.UUID;
  * <p>
  * Responsibilities:
  * 1) Protect all named Douluo regions / structures / non-overworld dimensions from player block breaking.
- * 2) Process "dl_break_cast" markers spawned by the datapack skill functions, carving terrain craters
+ * 2) Keep wilderness damage as an opt-in rule resolved at the point of impact
  *    whose size scales with the skill slot tier, strictly only in vanilla overworld wilderness.
  */
 public class DouluoUiMod implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("douluoui");
     public static final String PROTECTED_NAMESPACE = "douluo";
     private static final Map<UUID, Long> LAST_WARN_MS = new HashMap<>();
-    private static final Map<UUID, Long> MELEE_NEXT_MS = new HashMap<>();
     /** v1.3.4 右键 NPC 交互冷却（防止连点重复触发） */
     private static final Map<UUID, Long> LAST_NPC_MS = new HashMap<>();
     /** v34 性能：缓存每名玩家上次发送的魂师面板数值与 Boss 血条签名，未变化时不再每 5 tick 重发数据包。 */
@@ -643,11 +642,14 @@ public class DouluoUiMod implements ModInitializer {
             // v1.3.4 三重瓶颈主线进度（与客户端 ScoreUtil.STAT_NAMES 同序）
             "dl_plot_step", "dl_plot_cap",
             // v49：神位完成标记（客户端判定百级上限用，与客户端 ScoreUtil.STAT_NAMES 同序）
-            "dl_god_done"
+            "dl_god_done",
+            "dl_ring7", "dl_zhen_time", "dl_cd_true",
+            "dl_bc0", "dl_bc1", "dl_bc2", "dl_bc3", "dl_bc4", "dl_bc5"
     };
 
     @Override
     public void onInitialize() {
+        CombatEvents.init();
         // v13 魂兽生态管理器（自然生成 / 替换原版生物 / douluo_beast 命令）
         SoulBeastManager.init();
         // v1.3.4 热修：旧存档重复 NPC 与自然杂物在区块加载时直接去重/清理，解决回到圣魂村等城镇只有几帧
@@ -678,6 +680,8 @@ public class DouluoUiMod implements ModInitializer {
                     return true;
                 }
             }
+            if(entity instanceof ServerPlayerEntity && amount<=0.0001F)return false;
+            if(BossBattle.rejectDamage(entity,source))return false;
             // 魂环吸收期间玩家无法攻击其他实体
             if (source != null && source.getAttacker() instanceof ServerPlayerEntity attacker
                     && SoulRingAbsorbManager.isAbsorbing(attacker)) {
@@ -726,7 +730,7 @@ public class DouluoUiMod implements ModInitializer {
                 }
                 int cmd = CustomItems.cmdOf(held);
                 // v1.3.4：背包魂环（CMD 2101..2105）右键 → 进入盘膝入定吸收流程
-                if (cmd >= 2101 && cmd <= 2105) {
+                if (cmd >= 2101 && cmd <= 2106) {
                     if (world.isClient) {
                         return TypedActionResult.success(held);
                     }
@@ -1072,26 +1076,6 @@ public class DouluoUiMod implements ModInitializer {
             }
         });
 
-        // v1.3.4：客户端靠近按 V / 准星右键悬浮魂环 → 服务端校验归属、距离、背包并拾取
-        ServerPlayNetworking.registerGlobalReceiver(RING_PICKUP_CHANNEL, (server, player, handler, buf, responseSender) -> {
-            int entityId = -1;
-            try {
-                if (buf != null && buf.isReadable()) {
-                    entityId = buf.readVarInt();
-                }
-            } catch (Throwable ignored) {
-            }
-            if (player != null && buf != null) {
-                final int eid = entityId;
-                server.execute(() -> {
-                    try {
-                        RingDropManager.tryPickup(player, eid);
-                    } catch (Throwable ignored) {
-                    }
-                });
-            }
-        });
-
         // v32：接收客户端封号界面提交的封号（服务端二次校验等级/魂环/格式后保存并广播）
         ServerPlayNetworking.registerGlobalReceiver(HONOR_SET_CHANNEL, (server, player, handler, buf, responseSender) -> {
             String raw = "";
@@ -1131,119 +1115,12 @@ public class DouluoUiMod implements ModInitializer {
             return false;
         });
 
-        // 2) 器武魂近战：手持昊天锤 / 七杀剑武魂印记左键轻击，潜行+左键重击；伤害随魂力成长
+        // Fallback for unmodified clients. The normal path is the pre-attack input packet.
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (world.isClient || hand != Hand.MAIN_HAND || !(player instanceof ServerPlayerEntity sp)) {
-                return ActionResult.PASS;
-            }
-            ItemStack stack = sp.getMainHandStack();
-            int markCmd = readMarkCmd(stack);
-            if (markCmd < 1001 || markCmd > 1016) {
-                return ActionResult.PASS;
-            }
-            int wid = markCmd - 1000;
-            // 仅器武魂（1 昊天锤、5 七杀剑）作为手持武器；其余武魂保持右键武魂机制
-            if (wid != 1 && wid != 5) {
-                return ActionResult.PASS;
-            }
-            if (!(entity instanceof LivingEntity target) || !isValidMeleeTarget(target)) {
-                return ActionResult.PASS;
-            }
-            MinecraftServer server = sp.getServer();
-            if (server == null) {
-                return ActionResult.PASS;
-            }
-            Scoreboard sb = server.getScoreboard();
-            int awakened = GrowthManager.readScore(sb, sp, "dl_awakened");
-            int ownWuhun = GrowthManager.readScore(sb, sp, "dl_wuhun");
-            if (awakened != 1 || ownWuhun != wid) {
-                return ActionResult.PASS;
-            }
-            long now = System.currentTimeMillis();
-            // v12：左键轻击（快）；潜行+左键重击（慢、伤害更高、附带范围震荡、击退与更强动作/音效）
-            boolean heavy = sp.isSneaking();
-            long cooldownMs = heavy ? (wid == 1 ? 1250L : 900L) : (wid == 1 ? 620L : 330L);
-            Long next = MELEE_NEXT_MS.get(sp.getUuid());
-            if (next != null && now < next) {
-                return ActionResult.CONSUME;
-            }
-            MELEE_NEXT_MS.put(sp.getUuid(), now + cooldownMs);
-
-            int power = Math.max(0, GrowthManager.readScore(sb, sp, "dl_power"));
-            double base = wid == 1 ? 6.5 : 5.2;
-            double raw = base + power * (wid == 1 ? 0.42 : 0.36);
-            if (heavy) {
-                double heavyScale = (wid == 1 ? 1.95 : 1.80) * (1.0 + Math.min(0.35, power * 0.004));
-                raw *= heavyScale;
-            }
-            float damage = (float) raw;
-            // v1.3.3 武魂真身：15 秒内轻击 / 重击统一 ×1.20
-            if (sp.getCommandTags().contains("dl_zhen_on")) {
-                damage *= 1.20f;
-            }
-            boolean ok = target.damage(world.getDamageSources().playerAttack(sp), damage);
-            if (ok) {
-                Vec3d dir = target.getPos().subtract(sp.getPos());
-                Vec3d flat = new Vec3d(dir.x, 0, dir.z);
-                if (flat.lengthSquared() > 1e-4) {
-                    flat = flat.normalize();
-                }
-                if (heavy) {
-                    // 重击主动作：服务端广播挥手，让周围玩家也看到完整攻击动作
-                    sp.swingHand(Hand.MAIN_HAND);
-                    if (wid == 1) {
-                        // 昊天锤重击：巨力抡砸，强击退 + 重度震荡减速
-                        target.addVelocity(flat.x * 1.20, 0.55, flat.z * 1.20);
-                        target.velocityModified = true;
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1));
-                    } else {
-                        // 七杀剑重击：蓄势横斩，中幅击退 + 短暂迟滞
-                        target.addVelocity(flat.x * 0.60, 0.24, flat.z * 0.60);
-                        target.velocityModified = true;
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 0));
-                    }
-                    // 重击范围震荡：对目标周围 2.4 格内其他敌人造成 55% 溅射伤害与击退
-                    List<LivingEntity> splash = world.getEntitiesByClass(LivingEntity.class,
-                            target.getBoundingBox().expand(2.4, 1.3, 2.4),
-                            e -> e != target && isValidMeleeTarget(e));
-                    for (LivingEntity other : splash) {
-                        boolean hit = other.damage(world.getDamageSources().playerAttack(sp), damage * 0.55f);
-                        if (hit) {
-                            Vec3d od = other.getPos().subtract(sp.getPos());
-                            Vec3d of = new Vec3d(od.x, 0, od.z);
-                            if (of.lengthSquared() > 1e-4) {
-                                of = of.normalize();
-                            }
-                            other.addVelocity(of.x * (wid == 1 ? 0.85 : 0.48), wid == 1 ? 0.32 : 0.16,
-                                    of.z * (wid == 1 ? 0.85 : 0.48));
-                            other.velocityModified = true;
-                        }
-                    }
-                    SkillFxManager.onMeleeHeavy(sp, wid, target, power);
-                    world.playSound(null, target.getX(), target.getY() + target.getHeight() * 0.5, target.getZ(),
-                            wid == 1 ? SOUND_METAL : SOUND_CAST,
-                            net.minecraft.sound.SoundCategory.PLAYERS, 1.0f, wid == 1 ? 0.92f : 0.80f);
-                    world.playSound(null, target.getX(), target.getY() + target.getHeight() * 0.5, target.getZ(),
-                            net.minecraft.sound.SoundEvents.ENTITY_GENERIC_EXPLODE,
-                            net.minecraft.sound.SoundCategory.PLAYERS, 0.55f, 1.55f);
-                } else {
-                    if (wid == 1) {
-                        // 昊天锤轻击：短促击退 + 短暂减速震荡
-                        target.addVelocity(flat.x * 0.75, 0.32, flat.z * 0.75);
-                        target.velocityModified = true;
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 0));
-                    } else {
-                        // 七杀剑轻击：利落剑气，额外小幅击退
-                        target.addVelocity(flat.x * 0.25, 0.1, flat.z * 0.25);
-                        target.velocityModified = true;
-                    }
-                    SkillFxManager.onMeleeHit(sp, wid, target);
-                    world.playSound(null, target.getX(), target.getY() + target.getHeight() * 0.5, target.getZ(),
-                            wid == 1 ? net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_STRONG
-                                    : net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP,
-                            net.minecraft.sound.SoundCategory.PLAYERS, 0.60f, wid == 1 ? 0.92f : 1.15f);
-                }
-            }
+            if(world.isClient || hand != Hand.MAIN_HAND || !(player instanceof ServerPlayerEntity sp)
+                    || !(entity instanceof LivingEntity target) || !StrikeArea.enemy(sp,target)
+                    || !BasicAttacks.equipped(sp))return ActionResult.PASS;
+            BasicAttacks.request(sp);
             return ActionResult.CONSUME;
         });
 
@@ -1321,33 +1198,6 @@ public class DouluoUiMod implements ModInitializer {
                 }
             } catch (Exception ignored) {
             }
-            // v19 性能：dl_break_cast 突破标记扫描改为每 5 tick 一次，且只扫“在线玩家周围 96 格盒子”
-            // （原来每 tick 对 5 个世界各做一次全量 MARKER 扫描，是 v18 卡顿的帮凶之一）
-            if (server.getTicks() % 5 == 0) {
-                for (ServerPlayerEntity pl : server.getPlayerManager().getPlayerList()) {
-                    if (!(pl.getWorld() instanceof ServerWorld world)) {
-                        continue;
-                    }
-                    List<MarkerEntity> markers;
-                    try {
-                        markers = world.getEntitiesByClass(MarkerEntity.class,
-                                pl.getBoundingBox().expand(96.0, 48.0, 96.0),
-                                marker -> marker.getCommandTags().contains("dl_break_cast"));
-                    } catch (Exception ex) {
-                        continue;
-                    }
-                    for (MarkerEntity marker : markers) {
-                        try {
-                            if (!marker.isRemoved()) {
-                                processBreakMarker(world, marker);
-                            }
-                        } catch (Exception ignored) {
-                        } finally {
-                            marker.discard();
-                        }
-                    }
-                }
-            }
             try {
                 GrowthManager.tick(server);
                 SoulBoneManager.tick(server);   // v1.3.0：魂骨/仙草/唐门被动属性汇总与旧魂骨迁移
@@ -1358,6 +1208,7 @@ public class DouluoUiMod implements ModInitializer {
                 SoulToolManager.tick(server); // v1.3.0：魂导器数据批量落盘（每 20 tick）
             } catch (Throwable ignored) {
             }
+                CombatEvents.tick(server);
                 SkillFxManager.tick(server);
                 SoulBeastManager.tick(server);
                 WuhunManager.tick(server);
@@ -1516,7 +1367,7 @@ public class DouluoUiMod implements ModInitializer {
                                             ItemStack st = p.getInventory().getStack(i);
                                             if (st != null && !st.isEmpty() && st.isOf(net.minecraft.item.Items.SNOWBALL)) {
                                                 int cmd = CustomItems.cmdOf(st);
-                                                if (cmd >= 2101 && cmd <= 2105) {
+                                                if (cmd >= 2101 && cmd <= 2106) {
                                                     return SoulRingAbsorbManager.tryStart(p, st) ? 1 : 0;
                                                 }
                                             }
@@ -1535,7 +1386,7 @@ public class DouluoUiMod implements ModInitializer {
                 && !target.getCommandTags().contains("dl_npc");
     }
 
-    private static int readMarkCmd(ItemStack stack) {
+    static int readMarkCmd(ItemStack stack) {
         if (stack == null || stack.isEmpty() || !stack.hasNbt()) {
             return 0;
         }
@@ -1627,25 +1478,10 @@ public class DouluoUiMod implements ModInitializer {
         return PROTECTED_NAMESPACE.equals(biomeKey.get().getValue().getNamespace());
     }
 
-    private static void processBreakMarker(ServerWorld world, MarkerEntity marker) {
-        Set<String> tags = marker.getCommandTags();
-        int slot = 0;
-        for (int i = 1; i <= 10; i++) {
-            if (tags.contains("dl_break_slot" + i)) {
-                slot = i;
-                break;
-            }
-        }
-        if (slot == 0) {
-            return;
-        }
-        if (!world.getRegistryKey().equals(World.OVERWORLD)) {
-            return;
-        }
-        BlockPos center = marker.getBlockPos();
-        if (isProtected(world, center)) {
-            return;
-        }
+    static void strikeTerrain(ServerWorld world, net.minecraft.util.math.Vec3d impact, int slot) {
+        if (!world.getRegistryKey().equals(World.OVERWORLD) || !world.getGameRules().getBoolean(CombatEvents.TERRAIN)) return;
+        BlockPos center = BlockPos.ofFloored(impact);
+        if (isProtected(world, center)) return;
 
         // Skill tier -> crater radius / depth (higher tier = stronger destruction)
         float radius;
@@ -1694,17 +1530,18 @@ public class DouluoUiMod implements ModInitializer {
             }
         }
 
-        int topY = (int) Math.floor(marker.getY() - 0.05);
+        int topY = (int) Math.floor(impact.y - 0.05);
         int baseX = center.getX();
         int baseZ = center.getZ();
         int r = (int) Math.ceil(radius);
         double radiusSq = radius * radius;
-        // 远处（6~11 格）的破坏标记可能悬在高坡/树冠上方，下探深度随槽位放宽
-        int scanLimit = 16 + slot * 4;
+        // Only consider the visible surface immediately beneath the strike.
+        int scanLimit = 3;
 
         BlockPos.Mutable cursor = new BlockPos.Mutable();
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
+                if(!world.isChunkLoaded((baseX+dx)>>4,(baseZ+dz)>>4))continue;
                 double distSq = (double) dx * dx + (double) dz * dz;
                 if (distSq > radiusSq) {
                     continue;
@@ -1714,7 +1551,7 @@ public class DouluoUiMod implements ModInitializer {
                 if (steps <= 0) {
                     continue;
                 }
-                // Find the impact surface below the aimed marker (skip up to 16 blocks of air/fluid).
+                // Do not load distant chunks or mine through buildings.
                 int surfaceY = topY;
                 boolean foundSurface = false;
                 for (int scan = 0; scan < scanLimit; scan++) {
@@ -1763,8 +1600,6 @@ public class DouluoUiMod implements ModInitializer {
                 || state.isIn(BlockTags.STONE_ORE_REPLACEABLES)
                 || state.isIn(BlockTags.DEEPSLATE_ORE_REPLACEABLES)
                 || state.isIn(BlockTags.SAND)
-                || state.isIn(BlockTags.LOGS)
-                || state.isIn(BlockTags.LEAVES)
                 || state.isIn(BlockTags.ICE)
                 || state.isIn(BlockTags.SNOW)
                 || state.isIn(BlockTags.SMALL_FLOWERS)

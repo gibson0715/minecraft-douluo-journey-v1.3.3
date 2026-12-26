@@ -19,6 +19,13 @@ scoreboard objectives add dl_cl_owner dummy
 scoreboard objectives add dl_cd_meditate dummy
 scoreboard objectives add dl_cd_possess dummy
 scoreboard objectives add dl_cd_true dummy
+scoreboard objectives add dl_form_wid dummy
+scoreboard objectives add dl_bc0 dummy
+scoreboard objectives add dl_bc1 dummy
+scoreboard objectives add dl_bc2 dummy
+scoreboard objectives add dl_bc3 dummy
+scoreboard objectives add dl_bc4 dummy
+scoreboard objectives add dl_bc5 dummy
 scoreboard objectives add dl_cd_skill1 dummy
 scoreboard objectives add dl_cd_skill2 dummy
 scoreboard objectives add dl_cd_skill3 dummy

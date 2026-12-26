@@ -342,7 +342,7 @@ public class CultivatorScreen extends Screen {
                 int i = slot - 1;
                 int sy = rowTop[i];
                 int needRings = DouluoUiClient.requiredRings(slot);
-                boolean unlocked = rings >= needRings;
+                boolean unlocked = rings >= needRings && (slot != 7 || ScoreUtil.get(client, "dl_ring7") > 0);
                 String sname = (wuhun >= 1 && wuhun <= DouluoUiClient.SKILL_NAMES.length)
                         ? DouluoUiClient.SKILL_NAMES[wuhun - 1][slot - 1] : "？？？";
                 context.fill(ROW_X, sy, ROW_RIGHT, sy + ROW_H, unlocked ? 0xCC0F1B2F : 0x770A1018);
@@ -356,8 +356,8 @@ public class CultivatorScreen extends Screen {
                     color = 0xFF77839A;
                 } else {
                     int cdTicks = ScoreUtil.get(client, "dl_cd_skill" + slot);
-                    int baseTicks = (slot < DouluoUiClient.SKILL_CD_TICKS.length) ? DouluoUiClient.SKILL_CD_TICKS[slot] : 0;
-                    line = "[" + slot + "] " + sname + "   魂力 " + DouluoUiClient.SKILL_COST[slot]
+                    int baseTicks = SkillEffectInfo.cooldown(wuhun,slot);
+                    line = "[" + slot + "] " + sname + "   魂力 " + SkillEffectInfo.cost(wuhun,slot)
                             + "   冷却 " + String.format(Locale.ROOT, "%.1f", baseTicks / 20.0) + "s"
                             + (cdTicks > 0 ? " · 剩" + String.format(Locale.ROOT, "%.1f", cdTicks / 20.0) + "s" : "");
                     color = cdTicks > 0 ? 0xFFA8B4C4 : 0xFFF4FAFF;
@@ -402,7 +402,7 @@ public class CultivatorScreen extends Screen {
                         gx + 7, GUIDE_Y + 26, 0xFFFFB86B);
             } else {
                 context.drawTextWithShadow(this.textRenderer,
-                        "① 前往森林/野外寻找魂兽 → ② 击败魂兽拾取魂环 → ③ 右键吸收魂环 → ④ 继续修炼突破等级上限",
+                        "① 击败魂兽 → ② 点按魂环键跟随，无需长按 → ③ 到安全处再点一次入定。右键可直接收存",
                         gx + 7, GUIDE_Y + 26, 0xFFB9CBE0);
             }
         } else {
