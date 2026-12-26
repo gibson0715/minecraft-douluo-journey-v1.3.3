@@ -41,6 +41,8 @@
 | `resourcepacks/Douluo_Motion.zip` | 160 个 playerAnimator 动作关键帧资源包 |
 | `scripts/` | 同步 `sync_v135.py`、探针 `_probe_v135.py`、打包 `build_mrpack_v135.py` / `build_pcl_v135.py`、文档 `build_docs_v135.py` |
 | `docs/外部评审/` | 外部评审《迭代路线与验收清单》等参考文档 |
+| `Terence交接包_V1.4.1-V1.5.0/` | **给 Terence（及其 Agent）的 V1.4.1 → V1.5.0 动作表现大改交接包**：`README_先读我.md`、`01_计划书`、`02_模组与工具清单`、`03_项目基线与操作手册`、`04_Duelcraft对照与设计原则`、`mod_manifest.json`、`verify_mods.py` |
+| `Terence交接包_V1.4.1-V1.5.0/boss出场动画/` | **13 位 Boss 单人出场动画样片**（12 位新制作 + `唐昊_出场动画_样片_v2.mp4` 验收标准，1080p/30fps/14.8s，每片独立配乐）；说明见该目录 `README_出场动画说明.md`，整包 ZIP 见 Release `terence-handover` |
 
 ## 历史版本要点（详见 `docs/说明文档/版本记录/`）
 
@@ -55,3 +57,11 @@
 - `.mrpack` 与 PCL `.zip` 约 500 MB+，超过 GitHub / Gitee 普通仓库单文件 100 MB 限制，需通过 Releases / 附件方式发布；本地产物：`渐渐的斗罗之旅V1.3.5测试版.mrpack`、`渐渐的斗罗之旅V1.3.5测试版-PCL.zip`（旧版保留最新 3 个版本：V1.3.5 / V1.3.4 / V1.3.3）。
 - 无头服务端探针 `_probe_v135.py`：**ALL_PASS**（静态断言 + 动态：开场独白、对话无敌/解除、一次性选项拒绝、J 重开、商城返回、唐晨两页多说话人、Boss 胜利后日谈、Boss 战场阵亡失败重试、已完成 NPC 回归、无函数报错）。
 - 历史清理归档：Releases 的 `raw-data` 标签、仓库 `原始数据/`；清理规则与记录见 `docs/项目清理与维护文档.md`。
+
+## Terence 交接（V1.4.1 → V1.5.0）
+
+- **交接目录**：`Terence交接包_V1.4.1-V1.5.0/`（7 个文档 / 清单 / 校验脚本，与本地 `Terence交接包_V1.4.1-V1.5.0.zip` 内容一致）；根目录 `渐渐的斗罗之旅_V1.4-V1.5动作表现大改计划书.md` 与本包 `01_计划书` 逐字节相同，不重复入库。
+- **Boss 出场动画**：`Terence交接包_V1.4.1-V1.5.0/boss出场动画/` 共 13 个 MP4（12 位新制作 + 唐昊 v2 标准），说明见目录内 `README_出场动画说明.md`。
+- **整包下载（GitHub Release `terence-handover`）**：`Terence交接包_V1.4.1-V1.5.0.zip`（文档包）与 `Boss出场动画_样片合集_13位.zip`（13 个出片无损合集，479.8 MB）。
+- **阅读入口**：先读 `Terence交接包_V1.4.1-V1.5.0/README_先读我.md` → `01_计划书` → `02_模组与工具清单` → `03_项目基线与操作手册`；执行前先跑 `verify_mods.py --check-dist`。
+- **⚠️ 基线时间差提醒（2026-12-26 上传时核对）**：交接包写于 2026-12-25 晚（当时基线 V1.3.4 / 数据包 v50 / 模组 1.17.2 / commit `dd28ae1`）；其后仓库已推进到 **V1.3.5（数据包 v135 / 模组 `douluo-ui-1.18.0.jar` / commit `75de44e` 起）**，并重排了 `docs/说明文档/`（旧单文件 `斗罗大陆_V1.3.4完整说明文档.md` 已移除）。`01` 计划正文未改动；Terence 的 Agent 在 V1.4.1 打基线 tag 与核对哈希时，请以本仓库当前 `main` 与 `docs/项目清理与维护文档.md` 的 V1.3.5 记录为准（新增能力：视觉小说 `DialogueScreen`、对话协议 v2、Boss 战后后日谈/失败重试、`BossEpilogues` 等），不要回退到 V1.3.4。
