@@ -1311,7 +1311,7 @@ public class DouluoUiClient implements ClientModInitializer {
         String id = client.world.getRegistryKey().getValue().toString();
         return "douluo:boss_arena".equals(id) || "douluo:seagod_realm".equals(id)
                 || "douluo:tangmen_realm".equals(id) || "douluo:slaughter_city".equals(id)
-                || "douluo:scarlet_altar".equals(id);
+                || "douluo:scarlet_altar".equals(id) || "douluo:god_realm".equals(id);
     }
 
     public static String dungeonDisplayName(MinecraftClient client) {
@@ -1330,6 +1330,8 @@ public class DouluoUiClient implements ClientModInitializer {
                 return "杀戮之都";
             case "douluo:scarlet_altar":
                 return "腥红祭坛";
+            case "douluo:god_realm":
+                return "神域";
             default:
                 return "副本";
         }
@@ -1351,6 +1353,8 @@ public class DouluoUiClient implements ClientModInitializer {
                 return "将返回入口小镇，百胜进度与奖励保留。";
             case "douluo:scarlet_altar":
                 return "终章进度会保留，可随时回黑市找密探·影七再次进入。";
+            case "douluo:god_realm":
+                return "将返回圣魂村；神位试炼进度会保留，可回对应 NPC 处继续。";
             default:
                 return "";
         }

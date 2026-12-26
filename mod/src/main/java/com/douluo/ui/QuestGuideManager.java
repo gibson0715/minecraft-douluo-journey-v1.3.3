@@ -30,6 +30,7 @@ public final class QuestGuideManager {
     private static final String DIM_SHALU = "douluo:slaughter_city";
     private static final String DIM_TANGMEN = "douluo:tangmen_realm";
     private static final String DIM_SCARLET = "douluo:scarlet_altar";
+    private static final String DIM_GOD = "douluo:god_realm";
 
     private static final int ACCENT_TUTORIAL = 0xFF8FD3FF;
     private static final int ACCENT_MAIN = 0xFFFFC857;
@@ -37,6 +38,7 @@ public final class QuestGuideManager {
     private static final int ACCENT_SHALU = 0xFFFF6B6B;
     private static final int ACCENT_TANGMEN = 0xFF86E3B4;
     private static final int ACCENT_DONE = 0xFFB8F28A;
+    private static final int ACCENT_GOD = 0xFFC77DFF;
 
     /** 每名玩家最近一次下发的指引签名，用于避免重复发包。 */
     private static final Map<UUID, String> LAST_GUIDE = new ConcurrentHashMap<>();
@@ -140,6 +142,8 @@ public final class QuestGuideManager {
         int plotStep = Math.max(1, score(sb, p, "dl_plot_step"));
         int plotCap = Math.max(0, score(sb, p, "dl_plot_cap"));
         int godDone = score(sb, p, "dl_god_done");
+        int godTrial = Math.max(0, score(sb, p, "dl_god_trial"));
+        int godTrialP = Math.max(0, score(sb, p, "dl_god_trial_p"));
         int campWave = Math.max(0, score(sb, p, "dl_story_camp_wave"));
         int shards = Math.max(0, score(sb, p, "dl_story_shards"));
         Set<String> tags = p.getCommandTags();
@@ -148,6 +152,7 @@ public final class QuestGuideManager {
         boolean inShalu = DIM_SHALU.equals(dim);
         boolean inTangmen = DIM_TANGMEN.equals(dim);
         boolean inScarlet = DIM_SCARLET.equals(dim);
+        boolean inGod = DIM_GOD.equals(dim);
         boolean domain = tags.contains("dl_killing_domain");
         boolean domainAwakened = tags.contains("dl_killing_domain_awakened");
 
@@ -164,6 +169,16 @@ public final class QuestGuideManager {
             return guide("新手引导 · 第一魂环", "在星斗大森林外围击杀低阶魂兽并吸收第一魂环",
                     "星斗大森林外围 · 星斗小镇", DIM_OVERWORLD, "魂力 Lv." + power + " · 尚未吸收魂环",
                     712, 67, -56, true, ACCENT_TUTORIAL);
+        }
+
+        // ---- 2.5) V1.4.0 六神试炼进行中（最高优先级；离开神域后也提示回 NPC 继续） ----
+        if (godTrial >= 2 && godTrial <= 6) {
+            return godTrialGuide(godTrial, godTrialP, inGod);
+        }
+        if (inGod) {
+            return guide("神位传承 · 神域中枢", "五方神考殿已开放，前往对应神殿或返回主世界找神考 NPC 开启试炼",
+                    "神域 · 神界中枢", DIM_GOD, "神域已建成 · 一人仅可继承一个神位",
+                    0, -20, 0, true, ACCENT_GOD);
         }
 
         // ---- 2) 唐门工坊支线进行中 / 身处唐门秘境（V1.3.0） ----
@@ -215,6 +230,17 @@ public final class QuestGuideManager {
             return guide("神位传承 · 海神九考", "到海神岛海神殿找大祭司波塞西，接受海神九考",
                     "海神岛 · 海神殿", DIM_OVERWORLD, "魂力 Lv." + power + " · 已达开启条件",
                     -3850, 118, 229, true, ACCENT_SEAGOD);
+        }
+        // ---- 5.0) V1.4.0 主线完结后：六神试炼（修罗 / 天使 / 罗刹 / 食神 / 九彩；海神九考已有独立线） ----
+        if (godDone <= 0 && story >= 15) {
+            if (power < 90 || rings < 9) {
+                return guide("神位传承 · 六神试炼", "按 C 修炼至 Lv.90 并吸收九枚魂环，随后可找六神 NPC 开启神位试炼",
+                        "任意安全处 · 按 C 修炼", DIM_OVERWORLD,
+                        "当前 Lv." + power + " · 魂环 " + Math.min(9, rings) + "/9", 0, 0, 0, false, ACCENT_GOD);
+            }
+            return guide("神位传承 · 六神试炼", "找六神 NPC（唐晨/千仞雪/比比东/奥斯卡/宁荣荣/波塞西）进入神域接受对应试炼",
+                    "海神岛 · 海神殿（或五位神考 NPC）", DIM_OVERWORLD,
+                    "主线已完结 · 魂力 Lv." + power + " · 九环圆满", -3850, 118, 229, true, ACCENT_GOD);
         }
         if (!domain) {
             return guide("支线 · 杀戮之都百胜", "到杀戮之都入口小镇酒馆找血玛丽，进入杀戮之都并累计 100 胜",
@@ -399,6 +425,86 @@ public final class QuestGuideManager {
         return null;
     }
 
+    /** V1.4.0 六神试炼（dl_god_trial 2~6）：神域试炼场内按进度指向下一座试炼碑/圣火台/五味台/莲瓣，离场时指向对应 NPC。 */
+    private static QuestGuideData godTrialGuide(int trial, int prog, boolean inGod) {
+        String key;
+        String label;
+        String npc;
+        int nx, ny, nz;
+        String npcDim;
+        if (trial == 2) {
+            key = "修罗神考"; label = "神域 · 修罗剑冢"; npc = "唐晨（杀戮之都 · 杀神祭坛）";
+            nx = 44; ny = 18; nz = -1244; npcDim = DIM_SHALU;
+        } else if (trial == 3) {
+            key = "天使神考"; label = "神域 · 天使圣殿"; npc = "千仞雪（武魂城 · 供奉殿）";
+            nx = 1332; ny = 76; nz = -1788; npcDim = DIM_OVERWORLD;
+        } else if (trial == 4) {
+            key = "罗刹神考"; label = "神域 · 罗刹魔殿"; npc = "比比东（武魂城 · 教皇殿）";
+            nx = 3584; ny = 101; nz = 893; npcDim = DIM_OVERWORLD;
+        } else if (trial == 5) {
+            key = "食神考"; label = "神域 · 食神宴阁"; npc = "奥斯卡（史莱克城 · 香肠摊）";
+            nx = -496; ny = 68; nz = 661; npcDim = DIM_OVERWORLD;
+        } else {
+            key = "九彩神女考"; label = "神域 · 九彩莲台"; npc = "宁荣荣（史莱克城 · 七宝琉璃阁）";
+            nx = -494; ny = 68; nz = 664; npcDim = DIM_OVERWORLD;
+        }
+
+        int[][] steps;
+        String[] stepNames;
+        String bossName;
+        int bx, by, bz;
+        if (trial == 2) {
+            steps = new int[][]{{-55, -19, -15}, {-39, -19, -15}, {-47, -19, -24}};
+            stepNames = new String[]{"参悟西侧剑碑", "参悟东侧剑碑", "参悟北侧剑碑"};
+            bossName = "击败修罗剑影"; bx = -47; by = -19; bz = -25;
+        } else if (trial == 3) {
+            steps = new int[][]{{48, -19, -7}, {56, -19, -15}, {48, -19, -23}, {40, -19, -15}};
+            stepNames = new String[]{"点亮南方圣火台", "点亮东方圣火台", "点亮北方圣火台", "点亮西方圣火台"};
+            bossName = "击败堕天使幻影"; bx = 48; by = -19; bz = -27;
+        } else if (trial == 4) {
+            steps = new int[][]{{-29, -19, 32}, {-39, -19, 42}, {-19, -19, 42}};
+            stepNames = new String[]{"解开第一道魔纹", "解开第二道魔纹", "解开第三道魔纹"};
+            bossName = "击败罗刹魔影"; bx = -29; by = -19; bz = 31;
+        } else if (trial == 5) {
+            steps = new int[][]{{30, -19, 50}, {38, -19, 44}, {35, -19, 35}, {25, -19, 35}, {22, -19, 44}};
+            stepNames = new String[]{"呈上第一味台（面包）", "呈上第二味台（熟牛排）", "呈上第三味台（金苹果）", "呈上第四味台（蛋糕）", "呈上第五味台（蜂蜜瓶）"};
+            bossName = ""; bx = 30; by = -19; bz = 42;
+        } else {
+            steps = new int[][]{{0, -19, -48}, {-5, -19, -50}, {-7, -19, -56}, {-6, -19, -61}, {-2, -19, -65},
+                    {3, -19, -65}, {7, -19, -61}, {8, -19, -56}, {6, -19, -50}};
+            stepNames = new String[]{"踏红瓣", "踏橙瓣", "踏黄瓣", "踏绿瓣", "踏蓝瓣", "踏紫瓣", "踏品红瓣", "踏青瓣", "踏粉瓣"};
+            bossName = ""; bx = 0; by = -19; bz = -58;
+        }
+        int total = steps.length;
+        String progText = Math.min(prog, total) + " / " + total;
+        if (!inGod) {
+            return guide("神位试炼 · " + key + "（进行中）",
+                    "前往" + npc + "，点击「继续当前" + key + "试炼」返回" + label,
+                    label, npcDim, "已暂停 · 已完成 " + progText, nx, ny, nz, true, ACCENT_GOD);
+        }
+        if (trial == 5 || trial == 6) {
+            if (prog >= total) {
+                return guide("神位试炼 · " + key, "试炼已完成，等待神位传承结算",
+                        label, DIM_GOD, "全部完成", bx, by, bz, true, ACCENT_GOD);
+            }
+            int idx = Math.max(0, Math.min(prog, total - 1));
+            int[] pt = steps[idx];
+            String obj = trial == 5
+                    ? "在食神宴阁将面包、熟牛排、金苹果、蛋糕、蜂蜜瓶逐一呈上五味台（剩余 " + (total - prog) + " 味）"
+                    : stepNames[idx] + "（按 红→橙→黄→绿→蓝→紫→品红→青→粉 顺序，下一瓣不能跳）";
+            return guide("神位试炼 · " + key, obj, label, DIM_GOD,
+                    "已唤醒 " + progText + " · 下一目标 " + (idx + 1) + "/" + total, pt[0], -20, pt[2], true, ACCENT_GOD);
+        }
+        if (prog >= total) {
+            return guide("神位试炼 · " + key, "试炼之敌已现身：" + bossName, label, DIM_GOD,
+                    "阶段 " + progText + " · 击败试炼首领", bx, by, bz, true, ACCENT_GOD);
+        }
+        int idx = Math.max(0, Math.min(prog, total - 1));
+        int[] pt = steps[idx];
+        return guide("神位试炼 · " + key, stepNames[idx] + "（" + (idx + 1) + "/" + total + "）", label, DIM_GOD,
+                "已完成 " + progText, pt[0], -20, pt[2], true, ACCENT_GOD);
+    }
+
     private static QuestGuideData seagodGuide(int seagod, int power, int rings, int bone, int affinity,
                                               int sgP, int sgT, boolean inSeagod, Set<String> tags) {
         String dim = DIM_SEAGOD;
@@ -440,38 +546,43 @@ public final class QuestGuideManager {
                     -3850, 118, 229, true, ACCENT_SEAGOD);
         }
         switch (seagod) {
+            // V1.4.0：九岛链重排后的实际坐标（旧版坐标来自已废弃的中心岛布局，箭头会指到错误位置）。
             case 1:
-                return guide("海神九考 · 第1考 海神之光", "沿重压天梯登上顶端平台，通过海神之光",
-                        "海神领域 · 重压天梯", dim, "海神亲和力 " + affinity + "%", 5, 13, 18, true, ACCENT_SEAGOD);
+                return guide("海神九考 · 第1考 海神之光", "沿重压天梯依次穿过 4 道威压门，登顶海神台",
+                        "海神领域 · 第一岛 重压天梯", dim, "海神亲和力 " + affinity + "% · 已过威压门 " + clamp(sgP, 0, 4) + " / 4",
+                        20, -5, -149, true, ACCENT_SEAGOD);
             case 2:
-                return guide("海神九考 · 第2考 环形封锁", "穿越环形水道，抵达终点平台（不可伤害魔魂大白鲨）",
-                        "海神领域 · 环形水道", dim, "海神亲和力 " + affinity + "%", -30, -19, 3, true, ACCENT_SEAGOD);
+                return guide("海神九考 · 第2考 环形封锁", "从南码头入水，按 东→北→西→南 触碰 4 座浮标后游回南码头（不可伤害魔魂大白鲨）",
+                        "海神领域 · 第二岛 环形水道", dim, "海神亲和力 " + affinity + "% · 已触碰浮标 " + clamp(sgP, 0, 4) + " / 4",
+                        96, -19, -90, true, ACCENT_SEAGOD);
             case 3:
-                return guide("海神九考 · 第3考 潮汐炼体", "站在沉银柱平台 6 格内，累计坚持 60 秒",
-                        "海神领域 · 沉银柱", dim, "潮汐炼体 " + clamp(sgP, 0, 60) + " / 60 秒",
-                        0, -19, -36, true, ACCENT_SEAGOD);
+                return guide("海神九考 · 第3考 潮汐炼体", "站上第三岛潮池中央的沉银台，在潮汐重压下坚持 60 秒",
+                        "海神领域 · 第三岛 沉银台", dim, "潮汐炼体 " + clamp(sgP, 0, 60) + " / 60 秒",
+                        143, -19, -45, true, ACCENT_SEAGOD);
             case 4:
-                return guide("海神九考 · 第4考 巅峰鲨鲸之战", "协助魔魂大白鲨，击败邪魔虎鲸王幻影（6000 血）",
-                        "海神领域 · 鲨鲸战场", dim, "海神亲和力 " + affinity + "%", 36, -19, -4, true, ACCENT_SEAGOD);
+                return guide("海神九考 · 第4考 巅峰鲨鲸之战", "协助魔魂大白鲨，击败三阶段邪魔虎鲸王幻影（6000 血）",
+                        "海神领域 · 第四岛 鲨鲸战场", dim, "海神亲和力 " + affinity + "%",
+                        143, -19, 40, true, ACCENT_SEAGOD);
             case 5:
-                return guide("海神九考 · 第5考 七圣柱守护者", "依次击败七位圣柱守护者",
-                        "海神领域 · 七圣柱广场", dim, "已击败 " + clamp(sgP, 0, 7) + " / 7 位",
-                        0, -20, -11, true, ACCENT_SEAGOD);
+                return guide("海神九考 · 第5考 七圣柱守护者", "在第五岛七圣柱广场依次击败七位圣柱守护者",
+                        "海神领域 · 第五岛 七圣柱广场", dim, "已击败 " + clamp(sgP, 0, 7) + " / 7 位",
+                        96, -19, 115, true, ACCENT_SEAGOD);
             case 6:
-                return guide("海神九考 · 第6考 坚持一炷香", "在波塞西投影的攻击下坚持 60 秒",
-                        "海神领域 · 一炷香高台", dim, "已坚持 " + clamp(sgT, 0, 60) + " / 60 秒",
-                        -36, -19, -24, true, ACCENT_SEAGOD);
+                return guide("海神九考 · 第6考 坚持一炷香", "在第六岛波塞西投影攻击下坚持 60 秒，潮汐合击时贴近圣柱残影躲避",
+                        "海神领域 · 第六岛 一炷香高台", dim, "已坚持 " + clamp(sgP, 0, 60) + " / 60 秒",
+                        0, -19, 160, true, ACCENT_SEAGOD);
             case 7:
-                return guide("海神九考 · 第7考 拔出海神三叉戟", "靠近中央祭坛，点击聊天按钮拔出海神三叉戟",
-                        "海神领域 · 中央祭坛", dim, "海神亲和力 " + affinity + "%", 0, -20, 7, true, ACCENT_SEAGOD);
+                return guide("海神九考 · 第7考 拔出海神三叉戟", "先击破三波守坛威压，再到祭坛前右键拔起海神三叉戟",
+                        "海神领域 · 第七岛 中央祭坛", dim, "已破威压 " + clamp(sgP, 0, 3) + " / 3 波",
+                        -95, -20, 125, true, ACCENT_SEAGOD);
             case 8:
-                return guide("海神九考 · 第8考 九环·全魂骨·复活陪伴者", "前往水池码头，击败深海魔鲸王·神考幻影（8000 血）",
-                        "海神领域 · 第八考水池", dim, "九环与魂骨已备 · 海神亲和力 " + affinity + "%",
-                        0, -19, 36, true, ACCENT_SEAGOD);
+                return guide("海神九考 · 第8考 九环·全魂骨·复活陪伴者", "依次点亮三盏海神魂灯，再击败深海魔鲸王·神考幻影（8000 血）",
+                        "海神领域 · 第八岛 魂灯水池", dim, "魂灯 " + clamp(sgP, 0, 3) + " / 3 · 海神亲和力 " + affinity + "%",
+                        -142, -19, 31, true, ACCENT_SEAGOD);
             case 9:
-                return guide("海神九考 · 第9考 七情考验", "渡过七情考验，完成海神神位传承",
-                        "海神领域 · 七情祭坛", dim, "七情进度 " + clamp(sgP, 0, 7) + " / 7",
-                        0, -20, 7, true, ACCENT_SEAGOD);
+                return guide("海神九考 · 第9考 七情考验", "在第九岛依次穿过 喜→怒→哀→惧→爱→恶→欲 七座心门",
+                        "海神领域 · 第九岛 七情心门", dim, "七情进度 " + clamp(sgP, 0, 7) + " / 7",
+                        -127, -20, -45, true, ACCENT_SEAGOD);
             default:
                 return guide("海神九考", "继续海神九考",
                         "海神领域", dim, "海神亲和力 " + affinity + "%", 0, -20, 7, true, ACCENT_SEAGOD);

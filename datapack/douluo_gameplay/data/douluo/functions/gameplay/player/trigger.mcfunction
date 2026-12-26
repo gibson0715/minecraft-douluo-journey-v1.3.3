@@ -1,8 +1,8 @@
-execute if entity @s[tag=dl_choosing] if score @s dl_trigger matches 1 run function douluo:gameplay/awaken/choose_1
-execute if entity @s[tag=dl_choosing] if score @s dl_trigger matches 2 run function douluo:gameplay/awaken/choose_2
-execute if entity @s[tag=dl_choosing] if score @s dl_trigger matches 3 run function douluo:gameplay/awaken/choose_3
-execute if entity @s[tag=dl_choosing] if score @s dl_trigger matches 4 run function douluo:gameplay/awaken/choose_4
-execute if entity @s[tag=dl_choosing] if score @s dl_trigger matches 5 run function douluo:gameplay/awaken/choose_5
+execute unless score @s dl_awakened matches 1 if score @s dl_trigger matches 1 run function douluo:gameplay/awaken/choose_1
+execute unless score @s dl_awakened matches 1 if score @s dl_trigger matches 2 run function douluo:gameplay/awaken/choose_2
+execute unless score @s dl_awakened matches 1 if score @s dl_trigger matches 3 run function douluo:gameplay/awaken/choose_3
+execute unless score @s dl_awakened matches 1 if score @s dl_trigger matches 4 run function douluo:gameplay/awaken/choose_4
+execute unless score @s dl_awakened matches 1 if score @s dl_trigger matches 5 run function douluo:gameplay/awaken/choose_5
 execute if score @s dl_trigger matches 10 run function douluo:gameplay/panel/use
 execute if score @s dl_trigger matches 11 run function douluo:gameplay/items/give_book
 execute if score @s dl_trigger matches 12 run function douluo:gameplay/items/give_awaken

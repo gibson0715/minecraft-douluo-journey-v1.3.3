@@ -1,0 +1,1 @@
+{"type":"minecraft:overworld","generator":{"type":"minecraft:flat","settings":{"biome":"douluo:god_realm_plain","lakes":false,"features":false,"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:deepslate","height":3},{"block":"minecraft:stone","height":36},{"block":"minecraft:calcite","height":4}],"structure_overrides":[]}}}

@@ -272,3 +272,9 @@ execute in douluo:slaughter_city run forceload remove 0 -730 0 -730
 execute in douluo:slaughter_city run forceload remove 0 -1010 0 -1010
 # v1.3.4: 兼容旧存档觉醒使改名并移除觉醒石商品
 function douluo:gameplay/setup/fix_awaken_master
+scoreboard objectives add dl_god_trial dummy
+scoreboard objectives add dl_god_trial_p dummy
+scoreboard objectives add dl_god_trial_tmp dummy
+# V1.4.0：旧存档若曾持久化 douluoSkillTerrain=false，这里一次性恢复默认开启（野外可破坏，斗罗保护区仍由模组判定保护）
+execute unless data storage douluo:config {terrain_default_v140:1b} run gamerule douluoSkillTerrain true
+execute unless data storage douluo:config {terrain_default_v140:1b} run data modify storage douluo:config terrain_default_v140 set value 1b

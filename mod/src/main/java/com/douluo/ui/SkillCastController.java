@@ -30,15 +30,15 @@ final class SkillCastController {
 
     static SkillCastController prepare(Fighter f,CombatBook.Skill skill){
         var g=skill.geometry();
+        boolean trueBody=skill.slot()==7;
         if(f.wid==16 && g.shape().equals("突") && inForm(f.player))
             g=new CombatBook.Area("突",g.radius(),g.reach(),g.halfWidth(),g.length()+2,g.angleDeg(),g.jumpRadius());
         StrikeArea path=StrikeArea.snapshot(f.player,g,StrikeArea.supportsAtImpact(f.wid*100+skill.slot()));
-        if((g.shape().equals("锁") || g.shape().equals("链")) && path.locked()==null){
+        // V1.4.0：武魂真身是自身状态技，绝不能因为「前方有墙 / 空间不够 / 准星没有目标」而施放失败。
+        if(!trueBody && (g.shape().equals("锁") || g.shape().equals("链")) && path.locked()==null){
             message(f.player,"§7准星附近没有可见目标");return null;
         }
-        if(g.shape().equals("突") && path.end().squaredDistanceTo(path.origin())<.09){
-            message(f.player,"§7前方空间不足");return null;
-        }
+        // V1.4.0：突进在贴墙/台阶/悬崖边改为「尽可能前进并原地完成后续判定」，不再以「前方空间不足」拒绝施放。
         return new SkillCastController(f,skill,path);
     }
     private SkillCastController(Fighter f,CombatBook.Skill skill,StrikeArea path){
@@ -123,11 +123,16 @@ final class SkillCastController {
             }
         }
         if(bolt!=null && hit(caster,bolt,echo,1))fx(bolt,THUNDER,6);
-        if(initial && d.hits()>0 && code!=205 && skill.slot()!=7 && !CombatBook.weapon(f.wid).support()
-                && !BossBattle.inArena(caster) && world.getGameRules().getBoolean(TERRAIN)){
-            Vec3d center=active.area().ground()?active.end():!targets.isEmpty()?targets.get(0).getPos():null;
-            if(center!=null && center.squaredDistanceTo(caster.getPos())>9)
-                DouluoUiMod.strikeTerrain(world,center,skill.slot());
+        // V1.4.0：恢复并扩展魂技地形破坏——命中目标时以目标落点为中心；未命中时按技能形状取前方/落点/自身前方，
+        // 不再要求必须命中敌人或距离超过 3 格。斗罗城镇与副本由 isProtected 拦截，只有野外自然地形会被破坏。
+        if(initial && d.hits()>0 && !CombatBook.weapon(f.wid).support()){
+            Vec3d center=null;
+            if(!targets.isEmpty())center=targets.get(0).getPos();
+            else if(active.area().ground() || active.area().shape().equals("线") || active.area().shape().equals("突"))center=active.end();
+            else if(active.area().shape().equals("扇"))center=active.origin().add(active.forward().multiply(Math.max(1.8,active.area().radius()*.55)));
+            else if(active.area().shape().equals("身"))center=active.origin().add(active.forward().multiply(2.0));
+            else if(active.area().shape().equals("锁") || active.area().shape().equals("链"))center=active.end();
+            if(center!=null)DouluoUiMod.strikeTerrain(world,center,skill.slot());
         }
         next++;
         return next<d.hits();

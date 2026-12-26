@@ -14,6 +14,8 @@ execute if score #v1304_slow dl_tick matches 1 run function douluo:gameplay/setu
 # 海神领域仅每 5 秒检查一次是否已生成，减少每秒扫描 90 个 marker 的开销
 execute if data storage douluo:seagod {loading:1b} run function douluo:gameplay/seagod/finish_rebuild
 execute if score #v1304_slow dl_tick matches 1 run function douluo:gameplay/seagod/ensure_realm
+execute if data storage douluo:god_realm {loading:1b} run function douluo:gameplay/god/finish_rebuild
+execute if score #v1304_slow dl_tick matches 1 run function douluo:gameplay/god/ensure_realm
 execute as @a run function douluo:gameplay/storyline/ftb_sync
 execute if score #v132_p2 dl_tick matches 1 as @a run function douluo:gameplay/train/plot_gate
 execute as @a unless entity @s[tag=dl_stone_migrated] run function douluo:gameplay/awaken/migrate_legacy

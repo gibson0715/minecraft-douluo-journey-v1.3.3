@@ -4,3 +4,4 @@ execute if dimension douluo:seagod_realm run function douluo:gameplay/dungeon/ex
 execute if dimension douluo:tangmen_realm run function douluo:gameplay/tangmen/leave_realm
 execute if dimension douluo:slaughter_city run function douluo:shalu/leave
 execute if dimension douluo:scarlet_altar run function douluo:gameplay/storyline/scarlet/exit_scarlet
+execute if dimension douluo:god_realm run function douluo:gameplay/dungeon/exit_god_realm

@@ -154,16 +154,25 @@ final class PlayerBones {
             matrices.pop();
         }
     }
+    private static final Set<String> VANILLA_ARMOR=Set.of("leather","chainmail","gold","iron","diamond","netherite","turtle");
     void paint(AbstractClientPlayerEntity p,MatrixStack stack,VertexConsumerProvider buffers,int light,boolean first){
+        paint(p,stack,buffers,light,first,false);
+    }
+    /**
+     * V1.4.0：开启武魂/战斗姿态时由外层传入 hideGear=true——不再把原版盔甲壳画在武魂装备模型之上，
+     * 同时 PlayerStage 也不会再渲染主/副手物品，彻底避免兽武魂、翼饰、爪饰被装备与手持物挡住。
+     */
+    void paint(AbstractClientPlayerEntity p,MatrixStack stack,VertexConsumerProvider buffers,int light,boolean first,boolean hideGear){
         int overlay=LivingEntityRenderer.getOverlay(p,0);
         var out=buffers.getBuffer(RenderLayer.getEntityCutoutNoCull(p.getSkinTexture()));
         drawSkin(slim(p)?SLIM:BROAD,p,stack,out,light,overlay,1,1,1,first);
+        if(hideGear)return;
         for(var e:ARMOR.entrySet()){
             if(first && e.getKey()!=EquipmentSlot.CHEST)continue;
             ItemStack item=p.getEquippedStack(e.getKey());
             if(!(item.getItem() instanceof ArmorItem piece))continue;
             String m=piece.getMaterial().getName();
-            if(m.isEmpty())continue;
+            if(m.isEmpty() || !VANILLA_ARMOR.contains(m))continue;
             String path=m+"_layer_"+(e.getKey()==EquipmentSlot.LEGS?2:1);
             boolean dyed=piece instanceof DyeableArmorItem;
             for(int i=0;i<=(dyed?1:0);i++){

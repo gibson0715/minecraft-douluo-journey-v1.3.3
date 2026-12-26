@@ -61,7 +61,7 @@ public final class PlayerStage {
         final float[] pose=new float[38],last=new float[38],handKey=new float[38];
         final GripSolver grip=new GripSolver();
         int w,seq,at,freeze,paused,until,outfit,drawAt=-1;
-        float yaw;
+        float yaw,flightLean;
         boolean allowed,begin;
         Binder binder;
         boolean setup(int wid){
@@ -92,6 +92,47 @@ public final class PlayerStage {
             at=SceneDirector.time();seq=motion;paused=freeze=0;
         }
         boolean update(AbstractClientPlayerEntity p,float dt,boolean first){
+            if(FlightStage.flying(p) && p.isAlive() && !p.isSpectator() && !p.isInvisible() && !p.hasVehicle() && !p.isFallFlying()){
+                // V1.4.0 御气飞行：独立于战斗骨架的滑翔姿态，速度越快身体越前倾，双臂后掠，腿随气流后摆。
+                w=FlightStage.wid(p);
+                float speed=Math.max(FlightStage.speed(p),
+                        (float)p.getVelocity().horizontalLength());
+                float glide=MathHelper.clamp((speed-0.12f)/0.95f,0f,1f);
+                flightLean=MathHelper.lerp(MathHelper.clamp(dt*0.14f,0f,1f),flightLean,glide);
+                float t=SceneDirector.time()+dt;
+                float sway=MathHelper.sin(t*0.13f)*2.4f;
+                Arrays.fill(pose,0f);
+                if(first){
+                    // 第一人称：只显示向前下方伸展的双臂与灵装袖口，避免整只人物倾斜挡住镜头。
+                    pose[6]=-30f;pose[9]=-30f;pose[7]=-10f;pose[10]=10f;pose[8]=-12f;pose[11]=12f;
+                    pose[24]=pose[25]=24f;pose[30]=pose[33]=14f;
+                    yaw=MathHelper.lerpAngleDegrees(dt,p.prevBodyYaw,p.bodyYaw);
+                    bones.solve(pose,PlayerBones.slim(p),0,0,0,true);
+                    return true;
+                }
+                float g=flightLean;
+                float body=MathHelper.lerpAngleDegrees(dt,p.prevBodyYaw,p.bodyYaw);
+                float head=MathHelper.lerpAngleDegrees(dt,p.prevHeadYaw,p.headYaw);
+                float turn=MathHelper.wrapDegrees(head-body);
+                yaw=body+.7f*turn;
+                pose[0]=-26f+sway*.45f;                 // 抬头看路
+                pose[1]=0;pose[2]=0;
+                pose[3]=-9f;pose[4]=sway*.28f;pose[5]=0;
+                pose[18]=17f+41f*g;                     // 悬停较直、前冲俯身
+                pose[19]=0;pose[20]=0;
+                float arm=24f+58f*g;
+                pose[6]=arm-5f+sway;pose[7]=-9f-5f*g;pose[8]=-12f-8f*g;
+                pose[9]=arm-2f-sway;pose[10]=9f+5f*g;pose[11]=12f+8f*g;
+                pose[24]=18f+16f*g;pose[25]=18f+16f*g;
+                pose[12]=3f+8f*g+sway*.5f;pose[13]=-2f;pose[14]=-4f;
+                pose[15]=1f+2f*g-sway*.5f;pose[16]=2f;pose[17]=4f;
+                pose[26]=10f+18f*g;pose[27]=10f+24f*g;
+                pose[36]=-12f;pose[37]=-12f;
+                pose[30]=18f+14f*g;pose[33]=15f+12f*g;
+                pose[21]=0f;pose[22]=-2f+MathHelper.sin(t*.11f)*1.2f;pose[23]=0f;
+                bones.solve(pose,PlayerBones.slim(p),p.getPitch(dt),turn*(1-.7f),0,false);
+                return true;
+            }
             if(binder==null || !allowed || !SceneOptions.current.skeleton || !p.isAlive() || p.isSpectator() ||
                     p.isInvisible() || p.hasVehicle() || p.isUsingItem() || p.isFallFlying() || p.isSwimming() ||
                     p.getPose()!=EntityPose.STANDING && p.getPose()!=EntityPose.CROUCHING)return false;
@@ -99,11 +140,6 @@ public final class PlayerStage {
             if(seq==0 && !SceneDirector.embodied(p) && !p.getMainHandStack().isEmpty()){
                 var tag=p.getMainHandStack().getNbt();
                 if(tag==null || tag.getInt("CustomModelData")!=1000+w)return false;
-            }
-            for(var slot:EQUIPMENT){
-                var item=p.getEquippedStack(slot);
-                if(!item.isEmpty() && (!(item.getItem() instanceof ArmorItem plate) ||
-                        !MATERIALS.contains(plate.getMaterial().getName())))return false;
             }
             float t=elapsed(dt);
             float age=SceneDirector.time()+dt;
@@ -184,6 +220,7 @@ public final class PlayerStage {
         });
     }
     static void reset(){BINDERS.clear();BODIES.clear();Shoulder.reset();RingStage.reset();}
+    static void ensureFlight(AbstractClientPlayerEntity p){body(p);}
     private static Body body(AbstractClientPlayerEntity p){return BODIES.computeIfAbsent(p,k->new Body());}
     static void start(AbstractClientPlayerEntity p,int w,int pose){
         if(SceneOptions.current.skeleton && p!=null){Body b=body(p);b.allowed=true;b.begin(w,pose);}
@@ -205,14 +242,17 @@ public final class PlayerStage {
         while(it.hasNext()){
             var entry=it.next(); Body b=entry.getValue();
             var p=entry.getKey();
-            if(p==null || p.isRemoved() || p.getWorld()!=mc.world || !p.isAlive() || b.binder==null){it.remove();continue;}
-            if(b.seq!=0 && b.seq!=-5 && b.elapsed(0)>b.binder.data.get(b.seq).length+1)b.seq=0;
-            if(b.seq==-5 && now-b.at>350 && p!=mc.player)b.seq=0;
-            if(b.seq==0 && (now>b.until || b.outfit==0)){it.remove();continue;}
+            if(p==null || p.isRemoved() || p.getWorld()!=mc.world || !p.isAlive() || (b.binder==null && !FlightStage.flying(p))){it.remove();continue;}
+            boolean flight=FlightStage.flying(p);
+            if(!flight && b.seq!=0 && b.seq!=-5 && b.elapsed(0)>b.binder.data.get(b.seq).length+1)b.seq=0;
+            if(!flight && b.seq==-5 && now-b.at>350 && p!=mc.player)b.seq=0;
+            if(!flight && b.seq==0 && (now>b.until || b.outfit==0)){it.remove();continue;}
             b.allowed=p==mc.player || p.squaredDistanceTo(mc.player)<32*32 && ++others<=FrameBudget.extras()+2;
         }
     }
     private static void held(AbstractClientPlayerEntity p,Body b,MatrixStack stack,VertexConsumerProvider buffers,int light,boolean left){
+        // V1.4.0：武魂外显（附体/真身/战斗姿态/御气飞行）期间不叠加主副手物品与原版盔甲层，防止挡住武魂模型。
+        if(b.outfit>0 || FlightStage.flying(p))return;
         var item=left?p.getOffHandStack():p.getMainHandStack();
         if(item.isEmpty() || !left && item.hasNbt() && item.getNbt().getInt("CustomModelData")==1000+b.w)return;
         if(!left && (b.seq!=0 || SceneDirector.embodied(p)))return;
@@ -241,7 +281,7 @@ public final class PlayerStage {
         stack.translate(anchor.x-x,anchor.y-y,anchor.z-z);
         stack.push();
         stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-b.yaw));
-        b.bones.paint(p,stack,buffers,light,false);
+        b.bones.paint(p,stack,buffers,light,false,b.outfit>0||FlightStage.flying(p));
         held(p,b,stack,buffers,light,false);held(p,b,stack,buffers,light,true);
         stack.pop();
         if(dispatcher.getRenderer(p) instanceof NameAccess info && info.douluo$canName(p))
@@ -271,7 +311,7 @@ public final class PlayerStage {
         stack.translate(0,-1.446,-.158);
         stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
         stack.scale(.85f,.85f,.85f);
-        b.bones.paint(p,stack,buffers,light,true);
+        b.bones.paint(p,stack,buffers,light,true,b.outfit>0||FlightStage.flying(p));
         buffers.draw();
         if(b.binder.rig!=null && !Tessellator.getInstance().getBuffer().isBuilding()){
             try(var batch=new FacetBatch(stack.peek().getPositionMatrix())){

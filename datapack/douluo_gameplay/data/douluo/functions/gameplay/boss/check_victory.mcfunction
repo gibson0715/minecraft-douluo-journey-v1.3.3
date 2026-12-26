@@ -1,13 +1,2 @@
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_titan_ape,tag=dl_boss_armed_titan_ape] unless entity @e[type=!minecraft:player,tag=dl_boss_titan_ape] run function douluo:gameplay/boss/victory_titan_ape
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_azure_bull_python,tag=dl_boss_armed_azure_bull_python] unless entity @e[type=!minecraft:player,tag=dl_boss_azure_bull_python] run function douluo:gameplay/boss/victory_azure_bull_python
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_ice_scorpion,tag=dl_boss_armed_ice_scorpion] unless entity @e[type=!minecraft:player,tag=dl_boss_ice_scorpion] run function douluo:gameplay/boss/victory_ice_scorpion
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_deep_sea_whale,tag=dl_boss_armed_deep_sea_whale] unless entity @e[type=!minecraft:player,tag=dl_boss_deep_sea_whale] run function douluo:gameplay/boss/victory_deep_sea_whale
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_hu_lie_na,tag=dl_boss_armed_hu_lie_na] unless entity @e[type=!minecraft:player,tag=dl_boss_hu_lie_na] run function douluo:gameplay/boss/victory_hu_lie_na
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_xie_yue,tag=dl_boss_armed_xie_yue] unless entity @e[type=!minecraft:player,tag=dl_boss_xie_yue] run function douluo:gameplay/boss/victory_xie_yue
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_yan,tag=dl_boss_armed_yan] unless entity @e[type=!minecraft:player,tag=dl_boss_yan] run function douluo:gameplay/boss/victory_yan
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_gu_rong,tag=dl_boss_armed_gu_rong] unless entity @e[type=!minecraft:player,tag=dl_boss_gu_rong] run function douluo:gameplay/boss/victory_gu_rong
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_tang_hao,tag=dl_boss_armed_tang_hao] unless entity @e[type=!minecraft:player,tag=dl_boss_tang_hao] run function douluo:gameplay/boss/victory_tang_hao
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_bo_sai_xi,tag=dl_boss_armed_bo_sai_xi] unless entity @e[type=!minecraft:player,tag=dl_boss_bo_sai_xi] run function douluo:gameplay/boss/victory_bo_sai_xi
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_tang_chen,tag=dl_boss_armed_tang_chen] unless entity @e[type=!minecraft:player,tag=dl_boss_tang_chen] run function douluo:gameplay/boss/victory_tang_chen
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_tang_san,tag=dl_boss_armed_tang_san] unless entity @e[type=!minecraft:player,tag=dl_boss_tang_san] run function douluo:gameplay/boss/victory_tang_san
-execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor_bi_dong,tag=dl_boss_armed_bi_dong] unless entity @e[type=!minecraft:player,tag=dl_boss_bi_dong] run function douluo:gameplay/boss/victory_bi_dong
+# 性能：当前维度没有任何 Boss 锚点时直接跳过 13 组胜利检测；有锚点时仍执行原 check_victory_scan 逻辑
+execute if entity @e[type=minecraft:marker,tag=dl_boss_anchor] run function douluo:gameplay/boss/check_victory_scan

@@ -68,6 +68,12 @@ import java.util.UUID;
 public class DouluoUiMod implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("douluoui");
     public static final String PROTECTED_NAMESPACE = "douluo";
+    /**
+     * V1.4.0：只有明确列出的野外生态允许破坏/被魂技炸开；其余 douluo 命名空间生态（圣魂村、武魂殿、
+     * 各城市、海神岛、宗门、唐门等）以及所有非主世界维度一律保护。原版/其他命名空间视为普通野外。
+     */
+    private static final java.util.Set<String> WILD_DOULUO_BIOMES = java.util.Set.of(
+            "xingdou_forest", "xingdou_lake", "hunt_soul_forest", "luori_forest", "jibei");
     private static final Map<UUID, Long> LAST_WARN_MS = new HashMap<>();
     /** v1.3.4 右键 NPC 交互冷却（防止连点重复触发） */
     private static final Map<UUID, Long> LAST_NPC_MS = new HashMap<>();
@@ -1200,6 +1206,7 @@ public class DouluoUiMod implements ModInitializer {
             }
             try {
                 GrowthManager.tick(server);
+                try { FlightManager.tick(server); } catch (Throwable ignored) {}
                 SoulBoneManager.tick(server);   // v1.3.0：魂骨/仙草/唐门被动属性汇总与旧魂骨迁移
                 CombatPowerManager.tick(server); // v1.3.2：战力系统（每秒写入 dl_combat_power）
                 ProfessionManager.tick(server); // v1.3.0：生活职业默认 1 级初始化
@@ -1276,6 +1283,7 @@ public class DouluoUiMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             LAST_STATS.clear();
             LAST_BOSS.clear();
+            FlightManager.clear();
             QuestGuideManager.clearAll();
             try {
                 SoulToolManager.onServerStopping(server);
@@ -1475,7 +1483,12 @@ public class DouluoUiMod implements ModInitializer {
         if (biomeKey.isEmpty()) {
             return true;
         }
-        return PROTECTED_NAMESPACE.equals(biomeKey.get().getValue().getNamespace());
+        var id = biomeKey.get().getValue();
+        if (!PROTECTED_NAMESPACE.equals(id.getNamespace())) {
+            return false; // 原版 / 其他命名空间的正常野外：允许破坏
+        }
+        // 三大森林、中心湖与极北之地属于野外；其余斗罗生态（城镇、宫殿、宗门、岛屿等）保护。
+        return !WILD_DOULUO_BIOMES.contains(id.getPath());
     }
 
     static void strikeTerrain(ServerWorld world, net.minecraft.util.math.Vec3d impact, int slot) {

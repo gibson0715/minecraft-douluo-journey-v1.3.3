@@ -31,7 +31,7 @@ import static net.minecraft.server.command.CommandManager.literal;
 public final class CombatEvents {
     public static final net.minecraft.world.GameRules.Key<net.minecraft.world.GameRules.BooleanRule> TERRAIN=
         net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry.register("douluoSkillTerrain",
-            net.minecraft.world.GameRules.Category.MISC, net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory.createBooleanRule(false));
+            net.minecraft.world.GameRules.Category.MISC, net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory.createBooleanRule(true));
     public static final Identifier FORM=id("form_state"), BONE=id("bone_action"), POSE=id("guard_pose"), INPUT=id("martial_input"), STATE=id("martial_state"),
             OUTFIT=id("spirit_rig"), MEDITATION=id("meditation"), EFFECT=id("status_scene"), BASIC=id("basic_scene"), BOSS=id("encounter"), FEEDBACK=id("combat_notice"), RECEIPT=id("dealt");
     public static final int SLOW=1, ICE=2, POISON=3, BURN=4, THUNDER=5, HEAL=6, WARD=7, STUN=8,
@@ -46,7 +46,9 @@ public final class CombatEvents {
 
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher,registry,environment)->{
-            dispatcher.register(literal("douluo_scene").requires(s->s.hasPermissionLevel(2))
+            // V1.4.0：魂技入口由数据包 skills/w*_s*.mcfunction 先加 dl_caster 再调用，cast() 内已做完整校验；
+        // 不再额外要求 OP 权限，避免联机非 OP 玩家点技能被静默吞掉。
+        dispatcher.register(literal("douluo_scene")
                     .then(literal("ring_bloom").executes(ctx->{
                         ServerPlayerEntity p=ctx.getSource().getPlayerOrThrow();
                         int slot=Math.max(1,Math.min(9,score(p,"dl_rings")));

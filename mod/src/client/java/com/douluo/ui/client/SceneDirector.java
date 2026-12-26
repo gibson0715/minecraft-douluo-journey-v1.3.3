@@ -45,6 +45,7 @@ public final class SceneDirector {
     static Vec3d vec(PacketByteBuf b) { return new Vec3d(b.readDouble(),b.readDouble(),b.readDouble()); }
     static void init() {
         SceneOptions.init();
+        FlightStage.init();
         LightBatch.init();SpiritSurfaces.init(); FacetBatch.init();AvatarPlume.init();RingStage.init();MeditationStage.init();LeadStage.init();
         ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.CAST_CHANNEL,(c,h,b,r) -> {
             int entity=b.readVarInt(),wid=b.readVarInt(),slot=b.readVarInt();
@@ -86,6 +87,7 @@ public final class SceneDirector {
                 @Override public void reload(ResourceManager manager) {
                     MotionClip.clear();PhotonLayer.afterReload();
                     SkillAnimPlayer.clear();PlayerStage.reset();MeditationStage.clear();LooseRings.clear();LeadStage.clear();PhotonLayer.clear();SpiritSurfaces.clear();
+                    FlightStage.clear();
                     MartialRig.clear();
                     MODELS.clear();AvatarPlume.reset();
                     FORMS.clear();
@@ -99,7 +101,7 @@ public final class SceneDirector {
             ticks++;
             CASTS.removeIf(f -> ticks-f.start>=f.clip.length);
             FORMS.entrySet().removeIf(e -> ticks>e.getValue().until || ticks-e.getValue().refreshed>43);
-            SkillAnimPlayer.tick();PlayerStage.tick();MeditationStage.tick();LooseRings.tick();LeadStage.tick();PhotonLayer.tick();SpiritSurfaces.tick();
+            SkillAnimPlayer.tick();PlayerStage.tick();FlightStage.tick(c);MeditationStage.tick();LooseRings.tick();LeadStage.tick();PhotonLayer.tick();SpiritSurfaces.tick();
             CombatInput.tick(c);
             StatusScene.tick(c);
             BossStage.tick(c);
@@ -120,6 +122,7 @@ public final class SceneDirector {
     private static void reset() {
         deferred=null; CASTS.clear(); FORMS.clear(); lastWorld=null; ticks=0;
         AvatarPlume.reset();CameraMotion.reset(); FrameBudget.reset(); SkillAnimPlayer.clear();PlayerStage.reset();MeditationStage.clear();LooseRings.clear();LeadStage.clear();PhotonLayer.clear();SpiritSurfaces.clear();
+        FlightStage.clear();
         StatusScene.reset(); BossStage.reset(); CombatInput.reset();
     }
     private static void cast(MinecraftClient mc,int entity,UUID uuid,int wid,int slot,

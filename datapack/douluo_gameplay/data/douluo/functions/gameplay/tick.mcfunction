@@ -4,6 +4,9 @@ execute as @a unless score @s dl_joined matches 1 run function douluo:gameplay/p
 execute as @a at @s run function douluo:gameplay/player/tick
 execute as @a[scores={dl_trigger=1..999}] at @s run function douluo:gameplay/player/trigger
 execute as @a[scores={dl_rc=1..}] at @s run function douluo:gameplay/items/right_click
+execute if score #tick dl_tick matches 5 run function douluo:gameplay/god/trial_tick_all
+execute if score #tick dl_tick matches 10 run function douluo:gameplay/god/trial_tick_all
+execute if score #tick dl_tick matches 15 run function douluo:gameplay/god/trial_tick_all
 execute if score #tick dl_tick matches 20.. run function douluo:gameplay/global/second_tick
 function douluo:gameplay/models_tick
 execute if score #tick dl_tick matches 10 run function douluo:gameplay/wuhun/cleanup

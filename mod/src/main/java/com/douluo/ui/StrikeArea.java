@@ -56,24 +56,57 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
         var sole=new Box(x-.029,body.minY-depth,z-.029,x+.029,body.minY+.001,z+.029);
         return p.getWorld().getBlockCollisions(p,sole).iterator().hasNext();
     }
+    /**
+     * V1.4.0 突进落点：沿朝向逐步推进，允许上/下半砖、台阶和最多 1.5 格的小落差；
+     * 无法继续时在最后一个合法落脚点停下（由调用方原地完成后续判定），不再整体判失败。
+     */
     static Vec3d travelEnd(ServerPlayerEntity p,Vec3d dest){
         Vec3d start=p.getPos();
         if(p.hasVehicle() || p.isSleeping() || !p.isAlive())return start;
         Vec3d delta=dest.subtract(start);
-        double distance=delta.length();
-        if(Math.abs(delta.y)>1.3 || distance>32.001 || distance<.15 || !Double.isFinite(distance))return start;
-        int steps=(int)Math.ceil(distance/.15);
+        Vec3d flat=new Vec3d(delta.x,0,delta.z);
+        double distance=flat.length();
+        if(!Double.isFinite(distance) || distance<.15 || distance>32.001)return start;
+        if(Math.abs(delta.y)>1.3)return start;
+        Vec3d dir=flat.normalize();
+        var world=p.getServerWorld();
         Box body=p.getBoundingBox();
-        boolean grounded=p.isOnGround() || footing(p,body,.14);
-        Vec3d safe=start;
+        double feetY=start.y;
+        boolean grounded=p.isOnGround() || footing(p,body,.2);
+        double step=.12;
+        int steps=(int)Math.ceil(distance/step);
+        double traveled=0;
+        // 首选原地形；其次沿台阶/半砖下落或抬升。抬升顺序放在下落之后，避免在平地上误吸附到空中。
+        double[] offsets={0,-.5,-1.0,-1.5,1.0,.5};
         for(int n=1;n<=steps;n++){
-            Vec3d offset=delta.multiply(n/(double)steps);
-            Box box=body.offset(offset);
-            if(!p.getWorld().getWorldBorder().contains(box) || !p.getWorld().isSpaceEmpty(p,box))break;
-            if(grounded && !footing(p,box,.62))break;
-            safe=start.add(offset);
+            double d=Math.min(distance,n*step);
+            double dx=dir.x*d,dz=dir.z*d;
+            boolean ok=false;
+            double nextY=feetY;
+            if(!grounded){
+                Vec3d at=new Vec3d(start.x+dx,feetY,start.z+dz);
+                Box probe=body.offset(dx,0,dz);
+                if(world.getWorldBorder().contains(probe) && world.isSpaceEmpty(p,probe)){traveled=d;ok=true;}
+            }else{
+                for(double off:offsets){
+                    double candidate=feetY+off;
+                    Box probe=body.offset(dx,candidate-start.y,dz);
+                    if(!world.getWorldBorder().contains(probe) || !world.isSpaceEmpty(p,probe))continue;
+                    if(!footingIn(world,p,probe,.34))continue;
+                    nextY=candidate;traveled=d;ok=true;break;
+                }
+            }
+            if(!ok)break;
+            feetY=nextY;
         }
-        return safe;
+        Vec3d end=new Vec3d(start.x+dir.x*traveled,feetY,start.z+dir.z*traveled);
+        return end.squaredDistanceTo(start)<.01?start:end;
+    }
+    /** 与 footing 相同，但允许任意 ServerWorld（只读碰撞盒，不依赖实体世界）。 */
+    private static boolean footingIn(ServerWorld world,ServerPlayerEntity p,Box body,double depth){
+        double x=(body.minX+body.maxX)*.5,z=(body.minZ+body.maxZ)*.5;
+        var sole=new Box(x-.029,body.minY-depth,z-.029,x+.029,body.minY+.001,z+.029);
+        return world.getBlockCollisions(p,sole).iterator().hasNext();
     }
     static StrikeArea snapshot(ServerPlayerEntity actor,CombatBook.Area g) {
         return snapshot(actor,g,false);

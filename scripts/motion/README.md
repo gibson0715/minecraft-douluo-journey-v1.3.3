@@ -33,8 +33,8 @@
 ```sh
 python -X utf8 scripts/motion/verify.py
 gradle -p mod --no-daemon build
-python -X utf8 scripts/motion/verify.py --jar mod/build/libs/douluo-ui-1.18.0-motion.135.2.jar
-python -X utf8 scripts/motion/handoff.py --jar mod/build/libs/douluo-ui-1.18.0-motion.135.2.jar update.zip
+python -X utf8 scripts/motion/verify.py --jar mod/build/libs/douluo-ui-1.18.0-motion.140.jar
+python -X utf8 scripts/motion/handoff.py --jar mod/build/libs/douluo-ui-1.18.0-motion.140.jar update.zip
 ```
 
 `check` 会执行 `verifyGuard` 和 `verifyCombat`。若直接用已交接 JAR，省略 Gradle 步骤，改用 `preview` 里的文件。检查覆盖完整性、路由、数值规则、数据包与资源匹配。网络时序、多人连接与美术质量需要另做实机检查。交接件具体采用的构建环境与已运行项目见[测试记录](../../preview/测试记录.md)。
