@@ -1,3 +1,4 @@
+function douluo:gameplay/god/trial_adds_clean
 scoreboard players set @s dl_god_trial 6
 scoreboard players set @s dl_god_trial_p 0
 tag @s remove dl_gt_asura_boss_spawned

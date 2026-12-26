@@ -1,3 +1,4 @@
+function douluo:gameplay/god/trial_adds_clean
 scoreboard players set @s dl_god_trial 0
 scoreboard players set @s dl_god_trial_p 0
 execute in douluo:god_realm run kill @e[type=!minecraft:player,tag=dl_gt_angel_boss]

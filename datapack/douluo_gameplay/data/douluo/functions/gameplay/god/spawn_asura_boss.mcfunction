@@ -4,3 +4,5 @@ title @s title {"text":"修罗剑影 · 现世","color":"dark_red","bold":true}
 title @s subtitle {"text":"击败剑冢中的修罗剑影","color":"gold"}
 title @s times 8 50 16
 playsound douluo:true_body master @s ~ ~ ~ 0.9 0.72
+tag @s remove dl_gt_p2
+tag @s remove dl_gt_p3

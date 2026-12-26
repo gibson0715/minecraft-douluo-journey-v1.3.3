@@ -73,7 +73,8 @@ public class DouluoUiMod implements ModInitializer {
      * 各城市、海神岛、宗门、唐门等）以及所有非主世界维度一律保护。原版/其他命名空间视为普通野外。
      */
     private static final java.util.Set<String> WILD_DOULUO_BIOMES = java.util.Set.of(
-            "xingdou_forest", "xingdou_lake", "hunt_soul_forest", "luori_forest", "jibei");
+            "xingdou_forest", "xingdou_lake", "hunt_soul_forest", "luori_forest",
+            "royal_hunt", "binghuo", "jibei");
     private static final Map<UUID, Long> LAST_WARN_MS = new HashMap<>();
     /** v1.3.4 右键 NPC 交互冷却（防止连点重复触发） */
     private static final Map<UUID, Long> LAST_NPC_MS = new HashMap<>();
@@ -1471,9 +1472,8 @@ public class DouluoUiMod implements ModInitializer {
     }
 
     /**
-     * Protected = every non-overworld dimension, plus every overworld biome in the "douluo" namespace
-     * (all cities, villages, academies, forests, lakes, islands and special region biomes).
-     * Vanilla overworld biomes outside these regions are wilderness and destructible.
+     * V1.4.0：保护 = 所有非主世界维度 + 主世界中除「野外群系白名单」以外的全部 douluo 生态（城镇、宫殿、
+     * 学院、宗门、岛屿、圣魂村等）；原版命名空间的野外与白名单内的魂兽森林/湖/狩猎场/极北可破坏。
      */
     public static boolean isProtected(ServerWorld world, BlockPos pos) {
         if (!world.getRegistryKey().equals(World.OVERWORLD)) {
@@ -1487,7 +1487,7 @@ public class DouluoUiMod implements ModInitializer {
         if (!PROTECTED_NAMESPACE.equals(id.getNamespace())) {
             return false; // 原版 / 其他命名空间的正常野外：允许破坏
         }
-        // 三大森林、中心湖与极北之地属于野外；其余斗罗生态（城镇、宫殿、宗门、岛屿等）保护。
+        // 三大森林、皇家狩猎场、冰火两仪眼、中心湖与极北之地属于野外；其余斗罗生态（城镇、宫殿、宗门、岛屿等）保护。
         return !WILD_DOULUO_BIOMES.contains(id.getPath());
     }
 

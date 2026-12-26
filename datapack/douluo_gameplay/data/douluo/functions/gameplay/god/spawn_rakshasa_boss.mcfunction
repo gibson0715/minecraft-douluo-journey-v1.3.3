@@ -4,3 +4,5 @@ title @s title {"text":"罗刹魔影 · 降 临","color":"dark_purple","bold":tr
 title @s subtitle {"text":"斩断罗刹魔影 · 直面杀戮本源","color":"gold"}
 title @s times 8 50 16
 playsound douluo:true_body master @s ~ ~ ~ 0.9 0.66
+tag @s remove dl_gt_p2
+tag @s remove dl_gt_p3

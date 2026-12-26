@@ -4,3 +4,5 @@ title @s title {"text":"堕天使幻影 · 降 临","color":"gold","bold":true}
 title @s subtitle {"text":"以圣光驱散堕天使的暗影","color":"yellow"}
 title @s times 8 50 16
 playsound douluo:true_body master @s ~ ~ ~ 0.9 0.92
+tag @s remove dl_gt_p2
+tag @s remove dl_gt_p3

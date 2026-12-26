@@ -252,7 +252,7 @@ public final class PlayerStage {
     }
     private static void held(AbstractClientPlayerEntity p,Body b,MatrixStack stack,VertexConsumerProvider buffers,int light,boolean left){
         // V1.4.0：武魂外显（附体/真身/战斗姿态/御气飞行）期间不叠加主副手物品与原版盔甲层，防止挡住武魂模型。
-        if(b.outfit>0 || FlightStage.flying(p))return;
+        if(b.outfit>0)return;
         var item=left?p.getOffHandStack():p.getMainHandStack();
         if(item.isEmpty() || !left && item.hasNbt() && item.getNbt().getInt("CustomModelData")==1000+b.w)return;
         if(!left && (b.seq!=0 || SceneDirector.embodied(p)))return;
@@ -281,7 +281,7 @@ public final class PlayerStage {
         stack.translate(anchor.x-x,anchor.y-y,anchor.z-z);
         stack.push();
         stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-b.yaw));
-        b.bones.paint(p,stack,buffers,light,false,b.outfit>0||FlightStage.flying(p));
+        b.bones.paint(p,stack,buffers,light,false,b.outfit>0);
         held(p,b,stack,buffers,light,false);held(p,b,stack,buffers,light,true);
         stack.pop();
         if(dispatcher.getRenderer(p) instanceof NameAccess info && info.douluo$canName(p))
@@ -311,7 +311,7 @@ public final class PlayerStage {
         stack.translate(0,-1.446,-.158);
         stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
         stack.scale(.85f,.85f,.85f);
-        b.bones.paint(p,stack,buffers,light,true,b.outfit>0||FlightStage.flying(p));
+        b.bones.paint(p,stack,buffers,light,true,b.outfit>0);
         buffers.draw();
         if(b.binder.rig!=null && !Tessellator.getInstance().getBuffer().isBuilding()){
             try(var batch=new FacetBatch(stack.peek().getPositionMatrix())){

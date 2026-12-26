@@ -13,3 +13,4 @@
 /mod/build/tmp/
 /scripts/motion/**/__pycache__/
 *.pyc
+/mod/logs/

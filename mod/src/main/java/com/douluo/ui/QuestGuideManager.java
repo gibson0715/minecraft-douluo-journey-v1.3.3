@@ -551,10 +551,16 @@ public final class QuestGuideManager {
                 return guide("海神九考 · 第1考 海神之光", "沿重压天梯依次穿过 4 道威压门，登顶海神台",
                         "海神领域 · 第一岛 重压天梯", dim, "海神亲和力 " + affinity + "% · 已过威压门 " + clamp(sgP, 0, 4) + " / 4",
                         20, -5, -149, true, ACCENT_SEAGOD);
-            case 2:
-                return guide("海神九考 · 第2考 环形封锁", "从南码头入水，按 东→北→西→南 触碰 4 座浮标后游回南码头（不可伤害魔魂大白鲨）",
-                        "海神领域 · 第二岛 环形水道", dim, "海神亲和力 " + affinity + "% · 已触碰浮标 " + clamp(sgP, 0, 4) + " / 4",
-                        96, -19, -90, true, ACCENT_SEAGOD);
+            case 2: {
+                // 浮标 m1 东 / m2 北 / m3 西 / m4 南，全部触碰后回南码头结算
+                int[] mx = {112, 96, 80, 96, 96};
+                int[] mz = {-114, -130, -114, -98, -90};
+                int i = clamp(sgP, 0, 4);
+                String step = i >= 4 ? "四座浮标已齐 · 游回南码头结算" : "触碰第 " + (i + 1) + " 座浮标";
+                return guide("海神九考 · 第2考 环形封锁", "从南码头入水，按 东→北→西→南 触碰 4 座浮标后游回南码头（不可伤害魔魂大白鲨）· " + step,
+                        "海神领域 · 第二岛 环形水道", dim, "海神亲和力 " + affinity + "% · 已触碰浮标 " + i + " / 4",
+                        mx[i], -19, mz[i], true, ACCENT_SEAGOD);
+            }
             case 3:
                 return guide("海神九考 · 第3考 潮汐炼体", "站上第三岛潮池中央的沉银台，在潮汐重压下坚持 60 秒",
                         "海神领域 · 第三岛 沉银台", dim, "潮汐炼体 " + clamp(sgP, 0, 60) + " / 60 秒",
@@ -563,26 +569,42 @@ public final class QuestGuideManager {
                 return guide("海神九考 · 第4考 巅峰鲨鲸之战", "协助魔魂大白鲨，击败三阶段邪魔虎鲸王幻影（6000 血）",
                         "海神领域 · 第四岛 鲨鲸战场", dim, "海神亲和力 " + affinity + "%",
                         143, -19, 40, true, ACCENT_SEAGOD);
-            case 5:
-                return guide("海神九考 · 第5考 七圣柱守护者", "在第五岛七圣柱广场依次击败七位圣柱守护者",
+            case 5: {
+                // 七圣柱守护者按 1→7 顺序刷新，箭头跟随当前这一位
+                int[] px = {96, 107, 110, 102, 90, 82, 85};
+                int[] pz = {101, 106, 118, 128, 128, 118, 106};
+                int i = clamp(sgP, 0, 6);
+                String[] names = {"海马斗罗", "海星斗罗", "海女斗罗", "海鬼斗罗", "海矛斗罗", "海幻斗罗", "海龙斗罗"};
+                return guide("海神九考 · 第5考 七圣柱守护者", "在第五岛七圣柱广场依次击败七位圣柱守护者 · 当前第 " + (i + 1) + " 位 " + names[i],
                         "海神领域 · 第五岛 七圣柱广场", dim, "已击败 " + clamp(sgP, 0, 7) + " / 7 位",
-                        96, -19, 115, true, ACCENT_SEAGOD);
+                        px[i], -19, pz[i], true, ACCENT_SEAGOD);
+            }
             case 6:
                 return guide("海神九考 · 第6考 坚持一炷香", "在第六岛波塞西投影攻击下坚持 60 秒，潮汐合击时贴近圣柱残影躲避",
                         "海神领域 · 第六岛 一炷香高台", dim, "已坚持 " + clamp(sgP, 0, 60) + " / 60 秒",
-                        0, -19, 160, true, ACCENT_SEAGOD);
+                        0, -20, 150, true, ACCENT_SEAGOD);
             case 7:
                 return guide("海神九考 · 第7考 拔出海神三叉戟", "先击破三波守坛威压，再到祭坛前右键拔起海神三叉戟",
                         "海神领域 · 第七岛 中央祭坛", dim, "已破威压 " + clamp(sgP, 0, 3) + " / 3 波",
-                        -95, -20, 125, true, ACCENT_SEAGOD);
-            case 8:
-                return guide("海神九考 · 第8考 九环·全魂骨·复活陪伴者", "依次点亮三盏海神魂灯，再击败深海魔鲸王·神考幻影（8000 血）",
+                        -95, -16, 115, true, ACCENT_SEAGOD);
+            case 8: {
+                // 三盏魂灯依次点亮，点亮后箭头转向魔鲸王幻影
+                int[] lx = {-142, -129, -155, -142};
+                int[] lz = {31, 54, 54, 46};
+                int i = clamp(sgP, 0, 3);
+                String[] lamps = {"第一盏魂灯（西南）", "第二盏魂灯（东岸）", "第三盏魂灯（西岸）", "决战：深海魔鲸王·神考幻影（8000 血）"};
+                return guide("海神九考 · 第8考 九环·全魂骨·复活陪伴者", "依次点亮三盏海神魂灯，再击败深海魔鲸王·神考幻影 · " + lamps[i],
                         "海神领域 · 第八岛 魂灯水池", dim, "魂灯 " + clamp(sgP, 0, 3) + " / 3 · 海神亲和力 " + affinity + "%",
-                        -142, -19, 31, true, ACCENT_SEAGOD);
-            case 9:
-                return guide("海神九考 · 第9考 七情考验", "在第九岛依次穿过 喜→怒→哀→惧→爱→恶→欲 七座心门",
+                        lx[i], -19, lz[i], true, ACCENT_SEAGOD);
+            }
+            case 9: {
+                // 七座心门沿 x 轴每 5 格一座（g1=-157 → g7=-127）
+                int i = clamp(sgP, 0, 6);
+                String[] gates = {"喜", "怒", "哀", "惧", "爱", "恶", "欲"};
+                return guide("海神九考 · 第9考 七情考验", "在第九岛依次穿过 喜→怒→哀→惧→爱→恶→欲 七座心门 · 当前第 " + (i + 1) + " 门「" + gates[i] + "」",
                         "海神领域 · 第九岛 七情心门", dim, "七情进度 " + clamp(sgP, 0, 7) + " / 7",
-                        -127, -20, -45, true, ACCENT_SEAGOD);
+                        -157 + 5 * i, -20, -45, true, ACCENT_SEAGOD);
+            }
             default:
                 return guide("海神九考", "继续海神九考",
                         "海神领域", dim, "海神亲和力 " + affinity + "%", 0, -20, 7, true, ACCENT_SEAGOD);
