@@ -68,13 +68,6 @@ import java.util.UUID;
 public class DouluoUiMod implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("douluoui");
     public static final String PROTECTED_NAMESPACE = "douluo";
-    /**
-     * V1.4.0：只有明确列出的野外生态允许破坏/被魂技炸开；其余 douluo 命名空间生态（圣魂村、武魂殿、
-     * 各城市、海神岛、宗门、唐门等）以及所有非主世界维度一律保护。原版/其他命名空间视为普通野外。
-     */
-    private static final java.util.Set<String> WILD_DOULUO_BIOMES = java.util.Set.of(
-            "xingdou_forest", "xingdou_lake", "hunt_soul_forest", "luori_forest",
-            "royal_hunt", "binghuo", "jibei");
     private static final Map<UUID, Long> LAST_WARN_MS = new HashMap<>();
     /** v1.3.4 右键 NPC 交互冷却（防止连点重复触发） */
     private static final Map<UUID, Long> LAST_NPC_MS = new HashMap<>();
@@ -1472,8 +1465,10 @@ public class DouluoUiMod implements ModInitializer {
     }
 
     /**
-     * V1.4.0：保护 = 所有非主世界维度 + 主世界中除「野外群系白名单」以外的全部 douluo 生态（城镇、宫殿、
-     * 学院、宗门、岛屿、圣魂村等）；原版命名空间的野外与白名单内的魂兽森林/湖/狩猎场/极北可破坏。
+     * 保护规则（用户明确要求：只有原版地形才能破坏）：
+     * 所有非主世界维度保护；主世界中凡是 douluo 命名空间的群系（城镇、宫殿、学院、宗门、岛屿、圣魂村、
+     * 星斗/猎魂/落日森林、冰火两仪眼、皇家狩猎场、极北等全部斗罗区域）一律保护；
+     * 只有原版（minecraft 命名空间）的主世界地形属于可破坏的野外。
      */
     public static boolean isProtected(ServerWorld world, BlockPos pos) {
         if (!world.getRegistryKey().equals(World.OVERWORLD)) {
@@ -1483,12 +1478,7 @@ public class DouluoUiMod implements ModInitializer {
         if (biomeKey.isEmpty()) {
             return true;
         }
-        var id = biomeKey.get().getValue();
-        if (!PROTECTED_NAMESPACE.equals(id.getNamespace())) {
-            return false; // 原版 / 其他命名空间的正常野外：允许破坏
-        }
-        // 三大森林、皇家狩猎场、冰火两仪眼、中心湖与极北之地属于野外；其余斗罗生态（城镇、宫殿、宗门、岛屿等）保护。
-        return !WILD_DOULUO_BIOMES.contains(id.getPath());
+        return PROTECTED_NAMESPACE.equals(biomeKey.get().getValue().getNamespace());
     }
 
     static void strikeTerrain(ServerWorld world, net.minecraft.util.math.Vec3d impact, int slot) {
