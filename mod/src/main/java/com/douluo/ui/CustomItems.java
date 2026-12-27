@@ -48,6 +48,9 @@ public final class CustomItems {
 
     static {
         INFOS.put(CMD_GOLD, new Info("金魂币", Formatting.GOLD, "斗罗大陆通用货币，可在商人与工坊使用"));
+        INFOS.put(CMD_MANA_POTION, new Info("魂力药剂", Formatting.AQUA, "右键使用：回复魂力"));
+        INFOS.put(CMD_HEAL_POTION, new Info("疗伤药", Formatting.RED, "右键使用：快速回复生命"));
+        INFOS.put(CMD_ANTIDOTE, new Info("解毒剂", Formatting.GREEN, "右键使用：解除中毒状态"));
         INFOS.put(CMD_CRYSTAL, new Info("魂环结晶", Formatting.AQUA, "魂环凝聚的结晶，锻造与炼药的高级材料"));
         INFOS.put(CMD_BONE_SHARD, new Info("魂骨碎片", Formatting.GOLD, "五枚右键可融合为魂骨匣（随机开出百年~百万年魂骨）"));
         INFOS.put(CMD_BOLT, new Info("唐门·诸葛神弩箭匣", Formatting.GREEN, "右键连发诸葛神弩 · 可用锻造台制作"));

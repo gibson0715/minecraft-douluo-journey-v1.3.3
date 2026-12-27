@@ -28,8 +28,9 @@ public class HungerManagerMixin {
         if (self.getFoodLevel() != 20) {
             self.setFoodLevel(20);
         }
-        if (self.getSaturationLevel() != 20.0f) {
-            self.setSaturationLevel(20.0f);
+        // V1.5.0 审计 P1-2：饱和度固定为 0 —— 饱食度仍锁 20 不会挨饿，但不再触发自然回血（此前 20 饱和度 = 白嫖 2HP/s）
+        if (self.getSaturationLevel() != 0.0f) {
+            self.setSaturationLevel(0.0f);
         }
         if (self.getExhaustion() != 0.0f) {
             self.setExhaustion(0.0f);

@@ -323,13 +323,18 @@ public final class SoulBoneManager {
         return true;
     }
 
+    /** V1.5.0 审计 P0-8：重生后清掉魂骨加成缓存，下一 tick 按实际魂骨重算（防死亡掉落魂骨后加成残留）。 */
+    public static void forgetBonus(java.util.UUID uuid) {
+        BONUS_CACHE.remove(uuid);
+    }
+
     private static boolean useQiluo(MinecraftServer server, ServerPlayerEntity player, ItemStack held) {
         if (readScore(player, "dl_awakened") != 1) {
             player.sendMessage(Text.literal("§c你尚未觉醒武魂，无法炼化仙草。"), true);
             return true;
         }
         try {
-            server.getCommandManager().executeWithPrefix(player.getCommandSource().withSilent(), "function douluo:gameplay/train/refresh");
+            server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(2).withSilent(), "function douluo:gameplay/train/refresh");
         } catch (Throwable ignored) {
         }
         int power = readScore(player, "dl_power");
@@ -340,7 +345,7 @@ public final class SoulBoneManager {
             return true;
         }
         try {
-            server.getCommandManager().executeWithPrefix(player.getCommandSource().withSilent(), "function douluo:gameplay/train/gain_30");
+            server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(2).withSilent(), "function douluo:gameplay/train/gain_30");
         } catch (Throwable ignored) {
         }
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 20 * 30, 2, true, true, true));

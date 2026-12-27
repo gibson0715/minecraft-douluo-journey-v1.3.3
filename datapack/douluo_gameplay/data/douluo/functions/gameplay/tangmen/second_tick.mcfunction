@@ -11,5 +11,5 @@ execute as @a[tag=dl_nofly] unless score @s dl_tm_fight matches 1..2 run tag @s 
 scoreboard players set #v50_tm_in dl_tick 0
 execute as @a at @s if dimension douluo:tangmen_realm run scoreboard players set #v50_tm_in dl_tick 1
 execute if score #v50_tm_in dl_tick matches 1 in douluo:tangmen_realm run function douluo:gameplay/tangmen/realm_tick
-execute as @a[scores={dl_tm_fight=1}] at @s if dimension douluo:tangmen_realm unless entity @e[type=!minecraft:player,tag=dl_boss_tangmen_trial,distance=..128] run function douluo:gameplay/tangmen/reward_trial
-execute as @a[scores={dl_tm_fight=2}] at @s if dimension douluo:tangmen_realm unless entity @e[type=!minecraft:player,tag=dl_boss_garden_guardian,distance=..128] run function douluo:gameplay/tangmen/reward_garden
+execute as @a[scores={dl_tm_fight=1}] at @s if dimension douluo:tangmen_realm unless entity @e[type=!minecraft:player,tag=dl_boss_tangmen_trial] run function douluo:gameplay/tangmen/reward_trial
+execute as @a[scores={dl_tm_fight=2}] at @s if dimension douluo:tangmen_realm unless entity @e[type=!minecraft:player,tag=dl_boss_garden_guardian] run function douluo:gameplay/tangmen/reward_garden

@@ -138,7 +138,7 @@ public final class GrowthManager {
             RESYNC_UNTIL.put(player.getUuid(), ticks + 100);
         }
         boolean inBossArena = "douluo:boss_arena".equals(dimension) || "douluo:seagod_realm".equals(dimension)
-                || "douluo:scarlet_altar".equals(dimension);
+                || "douluo:scarlet_altar".equals(dimension) || "douluo:slaughter_city".equals(dimension);
         boolean inTangmen = "douluo:tangmen_realm".equals(dimension);
         int tmFight = readScore(scoreboard, player, "dl_tm_fight");
         boolean activeTangmenFight = inTangmen && tmFight >= 1 && tmFight <= 2;

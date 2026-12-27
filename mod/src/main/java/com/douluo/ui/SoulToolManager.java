@@ -318,6 +318,10 @@ public final class SoulToolManager {
         if (invIndex < 0 || invIndex >= inv.size()) return false;
         ItemStack src = inv.getStack(invIndex);
         if (src == null || src.isEmpty()) return false;
+        if (WuhunManager.isWuhunWeapon(src)) {
+            player.sendMessage(Text.literal("§c武魂凝成的武器不能存入魂导器。"), true);
+            return false;
+        }
         int move = half ? Math.max(1, (src.getCount() + 1) / 2) : src.getCount();
         ItemStack moving = src.copy();
         moving.setCount(move);

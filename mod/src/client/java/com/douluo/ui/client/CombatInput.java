@@ -74,10 +74,9 @@ final class CombatInput {
                 .executes(ctx->{ctx.getSource().getClient().send(()->openJournal(MinecraftClient.getInstance()));return 1;})));
         ClientPreAttackCallback.EVENT.register((mc,p,clicks)->{
             if(mc.currentScreen!=null || p.isSpectator() || wid<1 || wid>16 || !ClientPlayNetworking.canSend(INPUT))return false;
-            var stack=p.getMainHandStack();
-            boolean mark=stack.hasNbt() && stack.getNbt().getInt("CustomModelData")==1000+wid;
-            if(!mark && !(stack.isEmpty() && stance))return false;
-            if(!stance && mc.crosshairTarget!=null && mc.crosshairTarget.getType()==HitResult.Type.BLOCK)return false;
+            // V1.4.1 双模式：探索态（未开武魂）左键完全交还原版；战斗态一律由武魂招式接管。
+            // 不再看主手是否有物品 / 准星是否指向方块 —— 切槽或用物品都不会让武魂“失效”。
+            if(!CombatHud.combat())return false;
             if(clicks>0 && (!holding || riposte>0)){
                 boolean left=mc.options.leftKey.isPressed(),right=mc.options.rightKey.isPressed();
                 request(flank>0 && left!=right?(left?8:9):3);
@@ -220,27 +219,38 @@ final class CombatInput {
         dc.drawTextWithShadow(font,text,centered?-font.getWidth(text)/2:0,0,0xff000000|color);
         m.pop();
     }
+    /**
+     * V1.4.1 双模式：魂力槽 / 连携 / 招架 / 回魂状态行（单行，宽 width）。
+     * 探索态画在原位置（x=w/2-90, y=h-79, width=181）；战斗态画在 CombatHud 战斗条上行（更宽）。
+     */
+    static void meter(DrawContext dc,int x,int y,int width){
+        var style=SpiritStyle.of(wid);
+        small(dc,style.meter(),x+2,y+1,.75f,style.accent(),false);
+        int pips=x+2+(int)Math.ceil(MinecraftClient.getInstance().textRenderer.getWidth(style.meter())*.75)+5;
+        for(int i=0;i<style.limit();i++){
+            int a=pips+i*7;
+            if(a+5>=x+width/2-14)break; // 不压到中间的连携/招架提示
+            dc.fill(a,y+2,a+5,y+7,i<resource?0xff000000|style.accent():0xff465161);
+            if(i<resource)dc.fill(a,y+2,a+5,y+3,0xfffbeccd);
+        }
+        String hint=flank>0?"侧移反击":dodging?"闪避":riposte>0?"反击":guarding?"格挡":
+                resource>=style.limit()?"重击就绪":chain>0?"连携  +"+(4*chain)+"%":stance?"架势":"";
+        small(dc,hint,x+width/2,y+1,.72f,0xFFE2A6,true);
+        if(surge>0){
+            VitalHud.row(dc,x+width-81,y,80,9,"回魂 ×2",surge/20f,5,0,0xFF267D90,0xFFBAF9FF,false);
+        }else{
+            small(dc,guarding?"正面防御中":parry>0?"防御可用":"精准防御可回魂",x+width-41,y+1,.69f,guarding?0xFFDA87:0xB8D3EA,true);
+        }
+    }
     static void hud(DrawContext dc,float delta){
         if(wid<1 || wid>16 || BossStage.showingIntro())return;
         int w=dc.getScaledWindowWidth(),h=dc.getScaledWindowHeight(),now=SceneDirector.time();
-        var style=SpiritStyle.of(wid);
-        if(SceneOptions.current.hud && (stance||guarding||resource>0||chain>0||surge>0||BossStage.engaged())){
+        // 旧位置（快捷栏上方 h-79）的魂力槽状态行：仅非战斗态（探索态仍有架势/格挡/连携等状态时）绘制；
+        // 战斗态由 CombatHud 的战斗条上行接管（同一个 meter 画法，更宽）。
+        if(SceneOptions.current.hud && !CombatHud.active() && (stance||guarding||resource>0||chain>0||surge>0||BossStage.engaged())){
             int x=w/2-90,y=h-79;
             dc.fill(x-1,y-1,x+181,y+10,0xB10A101A);
-            small(dc,style.meter(),x+2,y+1,.75f,style.accent(),false);
-            for(int i=0;i<style.limit();i++){
-                int a=x+20+i*7;
-                dc.fill(a,y+2,a+5,y+7,i<resource?0xff000000|style.accent():0xff465161);
-                if(i<resource)dc.fill(a,y+2,a+5,y+3,0xfffbeccd);
-            }
-            String hint=flank>0?"侧移反击":dodging?"闪避":riposte>0?"反击":guarding?"格挡":
-                    resource>=style.limit()?"重击就绪":chain>0?"连携  +"+(4*chain)+"%":stance?"架势":"";
-            small(dc,hint,x+79,y+1,.72f,0xFFE2A6,true);
-            if(surge>0){
-                VitalHud.row(dc,x+100,y,80,9,"回魂 ×2",surge/20f,5,0,0xFF267D90,0xFFBAF9FF,false);
-            }else{
-                small(dc,guarding?"正面防御中":parry>0?"防御可用":"精准防御可回魂",x+140,y+1,.69f,guarding?0xFFDA87:0xB8D3EA,true);
-            }
+            meter(dc,x,y,181);
         }
         if(flank>0 && now>=noticeUntil-10)small(dc,"左右移动 + 普攻  ·  借影反击",w/2,h/2+24,.82f,0x90EFFF,true);
         else if(now<noticeUntil)small(dc,notice,w/2,h/2+24,.86f,feedbackColor,true);

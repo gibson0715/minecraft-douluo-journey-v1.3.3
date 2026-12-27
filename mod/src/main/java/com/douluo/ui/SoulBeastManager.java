@@ -287,6 +287,7 @@ public final class SoulBeastManager {
     public static void init() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(CommandManager.literal("douluo_beast")
+                .requires(src -> src.hasPermissionLevel(2))
                     .then(CommandManager.literal("spawn")
                             .then(CommandManager.argument("species", StringArgumentType.word())
                                     .suggests(SUGGESTIONS)

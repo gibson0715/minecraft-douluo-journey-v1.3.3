@@ -137,10 +137,8 @@ public final class PlayerStage {
                     p.isInvisible() || p.hasVehicle() || p.isUsingItem() || p.isFallFlying() || p.isSwimming() ||
                     p.getPose()!=EntityPose.STANDING && p.getPose()!=EntityPose.CROUCHING)return false;
             if((outfit==0 || until<=SceneDirector.time()) && seq==0)return false;
-            if(seq==0 && !SceneDirector.embodied(p) && !p.getMainHandStack().isEmpty()){
-                var tag=p.getMainHandStack().getNbt();
-                if(tag==null || tag.getInt("CustomModelData")!=1000+w)return false;
-            }
+            // V1.4.1 双模式：战斗态（dl_wuhun_on → 服务端持续下发 outfit）武魂外观常驻，不再因主手有其它物品而消失：
+            // 原先“主手非空且不是 1000+w 临时武器就 return false”的门槛已移除，切槽不影响武魂渲染。
             float t=elapsed(dt);
             float age=SceneDirector.time()+dt;
             float speed=MathHelper.clamp(p.limbAnimator.getSpeed(dt)*1.54f,0,1);
@@ -198,7 +196,7 @@ public final class PlayerStage {
         }
     }
     private static final EquipmentSlot[] EQUIPMENT={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
-    private static final Set<String> MATERIALS=Set.of("leather","chainmail","gold","iron","diamond","netherite","turtle");
+    private static final Set<String> MATERIALS=Set.of("leather","chainmail","gold","iron","diamond","netherite","turtle","seagod");
     static void init(){
         ClientPlayNetworking.registerGlobalReceiver(CombatEvents.OUTFIT,(mc,h,b,r)->{
             int id=b.readVarInt();UUID user=b.readUuid();int w=b.readUnsignedByte();
@@ -305,7 +303,9 @@ public final class PlayerStage {
     }
     public static boolean first(AbstractClientPlayerEntity p,float dt,MatrixStack stack,VertexConsumerProvider.Immediate buffers,int light){
         if(SceneOptions.current.skeleton && MeditationStage.sitting(p))return true;
-        if(!SceneOptions.current.arms || !p.getOffHandStack().isEmpty() || !MinecraftClient.isHudEnabled() || !SceneOptions.current.skeleton)return false;
+        // V1.4.1 双模式：战斗态隐藏原版副手/手持物品，副手有物品也照常显示武魂手臂；探索态维持原判定。
+        if(!SceneOptions.current.arms || !MinecraftClient.isHudEnabled() || !SceneOptions.current.skeleton)return false;
+        if(!CombatHud.combat() && !p.getOffHandStack().isEmpty())return false;
         Body b=BODIES.get(p);if(b==null || !b.update(p,dt,true))return false;
         stack.push();
         stack.translate(0,-1.446,-.158);

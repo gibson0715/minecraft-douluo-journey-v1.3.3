@@ -7,16 +7,19 @@ ROOT = Path(r"D:\Users\32088\桌面\mc")
 REPO = ROOT / "work_gameplay/git_repo_v133"
 JAR = REPO / "mod/build/libs/douluo-ui-1.18.0-motion.140.jar"
 DP = REPO / "datapack/douluo_gameplay"
+TP = REPO / "datapack/douluo_teleport"
 ST = ROOT / "work_gameplay/server_test"
 PROFILE = Path(r"D:\Program Files (x86)\mcAppData\profiles/斗罗大陆")
 
 
 def sync_dp(dst_root: Path):
-    for name in ("douluo_gameplay",):
+    for name, src in (("douluo_gameplay", DP), ("douluo_teleport", TP)):
         dst = dst_root / name
+        if not dst.exists() and name == "douluo_teleport":
+            continue
         if dst.exists():
             shutil.rmtree(dst)
-        shutil.copytree(DP, dst)
+        shutil.copytree(src, dst)
     return dst_root / "douluo_gameplay"
 
 

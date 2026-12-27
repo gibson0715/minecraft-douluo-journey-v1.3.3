@@ -63,6 +63,10 @@ public final class ProfessionManager {
         if (r == null) {
             return false;
         }
+        if (DialogBridge.inCombatZone(player)) {
+            player.sendMessage(Text.literal("§e战斗或试炼进行中，无法进行工坊制作。"), true);
+            return false;
+        }
         touch(player);
         int lv = Math.max(1, SoulBoneManager.readScore(player, lvScore(r.profession())));
         if (lv < r.reqLevel()) {

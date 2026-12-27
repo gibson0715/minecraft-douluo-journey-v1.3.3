@@ -134,10 +134,12 @@ public final class MobOverlayRenderer {
     }
 
     private static boolean isSoulBeast(Entity e) {
-        return e.getCommandTags().contains("dl_soulbeast");
+        return SOUL_BEASTS.containsKey(e.getId()) || e.getCommandTags().contains("dl_soulbeast");
     }
 
     private static int beastTier(Entity e) {
+        Integer synced = SOUL_BEASTS.get(e.getId());
+        if (synced != null) return synced;
         int fallback = 1;
         // v28：血条颜色 / “高阶魂兽” 按这只魂兽自己的年份档位（dl_beast_agetier），没有时退回物种基础档位
         for (String t : e.getCommandTags()) {
@@ -174,6 +176,19 @@ public final class MobOverlayRenderer {
     private static final List<LivingEntity> NEARBY = new ArrayList<>();
     /** v50 性能：复用去重集合，避免每 tick new HashSet。 */
     private static final Set<UUID> SEEN = new HashSet<>();
+    /** v1.5.0：服务端同步的附近魂兽（实体 id → 年份档位）；客户端实体没有命令标签，必须靠同步。 */
+    private static final Map<Integer, Integer> SOUL_BEASTS = new HashMap<>();
+
+    public static void setBeasts(int[] ids, int[] tiers) {
+        SOUL_BEASTS.clear();
+        for (int i = 0; i < ids.length && i < tiers.length; i++) {
+            SOUL_BEASTS.put(ids[i], tiers[i]);
+        }
+    }
+
+    public static void clearBeasts() {
+        SOUL_BEASTS.clear();
+    }
 
     /** 原地移除过期伤害飘字（v50：不再每 tick/每帧创建 removeIf lambda）。 */
     private static void purgeExpiredDmgs(long now) {
@@ -197,6 +212,7 @@ public final class MobOverlayRenderer {
             TRACK.clear();
             DMGS.clear();
             HUD_MOBS.clear();
+            SOUL_BEASTS.clear();
             return;
         }
         ClientPlayerEntity player = client.player;

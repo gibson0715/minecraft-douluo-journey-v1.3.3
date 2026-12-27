@@ -6,17 +6,19 @@ from pathlib import Path
 ROOT = Path(r"D:\Users\32088\桌面\mc")
 REPO = ROOT / "work_gameplay/git_repo_v133"
 BASE = ROOT / "douluo-journey-1.3.5-combat-preview.2-full.mrpack"
-OUT_MR = ROOT / "渐渐的斗罗之旅V1.4.0.mrpack"
-OUT_PCL = ROOT / "渐渐的斗罗之旅V1.4.0-PCL.zip"
+OUT_MR = ROOT / "渐渐的斗罗之旅V1.4.1.mrpack"
+OUT_PCL = ROOT / "渐渐的斗罗之旅V1.4.1-PCL.zip"
 TMP_MR = OUT_MR.with_suffix(".mrpack.tmp")
 TMP_PCL = OUT_PCL.with_suffix(".zip.tmp")
 JAR = REPO / "mod/build/libs/douluo-ui-1.18.0-motion.140.jar"
 DP = REPO / "datapack/douluo_gameplay"
+TP = REPO / "datapack/douluo_teleport"
 DOCS = REPO / "docs/说明文档"
 
 DESC = (
-    "我的世界整合包：渐渐的斗罗之旅 V1.4.0（创作人 渐渐 / 特效与审核 Terence）。"
-    "Minecraft 1.20.1 Fabric，模组 douluo-ui-1.18.0-motion.140 / 数据包 V1.4.0 / 资源包 V1.3.3。"
+    "我的世界整合包：渐渐的斗罗之旅 V1.4.1（创作人 渐渐 / 特效与审核 Terence）。"
+    "Minecraft 1.20.1 Fabric，模组 douluo-ui-1.18.0-motion.140 / 数据包 V1.4.1 / 资源包 V1.3.3。"
+    "V1.4.1：修复 Terence 全面审计发现的突出缺陷（觉醒冷却/海神九考重建范围与三叉戟坐标/42 个地标传送跨维度/魂兽与试炼 Boss 标签同步/武魂武器防吞且崩溃可恢复/战斗场景禁商店无敌等）。"
     "V1.4.0：方案 B 模组层屏蔽 douluo:* 副本维度世界边界伤害（Boss 战场不再入场秒杀）；"
     "新增独立神域维度 douluo:god_realm 与修罗/天使/罗刹/食神/九彩五座神考殿，主线完结+90级+九环+前置后可开启试炼，"
     "五条试炼均有阶段目标与 12000 血试炼首领/五味台/九色莲瓣，通过后继承唯一神位，神赐魂环/第十魂技流程保留；"
@@ -28,8 +30,8 @@ DESC = (
 index = {
     "formatVersion": 1,
     "game": "minecraft",
-    "versionId": "1.4.0",
-    "name": "我的世界整合包：渐渐的斗罗之旅V1.4.0",
+    "versionId": "1.4.1",
+    "name": "我的世界整合包：渐渐的斗罗之旅V1.4.1",
     "summary": DESC,
     "files": [],
     "dependencies": {"minecraft": "1.20.1", "fabric-loader": "0.20.1"},
@@ -40,6 +42,7 @@ t0 = time.time()
 n = 0
 skip_prefixes = (
     "overrides/saves/斗罗大陆/datapacks/douluo_gameplay/",
+    "overrides/saves/斗罗大陆/datapacks/douluo_teleport/",
     "overrides/说明文档/",
 )
 with zipfile.ZipFile(BASE) as zin, zipfile.ZipFile(TMP_MR, "w", zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as zout:
@@ -61,6 +64,11 @@ with zipfile.ZipFile(BASE) as zin, zipfile.ZipFile(TMP_MR, "w", zipfile.ZIP_DEFL
     for p in sorted(DP.rglob("*")):
         if p.is_file():
             zout.write(p, "overrides/saves/斗罗大陆/datapacks/douluo_gameplay/" + p.relative_to(DP).as_posix())
+            n += 1
+    # 新传送/维度数据包（地标传送 execute in overworld、杀戮之都退出等）
+    for p in sorted(TP.rglob("*")):
+        if p.is_file():
+            zout.write(p, "overrides/saves/斗罗大陆/datapacks/douluo_teleport/" + p.relative_to(TP).as_posix())
             n += 1
     # 新说明文档（说明文档目录 + 魂环引导）
     for p in sorted(DOCS.rglob("*")):

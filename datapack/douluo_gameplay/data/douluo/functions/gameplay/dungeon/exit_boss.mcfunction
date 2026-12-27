@@ -15,4 +15,4 @@ execute if score #arena dl_arena_boss matches 12 in minecraft:overworld run tp @
 execute if score #arena dl_arena_boss matches 13 in minecraft:overworld run tp @s 3584 101 896 180 0
 execute unless score #arena dl_arena_boss matches 1..13 in minecraft:overworld run tp @s 1966 71 422 -65 0
 tellraw @s {"text":"你已离开 Boss 战场（视为中途退出，本次不发放奖励）。","italic":false,"color":"yellow"}
-execute if score #arena dl_arena_busy matches 1 unless entity @a[tag=dl_in_arena] run function douluo:gameplay/boss/arena_reset
+execute if score #arena dl_arena_busy matches 1 positioned 0 0 0 unless entity @a[tag=dl_in_arena,distance=..60000] run function douluo:gameplay/boss/arena_reset

@@ -6,4 +6,4 @@ execute at @s if score @s dl_seagod_p matches 3 if entity @e[type=minecraft:mark
 execute at @s if score @s dl_seagod_p matches 1..3 run title @s actionbar {"text":"海神之光 · 已过威压门 ","color":"aqua","extra":[{"score":{"name":"@s","objective":"dl_seagod_p"},"color":"yellow"},{"text":" / 4","color":"aqua"}]}
 execute if score @s dl_seagod_p matches 4 run title @s actionbar {"text":"穿过最后一道门，登顶海神台！","color":"gold"}
 execute at @s if score @s dl_seagod_p matches 4 if entity @e[type=minecraft:marker,tag=dl_sg_t1_top,distance=..5] run function douluo:gameplay/seagod/pass
-execute at @s if dimension douluo:seagod_realm if entity @s[y=-23,dy=2] run function douluo:gameplay/seagod/stage_1_start
+execute at @s if dimension douluo:seagod_realm if entity @s[y=-24,dy=1] run function douluo:gameplay/seagod/stage_1_start

@@ -18,6 +18,9 @@ public class MouseScrollMixin {
         if (DouluoUiClient.isWheelOpen() || DouluoUiClient.isSoulBoneWheelOpen()) {
             DouluoUiClient.onMouseScroll(vertical);
             ci.cancel();
+        } else if (com.douluo.ui.client.CombatHud.combat()) {
+            // V1.4.1 双模式：战斗态禁滚轮切槽（快捷栏槽位锁定，滚轮不再切换，也不会让武魂外观消失）
+            ci.cancel();
         }
     }
 }

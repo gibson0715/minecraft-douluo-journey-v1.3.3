@@ -27,6 +27,10 @@ public final class ShopManager {
 
     public static void openShop(MinecraftServer server, ServerPlayerEntity player, String shopId) {
         if (player == null) return;
+        if (DialogBridge.inCombatZone(player)) {
+            player.sendMessage(Text.literal("§e战斗或试炼进行中，无法打开商店。"), true);
+            return;
+        }
         String shop = ShopData.isValidShop(shopId) ? shopId : ShopData.SHOP_MATS;
         if (!DouluoUiMod.hasUiClient(player)) {
             player.sendMessage(Text.literal("§e当前客户端未安装斗罗 UI 模组，无法打开图形商城；请使用整合包自带客户端。"), true);
@@ -44,6 +48,10 @@ public final class ShopManager {
 
     public static boolean handleBuy(MinecraftServer server, ServerPlayerEntity player, int goodsId, int qty) {
         if (player == null) return false;
+        if (DialogBridge.inCombatZone(player)) {
+            player.sendMessage(Text.literal("§e战斗或试炼进行中，无法购买物品。"), true);
+            return false;
+        }
         ShopData.Goods g = ShopData.find(goodsId);
         if (g == null) {
             player.sendMessage(Text.literal("§c商品不存在（编号 " + goodsId + "）。"), true);

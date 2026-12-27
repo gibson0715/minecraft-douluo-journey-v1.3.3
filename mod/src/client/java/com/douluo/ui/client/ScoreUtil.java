@@ -37,7 +37,9 @@ public final class ScoreUtil {
             // v49：神位完成标记（客户端判定百级上限用，与 DouluoUiMod.STAT_NAMES 同序）
             "dl_god_done",
             "dl_ring7", "dl_zhen_time", "dl_cd_true",
-            "dl_bc0", "dl_bc1", "dl_bc2", "dl_bc3", "dl_bc4", "dl_bc5", "dl_god_skill"
+            "dl_bc0", "dl_bc1", "dl_bc2", "dl_bc3", "dl_bc4", "dl_bc5", "dl_god_skill",
+            // V1.4.1 双模式：1 = 战斗态（按 G 开启武魂），0 = 探索态（与 DouluoUiMod.STAT_NAMES 同序，必须放末尾）
+            "dl_combat"
     };
 
     private static volatile Map<String, Integer> synced = null;

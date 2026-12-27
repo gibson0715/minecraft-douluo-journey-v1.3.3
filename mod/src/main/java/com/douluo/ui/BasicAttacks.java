@@ -22,10 +22,8 @@ final class BasicAttacks {
     static void cancel(ServerPlayerEntity p){PENDING.removeIf(a->a.f.player==p);}
     static boolean equipped(ServerPlayerEntity p) {
         int w=score(p,"dl_wuhun");
-        if(w<1 || w>16 || score(p,"dl_awakened")!=1)return false;
-        var hand=p.getMainHandStack();
-        return DouluoUiMod.readMarkCmd(hand)==1000+w || hand.isEmpty() &&
-                (stance(p) || p.getCommandTags().contains("dl_possessing"));
+        // V1.4.1 双模式：普攻只认战斗态（dl_wuhun_on 标签），不再看主手是否空手 / 是否持武魂武器
+        return w>=1 && w<=16 && score(p,"dl_awakened")==1 && p.getCommandTags().contains("dl_wuhun_on");
     }
     static void request(ServerPlayerEntity p) { request(p,0); }
     static void request(ServerPlayerEntity p,int side) {

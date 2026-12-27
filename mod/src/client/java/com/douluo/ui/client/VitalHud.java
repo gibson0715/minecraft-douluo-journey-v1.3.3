@@ -48,7 +48,7 @@ public final class VitalHud {
     }
     static void mana(DrawContext dc,int w,int h,int value,int max) {
         var c=MinecraftClient.getInstance();
-        int y=h-49;
+        int y=h-49-CombatHud.lift(); // V1.4.1 双模式：战斗态血条整体上移时，魂力条同步上移
         if(c.player!=null && (c.player.getAir()<c.player.getMaxAir() || c.player.hasVehicle())) y-=20;
         row(dc,w/2+10,y,81,9,"魂力",value,max,0,0xFF2D66B4,0xFFA1E6FF,true);
     }

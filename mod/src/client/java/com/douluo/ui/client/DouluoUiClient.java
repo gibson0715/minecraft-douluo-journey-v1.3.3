@@ -817,6 +817,18 @@ public class DouluoUiClient implements ClientModInitializer {
                     final String bossName = buf.readString(96);
                     client.execute(() -> MobOverlayRenderer.setBoss(bossId, bossName));
                 });
+        // v1.5.0：接收服务端同步的附近魂兽（实体 id + 年份档位），修复客户端无命令标签导致魂兽血条/样式全部失效
+        ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.BEAST_CHANNEL,
+                (client, handler, buf, responseSender) -> {
+                    final int n = buf.readVarInt();
+                    final int[] ids = new int[n];
+                    final int[] tiers = new int[n];
+                    for (int i = 0; i < n; i++) {
+                        ids[i] = buf.readVarInt();
+                        tiers[i] = buf.readVarInt();
+                    }
+                    client.execute(() -> MobOverlayRenderer.setBeasts(ids, tiers));
+                });
         // v32：接收服务端广播的全体玩家荣耀封号表（每 1 秒或变更时同步），用于头顶称号渲染 / 自身面板
         ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.HONOR_SYNC_CHANNEL,
                 (client, handler, buf, responseSender) -> HonorTitleClient.applySync(buf));
@@ -973,6 +985,7 @@ public class DouluoUiClient implements ClientModInitializer {
         if (client == null || client.getWindow() == null) {
             resetWheel();
             resetSoulBoneWheel();
+            CombatHud.reset();
             panelHeld = false;
             wuhunHeld = false;
             dialogHeld = false;
@@ -1019,8 +1032,12 @@ public class DouluoUiClient implements ClientModInitializer {
             absorbRemainTicks = 0;
             System.arraycopy(skillDown, 0, skillHeld, 0, ACTIVE_SKILL_SLOTS);
             lastHotbarSlot = -1;
+            CombatHud.reset();
             return;
         }
+
+        // V1.4.1 双模式：战斗态锁死快捷栏槽位（滚轮 / 数字键切槽都会立刻弹回原槽位），退出战斗态解除
+        CombatHud.tick(client);
 
         boolean screenOpen = client.currentScreen != null;
         if (screenOpen) {
@@ -1378,12 +1395,15 @@ public class DouluoUiClient implements ClientModInitializer {
         int sh = context.getScaledWindowHeight();
         drawStatusHud(context, client, sw, sh);
         drawAbsorbHud(context, client, sw, sh);
+        // V1.4.1 双模式：战斗态在原快捷栏位置画 400×38 双行战斗条（魂力槽状态行 + 战斗按键提示）
+        CombatHud.hud(context);
         if (isInDungeonDimension(client)) {
             drawDungeonExitButton(context, client, sw, sh);
         }
         // v37：左上角小地图下方的任务指引（目标 / 地点 / 坐标距离方向）
         // 长按 R 魂技侧栏 / 长按 B 魂骨技侧栏位于同一区域时临时让位，避免任务指引遮挡列表
-        if (!wheelOpen && !soulboneOpen && !(SceneOptions.current.hud && CombatInput.fighting())) {
+        // V1.4.1 双模式：战斗态整块隐藏任务指引（小地图也同步隐藏）
+        if (!wheelOpen && !soulboneOpen && !(SceneOptions.current.hud && CombatInput.fighting()) && !CombatHud.active()) {
             QuestGuideHud.render(context, client, sw, sh);
         }
         if (wheelOpen) {
@@ -1461,7 +1481,8 @@ public class DouluoUiClient implements ClientModInitializer {
             int barW = 100;
             int barH = 5;
             int barX = sw / 2 - barW / 2;
-            int barY = sh - 53;
+            // V1.4.1 双模式：战斗态（如第三人称）与血条一起上移，让出战斗条位置
+            int barY = sh - 53 - CombatHud.lift();
             int denom = Math.max(1, manaMax);
             float ratio = Math.max(0.0f, Math.min(1.0f, mana / (float) denom));
             context.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, 0xCC0B1220);
@@ -1482,10 +1503,11 @@ public class DouluoUiClient implements ClientModInitializer {
         int boxScreenH = Math.round(logicalH * scale);
         int drawX = 4;
         int drawY = sh - boxScreenH - 3;
-        // 若左下角空间不足，抬高到快捷栏上方，避免遮挡物品栏
-        int hotbarLeft = sw / 2 - 91;
+        // 若左下角空间不足，抬高到快捷栏上方，避免遮挡物品栏；战斗态则抬高到双行战斗条上方
+        boolean combatBar = CombatHud.active();
+        int hotbarLeft = sw / 2 - (combatBar ? Math.min(CombatHud.BAR_W, sw - 8) / 2 : 91);
         if (drawX + boxScreenW > hotbarLeft) {
-            drawY = Math.max(4, sh - 58);
+            drawY = combatBar ? Math.max(4, sh - CombatHud.BAR_H - 8 - boxScreenH) : Math.max(4, sh - 58);
         }
         var matrices = context.getMatrices();
         matrices.push();

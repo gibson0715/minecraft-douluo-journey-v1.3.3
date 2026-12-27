@@ -18,7 +18,9 @@
     "VitalHudMixin",
     "CameraMotionMixin",
     "StageCameraMixin",
-    "PhotonTargetMixin"
+    "PhotonTargetMixin",
+    "CombatHudMixin",
+    "CombatNoMinimapMixin"
   ],
   "injectors": {
     "defaultRequire": 1

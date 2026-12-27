@@ -1,3 +1,5 @@
+# V1.4.1 双模式：开启武魂即进入战斗状态（dl_combat=1，客户端 HUD / 物品交互开关依据）
+scoreboard players set @s dl_combat 1
 execute if score @s dl_wuhun matches 1 run function douluo:gameplay/wuhun/on_weapon_1
 execute if score @s dl_wuhun matches 5 run function douluo:gameplay/wuhun/on_weapon_5
 execute if score @s dl_wuhun matches 2 run function douluo:gameplay/wuhun/on_form_2

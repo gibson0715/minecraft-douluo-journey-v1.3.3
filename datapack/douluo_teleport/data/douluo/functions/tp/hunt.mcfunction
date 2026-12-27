@@ -1,1 +1,1 @@
-tp @s 1120 74 -1130
+execute in minecraft:overworld run tp @s 1120 74 -1130

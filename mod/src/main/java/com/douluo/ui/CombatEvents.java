@@ -94,7 +94,12 @@ public final class CombatEvents {
             ArenaParty.join(handler.player);
             SoulRingAbsorbManager.restorePlayer(handler.player);
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((h,s)->clearPlayer(h.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((h,s)->{
+            // V1.4.1 双模式：ServerPlayerEntity.onDeath 不调用 super.onDeath，Fabric AFTER_DEATH 对玩家不触发；
+            // 死亡界面直接退游/断线时在玩家数据保存前强制收回武魂，避免重进后残留战斗态
+            if(h.player!=null && combat(h.player))exitCombat(h.player);
+            clearPlayer(h.player);
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity,source)->{
             if(entity instanceof ServerPlayerEntity p)clearPlayer(p);
             else BossBattle.death(entity,source);
@@ -114,6 +119,14 @@ public final class CombatEvents {
         });
     }
     static boolean stance(ServerPlayerEntity p){return STANCE.contains(p.getUuid());}
+    /** V1.4.1 双模式：dl_wuhun_on 标签即战斗态（按 G 开启武魂 → 战斗态；再按 G / 死亡 / 睡觉 → 探索态）。 */
+    public static boolean combat(ServerPlayerEntity p){return p.getCommandTags().contains("dl_wuhun_on");}
+    /** V1.4.1 双模式：以服务器权限静默执行数据包 off 函数，强制收回武魂并退出战斗态。 */
+    static void exitCombat(ServerPlayerEntity p){
+        MinecraftServer server=p.getServer();
+        if(server==null)return;
+        server.getCommandManager().executeWithPrefix(p.getCommandSource().withLevel(2).withSilent(),"function douluo:gameplay/wuhun/off");
+    }
     private static void clearPlayer(ServerPlayerEntity p){
         RingLead.cancel(p,null);
         FIGHTERS.remove(p.getUuid());STANCE.remove(p.getUuid());FORMS.remove(p.getUuid());
@@ -317,6 +330,8 @@ public final class CombatEvents {
         RingLead.tick(server);
         BasicAttacks.tick();BoneActions.tick();SkillCastController.tick();ElementSystem.tick(server);BossBattle.maintain(server);
         for(ServerPlayerEntity p:server.getPlayerManager().getPlayerList()){
+            // V1.4.1 双模式：死亡 / 上床睡觉自动收回武魂、退出战斗态（只有 G、死亡、睡觉三种退出方式）
+            if(combat(p) && (!p.isAlive() || p.isSleeping()))exitCombat(p);
             if(!p.isAlive())continue;
             if(p.removeScoreboardTag("dl_sync_journal"))SpiritHonors.sync(p);
             if(server.getTicks()%10==0)SpiritHonors.deliverPending(p);

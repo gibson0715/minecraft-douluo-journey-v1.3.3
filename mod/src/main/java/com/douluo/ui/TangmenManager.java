@@ -98,7 +98,7 @@ public final class TangmenManager {
             return true;
         }
         TOKEN_CD.put(player.getUuid(), now + 1500L);
-        int result = server.getCommandManager().executeWithPrefix(player.getCommandSource().withSilent(),
+        int result = server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(2).withSilent(),
                 "execute in douluo:tangmen_realm run tp @s 0.5 -16.0 24.5 180 0");
         boolean ok = result > 0;
         if (ok) {

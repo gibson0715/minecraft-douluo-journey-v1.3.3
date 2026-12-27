@@ -74,6 +74,7 @@ public class DouluoUiMod implements ModInitializer {
     /** v34 性能：缓存每名玩家上次发送的魂师面板数值与 Boss 血条签名，未变化时不再每 5 tick 重发数据包。 */
     private static final Map<UUID, int[]> LAST_STATS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<UUID, String> LAST_BOSS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, String> LAST_BEAST = new java.util.concurrent.ConcurrentHashMap<>();
     /** v50 性能：每名玩家上次下发的 NPC 命中盒列表签名；未变化时不再每秒构造并发送数据包。 */
     private static final Map<UUID, Long> LAST_NPC_BOX_SIG = new java.util.concurrent.ConcurrentHashMap<>();
     /** v12 器武魂重击音效（原版与资源包音效） */
@@ -90,6 +91,8 @@ public class DouluoUiMod implements ModInitializer {
     public static final Identifier DIALOG_CHANNEL = new Identifier("douluoui", "dialog");
     /** v26：服务端 -> 客户端 Boss 血条同步通道（最近存活的 dl_boss 实体 id + 名字，-1 表示无）。 */
     public static final Identifier BOSS_CHANNEL = new Identifier("douluoui", "boss");
+    /** v1.5.0：附近魂兽（实体 id + 年份档位）同步通道。 */
+    public static final Identifier BEAST_CHANNEL = new Identifier("douluoui", "beast");
     /** v27：客户端加入后主动发来的 UI 握手包（通道 douluoui:ui_hello）。 */
     public static final Identifier UI_HELLO_CHANNEL = new Identifier("douluoui", "ui_hello");
     /** v32：客户端 -> 服务端 设置/清除荣耀封号（字符串，空串表示清除）。 */
@@ -258,7 +261,7 @@ public class DouluoUiMod implements ModInitializer {
                 LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=trident", player.getName().getString(), entityId, tags);
                 try {
                     server.getCommandManager().executeWithPrefix(
-                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withSilent(),
+                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(),
                             "function douluo:gameplay/seagod/trial7_pull");
                 } catch (Throwable ignored) {
                 }
@@ -268,7 +271,7 @@ public class DouluoUiMod implements ModInitializer {
                 LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=clue", player.getName().getString(), entityId, tags);
                 try {
                     server.getCommandManager().executeWithPrefix(
-                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withSilent(),
+                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(),
                             "function douluo:gameplay/storyline/clue_interact");
                 } catch (Throwable ignored) {
                 }
@@ -282,14 +285,14 @@ public class DouluoUiMod implements ModInitializer {
                     player.addCommandTag(clickTag);
                     try {
                         server.getCommandManager().executeWithPrefix(
-                                server.getCommandSource().withEntity(player).withPosition(player.getPos()).withSilent(),
+                                server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(),
                                 "function douluo:gameplay/interact/use_story_clicked");
                     } finally {
                         player.getCommandTags().remove(clickTag);
                     }
                 } else {
                     server.getCommandManager().executeWithPrefix(
-                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withSilent(),
+                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(),
                             "function douluo:gameplay/interact/use_story");
                 }
             }
@@ -644,7 +647,9 @@ public class DouluoUiMod implements ModInitializer {
             // v49：神位完成标记（客户端判定百级上限用，与客户端 ScoreUtil.STAT_NAMES 同序）
             "dl_god_done",
             "dl_ring7", "dl_zhen_time", "dl_cd_true",
-            "dl_bc0", "dl_bc1", "dl_bc2", "dl_bc3", "dl_bc4", "dl_bc5", "dl_god_skill"
+            "dl_bc0", "dl_bc1", "dl_bc2", "dl_bc3", "dl_bc4", "dl_bc5", "dl_god_skill",
+            // V1.4.1 双模式：1 = 战斗态（按 G 开启武魂），0 = 探索态（与客户端 ScoreUtil.STAT_NAMES 同序，必须放末尾）
+            "dl_combat"
     };
 
     @Override
@@ -665,9 +670,22 @@ public class DouluoUiMod implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayerEntity sp) {
                 DialogBridge.onPlayerDeath(sp);
+                // V1.4.1 双模式：死亡立即退出战斗态（收回武魂）。
+                // 注意：ServerPlayerEntity.onDeath 不调 super.onDeath，AFTER_DEATH 对玩家实际不触发，
+                // 玩家死亡退出由 CombatEvents.tick(!isAlive/isSleeping) + DISCONNECT(保存前收回武魂) 兜底。
+                if (CombatEvents.combat(sp)) {
+                    CombatEvents.exitCombat(sp);
+                }
             }
         });
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> DialogBridge.onPlayerRespawn(newPlayer));
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            DialogBridge.onPlayerRespawn(newPlayer);
+            SoulBoneManager.forgetBonus(newPlayer.getUuid());
+            // V1.4.1 双模式：复活兜底（正常已在 AFTER_DEATH 清过；doImmediateRespawn 立刻重生同样确保退出战斗态）
+            if (CombatEvents.combat(newPlayer)) {
+                CombatEvents.exitCombat(newPlayer);
+            }
+        });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> DialogBridge.onPlayerJoin(handler.player));
         // v1.3.4：对话/觉醒界面打开期间玩家无敌；魂环吸收 P2 风险模式：受击会中断吸收但仍受伤害
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
@@ -698,6 +716,11 @@ public class DouluoUiMod implements ModInitializer {
             if (player instanceof ServerPlayerEntity sp && SoulRingAbsorbManager.isAbsorbing(sp)) {
                 return ActionResult.FAIL;
             }
+            // V1.4.1 双模式：战斗态屏蔽全部右键方块交互（开关门/箱子/按钮/NPC 等仅探索态可用）
+            if (player instanceof ServerPlayerEntity sp && CombatEvents.combat(sp)) {
+                warnCombatLock(sp, "§e战斗状态中无法与方块交互（按 G 收回武魂恢复探索态）");
+                return ActionResult.FAIL;
+            }
             // v47：右键方块时若准星其实落在 NPC/线索碰撞盒上，交给 NPC 交互并取消方块操作
             if (player instanceof ServerPlayerEntity sp && tryServerNpcInteract(sp)) {
                 return ActionResult.FAIL;
@@ -715,6 +738,11 @@ public class DouluoUiMod implements ModInitializer {
         // v1.3.0 魂骨/魂骨匣/仙草/秘籍/暗器/秘境令：模组直接接管右键（两端都返回 success 阻止投掷雪球）
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack held = player.getStackInHand(hand);
+            // V1.4.1 双模式：战斗态屏蔽全部物品使用（食物/药水/魂骨匣/仙草/魂环吸收/魂导器等仅探索态可用）
+            if (!world.isClient && player instanceof ServerPlayerEntity combatPlayer && CombatEvents.combat(combatPlayer)) {
+                warnCombatLock(combatPlayer, "§e战斗状态中无法使用物品（按 G 收回武魂恢复探索态）");
+                return TypedActionResult.fail(held);
+            }
             // v47：右键空气/物品时同样做服务端 NPC 兜底（即使客户端没发 npc_interact，也不会漏交互）
             if (!world.isClient && hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp
                     && !SoulRingAbsorbManager.isAbsorbing(sp) && tryServerNpcInteract(sp)) {
@@ -867,6 +895,7 @@ public class DouluoUiMod implements ModInitializer {
         // v1.3.0 商城命令：/douluo_shop mats | tools
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(net.minecraft.server.command.CommandManager.literal("douluo_shop")
+                        .requires(src -> src.hasPermissionLevel(2))
                         .executes(ctx -> {
                             ServerPlayerEntity sp = ctx.getSource().getPlayer();
                             if (sp != null) ShopManager.openShop(ctx.getSource().getServer(), sp, ShopData.SHOP_MATS);
@@ -991,6 +1020,7 @@ public class DouluoUiMod implements ModInitializer {
                 UI_CLIENTS.remove(handler.player.getUuid());
                 LAST_STATS.remove(handler.player.getUuid());
                 LAST_BOSS.remove(handler.player.getUuid());
+                LAST_BEAST.remove(handler.player.getUuid());
                 LAST_NPC_BOX_SIG.remove(handler.player.getUuid());
                 LAST_NPC_MS.remove(handler.player.getUuid());
                 DialogBridge.clear(handler.player.getUuid());
@@ -1031,7 +1061,12 @@ public class DouluoUiMod implements ModInitializer {
             }
             final int eid = entityId;
             if (player != null && eid >= 0) {
-                server.execute(() -> handleNpcInteract(server, player, eid));
+                // V1.4.1 双模式：战斗态禁止 NPC / 剧情模型交互（仅探索态可用）
+                if (CombatEvents.combat(player)) {
+                    server.execute(() -> warnCombatLock(player, "§e战斗状态中无法与 NPC 交互（按 G 收回武魂恢复探索态）"));
+                } else {
+                    server.execute(() -> handleNpcInteract(server, player, eid));
+                }
             }
         });
 
@@ -1097,6 +1132,11 @@ public class DouluoUiMod implements ModInitializer {
                 return true;
             }
             if (player instanceof ServerPlayerEntity absorbing && SoulRingAbsorbManager.isAbsorbing(absorbing)) {
+                return false;
+            }
+            // V1.4.1 双模式：战斗态禁止挖掘/破坏方块（只走武魂招式，仅探索态可用）
+            if (player instanceof ServerPlayerEntity combatPlayer && CombatEvents.combat(combatPlayer)) {
+                warnCombatLock(combatPlayer, "§e战斗状态中无法挖掘方块（按 G 收回武魂恢复探索态）");
                 return false;
             }
             if (!isProtected(serverWorld, pos)) {
@@ -1235,6 +1275,7 @@ public class DouluoUiMod implements ModInitializer {
                 if (server.getTicks() % 10 == 0) {
                     try {
                         syncBoss(server);
+                        syncBeasts(server);
                     } catch (Exception ignored) {
                     }
                     try {
@@ -1277,6 +1318,7 @@ public class DouluoUiMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             LAST_STATS.clear();
             LAST_BOSS.clear();
+            LAST_BEAST.clear();
             FlightManager.clear();
             QuestGuideManager.clearAll();
             try {
@@ -1420,6 +1462,14 @@ public class DouluoUiMod implements ModInitializer {
         }
     }
 
+    /** v1.5.0：dl_boss 或 dl_boss_*（试炼 Boss 只带后缀标签）都算 Boss，修复试炼 Boss 无 BGM / 无顶部血条。 */
+    private static boolean hasBossTag(net.minecraft.entity.mob.MobEntity e) {
+        for (String t : e.getCommandTags()) {
+            if (t.equals("dl_boss") || t.startsWith("dl_boss_")) return true;
+        }
+        return false;
+    }
+
     /** v26：把玩家附近最近存活的 Boss 载体（带 dl_boss 标签的 LivingEntity）id 与名字下发给客户端顶部血条。 */
     private static void syncBoss(MinecraftServer server) {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
@@ -1433,7 +1483,7 @@ public class DouluoUiMod implements ModInitializer {
             double bestSq = 128.0 * 128.0;
             List<net.minecraft.entity.mob.MobEntity> cands = world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class,
                     player.getBoundingBox().expand(128.0, 64.0, 128.0),
-                    e -> e.isAlive() && !e.isRemoved() && e.getCommandTags().contains("dl_boss"));
+                    e -> e.isAlive() && !e.isRemoved() && hasBossTag(e));
             for (net.minecraft.entity.mob.MobEntity e : cands) {
                 double d = e.squaredDistanceTo(player);
                 if (d < bestSq) {
@@ -1455,6 +1505,53 @@ public class DouluoUiMod implements ModInitializer {
         }
     }
 
+    /** v1.5.0：把玩家 48 格内的魂兽（实体 id + 年份档位）同步给客户端 —— 客户端拿不到命令标签，魂兽血条此前全部失效。 */
+    private static void syncBeasts(MinecraftServer server) {
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            if (!hasUiClient(player)) {
+                continue;
+            }
+            if (!(player.getWorld() instanceof ServerWorld world)) {
+                continue;
+            }
+            List<net.minecraft.entity.mob.MobEntity> cands = world.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class,
+                    player.getBoundingBox().expand(48.0, 24.0, 48.0),
+                    e -> e.isAlive() && !e.isRemoved() && e.getCommandTags().contains("dl_soulbeast"));
+            int n = cands.size();
+            int[] ids = new int[n];
+            int[] tiers = new int[n];
+            for (int i = 0; i < n; i++) {
+                net.minecraft.entity.mob.MobEntity e = cands.get(i);
+                ids[i] = e.getId();
+                int tier = 1;
+                for (String t : e.getCommandTags()) {
+                    if (t.startsWith("dl_beast_agetier")) {
+                        try { tier = Integer.parseInt(t.substring("dl_beast_agetier".length())); } catch (NumberFormatException ignored) {}
+                        break;
+                    }
+                    if (t.startsWith("dl_beast_tier")) {
+                        try { tier = Integer.parseInt(t.substring("dl_beast_tier".length())); } catch (NumberFormatException ignored) {}
+                    }
+                }
+                tiers[i] = tier;
+            }
+            StringBuilder sigb = new StringBuilder();
+            for (int i = 0; i < n; i++) sigb.append(ids[i]).append(':').append(tiers[i]).append(',');
+            String sig = sigb.toString();
+            if (sig.equals(LAST_BEAST.get(player.getUuid()))) {
+                continue;
+            }
+            PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
+            buf.writeVarInt(n);
+            for (int i = 0; i < n; i++) {
+                buf.writeVarInt(ids[i]);
+                buf.writeVarInt(tiers[i]);
+            }
+            ServerPlayNetworking.send(player, BEAST_CHANNEL, buf);
+            LAST_BEAST.put(player.getUuid(), sig);
+        }
+    }
+
     private static int readScore(Scoreboard scoreboard, ServerPlayerEntity player, String objectiveName) {
         ScoreboardObjective objective = scoreboard.getObjective(objectiveName);
         if (objective == null) {
@@ -1462,6 +1559,16 @@ public class DouluoUiMod implements ModInitializer {
         }
         ScoreboardPlayerScore score = scoreboard.getPlayerScore(player.getName().getString(), objective);
         return score == null ? 0 : score.getScore();
+    }
+
+    /** V1.4.1 双模式：战斗态下被屏蔽的原版交互提示（每玩家节流 1.5 秒，避免刷屏）。 */
+    private static void warnCombatLock(ServerPlayerEntity player, String text) {
+        long now = System.currentTimeMillis();
+        Long last = LAST_WARN_MS.get(player.getUuid());
+        if (last == null || now - last > 1500L) {
+            LAST_WARN_MS.put(player.getUuid(), now);
+            player.sendMessageToClient(Text.literal(text), true);
+        }
     }
 
     /**

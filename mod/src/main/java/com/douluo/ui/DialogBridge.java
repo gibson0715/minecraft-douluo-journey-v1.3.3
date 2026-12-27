@@ -174,9 +174,24 @@ public final class DialogBridge {
         DIALOG_DEADLINES.remove(uuid);
     }
 
+    /** V1.5.0：玩家是否处于战场 / 试炼等战斗场景（这些场景禁止模态界面与对话无敌留存）。 */
+    public static boolean inCombatZone(ServerPlayerEntity player) {
+        if (player == null) return false;
+        String dim = player.getWorld().getRegistryKey().getValue().toString();
+        if ("douluo:boss_arena".equals(dim) || "douluo:slaughter_city".equals(dim)
+                || "douluo:scarlet_altar".equals(dim) || "douluo:tangmen_realm".equals(dim)) {
+            return true;
+        }
+        return player.getCommandTags().contains("dl_in_arena") || player.getCommandTags().contains("dl_shalu_fighting");
+    }
+
     /** 对话选项打开商城 / 觉醒等模态界面：保留当前会话与无敌。 */
     public static void noteModalOpen(ServerPlayerEntity player) {
         if (player == null) {
+            return;
+        }
+        if (inCombatZone(player)) {
+            closeDialog(player);
             return;
         }
         markDialogOpen(player);
@@ -190,6 +205,9 @@ public final class DialogBridge {
     /** 客户端从商店返回原对话节点 / 按 J 重开上次对话：恢复会话与无敌。 */
     public static void reopenDialog(MinecraftServer server, ServerPlayerEntity player, int sessionId) {
         if (player == null || sessionId <= 0) {
+            return;
+        }
+        if (inCombatZone(player)) {
             return;
         }
         UUID uuid = player.getUuid();
@@ -261,7 +279,7 @@ public final class DialogBridge {
         try {
             String raw = cmd.startsWith("/") ? cmd.substring(1) : cmd;
             server.getCommandManager().executeWithPrefix(
-                    server.getCommandSource().withEntity(player).withPosition(player.getPos()).withSilent(), raw);
+                    server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(), raw);
         } catch (Throwable t) {
             DouluoUiMod.LOGGER.warn("[douluo-dialog] choice_exec_fail player={} cmd={} err={}",
                     player.getName().getString(), cmd, t.toString());

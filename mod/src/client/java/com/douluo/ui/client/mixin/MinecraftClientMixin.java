@@ -1,11 +1,15 @@
 package com.douluo.ui.client.mixin;
 
+import com.douluo.ui.client.CombatHud;
 import com.douluo.ui.client.DouluoUiClient;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MagmaCubeEntity;
+import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -27,6 +31,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(MinecraftClient.class)
 public abstract class MinecraftClientMixin {
+    /**
+     * V1.4.1 双模式：战斗态禁止打开背包（E 键原版物品栏）与 Xaero 全屏世界地图（M），
+     * 按 G 收回武魂回到探索态后恢复。HUD 风格的魂师面板（C）等其它界面不受影响。
+     */
+    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
+    private void douluo$combatScreenGate(Screen screen, CallbackInfo ci) {
+        if (screen == null || !CombatHud.combat()) return;
+        boolean inventory = screen instanceof InventoryScreen;
+        boolean worldMap = screen.getClass().getName().startsWith("xaero.map.gui.GuiMap");
+        if (!inventory && !worldMap) return;
+        MinecraftClient mc = (MinecraftClient) (Object) this;
+        if (mc.player != null) {
+            mc.player.sendMessage(Text.literal(inventory
+                    ? "§e战斗状态中无法打开背包（按 G 收回武魂恢复探索态）"
+                    : "§e战斗状态中无法查看世界地图（按 G 收回武魂恢复探索态）"), true);
+        }
+        ci.cancel();
+    }
+
     /** v1.3.4：右键交互 NPC / 剧情模型 / 线索（准星已选中实体则优先用该实体，否则视线前方查找）。 */
     @Inject(method = "doItemUse", at = @At("HEAD"), cancellable = true)
     private void douluo$npcInteractOnUse(CallbackInfo ci) {

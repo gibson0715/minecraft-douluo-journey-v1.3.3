@@ -131,6 +131,8 @@ scoreboard objectives add dl_b41 dummy
 scoreboard objectives add dl_b42 dummy
 scoreboard objectives remove dl_trigger
 scoreboard objectives add dl_trigger trigger
+# V1.4.1 双模式：1 = 战斗态（按 G 开启武魂），0 = 探索态；客户端 HUD / 交互开关依据
+scoreboard objectives add dl_combat dummy
 scoreboard objectives add dl_rc minecraft.used:minecraft.snowball
 scoreboard objectives add dl_crouch minecraft.custom:minecraft.sneak_time
 scoreboard objectives add dl_pvp_kills playerKillCount

@@ -11,4 +11,4 @@ execute in douluo:seagod_realm run kill @e[type=minecraft:marker,tag=dl_sg_realm
 execute in douluo:seagod_realm run function douluo:gameplay/seagod/build_realm
 data modify storage douluo:seagod built set value 1b
 data remove storage douluo:seagod loading
-execute in douluo:seagod_realm run forceload remove -68 -48 68 56
+execute in douluo:seagod_realm run forceload remove -176 -176 176 176
