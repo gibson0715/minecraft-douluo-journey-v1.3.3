@@ -12,8 +12,9 @@ AUTHOR = ROOT / "preview" / "作者资料"
 DATA = ROOT / "docs" / "atelier" / "验收数据"
 COMBAT = ROOT / "mod/src/main/resources/data/douluoui/combat.json"
 WORLD = "overrides/saves/斗罗大陆/"
-PACK = "3fd70f2a9f8f633f57b08ab4709e4b8a3a2eb422952268e531c53d0b7fd2f6e9"
-JAR = "3e1e4092f146e9190b51c54fd01940bb34c5515bca61d57125a41153cc4eab55"
+PACK = "d7637f8ad85ea3ad319d281fd4d160cdf07d65077e1d62c1693fce8ab5251509"
+JAR = "0481c33569db41883d56e0e2050fc50d5ffc97212d4b42ca970a5fdb774d22da"
+GAMEPLAY = "9c53e4899805be225595ed15aa857a1d193fbf79918f4b1a67bb835e780271de"
 
 
 def check(ok, why):
@@ -131,7 +132,8 @@ def package(path, regions):
         check(digest(file) == PACK, "This is not V1.4.2")
     with zipfile.ZipFile(path) as z:
         jar = "overrides/mods/douluo-ui-1.18.0-motion.141.atelier.jar"
-        for name, sha in [(jar, JAR)] + [(WORLD + x["path"], x["sha256"]) for x in regions]:
+        gameplay = "overrides/resourcepacks/Douluo_Gameplay.zip"
+        for name, sha in [(jar, JAR), (gameplay, GAMEPLAY)] + [(WORLD + x["path"], x["sha256"]) for x in regions]:
             with z.open(name) as stream:
                 check(digest(stream) == sha, name)
     print("PASS release SHA-256, embedded jar and 46 packaged region digests")

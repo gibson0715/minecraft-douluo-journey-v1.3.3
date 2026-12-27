@@ -11,7 +11,7 @@ import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -25,7 +25,7 @@ public class ToastManagerMixin {
     private static boolean douluo$failed;
 
     @Inject(method = "add", at = @At("HEAD"), cancellable = true)
-    private void douluo$quietToast(Toast toast, CallbackInfoReturnable<Boolean> cir) {
+    private void douluo$quietToast(Toast toast, CallbackInfo ci) {
         if (douluo$failed || toast == null || !SceneOptions.current.notice) return;
         try {
             String cls = toast.getClass().getName();
@@ -58,7 +58,7 @@ public class ToastManagerMixin {
             sub = sub == null ? "" : sub.trim();
             String line = sub.isEmpty() || sub.equals(title) ? title : title + " · " + sub;
             NoticeHud.notice(line, color);
-            cir.setReturnValue(false);
+            ci.cancel();
         } catch (Throwable t) {
             douluo$failed = true;
         }

@@ -76,6 +76,18 @@ def additions(args, release):
              OPT: options(release.read(OPT)),
              OV + "mods/douluo-ui-" + MOD + ".jar": args.jar,
              OV + "resourcepacks/" + LAYER: args.resources}
+    if args.gameplay is not None:
+        with zipfile.ZipFile(args.gameplay) as gameplay:
+            check(gameplay.testzip() is None, "gameplay pack CRC")
+            tree = json.loads(gameplay.read("assets/minecraft/models/item/snowball.json"))
+            models = {row["predicate"].get("custom_model_data"): row["model"]
+                      for row in tree["overrides"]}
+            for item_id in range(2340, 2347):
+                model = models.get(item_id)
+                check(model is not None, f"missing gameplay item {item_id}")
+                namespace, path = model.split(":", 1)
+                check(f"assets/{namespace}/models/{path}.json" in gameplay.namelist(), model)
+        items[OV + "resourcepacks/Douluo_Gameplay.zip"] = args.gameplay.read_bytes()
     report = json.loads(args.report.read_text("utf-8"))
     regions = sorted(x.replace("\\", "/") for x in report["regions"])
     check(len(regions) == len(set(regions)) == 46 and report["blocks"] == 603224, "map report")
@@ -162,5 +174,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for arg in ("source", "jar", "resources", "map", "report", "output"):
         cli.add_argument("--" + arg, required=True, type=Path)
+    cli.add_argument("--gameplay", type=Path, help="updated Douluo_Gameplay.zip with V1.4.2 item models")
     cli.add_argument("--verify-only", action="store_true")
     materialize(cli.parse_args())
