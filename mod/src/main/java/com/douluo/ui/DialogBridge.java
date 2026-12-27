@@ -365,6 +365,19 @@ public final class DialogBridge {
         }
     }
 
+    /** 原版指令回执（/tp、/give 等 commands.* 翻译文本）必须留在聊天栏，不能被数据包对话捕获成单行弹窗。 */
+    public static boolean isCommandFeedback(Text message) {
+        if (message == null) return false;
+        try {
+            if (message.getContent() instanceof net.minecraft.text.TranslatableTextContent tc) {
+                String key = tc.getKey();
+                return key != null && key.startsWith("commands.");
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     /**
      * 由 ServerPlayerEntityMixin 在 sendMessage(Text, false) 头部调用。
      * 返回 true = 已接管（取消原版聊天显示）；false = 放行。
@@ -374,6 +387,10 @@ public final class DialogBridge {
             return false;
         }
         try {
+            // 传送等指令回执的 JSON 也带 italic:false；若不排除会被误判成数据包对话弹窗。
+            if (isCommandFeedback(message)) {
+                return false;
+            }
             if (!DouluoUiMod.hasUiClient(player)) {
                 if (NO_UI_WARNED.add(player.getUuid())) {
                     DouluoUiMod.LOGGER.warn("[douluo-dialog] player={} 尚未完成 UI 握手，tellraw 暂按原版聊天发送", player.getName().getString());

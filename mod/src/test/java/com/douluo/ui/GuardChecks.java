@@ -2,6 +2,7 @@ package com.douluo.ui;
 
 import static com.douluo.ui.GuardRules.*;
 import static com.douluo.ui.GuardRules.Result.*;
+import net.minecraft.text.Text;
 
 /** Run with java -ea. Does not require the game or a player save. */
 public final class GuardChecks {
@@ -39,6 +40,8 @@ public final class GuardChecks {
         check(facing(Math.cos(Math.toRadians(75))) && !facing(Math.cos(Math.toRadians(75.01))),"cone boundary");
         check(fraction(HIT,RED)==1 && fraction(BLOCK,YELLOW)==.12 && fraction(BLOCK,BLUE)==.20,"no extra fail damage");
         check(preciseEvade(0,RED) && preciseEvade(2,RED) && !preciseEvade(3,RED) && !preciseEvade(0,BLUE),"red window");
+        check(DialogBridge.isCommandFeedback(Text.translatable("commands.tp.success", "jianjian000", "-1526.5 70.5 626.5")), "tp feedback must stay in chat");
+        check(!DialogBridge.isCommandFeedback(Text.literal("[[DLN]]★ 境界突破 · 魂师！")), "data-pack notice must stay capturable");
         System.out.println("PASS "+checks+" guard cases");
     }
 }
