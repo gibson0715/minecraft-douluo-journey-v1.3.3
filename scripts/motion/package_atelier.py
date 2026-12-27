@@ -7,7 +7,7 @@ import shutil
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = "1.4.1-atelier.1"
+VERSION = "1.4.2"
 MOD = "1.18.0-motion.141.atelier"
 BASE = "7d9a1718f1d33c54a0de04b19fe8170bf9bfbc0ab1018a8f72a7732f24727357"
 # Only regions written and verified by world_interior. Never collect saves from a launcher.

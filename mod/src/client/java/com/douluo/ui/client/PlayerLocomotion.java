@@ -32,7 +32,7 @@ final class PlayerLocomotion {
     static float pulse(float t,float start,float peak,float end){
         return t<=peak?smooth((t-start)/(peak-start)):1-smooth((t-peak)/(end-peak));
     }
-    void gait(AbstractClientPlayerEntity p,float[] v,float dt,float age){
+    void gait(AbstractClientPlayerEntity p,float[] v,float dt,float age,int w){
         float f=lerp(dt,oldF,forward),s=lerp(dt,oldS,side),y=lerp(dt,oldY,vertical);
         float stride=clamp((float)Math.sqrt(f*f+s*s),0,1);
         float run=lerp(dt,oldSprint,sprint)*stride;
@@ -42,17 +42,20 @@ final class PlayerLocomotion {
         float phase=p.limbAnimator.getPos(dt)*.73f;
         float walk=sin(phase),breath=sin(age*.104f+p.getId()*.41f);
         float bend=38*sneak+49*catchStep;
-        v[3]+=11*run+18*sneak+16*catchStep+breath*.87f;
-        v[0]-=8*run+11*sneak+10*catchStep;
-        v[4]+=walk*stride*10;
-        v[1]-=walk*stride*5;
-        v[5]+=s*6+stride*3*walk;
-        v[19]-=walk*stride*7;
+        // 5A：兽武魂行走降低前倾/臂摆；胸/髋 yaw 等量反向抵消，去掉侧倾歪斜。
+        float heavy=SpiritChoreography.beast(w)?1f:0f;
+        v[3]+=(11-3*heavy)*run+18*sneak+16*catchStep+breath*.87f;
+        v[0]-=(8-2*heavy)*run+11*sneak+10*catchStep;
+        float yaw=walk*stride*8f;
+        v[4]+=yaw;
+        v[1]-=walk*stride*4f;
+        v[5]+=s*2.4f+stride*1.2f*walk;
+        v[19]-=yaw;
         for(int i=0;i<2;i++){
             int a=6+i*3,l=a+6,sign=i==0?-1:1;
             float swing=sign*walk;
             float fold=Math.max(0,sign*cos(phase))*stride*(33+29*run);
-            v[a]-=swing*f*(22+14*run)+10*catchStep;
+            v[a]-=swing*f*((22+14*run)-4.5f*heavy)+10*catchStep;
             v[a+2]+=sign*(breath*.8f+run*5+catchStep*10);
             v[24+i]+=run*24+stride*10-9*swing*run;
             v[l]=lerp(stride,v[l],swing*f*(32+15*run)-fold*.54f-6)-bend*.53f;

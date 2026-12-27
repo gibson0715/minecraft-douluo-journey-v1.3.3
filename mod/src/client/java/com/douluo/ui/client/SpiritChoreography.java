@@ -25,33 +25,44 @@ final class SpiritChoreography {
         new Form(3.4f,  4,-10,  8, 7,10), // food
         new Form(3.6f,  6, 14,-12, 5,18)  // rabbit
     };
-    static void stance(float[] v,int w,float age){
+    /** 5A：站姿与行走分离。move=0 保持原站姿；行走/奔跑时把歪斜的 lean/twist、侧倾与站姿膝弯
+     * 平滑压低到 12%（兽武魂 2/3/4/8/9/16）或 20%，步态交给 PlayerLocomotion.gait，不再两套叠加。 */
+    static boolean beast(int w){return w==2||w==3||w==4||w==8||w==9||w==16;}
+    static void stance(float[] v,int w,float age,float move){
         Form f=FORMS[w];
+        float m=clamp(move,0,1);
+        float calm=1f-m*(beast(w)?.88f:.80f);
         float sway=sin(age*(.16f-.017f*f.release));
-        v[3]+=f.lean*.64f;v[4]+=f.twist*.56f;v[19]-=f.twist*.24f;
-        v[1]-=f.twist*.32f;v[0]-=f.lean*.52f;
-        v[6]+=f.reach;v[9]-=f.reach*.51f;
-        v[8]-=f.spread;v[11]+=f.spread*.72f;
-        v[24]+=sway*4;v[25]-=sway*3;
+        v[3]+=f.lean*.64f*calm;v[4]+=f.twist*.56f*calm;v[19]-=f.twist*.24f*calm;
+        v[1]-=f.twist*.32f*calm;v[0]-=f.lean*.52f*calm;
+        float limbs=1f-m*.62f;
+        v[6]+=f.reach*limbs;v[9]-=f.reach*.51f*limbs;
+        v[8]-=f.spread*limbs;v[11]+=f.spread*.72f*limbs;
+        float idle=1f-m*.55f;
+        v[24]+=sway*4*idle;v[25]-=sway*3*idle;
         float drift=sin(age*(.07f+.006f*f.knee)+f.twist*.16f);
-        v[28]+=drift*5;v[29]+=drift*7;v[9]+=drift*2;
-        v[14]-=f.knee*.26f;v[17]+=f.knee*.23f;
-        v[12]-=f.knee*.66f;v[26]+=f.knee;
-        v[15]-=f.knee*.34f;v[27]+=f.knee*.67f;
+        v[28]+=drift*5*idle;v[29]+=drift*7*idle;v[9]+=drift*2*idle;
+        float knee=f.knee*(1f-m*.58f);
+        v[14]-=knee*.26f;v[17]+=knee*.23f;
+        v[12]-=knee*.66f;v[26]+=knee;
+        v[15]-=knee*.34f;v[27]+=knee*.67f;
     }
     /** The running arm which balances a raised claw follows the plant. A
      * presenting palm stays level and lets the empty arm take the stride. */
-    static void stride(float[] v,int w,float phase,float amount){
+    /** 5A：combat=0（探索态走路）不再叠加站姿 twist 与大幅手型；出招期间保留原表现。 */
+    static void stride(float[] v,int w,float phase,float amount,float combat){
         Form f=FORMS[w];
+        float c=clamp(combat,0,1);
         float plant=cos(phase)*amount,drive=sin(phase)*amount;
         if(w==10 || w>=13 && w<=15){
-            v[6]+=26*plant;v[24]+=16*drive;
-            v[9]-=8*drive;v[29]+=19*plant;
+            v[6]+=26*plant*(.55f+.45f*c);v[24]+=16*drive;
+            v[9]-=8*drive*c;v[29]+=19*plant;
         }else{
-            v[8]-=f.spread*drive;v[11]+=f.spread*plant;
-            v[25]+=f.knee*drive*.71f;v[28]+=f.twist*plant;
+            float spread=f.spread*(.42f+.58f*c);
+            v[8]-=spread*drive;v[11]+=spread*plant;
+            v[25]+=f.knee*drive*.38f*(.6f+.4f*c);v[28]+=f.twist*plant*.45f*c;
         }
-        v[4]+=f.twist*plant*.39f;
+        v[4]+=f.twist*plant*.39f*c;
     }
     static void air(float[] v,int w,float g,float y,float wave,float amount){
         Form f=FORMS[w];

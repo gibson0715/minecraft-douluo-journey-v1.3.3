@@ -203,12 +203,17 @@ final class PlayerBones {
         paint(p,stack,buffers,light,first,false);
     }
     void paint(AbstractClientPlayerEntity p,MatrixStack stack,VertexConsumerProvider buffers,int light,boolean first,boolean hideGear){
+        paint(p,stack,buffers,light,first,hideGear,false);
+    }
+    /** skipFirstArms=true 时第一人称不再绘制原版皮肤手臂，只保留兽武魂利爪（避免“只看见原版的手”）。 */
+    void paint(AbstractClientPlayerEntity p,MatrixStack stack,VertexConsumerProvider buffers,int light,boolean first,boolean hideGear,boolean skipFirstArms){
         int overlay=LivingEntityRenderer.getOverlay(p,0);
         var out=buffers.getBuffer(RenderLayer.getEntityCutoutNoCull(p.getSkinTexture()));
-        drawSkin(slim(p)?Mesh.SLIM:Mesh.BROAD,p,stack,out,light,overlay,1,1,1,first);
+        if(!(first && skipFirstArms))
+            drawSkin(slim(p)?Mesh.SLIM:Mesh.BROAD,p,stack,out,light,overlay,1,1,1,first);
         if(!first && p.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA) && (p.isFallFlying() || !hideGear))
             glider(p,stack,buffers,light);
-        if(hideGear)return;
+        if(hideGear || first && skipFirstArms)return;
         for(var e:Mesh.ARMOR.entrySet()){
             if(first && e.getKey()!=EquipmentSlot.CHEST)continue;
             ItemStack item=p.getEquippedStack(e.getKey());

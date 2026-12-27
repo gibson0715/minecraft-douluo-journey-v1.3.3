@@ -123,6 +123,7 @@ public final class SceneDirector {
         deferred=null; FORMS.clear(); lastWorld=null; ticks=0;
         CameraMotion.reset(); FrameBudget.reset(); SkillAnimPlayer.clear();PlayerStage.reset();MeditationStage.clear();LooseRings.clear();LeadStage.clear();PhotonLayer.clear();SpellLens.reset();WorldProjection.clear();CelestialStage.reset();CarvedStone.reset();MantleStage.reset();GraceStage.clear();SpiritSurfaces.clear();RuptureStage.clear();
         FlightStage.clear();
+        MartialRig.clear(); FacetArchive.reset(); MotionClip.clear();
         StatusScene.reset(); BossStage.reset(); CombatInput.reset();
     }
     private static void cast(MinecraftClient mc,int entity,UUID uuid,int wid,int slot,

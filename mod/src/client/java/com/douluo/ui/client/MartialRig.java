@@ -19,8 +19,11 @@ final class MartialRig {
     private record Action(int frames,short[] data){}
     // The client thread owns the LRU and admission queue. The worker decodes only one
     // immutable resource snapshot at a time. Its mutable pose matrices never cross back.
-    private static final int MAX_BYTES=6*1024*1024, MAX_RIG=2*1024*1024;
-    private static final LinkedHashMap<String,MartialRig> CACHE=new LinkedHashMap<>(24,.75f,true);
+    // 6B：收紧模型缓存上限，降低多人/Boss 战常驻内存。
+    private static final int MAX_BYTES=4*1024*1024, MAX_RIG=2*1024*1024, MAX_COUNT=16;
+    private static final LinkedHashMap<String,MartialRig> CACHE=new LinkedHashMap<>(20,.75f,true);
+    private static final Map<String,Long> FAILED=new HashMap<>();
+    private static final long RETRY_FAILED_MS=15000L;
     private static final ArrayDeque<String> waiting=new ArrayDeque<>();
     private static final ExecutorService reader=Executors.newSingleThreadExecutor(task->{
         var thread=new Thread(task,"Douluo rig reader");
@@ -49,6 +52,9 @@ final class MartialRig {
 
     private static void request(String id,boolean visible){
         if(active!=null && active.epoch==epoch && active.id.equals(id))return;
+        if(waiting.contains(id))return;
+        Long failedAt=FAILED.get(id);
+        if(failedAt!=null && System.currentTimeMillis()-failedAt<RETRY_FAILED_MS)return;
         if(visible){
             waiting.remove(id);
             if(waiting.size()>=32)waiting.removeLast();
@@ -79,9 +85,16 @@ final class MartialRig {
         active=null;
         if(job.epoch==epoch){
             if(error!=null)LoggerFactory.getLogger("douluoui/rig").warn("未能读取模型 {}",job.id,error);
-            CACHE.put(job.id,item);
-            if(item!=null)resident+=item.bytes;
-            while(CACHE.size()>20 || resident>MAX_BYTES){
+            if(item==null){
+                // 6B：解码失败不写入缓存（避免永久 null 占位），15 秒内不反复重试浪费帧时间。
+                FAILED.put(job.id,System.currentTimeMillis());
+            }else{
+                FAILED.remove(job.id);
+                if(CACHE.containsKey(job.id))resident-=CACHE.remove(job.id).bytes;
+                CACHE.put(job.id,item);
+                resident+=item.bytes;
+            }
+            while((CACHE.size()>MAX_COUNT || resident>MAX_BYTES) && CACHE.size()>1){
                 var first=CACHE.values().iterator();
                 MartialRig evicted=first.next();
                 first.remove();
@@ -96,11 +109,23 @@ final class MartialRig {
         epoch++;
         waiting.clear();
         CACHE.clear();
+        FAILED.clear();
         resident=0;
     }
 
     final float scale;
     private final Bone[] bones;
+    private boolean clawRig;
+    /** Atelier 新兽武魂骨架：palm 骨向下延伸超过 0.27 格，第一人称按“利爪”单独取景。 */
+    boolean isClaw(){return clawRig;}
+    void measureClaw(){
+        for(Bone b:bones){
+            if(!b.name.contains("palm")&&!b.name.toLowerCase().contains("claw"))continue;
+            for(int j=0;j<b.xyz.length;j+=3){
+                if(b.xyz[j+1]/2048f < -0.27f){clawRig=true;return;}
+            }
+        }
+    }
     private final Matrix4f[] joints;
     private final Map<Integer,Action> actions=new HashMap<>();
     private final float[] pose=new float[6];
@@ -133,6 +158,7 @@ final class MartialRig {
             }
             if(in.read()!=-1)throw new IOException("DLR2 trailing bytes");
         }
+        measureClaw();
         if(id.startsWith("spirit_"))return;
         try(var in=open(resources,id+".dla")){
             if(in.readInt()!=0x444c4131 || in.readUnsignedShort()!=bones.length)throw new IOException("Mismatched DLA1");
@@ -201,7 +227,11 @@ final class MartialRig {
             var b=bones[i];int id=PlayerBones.socket(b.name);
             boolean hand=id==PlayerBones.WEAPON || id==PlayerBones.OFF ||
                     id>=PlayerBones.RARM && id<=PlayerBones.LHAND;
-            omitted[i]=first && (id>=0?!hand:b.parent<0 || omitted[b.parent]);
+            boolean clawFirst=first && clawRig;
+            boolean handId=id==PlayerBones.RHAND || id==PlayerBones.LHAND;
+            boolean armId=id==PlayerBones.RARM || id==PlayerBones.RELBOW || id==PlayerBones.LARM || id==PlayerBones.LELBOW;
+            omitted[i]=first && (id>=0?!(hand || (clawFirst && handId)):(b.parent<0 || omitted[b.parent]));
+            if(clawFirst && armId)omitted[i]=true;
             if(using!=0){
                 boolean right=id==PlayerBones.WEAPON || id>=PlayerBones.RARM && id<=PlayerBones.RHAND;
                 boolean left=id==PlayerBones.OFF || id>=PlayerBones.LARM && id<=PlayerBones.LHAND;
@@ -217,6 +247,8 @@ final class MartialRig {
             Matrix4f m=joints[i];
             if(id>=0)m.set(base).mul(pose.bind[id]);
             else m.set(b.parent<0?base:joints[b.parent]);
+            // 第一人称兽武魂利爪：放大爪掌并上移，避免新 Atelier 长掌骨落到屏幕下沿之外。
+            if(clawFirst && handId)m.scaleAround(1.16f,m.m30(),m.m31(),m.m32()).m31(m.m31()+.045f);
             if(b.name.startsWith("float") && b.parent>=0){
                 // A levitating flower or tower follows the open palm without rolling upside-down.
                 m.set(base).translate(pose.bind[PlayerBones.LHAND].m30(),pose.bind[PlayerBones.LHAND].m31(),

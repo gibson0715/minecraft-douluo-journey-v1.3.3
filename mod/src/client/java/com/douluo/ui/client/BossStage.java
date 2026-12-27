@@ -176,7 +176,7 @@ public final class BossStage {
     }
     private static boolean inView(State s){
         var player=MinecraftClient.getInstance().player;
-        return player!=null && player.squaredDistanceTo(s.last)<95*95;
+        return player!=null && player.squaredDistanceTo(s.last)<100*100;
     }
     static boolean engaged(){return focus!=null;}
     static int encounterId(){
@@ -221,7 +221,7 @@ public final class BossStage {
         }
         if(focus==null || !focus.member || !inView(focus)){
             focus=null;
-            double d=95*95;
+            double d=100*100;
             for(var s:stages.values())if(s.member && mc.player.squaredDistanceTo(s.last)<d){focus=s;d=mc.player.squaredDistanceTo(s.last);}
         }
     }

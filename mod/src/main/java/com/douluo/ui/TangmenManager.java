@@ -39,6 +39,11 @@ public final class TangmenManager {
         if (held == null || held.isEmpty()) return false;
         int cmd = CustomItems.cmdOf(held);
         if (cmd <= 0) return false;
+        // V1.4.1 7B：药圃玉简 / 冰火阴阳培育新物品
+        if (cmd == CustomItems.CMD_HERB_TABLET || cmd == CustomItems.CMD_HERB_SHUANGLIAN || cmd == CustomItems.CMD_HERB_YINZHI
+                || cmd == CustomItems.CMD_BINGXIN_PILL || cmd == CustomItems.CMD_CHIYANG_PILL || cmd == CustomItems.CMD_YINYANG_POWDER) {
+            return HerbGardenManager.handleUse(player, held, cmd);
+        }
         if (SoulBoneData.isBoneCmd(cmd) || SoulBoneData.isBoxCmd(cmd) || cmd == SoulBoneData.CMD_BOX_RANDOM
                 || cmd == CustomItems.CMD_BONE_SHARD || cmd == SoulBoneData.CMD_LEGACY_BONE
                 || cmd == CustomItems.CMD_HERB_QILUO || cmd == CustomItems.CMD_HERB_BING

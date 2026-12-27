@@ -645,6 +645,8 @@ public class DouluoUiClient implements ClientModInitializer {
     private static int sharedTaps;
     private static boolean panelHeld = false;
     private static boolean wuhunHeld = false;
+    /** 1A：弹窗/失焦期间未能发出的 G 键切换请求，恢复可操作后只补发一次。 */
+    private static boolean pendingWuhunToggle = false;
     private static final boolean[] skillHeld = new boolean[10];
 
     // v38 性能：HUD 计分板数值缓存（每 120ms 刷新一次，不再每帧读 11 个计分板项并拼接字符串）
@@ -711,6 +713,8 @@ public class DouluoUiClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register(DouluoUiClient::renderOverlays);
         // v22：怪物/Boss 头顶血条 + 玩家伤害飘字
         MobOverlayRenderer.init();
+        // 2C：统一轻提示队列（升级/传送/里程碑/任务完成）
+        NoticeHud.init();
         // v50：客户端帧耗时 / GC 看门狗（切维度记录 + 卡顿帧 [douluo-perf] 日志）
         PerfWatchdog.init();
 
@@ -963,6 +967,8 @@ public class DouluoUiClient implements ClientModInitializer {
             HonorTitleClient.clear();
             QuestGuideHud.clear();
             SoulToolClientData.clear();
+            NoticeHud.clear();
+            ImpactFx.clear();
         });
     }
 
@@ -1025,6 +1031,7 @@ public class DouluoUiClient implements ClientModInitializer {
             CombatHud.reset();
             panelHeld = false;
             wuhunHeld = false;
+            pendingWuhunToggle = false;
             dialogHeld = false;
             questHeld = false;
             soulboneHeld = false;
@@ -1034,6 +1041,8 @@ public class DouluoUiClient implements ClientModInitializer {
         }
 
         BossBgmManager.tick(client);
+        NoticeHud.tick();
+        ImpactFx.tick();
         boolean panelDown = isBindingDown(client, KEY_PANEL);
         boolean[] skillDown = new boolean[ACTIVE_SKILL_SLOTS];
         for(int i=0;i<skillDown.length;i++)
@@ -1053,6 +1062,7 @@ public class DouluoUiClient implements ClientModInitializer {
             wheelHeld = wheelDown;
             panelHeld = panelDown;
             wuhunHeld = wuhunDown;
+            pendingWuhunToggle = false;
             dialogHeld = dialogDown;
             questHeld = questDown;
             soulboneHeld = soulboneDown;
@@ -1066,6 +1076,27 @@ public class DouluoUiClient implements ClientModInitializer {
         if (!awakened(client)) CombatHud.reset();
         else CombatHud.tick(client);
         KeyCaps.warn(client);
+
+        // 1A：G 键边沿检测必须在 screenOpen 之前。对话/背包/暂停等弹窗开着也照常切换武魂；
+        // 只有聊天输入框例外（G 是普通字符，不触发、也不排队）。无法发送时用 pending 兜底补发一次。
+        boolean chatTyping = client.currentScreen instanceof net.minecraft.client.gui.screen.ChatScreen;
+        boolean wuhunEdge = wuhunDown && !wuhunHeld;
+        boolean canToggle = client.player.isAlive() && !client.player.isSpectator();
+        if (chatTyping) {
+            pendingWuhunToggle = false;
+        } else if (wuhunEdge) {
+            if (canToggle && client.getOverlay() == null) {
+                sendTrigger(31);
+                pendingWuhunToggle = false;
+            } else if (canToggle) {
+                pendingWuhunToggle = true;
+            }
+        } else if (pendingWuhunToggle && canToggle && client.getOverlay() == null) {
+            pendingWuhunToggle = false;
+            sendTrigger(31);
+        }
+        wuhunHeld = wuhunDown;
+        if (!canToggle) pendingWuhunToggle = false;
 
         boolean screenOpen = client.currentScreen != null || client.getOverlay()!=null
                 || !client.isWindowFocused() || !client.player.isAlive();
@@ -1109,12 +1140,6 @@ public class DouluoUiClient implements ClientModInitializer {
             client.setScreen(new CultivatorScreen());
         }
         panelHeld = panelDown;
-
-        // v15 G 键：一键召唤/收回武魂并自动开启魂环（非器武魂变为武魂本体，器武魂化为手持武器）
-        if (wuhunDown && !wuhunHeld) {
-            sendTrigger(31);
-        }
-        wuhunHeld = wuhunDown;
 
         boolean[] prevSkillHeld = skillHeld.clone();
         System.arraycopy(skillDown,0,skillHeld,0,ACTIVE_SKILL_SLOTS);
@@ -1412,6 +1437,9 @@ public class DouluoUiClient implements ClientModInitializer {
         }
         int sw = context.getScaledWindowWidth();
         int sh = context.getScaledWindowHeight();
+        // 2C / 4A：轻提示与命中反馈在任何界面（包括魂技轮盘）之上都不抢焦点。
+        NoticeHud.render(context, sw, sh);
+        ImpactFx.render(context, sw, sh);
         if(client.player.isSpectator() || !client.player.isAlive())return;
         if(wheelOpen || soulboneOpen){
             TechniqueHud.wheel(context,client,sw,sh,soulboneOpen,soulboneOpen?soulboneSelection:wheelSelection);

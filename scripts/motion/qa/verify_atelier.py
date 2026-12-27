@@ -1,4 +1,4 @@
-"""Check Atelier 1 delivery records offline. This command does not boot the game."""
+"""Check V1.4.2 delivery records offline. This command does not boot the game."""
 import argparse
 import csv
 import hashlib
@@ -12,8 +12,8 @@ AUTHOR = ROOT / "preview" / "作者资料"
 DATA = ROOT / "docs" / "atelier" / "验收数据"
 COMBAT = ROOT / "mod/src/main/resources/data/douluoui/combat.json"
 WORLD = "overrides/saves/斗罗大陆/"
-PACK = "5870c6a233acdd7bbaf7bb6f557d05fd0c3f24dc85f8ecacb80dccac98f6351b"
-JAR = "af933d000df0a318ef1904d3424ecfaaf47c83ec0d10c5c7b9d4a6de3d1825dc"
+PACK = "3fd70f2a9f8f633f57b08ab4709e4b8a3a2eb422952268e531c53d0b7fd2f6e9"
+JAR = "3e1e4092f146e9190b51c54fd01940bb34c5515bca61d57125a41153cc4eab55"
 
 
 def check(ok, why):
@@ -128,7 +128,7 @@ def digest(stream):
 
 def package(path, regions):
     with path.open("rb") as file:
-        check(digest(file) == PACK, "This is not Atelier.1")
+        check(digest(file) == PACK, "This is not V1.4.2")
     with zipfile.ZipFile(path) as z:
         jar = "overrides/mods/douluo-ui-1.18.0-motion.141.atelier.jar"
         for name, sha in [(jar, JAR)] + [(WORLD + x["path"], x["sha256"]) for x in regions]:

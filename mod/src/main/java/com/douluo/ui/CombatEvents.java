@@ -33,7 +33,8 @@ public final class CombatEvents {
         net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry.register("douluoSkillTerrain",
             net.minecraft.world.GameRules.Category.MISC, net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory.createBooleanRule(true));
     public static final Identifier FORM=id("form_state"), BONE=id("bone_action"), POSE=id("guard_pose"), INPUT=id("martial_input"), STATE=id("martial_state"),
-            OUTFIT=id("spirit_rig"), MEDITATION=id("meditation"), EFFECT=id("status_scene"), BASIC=id("basic_scene"), BOSS=id("encounter"), FEEDBACK=id("combat_notice"), RECEIPT=id("dealt"), UNSEAL=id("seventh_trial"), BLESS=id("received_art");
+            OUTFIT=id("spirit_rig"), MEDITATION=id("meditation"), EFFECT=id("status_scene"), BASIC=id("basic_scene"), BOSS=id("encounter"), FEEDBACK=id("combat_notice"), RECEIPT=id("dealt"), UNSEAL=id("seventh_trial"), BLESS=id("received_art"),
+            NOTICE=id("light_notice"), IMPACT=id("hit_impact");
     public static final int SLOW=1, ICE=2, POISON=3, BURN=4, THUNDER=5, HEAL=6, WARD=7, STUN=8,
             PARRY=9, GUARD=10, EVADE=11, MARK=12, HIT=13, SHATTER=14, TETHER=15, EXECUTE=16, MIST=17, AFTERIMAGE=18, REBOUND=19, DOUSE=20;
     public static final RegistryKey<DamageType> SPIRIT=RegistryKey.of(RegistryKeys.DAMAGE_TYPE,id("spirit")),
@@ -340,7 +341,58 @@ public final class CombatEvents {
             owner.receipt(before-BossBattle.remaining(e)-e.getAbsorptionAmount(),e.isDead());
         }
         if(effect!=0)fx(e,HIT,5);
+        if(effect!=0){
+            float dealt=Math.max(0f,before-BossBattle.remaining(e)-e.getAbsorptionAmount());
+            boolean killed=!e.isAlive() || e.isDead();
+            int tier=killed?2:dealt>=85f || dealt>=e.getMaxHealth()*.18f?2:dealt>=30f?1:0;
+            impact(p,e,dealt,tier,killed);
+        }
         return true;
+    }
+    /** 4A 轻量打击感：服务端负责粒子、分层音效、受击硬直/击退与 Boss 失衡；客户端收到 IMPACT 做顿帧/定向震屏/边缘脉冲。 */
+    private static void impact(ServerPlayerEntity p,LivingEntity e,float dealt,int tier,boolean killed){
+        if(!(e.getWorld() instanceof ServerWorld w))return;
+        Vec3d at=e.getPos().add(0,e.getHeight()*.56,0);
+        Vec3d away=StrikeArea.horizontal(e.getPos().subtract(p.getPos()));
+        if(away.lengthSquared()<1e-6)away=StrikeArea.flatFromYaw(p.getYaw());
+        away=away.normalize();
+        if(ServerPlayNetworking.canSend(p,IMPACT)){
+            var b=PacketByteBufs.create();
+            b.writeFloat(dealt);b.writeByte(tier);write(b,at);b.writeFloat((float)away.x);b.writeFloat((float)away.z);b.writeBoolean(killed);
+            ServerPlayNetworking.send(p,IMPACT,b);
+        }
+        int crit=2+tier*3;
+        w.spawnParticles(tier==2?net.minecraft.particle.ParticleTypes.CRIT:net.minecraft.particle.ParticleTypes.ENCHANTED_HIT,
+                at.x,at.y,at.z,crit,.22,.28,.22,.22+tier*.08);
+        if(tier>=1)w.spawnParticles(net.minecraft.particle.ParticleTypes.SWEEP_ATTACK,at.x,at.y,at.z,1,0,0,0,0);
+        if(tier==2)w.spawnParticles(net.minecraft.particle.ParticleTypes.DAMAGE_INDICATOR,at.x,at.y,at.z,4,.16,.2,.16,.12);
+        float vol=.38f+tier*.14f;
+        if(tier==0){
+            w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_WEAK,net.minecraft.sound.SoundCategory.PLAYERS,vol,1.22f);
+            w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.BLOCK_STONE_HIT,net.minecraft.sound.SoundCategory.PLAYERS,.20f,1.55f);
+        }else if(tier==1){
+            w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_STRONG,net.minecraft.sound.SoundCategory.PLAYERS,vol,1.05f);
+            w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.BLOCK_STONE_HIT,net.minecraft.sound.SoundCategory.PLAYERS,.28f,1.15f);
+        }else{
+            w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_CRIT,net.minecraft.sound.SoundCategory.PLAYERS,vol,0.92f);
+            w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,net.minecraft.sound.SoundCategory.PLAYERS,.32f,0.85f);
+        }
+        if(killed)w.playSound(null,at.x,at.y,at.z,net.minecraft.sound.SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP,net.minecraft.sound.SoundCategory.PLAYERS,.44f,1.5f);
+        if(!BossBattle.isBoss(e) && !(e instanceof ServerPlayerEntity) && e.isAlive()){
+            double push=.18+tier*.28;
+            e.addVelocity(away.x*push,.08+tier*.055,away.z*push);
+            e.velocityModified=true;
+            e.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.SLOWNESS,3+tier*2,1,false,false,false));
+        }else if(BossBattle.isBoss(e) && e.isAlive()){
+            BossBattle.poise(e,1+tier*2);
+        }
+    }
+    /** 2C：统一轻提示，不抢焦点、不触发 screenOpen。 */
+    public static void notice(ServerPlayerEntity p,String text,int rgb){
+        if(p==null || text==null || text.isBlank() || !ServerPlayNetworking.canSend(p,NOTICE))return;
+        if(text.length()>96)text=text.substring(0,96);
+        var b=PacketByteBufs.create();b.writeString(text,256);b.writeInt(rgb&0xffffff);
+        ServerPlayNetworking.send(p,NOTICE,b);
     }
     static void heal(ServerPlayerEntity p,double fraction){
         if(!p.isAlive() || p.getHealth()>=p.getMaxHealth())return;

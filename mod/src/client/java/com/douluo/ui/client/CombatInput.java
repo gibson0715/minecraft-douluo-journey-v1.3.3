@@ -139,6 +139,17 @@ final class CombatInput {
                 MobOverlayRenderer.receipt(dealt,hits,kills);
             });
         });
+        ClientPlayNetworking.registerGlobalReceiver(IMPACT,(mc,h,b,r)->{
+            float dmg;
+            int hitTier;
+            Vec3d at;
+            float dx,dz;
+            boolean killed;
+            try{
+                dmg=b.readFloat();hitTier=b.readUnsignedByte();at=SceneDirector.vec(b);dx=b.readFloat();dz=b.readFloat();killed=b.readBoolean();
+            }catch(Throwable t){return;}
+            mc.execute(()->{ if(mc.player!=null && Float.isFinite(dmg)) ImpactFx.trigger(dmg,hitTier,dx,dz,killed); });
+        });
         ClientPlayNetworking.registerGlobalReceiver(FEEDBACK,(mc,h,b,r)->{
             int color=b.readInt();String text=b.readString(128);int flags=b.readUnsignedByte();
             mc.execute(()->{

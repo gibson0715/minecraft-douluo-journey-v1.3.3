@@ -23,7 +23,8 @@
     "CombatHudMixin",
     "CombatChatMixin",
     "CombatRollHudMixin",
-    "CombatNoMinimapMixin"
+    "CombatNoMinimapMixin",
+    "ToastManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

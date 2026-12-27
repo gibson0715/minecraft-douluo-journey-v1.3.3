@@ -15,6 +15,8 @@ final class GripSolver {
     private final Vector3f goal=new Vector3f(),axis=new Vector3f(),normal=new Vector3f();
     private final Vector3f pole=new Vector3f(),origin=new Vector3f(),elbow=new Vector3f();
     private final Vector3f from=new Vector3f(),to=new Vector3f(),pivot=new Vector3f();
+    /** 由 PlayerStage 根据当前 MartialRig 的 palm 骨长度设置（Atelier 新兽武魂骨架）。 */
+    boolean clawRig;
     private final Quaternionf rot=new Quaternionf(),step=new Quaternionf();
     private static float fade(float x){x=MathHelper.clamp(x,0,1);return x*x*(3-2*x);}
     private void point(Matrix4f m,Vector3f destination,int col,float amount){
@@ -263,7 +265,8 @@ final class GripSolver {
      * A sweep can cross beneath the crosshair. A raised blade stays on
      * the weapon side, including the broad head of a hammer. */
     void project(Matrix4f[] b,int w,int action,float[] pose,float[] key){
-        boolean claw=w==2 || w==4 || w==9;
+        boolean claw=w==2 || w==4 || w==9 || clawRig;
+        boolean clawSide=claw;
         for(int side=0;side<2;side++){
             int sign=side==0?-1:1;
             Matrix4f socket=b[side==0?WEAPON:OFF];
@@ -274,7 +277,7 @@ final class GripSolver {
             float x=sign*socket.m30();
             float y=socket.m31()-1.29f;
             float z=socket.m32();
-            float outer=side==1 && support(w)?.32f:claw?.28f:.236f;
+            float outer=side==1 && support(w)?.32f:claw?.25f:.236f;
             if(side==0)outer=switch(w){
                 case 1 -> .38f;
                 case 5 -> .33f;
@@ -285,7 +288,8 @@ final class GripSolver {
             float offset=.5f*(x+.12f)+.13f*sign*swing;
             x=sign*(outer+(.56f-outer)*fade(1.46f*offset));
             z=MathHelper.clamp(.41f+.40f*(z-.21f),.38f,.62f);
-            y=MathHelper.clamp(1.36f+.46f*y+.06f*wrist,1.704f-.607f*(z+.186f),1.59f);
+            // 兽武魂利爪抬高取景，避免掌骨下探到屏幕下沿之外只露出皮肤手臂。
+            y=MathHelper.clamp((claw?1.44f:1.36f)+.46f*y+.06f*wrist,1.704f-.607f*(z+.186f),claw?1.64f:1.59f);
             goal.set(x,y,z);
             if(w==1 && side==1 && cameraSupport>0 && action!=0){
                 // Present the butt of the haft to the near palm, leaving
@@ -308,7 +312,7 @@ final class GripSolver {
             if(claw){
                 // Claw tips extend down the local -Y axis beyond the fist.
                 Matrix4f hand=b[side==0?RHAND:LHAND];
-                axis.set(sign*.11f,-.26f+.58f*(y-1.40f),1);
+                axis.set(sign*.11f,claw?(-.20f+.62f*(y-1.40f)):(-.26f+.58f*(y-1.40f)),1);
                 point(hand,axis,1,1);
                 int k=30+side*3;
                 socket.set(hand).translate(0,-UNIT,0)
@@ -344,7 +348,8 @@ final class GripSolver {
         for(int i=RARM;i<=OFF;i++){
             if(i>LHAND && i<WEAPON)continue;
             var m=b[i];
-            m.m31(m.m31()-.054f).m32(m.m32()+.135f);
+            if(clawSide)m.m31(m.m31()-.008f).m32(m.m32()+.092f);
+            else m.m31(m.m31()-.054f).m32(m.m32()+.135f);
         }
     }
     // Preserve the DLP pitch and pole convention for ordinary item use.

@@ -147,9 +147,10 @@ public final class PlayerStage {
             binder.data.get(-10).sample(base,age%60,1);
             float stride=MathHelper.clamp(p.limbAnimator.getSpeed(dt),0,1);
             binder.data.get(-11).sample(base,p.limbAnimator.getPos(dt)*1.65f%16,stride*.56f);
-            SpiritChoreography.stance(base,w,age);
-            movement.gait(p,base,dt,age);
-            SpiritChoreography.stride(base,w,p.limbAnimator.getPos(dt)*.73f,stride);
+            float walkAmt=MathHelper.clamp(stride*1.25f,0,1);
+            SpiritChoreography.stance(base,w,age,walkAmt);
+            movement.gait(p,base,dt,age,w);
+            SpiritChoreography.stride(base,w,p.limbAnimator.getPos(dt)*.73f,stride,seq==0?0f:1f);
             float action=sample(t);
             float aim=.92f*action*PlayerLocomotion.smooth(t/1.3f);
             if(flight!=null)aim=MathHelper.lerp(flight.air(age),aim,.77f);
@@ -194,6 +195,8 @@ public final class PlayerStage {
             if(using!=0)grip.item(bones.bind,p,key,dt,first);
             else if(!MantleStage.eating(p) && (action>0 || flight==null && standing && !p.hasVehicle() && !p.isClimbing()))
                 grip.apply(bones.bind,w,seq,basic()?CombatPose.frame(w,seq,t,wind):t,pitch,first,key);
+            var rigNow=binder.rig();
+            grip.clawRig=rigNow!=null && rigNow.isClaw();
             if(first && using==0)grip.project(bones.bind,w,seq,pose,key);
             if(!first && standing && p.isOnGround() && Math.abs(MathHelper.wrapDegrees(key[18]))>55)
                 bones.clearRoll();
@@ -346,13 +349,16 @@ public final class PlayerStage {
         stack.translate(0,-1.446,-.158);
         stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
         stack.scale(.85f,.85f,.85f);
-        b.bones.paint(p,stack,buffers,light,true,b.outfit>0);
+        var rig=(b.outfit!=0 || b.seq!=0)?b.binder.rig():null;
+        boolean clawFirst=rig!=null && rig.isClaw();
+        // 兽武魂利爪：跳过原版皮肤手臂，只画骨骼利爪，防止被皮肤手臂/旧取景挡住。
+        if(!clawFirst)b.bones.paint(p,stack,buffers,light,true,b.outfit>0);
+        else b.bones.paint(p,stack,buffers,light,true,true,true);
         held(p,b,stack,buffers,light,false);held(p,b,stack,buffers,light,true);
         buffers.draw();
-        var rig=(b.outfit!=0 || b.seq!=0)?b.binder.rig():null;
         if(rig!=null && !Tessellator.getInstance().getBuffer().isBuilding()){
             try(var batch=new FacetBatch(stack.peek().getPositionMatrix())){
-                rig.equip(batch,new Matrix4f(),b.bones,SceneDirector.time()+dt,true,b.using);
+                rig.equip(batch,FIRST_IDENTITY,b.bones,SceneDirector.time()+dt,true,b.using);
             }
         }
         if(b.outfit>0 || b.seq!=0 || MantleStage.eating(p))
@@ -360,5 +366,6 @@ public final class PlayerStage {
         stack.pop();
         return true;
     }
+    private static final Matrix4f FIRST_IDENTITY=new Matrix4f();
     private PlayerStage(){}
 }

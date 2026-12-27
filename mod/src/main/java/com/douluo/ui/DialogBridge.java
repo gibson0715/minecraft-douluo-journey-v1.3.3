@@ -385,6 +385,15 @@ public final class DialogBridge {
             if (!click && !json.contains("\"italic\":false")) {
                 return false;
             }
+            // 2C：数据包用 [[DLN]] 前缀标记“轻提示”，直接走 NoticeHud，不进聊天栏也不开弹窗。
+            String plain = message.getString();
+            if (plain.startsWith("[[DLN]]")) {
+                int rgb = 0xEFE3C2;
+                var st = message.getStyle();
+                if (st != null && st.getColor() != null) rgb = st.getColor().getRgb();
+                CombatEvents.notice(player, plain.substring(7).trim(), rgb);
+                return true;
+            }
             Pending p = PENDING.computeIfAbsent(player.getUuid(), k -> new Pending());
             p.jsons.add(json);
             p.texts.add(message);
@@ -579,7 +588,15 @@ public final class DialogBridge {
         }
         if (!p.hasClick) {
             for (Text t : p.texts) {
-                pl.networkHandler.sendPacket(new GameMessageS2CPacket(t, false));
+                String plain = t.getString();
+                if (plain.startsWith("[[DLN]]")) {
+                    int rgb = 0xEFE3C2;
+                    var st = t.getStyle();
+                    if (st != null && st.getColor() != null) rgb = st.getColor().getRgb();
+                    CombatEvents.notice(pl, plain.substring(7).trim(), rgb);
+                } else {
+                    pl.networkHandler.sendPacket(new GameMessageS2CPacket(t, false));
+                }
             }
             return;
         }

@@ -41,8 +41,17 @@ public final class CustomItems {
     public static final int CMD_HERB_WANGCHUAN = 2334;
     public static final int CMD_YINYE = 2335;
     public static final int CMD_PILL = 2336;
+    // V1.4.1 7B：唐门冰火阴阳培育
+    public static final int CMD_HERB_TABLET = 2340;
+    public static final int CMD_HERB_SHUANGLIAN = 2341;
+    public static final int CMD_HERB_YINZHI = 2342;
+    public static final int CMD_HERB_SEED = 2343;
+    public static final int CMD_BINGXIN_PILL = 2344;
+    public static final int CMD_CHIYANG_PILL = 2345;
+    public static final int CMD_YINYANG_POWDER = 2346;
 
     private record Info(String name, Formatting color, String lore) {}
+    public static Info infoOf(int cmd) { return INFOS.get(cmd); }
 
     private static final Map<Integer, Info> INFOS = new HashMap<>();
 
@@ -70,6 +79,13 @@ public final class CustomItems {
         INFOS.put(CMD_HERB_WANGCHUAN, new Info("仙草·望穿秋水露", Formatting.DARK_AQUA, "首次炼化：永久最大生命 +1"));
         INFOS.put(CMD_YINYE, new Info("冰火灵液", Formatting.AQUA, "冰火两仪眼凝聚的炼药核心材料"));
         INFOS.put(CMD_PILL, new Info("冰火玉露丸", Formatting.GOLD, "右键服用：回复生命并获再生、伤害吸收"));
+        INFOS.put(CMD_HERB_TABLET, new Info("唐门·药圃玉简", Formatting.GOLD, "右键打开冰火阴阳药圃：育种·调温·杂交·订单·图鉴"));
+        INFOS.put(CMD_HERB_SHUANGLIAN, new Info("仙草·冰火双生莲", Formatting.LIGHT_PURPLE, "冰火杂交所得。右键服用：回满生命，获得力量与抗性提升"));
+        INFOS.put(CMD_HERB_YINZHI, new Info("仙草·九叶阴阳芝", Formatting.LIGHT_PURPLE, "阴阳培育所得。右键服用：回复生命与魂力，获得抗性与伤害吸收"));
+        INFOS.put(CMD_HERB_SEED, new Info("冰火灵种", Formatting.GREEN, "药圃播种所需；在 /douluo_herb 菜单中种入冰/火/阴阳药田"));
+        INFOS.put(CMD_BINGXIN_PILL, new Info("冰心回魂丹", Formatting.AQUA, "右键服用：回复 40% 生命，获得抗性提升与防火"));
+        INFOS.put(CMD_CHIYANG_PILL, new Info("赤阳淬体丹", Formatting.RED, "右键服用：获得力量、速度与再生"));
+        INFOS.put(CMD_YINYANG_POWDER, new Info("阴阳洗练散", Formatting.GOLD, "右键服用：获得高额伤害吸收、净化负面效果并持续回复"));
         for (int t = 1; t <= SoulToolData.TIERS; t++) {
             INFOS.put(SoulToolData.cmdOfTier(t), new Info(SoulToolData.nameOfTier(t), SoulToolData.COLORS[t - 1],
                     "魂导器 · 存储空间 +" + SoulToolData.capacityOfTier(t) + " 格|" + SoulToolData.descOfTier(t)
@@ -106,6 +122,8 @@ public final class CustomItems {
                 || cmd == CMD_HERB_SHUIXIAN || cmd == CMD_HERB_WANGCHUAN || cmd == CMD_PILL
                 || cmd == CMD_XIUJIAN || cmd == CMD_LIANHUA || cmd == CMD_TANGLIAN
                 || cmd == CMD_ZIJI || cmd == CMD_XUANYU || cmd == CMD_KONGHE || cmd == CMD_TOKEN
+                || cmd == CMD_HERB_TABLET || cmd == CMD_HERB_SHUANGLIAN || cmd == CMD_HERB_YINZHI
+                || cmd == CMD_BINGXIN_PILL || cmd == CMD_CHIYANG_PILL || cmd == CMD_YINYANG_POWDER
                 || SoulToolData.tierOfCmd(cmd) > 0;
     }
 

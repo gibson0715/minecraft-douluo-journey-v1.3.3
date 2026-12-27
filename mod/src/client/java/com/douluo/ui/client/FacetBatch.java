@@ -18,18 +18,18 @@ final class FacetBatch implements AutoCloseable {
     private final Vec3d camera;
     private final BufferBuilder buffer;
     private final boolean transparent;
-    private final Vector3f[] scratch = new Vector3f[36];
+    // 6B：渲染线程串行使用，复用同一组顶点临时向量，避免每帧 new 36 个 Vector3f。
+    private static final Vector3f[] scratch = new Vector3f[36];
+    static { for(int i=0;i<scratch.length;i++)scratch[i]=new Vector3f(); }
     private final Vector3f n=new Vector3f(), edge=new Vector3f();
     int alpha=255;
     int detail=1;
     FacetBatch(Matrix4f projection){
-        for(int i=0;i<scratch.length;i++)scratch[i]=new Vector3f();
         view=projection;camera=Vec3d.ZERO;transparent=false;
         buffer=Tessellator.getInstance().getBuffer();
         buffer.begin(VertexFormat.DrawMode.TRIANGLES,VertexFormats.POSITION_COLOR);
     }
     FacetBatch(SceneFrame ctx,boolean translucent) {
-        for(int i=0;i<scratch.length;i++)scratch[i]=new Vector3f();
         view=ctx.matrixStack().peek().getPositionMatrix();
         camera=ctx.camera().getPos();
         buffer=Tessellator.getInstance().getBuffer();

@@ -101,6 +101,26 @@ public final class WorkshopData {
         add(105, ALCHEMY, 6, 30, "九转还魂丹（疗伤药 ×4）", List.of(
                 cmd(CustomItems.CMD_YINYE, 3), cmd(CustomItems.CMD_HERB_COMMON, 6), cmd(CustomItems.CMD_CRYSTAL, 3), cmd(CustomItems.CMD_GOLD, 25)),
                 "cmd", String.valueOf(CustomItems.CMD_HEAL_POTION), 4);
+        // V1.4.1 7B：冰火阴阳培育进阶炼丹
+        add(106, ALCHEMY, 5, 24, "冰火双生莲", List.of(
+                cmd(CustomItems.CMD_HERB_BING, 1), cmd(CustomItems.CMD_HERB_HUO, 1),
+                cmd(CustomItems.CMD_YINYE, 2), cmd(CustomItems.CMD_CRYSTAL, 1)),
+                "cmd", String.valueOf(CustomItems.CMD_HERB_SHUANGLIAN), 1);
+        add(107, ALCHEMY, 7, 32, "冰心回魂丹", List.of(
+                cmd(CustomItems.CMD_HERB_SHUANGLIAN, 1), cmd(CustomItems.CMD_YINYE, 1),
+                cmd(CustomItems.CMD_CRYSTAL, 2), cmd(CustomItems.CMD_GOLD, 20)),
+                "cmd", String.valueOf(CustomItems.CMD_BINGXIN_PILL), 1);
+        add(108, ALCHEMY, 7, 32, "赤阳淬体丹", List.of(
+                cmd(CustomItems.CMD_HERB_SHUANGLIAN, 1), cmd(CustomItems.CMD_HERB_COMMON, 4),
+                cmd(CustomItems.CMD_CRYSTAL, 2), cmd(CustomItems.CMD_GOLD, 20)),
+                "cmd", String.valueOf(CustomItems.CMD_CHIYANG_PILL), 1);
+        add(109, ALCHEMY, 9, 45, "阴阳洗练散", List.of(
+                cmd(CustomItems.CMD_HERB_YINZHI, 1), cmd(CustomItems.CMD_HERB_SHUANGLIAN, 1),
+                cmd(CustomItems.CMD_YINYE, 2), cmd(CustomItems.CMD_CRYSTAL, 4)),
+                "cmd", String.valueOf(CustomItems.CMD_YINYANG_POWDER), 1);
+        add(110, ALCHEMY, 1, 5, "冰火灵种 ×3", List.of(
+                cmd(CustomItems.CMD_HERB_COMMON, 2), cmd(CustomItems.CMD_YINYE, 1)),
+                "cmd", String.valueOf(CustomItems.CMD_HERB_SEED), 3);
     }
 
     public static List<Recipe> all() {

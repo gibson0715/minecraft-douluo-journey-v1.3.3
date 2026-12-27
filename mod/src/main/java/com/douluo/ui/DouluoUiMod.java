@@ -670,6 +670,7 @@ public class DouluoUiMod implements ModInitializer {
     @Override
     public void onInitialize() {
         CombatEvents.init();
+        HerbGardenManager.init();
         // v13 魂兽生态管理器（自然生成 / 替换原版生物 / douluo_beast 命令）
         SoulBeastManager.init();
         // v1.3.4 热修：旧存档重复 NPC 与自然杂物在区块加载时直接去重/清理，解决回到圣魂村等城镇只有几帧

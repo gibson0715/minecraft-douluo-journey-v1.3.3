@@ -455,7 +455,9 @@ public final class BossBattle {
             refreshTrialSeats();
         if(!appeared){
             List<ServerPlayerEntity> p=nearby(60);
-            if(!p.isEmpty())enter(p);
+            if(!p.isEmpty()){enter(p);return;}
+            // 3A：野外未开战也把新 Atelier 骨骼外观常驻同步给 96 格内玩家（旧 item_display 模型已移除）。
+            if(now%10==0)presence();
             return;
         }
         if(active==FINISH){finishTick();return;}
@@ -633,8 +635,16 @@ public final class BossBattle {
         else BossConsequences.hit(key,pass,actor,zone,p);
     }
     private void send(){
-        for(var p:watchers(actor,BOSS)){
-            var b=PacketByteBufs.create();
+        for(var p:watchers(actor,BOSS))writeTo(p);
+    }
+    /** 3A：未开战外观同步，半径与 BossSkillManager 每 10 tick 的扫描范围一致（96 格）。 */
+    private void presence(){
+        for(ServerPlayerEntity p:world.getPlayers(q->q.isAlive() && !q.isSpectator()
+                && !q.getCommandTags().contains("dl_in_dialog") && actor.squaredDistanceTo(q)<96*96))
+            if(ServerPlayNetworking.canSend(p,BOSS))writeTo(p);
+    }
+    private void writeTo(ServerPlayerEntity p){
+        var b=PacketByteBufs.create();
             b.writeVarInt(actor.getId());b.writeUuid(actor.getUuid());b.writeVarInt(modelId);b.writeString(spec.id());
             b.writeVarInt(serial);b.writeByte(active);b.writeVarInt(age);b.writeVarInt(wind);b.writeVarInt(duration);
             b.writeByte(pass);b.writeByte(phase);b.writeByte(posture);b.writeByte(level);b.writeBoolean(members.contains(p.getUuid()));
@@ -645,6 +655,5 @@ public final class BossBattle {
             b.writeVarInt(finisher);b.writeVarInt(heroId);
             if(active==FINISH || active==DEATH)write(b,rupture==null?from.add(0,1,0):rupture);
             ServerPlayNetworking.send(p,BOSS,b);
-        }
     }
 }

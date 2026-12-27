@@ -18,7 +18,7 @@ public final class SceneOptions {
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().create();
     public static SceneOptions current = new SceneOptions();
     public boolean camera = true, flash = true, hud = true, arms = true, intro = true, models = true;
-    public boolean hitStop=true, guidance=true, heat=true, skeleton=true, photon=false, shoulder=true;
+    public boolean hitStop=true, guidance=true, heat=true, skeleton=true, photon=false, shoulder=true, notice=true;
     private static int waterAt;
     public int quality = 1, lighting = 1;
     private static final String[] LIGHTING = {"off","soft","normal"};
@@ -42,6 +42,7 @@ public final class SceneOptions {
             case "skeleton" -> skeleton=!skeleton;
             case "heat" -> heat=!heat;
             case "models" -> models=!models;
+            case "notice" -> notice=!notice;
             default -> hud=!hud;
         };
     }
@@ -66,10 +67,10 @@ public final class SceneOptions {
                 ctx.getSource().sendFeedback(Text.literal("魂技演出  camera "+o.camera+"  flash "+o.flash
                         +"  arms "+o.arms+"  intro "+o.intro+"  models "+o.models+"  hud "+o.hud
                         +"  shoulder "+o.shoulder+"  skeleton "+o.skeleton+"  heat "+o.heat+"  photon "+o.photon
-                        +"  light "+LIGHTING[o.lighting]+"  stop "+o.hitStop+"  guide "+o.guidance+"  particles "+QUALITY[o.quality]));
+                        +"  light "+LIGHTING[o.lighting]+"  stop "+o.hitStop+"  guide "+o.guidance+"  notice "+o.notice+"  particles "+QUALITY[o.quality]));
                 return 1;
             });
-            for(String k:new String[]{"camera","flash","hud","arms","intro","models","stop","guide","heat","skeleton","photon","shoulder"})
+            for(String k:new String[]{"camera","flash","hud","arms","intro","models","stop","guide","heat","skeleton","photon","shoulder","notice"})
                 cmd.then(literal(k).executes(ctx -> {
                     boolean enabled=current.toggle(k);
                     save();

@@ -95,7 +95,7 @@ final class BasicAttacks {
                         a.charged?4:3);
                 a.world.playSound(null,e.getX(),e.getY(),e.getZ(),a.heavy?
                         SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK:SoundEvents.ENTITY_PLAYER_ATTACK_CRIT,
-                        SoundCategory.PLAYERS,.49f,a.heavy?.78f:1.16f);
+                        SoundCategory.PLAYERS,.30f,a.heavy?.82f:1.08f);
             }
         }
     }

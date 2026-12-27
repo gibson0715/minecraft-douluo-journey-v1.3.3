@@ -1,8 +1,10 @@
 # 我的世界整合包：渐渐的斗罗之旅 V1.4.1
 
-## Atelier 测试版 1
+## Atelier 测试版 2
 
-本分支在 V1.4.1 上更新战斗、动作、场景、装备提示和技能光影。[下载完整测试包](https://github.com/gibson0715/minecraft-douluo-journey-v1.3.3/releases/tag/v1.4.1-atelier.1) 后，导入新实例并进入随包地图「斗罗大陆」。保留旧实例，两个版本的世界请分开使用。
+本分支在 V1.4.1 上更新战斗、动作、场景、装备提示和技能光影。[下载完整测试包](https://github.com/gibson0715/minecraft-douluo-journey-v1.3.3/releases/tag/v1.4.2) 后，导入新实例并进入随包地图「斗罗大陆」。保留旧实例，两个版本的世界请分开使用。
+
+V1.4.2 在 Atelier 1 基础上修复武魂收回残留、升级/传送等弹窗干扰、野外首领旧模型、兽武魂行走歪斜与第一人称看不到利爪，并强化轻量打击感、优化缓存与启动内存；唐门新增冰火阴阳仙草培育（`/douluo_herb`、药圃玉简、调温杂交、每日/每周订单、图鉴与新丹方）。
 
 [玩家须知](docs/atelier/玩家须知.txt) · [改动与测试范围](docs/atelier/更新与验收.md) · [构建与作者交接](docs/atelier/交接.md) · [战斗数值与动作表](preview/作者资料/)
 
