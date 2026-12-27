@@ -44,7 +44,7 @@ def check(root, jar=None):
             doc(p)
     stats = names(mod / "src/main/java/com/douluo/ui/DouluoUiMod.java")
     require(stats == names(mod / "src/client/java/com/douluo/ui/client/ScoreUtil.java"), "stat order")
-    require(stats[-1] == "dl_god_skill" and "dl_ring7" in stats, "missing unlock flags")
+    require(stats[-2:] == ["dl_god_skill", "dl_combat"] and "dl_ring7" in stats and len(set(stats)) == len(stats), "missing unlock flags")
     skills, paths = set(), set()
     for i, weapon in enumerate(exact(balance["weapons"], 16, "weapons"), 1):
         require(weapon["wid"] == i, f"weapon index {i}")

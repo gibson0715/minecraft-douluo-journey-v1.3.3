@@ -43,9 +43,8 @@ public abstract class MinecraftClientMixin {
         if (!inventory && !worldMap) return;
         MinecraftClient mc = (MinecraftClient) (Object) this;
         if (mc.player != null) {
-            mc.player.sendMessage(Text.literal(inventory
-                    ? "§e战斗状态中无法打开背包（按 G 收回武魂恢复探索态）"
-                    : "§e战斗状态中无法查看世界地图（按 G 收回武魂恢复探索态）"), true);
+            String reason=inventory?"战斗状态中无法打开背包":"战斗状态中无法查看世界地图";
+            mc.player.sendMessage(Text.literal("§e"+reason+"（"+com.douluo.ui.client.KeyCaps.dismiss()+"）"),true);
         }
         ci.cancel();
     }

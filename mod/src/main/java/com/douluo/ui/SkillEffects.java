@@ -63,6 +63,12 @@ final class SkillEffects {
         Vec3d f=StrikeArea.flatFromYaw(p.getYaw());
         travel(p,p.getPos().add(f.multiply(forward)).add(f.z*lateral,0,-f.x*lateral));
     }
+    /** Replay the horizontal dash, sampling its height anew rather than applying the
+     * target-height gate to the accumulated elevation change of the forecast. */
+    static Vec3d dash(ServerPlayerEntity p,Vec3d origin,Vec3d dest){
+        if(Math.abs(p.getY()-origin.y)>1.3)return p.getPos();
+        return travel(p,new Vec3d(dest.x,p.getY(),dest.z));
+    }
     static Vec3d travel(ServerPlayerEntity p,Vec3d dest){
         // Recheck at impact in case a door closed or the footing changed during the windup.
         Vec3d safe=StrikeArea.travelEnd(p,dest);
@@ -82,7 +88,12 @@ final class SkillEffects {
         Fighter f=c.f;var p=c.caster;int k=c.code,t=f.now();
         switch(k){
             case 102 -> {f.shield(.16,80);f.apply("steady",1,20);}
-            case 104 -> {f.ward=0;p.setAbsorptionAmount(0);fx(p,SHATTER,11);}
+            case 104 -> {
+                c.shatterPoise=CombatBalance.shatter(f.wardUntil>t?f.ward:0,p.getMaxHealth());
+                if(c.shatterPoise>0){
+                    f.ward=0;f.wardUntil=0;fx(p,WARD,0);fx(p,SHATTER,11);
+                }
+            }
             case 107 -> f.apply("steady",.50,300);
             case 203 -> speed(p,.18,100);
             case 204 -> f.shield(.10,100);
@@ -108,7 +119,7 @@ final class SkillEffects {
             case 1002 -> {f.shield(.15,100);thaw(p);}
             case 1007 -> f.apply("resist",.12,120);
             case 1104 -> {f.shield(.12,100);antiDot(p);}
-            case 1109 -> f.reviveUntil=t+120;
+            case 1109 -> f.grantLife();
             case 1202 -> {potion(p,StatusEffects.INVISIBILITY,40,0);f.apply("veil",1,40);}
             case 1204 -> {f.apply("resist",.15,60);f.apply("veilRange",1,60);fx(p,MIST,60);}
             case 1207 -> {speed(p,.20,300);f.escape=t+300;}
@@ -146,6 +157,7 @@ final class SkillEffects {
                 case 1309 -> {
                     if(ally.immunityLock<=t){ally.immuneUntil=t+30;ally.immunityLock=t+600;
                         ally.cleanseUntil=t+30;thaw(a);cleanse(a,3);fx(a,WARD,30);}
+                    else continue;
                 }
                 case 1310 -> {ally.apply("attack",.20,160);ally.apply("resist",.15,160);}
                 case 1401 -> restore(f,a,i==0?.07:.04);
@@ -154,20 +166,23 @@ final class SkillEffects {
                 case 1404 -> {ally.shield(.12,100);thaw(a);}
                 case 1405 -> {restore(f,a,.12);ally.apply("resist",.15,80);}
                 case 1407 -> restore(f,a,.12);
-                case 1408 -> ally.reviveUntil=t+120;
+                case 1408 -> {if(!ally.grantLife())continue;}
                 case 1409 -> {ally.apply("regen",.03*(inForm(p)?1.15:1),120);cleanse(a,1);}
                 case 1410 -> {restore(f,a,.25);ally.shield(.16,120);}
                 case 1501 -> {restore(f,a,.08);if(a!=p)ally.addMana(3);}
                 case 1502 -> {antiDot(a);ally.apply("dotRes",.25,100);}
                 case 1503 -> {ally.apply("attack",.12,100);speed(a,.15,100);}
                 case 1504 -> {ally.apply("regen",.02,100);if(a!=p)ally.addMana(6);}
-                case 1505 -> {if(!BossBattle.inArena(a))slowFall(a,120);speed(a,.25,120);}
+                case 1505 -> {WingGift.serve(a);speed(a,.25,120);}
                 case 1506 -> {ally.apply("attack",.16,140);a.removeStatusEffect(StatusEffects.WEAKNESS);}
                 case 1508 -> {ally.shield(.18,100);ally.cleanseUntil=t+20;}
                 case 1509 -> {restore(f,a,.16);ally.apply("resist",.20,100);}
                 case 1510 -> {restore(f,a,.20);if(a!=p)ally.addMana(25);}
                 case 1610 -> speed(a,.20,100);
+                default -> {continue;}
             }
+            // The wing gift carries a separate lifespan, refresh and landing protocol.
+            if(choice!=1505)CombatEvents.bless(p,a,k,choice);
         }
     }
 
@@ -176,7 +191,7 @@ final class SkillEffects {
         boolean boss=BossBattle.isBoss(e),mark=marked(p,e,f.wid);
         if(first) switch(k) {
             case 101 -> { push(p,e,1);BossBattle.poise(e,5); }
-            case 104 -> BossBattle.poise(e,16);
+            case 104 -> BossBattle.poise(e,16+c.shatterPoise);
             case 105 -> slow(e,.25,60);
             case 108 -> root(e,20,24);
             case 110 -> root(e,60,35);

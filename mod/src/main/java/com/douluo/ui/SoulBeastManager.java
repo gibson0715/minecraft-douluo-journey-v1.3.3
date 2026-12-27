@@ -285,6 +285,14 @@ public final class SoulBeastManager {
     }
 
     public static void init() {
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((h,s)->{
+            var id=new UUID_KEY(h.player.getUuid());
+            LAST_ZONE.remove(id);LAST_POS.remove(id);LAST_SPAWN_MS.remove(id);
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s->{
+            LAST_ZONE.clear();LAST_POS.clear();LAST_SPAWN_MS.clear();
+            REGION_LAST_SPAWN_MS.clear();PROVOKED_UNTIL.clear();
+        });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(CommandManager.literal("douluo_beast")
                 .requires(src -> src.hasPermissionLevel(2))
@@ -1039,7 +1047,9 @@ public final class SoulBeastManager {
                 boolean entered = teleported || !zoneKey.equals(prevKey);
 
                 if (region == null || !isForestZone(zone)) {
-                    LAST_SPAWN_MS.remove(uk);
+                    // Keep a real 105s cooldown. Clearing it on every pass used
+                    // to trigger a 96-block query and up to 30 probes every 250ms.
+                    if(zone!=ZoneKind.WILD)LAST_SPAWN_MS.remove(uk);
                     // 主世界野外：每名玩家独立上限 4（原 12 的 1/3），进区小首刷 2，之后每 105 秒渐进补 1 只
                     if (zone == ZoneKind.WILD) {
                         if (entered) {
@@ -1219,6 +1229,8 @@ public final class SoulBeastManager {
                 }
                 int x = MathHelper.floor(player.getX() + Math.cos(angle) * dist);
                 int z = MathHelper.floor(player.getZ() + Math.sin(angle) * dist);
+                // Never synchronously load a distant chunk just to reject it.
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
                 // 先按目标列所在群系粗筛（与 shouldSuppressVanillaSpawns 一致取 y=64 采样），城市/宫殿等禁刷区直接跳过
                 if (!isSoulBeastZone(world, new BlockPos(x, 64, z))) continue;
                 BlockPos air = findSpawnSpot(world, x, z, player.getBlockY());

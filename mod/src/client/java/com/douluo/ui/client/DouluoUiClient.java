@@ -3,7 +3,8 @@ package com.douluo.ui.client;
 import com.douluo.ui.CustomItems;
 import com.douluo.ui.DouluoUiMod;
 import com.douluo.ui.QuestGuideData;
-import com.douluo.ui.ShopData;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import com.douluo.ui.SoulBoneData;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -21,6 +22,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
@@ -282,6 +285,8 @@ public class DouluoUiClient implements ClientModInitializer {
                 }
             }
         }
+        // A direct vanilla trade takes precedence over a nearby NPC's assist volume.
+        if (direct instanceof net.minecraft.entity.passive.MerchantEntity) return null;
         if (boxes.isEmpty()) {
             return null;
         }
@@ -299,7 +304,7 @@ public class DouluoUiClient implements ClientModInitializer {
             if (t < 0.0 || t > nb.maxReach) {
                 continue;
             }
-            if (t < bestT) {
+            if (t < bestT && clearNpcLine(mc, eye, eye.add(look.multiply(t)))) {
                 bestT = t;
                 best = e;
             }
@@ -307,6 +312,7 @@ public class DouluoUiClient implements ClientModInitializer {
         if (best != null) {
             return best;
         }
+        if (mc.crosshairTarget != null && mc.crosshairTarget.getType() == HitResult.Type.BLOCK) return null;
         // 2) 宽松吸附：与服务器 serverAimAssistScore 相同阈值，差一点点没压到盒子边缘也算选中
         double bestScore = Double.MAX_VALUE;
         for (NpcBox nb : boxes) {
@@ -321,6 +327,13 @@ public class DouluoUiClient implements ClientModInitializer {
             }
         }
         return best;
+    }
+
+    private static boolean clearNpcLine(MinecraftClient mc, Vec3d eye, Vec3d point) {
+        if (eye.squaredDistanceTo(point) < 1.0e-6) return true;
+        var hit=mc.world.raycast(new RaycastContext(eye,point,RaycastContext.ShapeType.OUTLINE,
+                RaycastContext.FluidHandling.NONE,mc.player));
+        return hit.getType()==HitResult.Type.MISS || hit.getPos().squaredDistanceTo(point)<1.0e-6;
     }
 
     private static double aimAssistScore(Vec3d eye, Vec3d look, NpcBox nb) {
@@ -347,7 +360,7 @@ public class DouluoUiClient implements ClientModInitializer {
             double perp = to.subtract(look.multiply(t)).length();
             if (perp <= slack) {
                 double sc = perp + t * 0.02;
-                if (best < 0 || sc < best) best = sc;
+                if ((best < 0 || sc < best) && clearNpcLine(MinecraftClient.getInstance(),eye,eye.add(to))) best = sc;
             }
         }
         return best;
@@ -629,7 +642,7 @@ public class DouluoUiClient implements ClientModInitializer {
             0xFF98C379, 0xFF56B6C2, 0xFFB56AE0, 0xFFFFD866
     };
     private static long lastPanelCloseMs = 0L;
-    private static int lastHotbarSlot = -1;
+    private static int sharedTaps;
     private static boolean panelHeld = false;
     private static boolean wuhunHeld = false;
     private static final boolean[] skillHeld = new boolean[10];
@@ -693,6 +706,7 @@ public class DouluoUiClient implements ClientModInitializer {
         KEY_PICKUP = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.douluoui.pickup", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_COMMA, "key.categories.douluoui"));
 
+        ClientTickEvents.START_CLIENT_TICK.register(DouluoUiClient::routeSharedKeys);
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
         HudRenderCallback.EVENT.register(DouluoUiClient::renderOverlays);
         // v22：怪物/Boss 头顶血条 + 玩家伤害飘字
@@ -905,32 +919,19 @@ public class DouluoUiClient implements ClientModInitializer {
                         client.setScreen(new ShopScreen(shopId));
                     });
                 });
-        // v1.3.0：旧版 16 位原版村民商人（交易以金魂币物品结算）→ 自动改为打开新商城的「旧城商队兑换」页，
-        // 商品与价格沿用旧交易（使用金币栏余额扣款），避免金币栏改革后原版交易界面无法付款。
+        // Douluo NPCs open a shop via SHOP_OPEN_CHANNEL. Never replace a vanilla trade screen.
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            if (screen instanceof net.minecraft.client.gui.screen.ingame.MerchantScreen) {
-                client.execute(() -> {
-                    if (client.currentScreen == screen) {
-                        // 先按原版流程关闭村民交易容器（发送关闭包并还原玩家容器），再切到商城界面
-                        screen.close();
-                        client.setScreen(new ShopScreen(ShopData.SHOP_LEGACY));
-                    }
-                });
-            }
-            // v1.3.3 第三批：ESC 暂停菜单左上角增加可点击的「离开副本」按钮（仅副本维度）
-            // 注意：Screen#addDrawableChild 为 protected，GameMenuScreen 不是本类子类，需通过反射调用
-            if (screen instanceof GameMenuScreen gms && isInDungeonDimension(client)) {
-                try {
-                    ButtonWidget leaveBtn = ButtonWidget.builder(Text.literal("离开副本 [L]"),
-                            b -> client.setScreen(new LeaveDungeonScreen()))
-                            .dimensions(8, 8, 96, 20).build();
-                    java.lang.reflect.Method addChild = net.minecraft.client.gui.screen.Screen.class
-                            .getDeclaredMethod("addDrawableChild", net.minecraft.client.gui.Element.class);
-                    addChild.setAccessible(true);
-                    addChild.invoke(gms, leaveBtn);
-                } catch (Throwable ignored) {
-                }
-            }
+            if (!(screen instanceof GameMenuScreen) || !isInDungeonDimension(client)) return;
+            var buttons=Screens.getButtons(screen);
+            if (buttons.isEmpty()) return; // F3+Esc opens the hidden pause menu
+            String hint=KeyCaps.active(KEY_LEAVE)?"离开副本 ["+KeyCaps.name(KEY_LEAVE)+"]":"离开副本";
+            int available=Math.max(60, Math.min(126, scaledWidth/2-50));
+            int width=client.textRenderer.getWidth(hint)+16;
+            String caption=width<=available?hint:"离开副本";
+            buttons.add(ButtonWidget.builder(Text.literal(caption),
+                    b -> client.setScreen(new LeaveDungeonScreen()))
+                    .dimensions(6,6,Math.min(width,available),20)
+                    .tooltip(Tooltip.of(Text.literal(hint+" · 点击后确认"))).build());
         });
         // v27：进服握手 —— 主动告诉服务端“本客户端装有 UI 模组”，
         // 服务端记录 UUID 后，对话框（DialogScreen / AwakenScreen）、觉醒抽奖、Boss 血条等下发不再依赖 canSend
@@ -965,20 +966,56 @@ public class DouluoUiClient implements ClientModInitializer {
         });
     }
 
-    /** 直接读取 GLFW 按键状态，避免自定义按键绑定在部分环境下 wasPressed 不触发。 */
+    /** Fast taps and held keys share the same binding, including mouse buttons. */
     private static boolean isBindingDown(MinecraftClient client, KeyBinding binding) {
-        if (client == null || client.getWindow() == null || binding == null) {
-            return false;
+        boolean tap=KeyCaps.tap(binding);
+        return KeyCaps.down(client,binding) || tap && client.isWindowFocused();
+    }
+
+    private static boolean awakened(MinecraftClient client) {
+        return !client.player.isSpectator() && ScoreUtil.get(client,"dl_awakened")==1;
+    }
+
+    /**
+     * Vanilla maps each physical key to one KeyBinding. A press on a shared number may
+     * therefore be queued on either binding after Controls rebuilds that map. Route it
+     * before vanilla handles the hotbar, using the actual remapped slot, never a keycode.
+     */
+    private static void routeSharedKeys(MinecraftClient client) {
+        sharedTaps=0;
+        if (client.player==null || client.world==null || client.currentScreen!=null || client.getOverlay()!=null
+                || !client.isWindowFocused() || !client.player.isAlive() || client.player.isSpectator()) return;
+        var o=client.options;
+        if(!KeyCaps.guarded()){
+            List<KeyBinding> keys=new ArrayList<>(List.of(o.chatKey,o.commandKey,o.inventoryKey,o.socialInteractionsKey,
+                    o.dropKey,o.swapHandsKey,o.forwardKey,o.backKey,o.leftKey,o.rightKey,o.jumpKey,
+                    o.togglePerspectiveKey,o.fullscreenKey,o.screenshotKey,o.advancementsKey));
+            for(var key:o.allKeys) {
+                String name=key.getTranslationKey();
+                if(name.equals("iris.keybind.toggleShaders") || name.equals("key.ftbquests.quests")) keys.add(key);
+            }
+            KeyCaps.guard(keys.toArray(KeyBinding[]::new));
         }
-        InputUtil.Key key = InputUtil.fromTranslationKey(binding.getBoundKeyTranslationKey());
-        long handle = client.getWindow().getHandle();
-        if (key.getCategory() == InputUtil.Type.KEYSYM) {
-            return InputUtil.isKeyPressed(handle, key.getCode());
+        boolean ready=awakened(client);
+        boolean combat=ready && CombatHud.combat();
+        boolean selecting=ready && (KeyCaps.down(client,KEY_WHEEL) || KeyCaps.down(client,KEY_SOULBONE));
+        if(!combat && !selecting && client.player.isCreative()
+                && (o.saveToolbarActivatorKey.isPressed() || o.loadToolbarActivatorKey.isPressed())) return;
+        for(int i=0;i<ACTIVE_SKILL_SLOTS;i++) {
+            KeyBinding skill=KeyCaps.skill(i+1);
+            if(!KeyCaps.bound(skill)) continue;
+            for(int j=0;j<o.hotbarKeys.length;j++) {
+                KeyBinding hotbar=o.hotbarKeys[j];
+                if(!skill.getBoundKeyTranslationKey().equals(hotbar.getBoundKeyTranslationKey())) continue;
+                if(combat || selecting) {
+                    if(KeyCaps.active(skill)) while(hotbar.wasPressed()) sharedTaps|=1<<i;
+                }else{
+                    // Leave native hotbar presses alone. Only bridge a press queued on our binding.
+                    while(skill.wasPressed()) client.player.getInventory().selectedSlot=j;
+                }
+                break;
+            }
         }
-        if (key.getCategory() == InputUtil.Type.MOUSE) {
-            return GLFW.glfwGetMouseButton(handle, key.getCode()) == GLFW.GLFW_PRESS;
-        }
-        return false;
     }
 
     private void onEndTick(MinecraftClient client) {
@@ -996,28 +1033,19 @@ public class DouluoUiClient implements ClientModInitializer {
             return;
         }
 
-        // 每 tick 直接轮询物理按键（C / 1-9 与 0 / R），不依赖 KeyBinding.wasPressed()。
         BossBgmManager.tick(client);
         boolean panelDown = isBindingDown(client, KEY_PANEL);
-        boolean[] skillDown = {
-                isBindingDown(client, KEY_SKILL1),
-                isBindingDown(client, KEY_SKILL2),
-                isBindingDown(client, KEY_SKILL3),
-                isBindingDown(client, KEY_SKILL4),
-                isBindingDown(client, KEY_SKILL5),
-                isBindingDown(client, KEY_SKILL6),
-                isBindingDown(client, KEY_SKILL7),
-                isBindingDown(client, KEY_SKILL8),
-                isBindingDown(client, KEY_SKILL9),
-                isBindingDown(client, KEY_SKILL10)
-        };
+        boolean[] skillDown = new boolean[ACTIVE_SKILL_SLOTS];
+        for(int i=0;i<skillDown.length;i++)
+            skillDown[i]=isBindingDown(client,KeyCaps.skill(i+1)) || (sharedTaps & (1<<i))!=0;
+        sharedTaps=0;
         boolean wheelDown = isBindingDown(client, KEY_WHEEL);
         boolean wuhunDown = isBindingDown(client, KEY_WUHUN);
         boolean dialogDown = isBindingDown(client, KEY_DIALOG);
         boolean questDown = isBindingDown(client, KEY_QUEST);
         boolean soulboneDown = isBindingDown(client, KEY_SOULBONE);
         boolean leaveDown = isBindingDown(client, KEY_LEAVE);
-        LooseRings.key(client,KEY_PICKUP,!KEY_PICKUP.isUnbound() && isBindingDown(client,KEY_PICKUP));
+        LooseRings.key(client,KEY_PICKUP,KeyCaps.down(client,KEY_PICKUP));
 
         if (client.player == null || client.world == null) {
             resetWheel();
@@ -1031,15 +1059,16 @@ public class DouluoUiClient implements ClientModInitializer {
             leaveHeld = leaveDown;
             absorbRemainTicks = 0;
             System.arraycopy(skillDown, 0, skillHeld, 0, ACTIVE_SKILL_SLOTS);
-            lastHotbarSlot = -1;
             CombatHud.reset();
             return;
         }
 
-        // V1.4.1 双模式：战斗态锁死快捷栏槽位（滚轮 / 数字键切槽都会立刻弹回原槽位），退出战斗态解除
-        CombatHud.tick(client);
+        if (!awakened(client)) CombatHud.reset();
+        else CombatHud.tick(client);
+        KeyCaps.warn(client);
 
-        boolean screenOpen = client.currentScreen != null;
+        boolean screenOpen = client.currentScreen != null || client.getOverlay()!=null
+                || !client.isWindowFocused() || !client.player.isAlive();
         if (screenOpen) {
             resetWheel();
             resetSoulBoneWheel();
@@ -1051,7 +1080,6 @@ public class DouluoUiClient implements ClientModInitializer {
             soulboneHeld = soulboneDown;
             leaveHeld = leaveDown;
             System.arraycopy(skillDown, 0, skillHeld, 0, ACTIVE_SKILL_SLOTS);
-            lastHotbarSlot = client.player.getInventory().selectedSlot;
             return;
         }
 
@@ -1089,7 +1117,12 @@ public class DouluoUiClient implements ClientModInitializer {
         wuhunHeld = wuhunDown;
 
         boolean[] prevSkillHeld = skillHeld.clone();
-        int curSlot = client.player.getInventory().selectedSlot;
+        System.arraycopy(skillDown,0,skillHeld,0,ACTIVE_SKILL_SLOTS);
+        if(!awakened(client) || client.currentScreen!=null) {
+            resetWheel();
+            resetSoulBoneWheel();
+            return;
+        }
 
         // v1.3.1 魂骨技侧栏：长按 B（≥60ms）呼出 6 部位侧栏，滚轮上下循环选择（或 1~6 直选），
         // 松开 B 释放选中部位的魂骨技；平时完全隐藏，不再单击直接释放造成重复触发。
@@ -1111,7 +1144,7 @@ public class DouluoUiClient implements ClientModInitializer {
                     cancelWheel();
                 }
             }
-            if (soulboneOpen) {
+            if (soulboneHeld) {
                 for (int i = 0; i < SOULBONE_SLOT_COUNT; i++) {
                     if (skillDown[i] && !prevSkillHeld[i]) {
                         soulboneSelection = i;
@@ -1149,8 +1182,8 @@ public class DouluoUiClient implements ClientModInitializer {
                     cancelSoulBoneWheel();
                 }
             }
-            if (wheelOpen) {
-                // 数字键 1~9 与 0 可直接指定对应栏位（边沿触发），滚轮为上下循环选择
+            if (wheelHeld) {
+                // Use the same keys even during the 60ms hold threshold.
                 for (int i = 0; i < ACTIVE_SKILL_SLOTS; i++) {
                     if (skillDown[i] && !prevSkillHeld[i]) {
                         wheelSelection = i + 1;
@@ -1174,23 +1207,15 @@ public class DouluoUiClient implements ClientModInitializer {
             resetWheel();
         }
 
-        // 数字键 1-9 与 0 释放第 1~10 魂技（魂技/魂骨侧栏打开时仅用于直选，不释放魂技、不切快捷栏）
-        boolean skillKeyEdge = false;
-        for (int i = 0; i < ACTIVE_SKILL_SLOTS; i++) {
-            if (skillDown[i] && !prevSkillHeld[i]) {
-                if (!wheelOpen && !soulboneOpen) {
-                    castSkill(i + 1);
-                }
-                skillKeyEdge = true;
+        // Direct casts belong to combat. A deliberate R/B selection is also available
+        // in exploration, without touching the normal hotbar when no wheel is held.
+        if (CombatHud.combat() && !wheelHeld && !soulboneHeld && !wheelOpen && !soulboneOpen) {
+            for (int i=0;i<ACTIVE_SKILL_SLOTS;i++) {
+                if (skillDown[i] && !prevSkillHeld[i]) castSkill(i+1);
             }
         }
-        System.arraycopy(skillDown, 0, skillHeld, 0, ACTIVE_SKILL_SLOTS);
-        if ((skillKeyEdge || wheelOpen || soulboneOpen)
-                && lastHotbarSlot >= 0 && curSlot != lastHotbarSlot && curSlot >= 0 && curSlot <= 8) {
-            client.player.getInventory().selectedSlot = lastHotbarSlot;
-        }
-        lastHotbarSlot = client.player.getInventory().selectedSlot;
     }
+
 
     private static int defaultSoulBoneSelection(MinecraftClient client) {
         int bestPart = 0;
@@ -1276,23 +1301,17 @@ public class DouluoUiClient implements ClientModInitializer {
         lastPanelCloseMs = System.currentTimeMillis();
     }
 
-    public static boolean isPanelKey(int keyCode) {
-        if (KEY_PANEL == null) {
-            return false;
-        }
-        return InputUtil.fromTranslationKey(KEY_PANEL.getBoundKeyTranslationKey()).getCode() == keyCode;
+    public static boolean isPanelKey(int keyCode) {return isPanelKey(keyCode,-1);}
+    public static boolean isPanelKey(int keyCode,int scan) {
+        return KeyCaps.keyboard(KEY_PANEL,keyCode,scan);
     }
-
-    /** Maps a raw GLFW key code to the configured skill slot (1..10), or 0 if not a skill key. */
-    public static int skillSlotForKey(int keyCode) {
-        KeyBinding[] keys = {KEY_SKILL1, KEY_SKILL2, KEY_SKILL3, KEY_SKILL4, KEY_SKILL5,
-                KEY_SKILL6, KEY_SKILL7, KEY_SKILL8, KEY_SKILL9, KEY_SKILL10};
-        for (int i = 0; i < keys.length; i++) {
-            if (keys[i] != null
-                    && InputUtil.fromTranslationKey(keys[i].getBoundKeyTranslationKey()).getCode() == keyCode) {
-                return i + 1;
-            }
-        }
+    public static int skillSlotForKey(int code) {return skillSlotForKey(code,-1);}
+    public static int skillSlotForKey(int code,int scan) {
+        for(int n=1;n<=ACTIVE_SKILL_SLOTS;n++)if(KeyCaps.keyboard(KeyCaps.skill(n),code,scan))return n;
+        return 0;
+    }
+    public static int skillSlotForMouse(int button) {
+        for(int n=1;n<=ACTIVE_SKILL_SLOTS;n++)if(KeyCaps.mouse(KeyCaps.skill(n),button))return n;
         return 0;
     }
 
@@ -1393,39 +1412,26 @@ public class DouluoUiClient implements ClientModInitializer {
         }
         int sw = context.getScaledWindowWidth();
         int sh = context.getScaledWindowHeight();
-        drawStatusHud(context, client, sw, sh);
-        drawAbsorbHud(context, client, sw, sh);
-        // V1.4.1 双模式：战斗态在原快捷栏位置画 400×38 双行战斗条（魂力槽状态行 + 战斗按键提示）
+        if(client.player.isSpectator() || !client.player.isAlive())return;
+        if(wheelOpen || soulboneOpen){
+            TechniqueHud.wheel(context,client,sw,sh,soulboneOpen,soulboneOpen?soulboneSelection:wheelSelection);
+            return;
+        }
+        if(client.options.debugEnabled)return;
+        drawStatusHud(context,client,sw,sh);
         CombatHud.hud(context);
-        if (isInDungeonDimension(client)) {
-            drawDungeonExitButton(context, client, sw, sh);
-        }
-        // v37：左上角小地图下方的任务指引（目标 / 地点 / 坐标距离方向）
-        // 长按 R 魂技侧栏 / 长按 B 魂骨技侧栏位于同一区域时临时让位，避免任务指引遮挡列表
-        // V1.4.1 双模式：战斗态整块隐藏任务指引（小地图也同步隐藏）
-        if (!wheelOpen && !soulboneOpen && !(SceneOptions.current.hud && CombatInput.fighting()) && !CombatHud.active()) {
-            QuestGuideHud.render(context, client, sw, sh);
-        }
-        if (wheelOpen) {
-            drawSkillSidebar(context, client, sw, sh);
-        }
-        if (soulboneOpen) {
-            drawSoulBoneSidebar(context, client, sw, sh);
-        }
+        boolean combat=CombatHud.active() || BossStage.engaged() || (SceneOptions.current.hud && CombatInput.fighting());
+        if(!combat || absorbRemainTicks>0 || LeadStage.following(client))drawAbsorbHud(context,client,sw,sh);
+        if(!combat && absorbRemainTicks<=0)QuestGuideHud.render(context,client,sw,sh);
+        if(isInDungeonDimension(client) && !BossRibbon.execution() && (!combat || sw>=590))
+            drawDungeonExitButton(context,client,sw,sh);
     }
 
-    /** v1.3.3 第三批：副本维度屏幕右侧常驻「离开副本」按钮（按 L 或 ESC 菜单中点击打开确认界面）。 */
-    private static void drawDungeonExitButton(DrawContext context, MinecraftClient client, int sw, int sh) {
-        int bw = 76;
-        int bh = 27;
-        int bx = sw - bw - 6;
-        int by = Math.max(34, Math.min(sh - 90, sh / 2 - bh / 2));
-        context.fill(bx, by, bx + bw, by + bh, 0xCC0B1220);
-        context.drawBorder(bx, by, bw, bh, 0xFFFFD86B);
-        context.fill(bx + 1, by + 1, bx + 3, by + bh - 1, 0xFFFFD86B);
-        int tw = client.textRenderer.getWidth("离开副本");
-        context.drawTextWithShadow(client.textRenderer, "离开副本", bx + (bw - tw) / 2 + 1, by + 5, 0xFFFFE6A3);
-        drawScaledText(context, client, "[L] 确认", bx + bw / 2 - 15, by + 15, 0.68f, 0xFFBFE2FF);
+    private static void drawDungeonExitButton(DrawContext context,MinecraftClient client,int sw,int sh){
+        int y=CombatHud.active()?sh-90:Math.max(AstralHud.effectsBottom(client)+38,sh/2+8);
+        if(!CombatHud.active() && !AstralHud.wide(sw))y=sh-23;
+        int room=AstralHud.wide(sw)?99:Math.min(99,sw/2-121);
+        if(room>=38)AstralHud.scroll(context,"["+CombatInput.label(KEY_LEAVE,"L")+"] "+(room<69?"退出":"离开副本"),sw-room/2-3,y,room,AstralHud.QUIET);
     }
 
     private static void drawStatusHud(DrawContext context, MinecraftClient client, int sw, int sh) {
@@ -1457,7 +1463,7 @@ public class DouluoUiClient implements ClientModInitializer {
                         + (stXtg == 1 ? " · 玄天功" : "");
             } else {
                 stLine1 = "尚未觉醒武魂";
-                stLine2 = "右键觉醒师";
+                stLine2 = KeyCaps.name(client.options.useKey)+" 交谈";
             }
             stGoldText = "金魂币 " + stGold;
             if (stTool >= 1 && stTool <= com.douluo.ui.SoulToolData.TIERS) {
@@ -1472,72 +1478,35 @@ public class DouluoUiClient implements ClientModInitializer {
             stToolW = stToolText == null ? 0 : client.textRenderer.getWidth(stToolText);
             statusCacheAt = nowMs;
         }
-        int mana = stMana, manaMax = stManaMax;
-
-        if(VitalHud.enabled()) {
-            VitalHud.mana(context,sw,sh,mana,manaMax);
-        } else {
-            // ---- Mana (魂力) bar above the hearts ----
-            int barW = 100;
-            int barH = 5;
-            int barX = sw / 2 - barW / 2;
-            // V1.4.1 双模式：战斗态（如第三人称）与血条一起上移，让出战斗条位置
-            int barY = sh - 53 - CombatHud.lift();
-            int denom = Math.max(1, manaMax);
-            float ratio = Math.max(0.0f, Math.min(1.0f, mana / (float) denom));
-            context.fill(barX - 1, barY - 1, barX + barW + 1, barY + barH + 1, 0xCC0B1220);
-            context.drawBorder(barX - 1, barY - 1, barW + 2, barH + 2, 0xFF9CC4EE);
-            int fillW = (int) Math.floor(barW * ratio);
-            int fillColor = ratio > 0.3f ? 0xFF39A7FF : 0xFFFF8A3D;
-            if (fillW > 0) {
-                context.fill(barX, barY, barX + fillW, barY + barH, fillColor);
-            }
-            context.drawCenteredTextWithShadow(client.textRenderer, stManaText, sw / 2, barY - 11, 0xFFD6ECFF);
+        boolean wide=AstralHud.wide(sw), shortScreen=sh<281;
+        boolean combat=CombatHud.active() || BossStage.engaged() || (SceneOptions.current.hud && CombatInput.fighting());
+        if(CombatHud.active())TechniqueHud.draw(context,client,sw,sh,stWuhun,stRings,ScoreUtil.get(client,"dl_mana"));
+        if(stAwakened==1 && (!VitalHud.enabled() || client.player.isCreative())){
+            int center=wide?sw/2:combat?4+AstralHud.span(sw)/2:sw-4-AstralHud.span(sw)/2;
+            AstralHud.scroll(context,stManaText,center,sh-93,Math.min(AstralHud.span(sw),172),AstralHud.BLUE);
         }
-
-        // ---- Bottom-left: compact soul master level / realm and martial soul name ----
-        int logicalW = Math.max(stW1, stW2) + 10;
-        int logicalH = 25;
-        float scale = 0.7f;
-        int boxScreenW = Math.round(logicalW * scale);
-        int boxScreenH = Math.round(logicalH * scale);
-        int drawX = 4;
-        int drawY = sh - boxScreenH - 3;
-        // 若左下角空间不足，抬高到快捷栏上方，避免遮挡物品栏；战斗态则抬高到双行战斗条上方
-        boolean combatBar = CombatHud.active();
-        int hotbarLeft = sw / 2 - (combatBar ? Math.min(CombatHud.BAR_W, sw - 8) / 2 : 91);
-        if (drawX + boxScreenW > hotbarLeft) {
-            drawY = combatBar ? Math.max(4, sh - CombatHud.BAR_H - 8 - boxScreenH) : Math.max(4, sh - 58);
+        if(combat)return;
+        int y=AstralHud.effectsBottom(client);
+        int width=AstralHud.span(sw);
+        int x=sw-width-4;
+        if(!shortScreen || wide){
+            int gw=Math.min(width,Math.max(stGoldW,stToolW)+21);
+            AstralHud.panel(context,sw-gw-4,y,gw,stToolText==null?18:30);
+            AstralHud.fit(context,stGoldText,sw-gw+5,y+5,gw-18,AstralHud.OCHRE,true);
+            if(stToolText!=null)AstralHud.fit(context,stToolText,sw-gw+5,y+16,gw-18,AstralHud.BLUE,true);
         }
-        var matrices = context.getMatrices();
-        matrices.push();
-        matrices.translate(drawX, drawY, 0.0f);
-        matrices.scale(scale, scale, 1.0f);
-        context.fill(0, 0, logicalW, logicalH, 0x990B1220);
-        context.drawBorder(0, 0, logicalW, logicalH, 0x805EA8E0);
-        context.drawTextWithShadow(client.textRenderer, stLine1, 4, 2, 0xFFFFD86B);
-        context.drawTextWithShadow(client.textRenderer, stLine2, 4, 13, 0xFFEAF6FF);
-        matrices.pop();
-
-        // ---- Top-right: 金币栏（金魂币不占背包格子） + 已安装魂导器 ----
-        int gw = stGoldW;
-        int gx = sw - gw - 16;
-        // Leave room for buffs and debuffs in their own vanilla rows. Boss cues own this corner in a fight.
-        if (BossStage.engaged() || wheelOpen || soulboneOpen) return;
-        int gy = 6;
-        for (var status : client.player.getStatusEffects()) {
-            if (status.shouldShowIcon()) gy = Math.max(gy, status.getEffectType().isBeneficial() ? 32 : 58);
+        if(shortScreen && !wide){
+            // Keep vanilla's action message (h-68) and held item name (h-59) clear.
+            String line=stAwakened==1?"Lv."+stPower+"  "+stGoldText:stLine1;
+            AstralHud.scroll(context,line,4+width/2,sh-88,width,AstralHud.AQUA);
+            return;
         }
-        if (client.isDemo()) gy += 15;
-        context.fill(gx - 8, gy - 3, gx + gw + 8, gy + 11, 0x990B1220);
-        context.drawBorder(gx - 8, gy - 3, gw + 16, 14, 0xFFD9B45A);
-        context.drawTextWithShadow(client.textRenderer, stGoldText, gx, gy, 0xFFFFD86B);
-        if (stToolText != null) {
-            int tw = stToolW;
-            int tx = sw - tw - 12;
-            context.fill(tx - 6, gy + 14, tx + tw + 6, gy + 26, 0x880B1220);
-            context.drawTextWithShadow(client.textRenderer, stToolText, tx, gy + 16, 0xFF9FD4E8);
-        }
+        int top=wide?AstralHud.dock(sw,sh)-29:y+34;
+        int sx=wide?4:x;
+        if(!wide && !shortScreen && top+29>AstralHud.dock(sw,sh))return;
+        AstralHud.panel(context,sx,top,width,28);
+        AstralHud.fit(context,stLine1,sx+10,top+4,width-20,AstralHud.AQUA,false);
+        AstralHud.fit(context,stLine2,sx+10,top+15,width-20,AstralHud.PAPER,false);
     }
 
     /** v1.3.4：魂环盘膝吸收进度 HUD + 附近可拾取魂环提示（独立于魂技侧栏，不与其重叠）。 */
@@ -1549,284 +1518,18 @@ public class DouluoUiClient implements ClientModInitializer {
             String name = absorbGod ? "神赐魂环" : absorbYear>0 ?
                     com.douluo.ui.RingMeta.fmtYear(absorbYear)+" 年" : "魂环";
             String nameLabel="入定  ·  "+name;
-            int w=Math.min(sw-20,169),x=(sw-w)/2,y=Math.max(29,sh/8);
+            int w=Math.min(sw-20,178),x=(sw-w)/2,y=BossStage.engaged()?65:Math.max(36,sh/6);
             int color=absorbGod?0xFFFFD17B:0xFF8DDED9;
             String remaining=String.format(Locale.ROOT,"%.1f s",remain/20.0f);
-            context.fill(x,y,x+w,y+28,0xD1081420);
-            context.fill(x,y,x+2,y+28,color);
+            AstralHud.panel(context,x,y,w,34);
             context.drawTextWithShadow(client.textRenderer,nameLabel,x+7,y+4,color);
             context.drawTextWithShadow(client.textRenderer,remaining,x+w-6-client.textRenderer.getWidth(remaining),y+4,0xFFFBE3AB);
             context.fill(x+7,y+15,x+w-6,y+17,0xFF36495A);
             context.fill(x+7,y+15,x+7+(int)((w-13)*prog),y+17,color);
-            drawScaledText(context,client,absorbGod?"受击中断，稍后重试":"受击中断，魂环保留",x+7,y+20,.72f,0xFFC1D0DC);
+            AstralHud.fit(context,absorbGod?"受击中断，稍后重试":"受击中断，魂环保留",x+8,y+20,w-16,AstralHud.QUIET,false);
             return;
         }
         LooseRings.hint(context,client,sw,sh,KEY_PICKUP);
     }
 
-    private static void drawScaledText(DrawContext context, MinecraftClient client, String text, int x, int y,
-                                       float scale, int color) {
-        var matrices = context.getMatrices();
-        matrices.push();
-        matrices.translate(x, y, 0.0f);
-        matrices.scale(scale, scale, 1.0f);
-        context.drawTextWithShadow(client.textRenderer, text, 0, 0, color);
-        matrices.pop();
-    }
-
-    /**
-     * v29 魂技左侧边栏：紧凑竖排 10 张卡片（1~9 需对应魂环，第 10 槽为神赐环归位后解锁的神技），
-     * 滚轮上下滚动切换高亮栏位，数字键 1~9/0 也可直选。
-     */
-    private static void drawSkillSidebar(DrawContext context, MinecraftClient client, int sw, int sh) {
-        int rings = ScoreUtil.get(client, "dl_rings");
-        int wuhun = ScoreUtil.get(client, "dl_wuhun");
-        int x = 4;
-        int width = Math.max(96, Math.min(122, sw / 5));
-        int headerH = 13;
-        int footerH = 11;
-        int gap = 2;
-        int avail = sh - 30;
-        int rowH = Math.max(16, Math.min(25, (avail - headerH - footerH - (WHEEL_SLOT_COUNT - 1) * gap) / WHEEL_SLOT_COUNT));
-        int totalH = headerH + WHEEL_SLOT_COUNT * rowH + (WHEEL_SLOT_COUNT - 1) * gap + footerH;
-        int startY = Math.max(4, (sh - 24 - totalH) / 2);
-
-        // 半透明底板，让侧栏在复杂场景里也清晰可读
-        context.fill(x - 2, startY - 2, x + width + 2, startY + totalH + 2, 0x66060B12);
-
-        // 顶栏
-        context.fill(x, startY, x + width, startY + headerH, 0xCC0E1826);
-        context.drawBorder(x, startY, width, headerH, 0xFFD9B45A);
-        drawScaledText(context, client, "魂技侧栏 · 滚轮选择", x + 4, startY + 3, 0.68f, 0xFFFFE6A3);
-
-        for (int slot = 1; slot <= WHEEL_SLOT_COUNT; slot++) {
-            int y = startY + headerH + (slot - 1) * (rowH + gap);
-            drawSidebarOption(context, client, slot, x, y, width, rowH, wuhun, rings, wheelSelection == slot);
-        }
-
-        // 底栏操作提示
-        int fy = startY + headerH + WHEEL_SLOT_COUNT * rowH + (WHEEL_SLOT_COUNT - 1) * gap;
-        context.fill(x, fy, x + width, fy + footerH, 0xCC0E1826);
-        context.drawBorder(x, fy, width, footerH, 0xFF3B556E);
-        drawScaledText(context, client, "松开 R 释放 · 1~9/0 直选", x + 4, fy + 2, 0.64f, 0xFFBFE2FF);
-    }
-
-    private static void drawSidebarOption(DrawContext context, MinecraftClient client, int slot, int x, int y,
-                                          int w, int h, int wuhun, int rings, boolean selected) {
-        boolean activeSlot = slot >= 1 && slot <= ACTIVE_SKILL_SLOTS;
-        boolean unlocked = activeSlot && skillUnlocked(client,slot,rings);
-        int accent = activeSlot ? SIDEBAR_ACCENTS[slot - 1] : 0xFF4B5563;
-        int bg;
-        int border;
-        int titleColor;
-        int infoColor;
-        if (selected) {
-            bg = 0xF01C3D66;
-            border = 0xFFFFD86B;
-            titleColor = 0xFFFFFFFF;
-            infoColor = 0xFFD6ECFF;
-        } else if (unlocked) {
-            bg = 0xCC0E1826;
-            border = accent;
-            titleColor = 0xFFFFFFFF;
-            infoColor = 0xFFBFE2FF;
-        } else if (activeSlot) {
-            bg = 0x99202630;
-            border = 0x885B6472;
-            titleColor = 0xFF9CA3AF;
-            infoColor = 0xFF7C8594;
-        } else {
-            bg = 0x88101A24;
-            border = 0x663B4655;
-            titleColor = 0xFF7A8494;
-            infoColor = 0xFF5B6678;
-        }
-        context.fill(x, y, x + w, y + h, bg);
-        if (selected) {
-            context.fill(x, y, x + 3, y + h, 0xFFFFD86B);
-        }
-        context.drawBorder(x, y, w, h, border);
-
-        // 左侧图标位（方可梦式小方块）：显示栏位序号，颜色对应魂环品质
-        int badge = Math.min(16, h - 3);
-        int bx = x + 5;
-        int by = y + (h - badge) / 2;
-        int badgeColor = unlocked ? accent : (activeSlot ? 0xFF556070 : 0xFF3A4350);
-        context.fill(bx, by, bx + badge, by + badge, badgeColor);
-        if (selected) {
-            context.drawBorder(bx, by, badge, badge, 0xFFFFFFFF);
-        }
-        String num = String.valueOf(slot);
-        int numW = client.textRenderer.getWidth(num);
-        context.drawTextWithShadow(client.textRenderer, num,
-                bx + (badge - numW) / 2, by + Math.max(0, (badge - 8) / 2),
-                selected ? 0xFF08111C : 0xFFF8FAFC);
-
-        String name;
-        if (wuhun >= 1 && wuhun <= SKILL_NAMES.length && slot >= 1 && slot <= SKILL_NAMES[wuhun - 1].length) {
-            // SKILL_NAMES 以武魂 id 1 为第 0 行；wuhun 是 1-based，必须减 1 取行，否则会错位成下一个武魂的魂技
-            name = SKILL_NAMES[wuhun - 1][slot - 1];
-        } else {
-            name = "？？？";
-        }
-
-        int textX = bx + badge + 5;
-        int cdTicks = unlocked ? Math.max(0, ScoreUtil.get(client, "dl_cd_skill" + slot)) : 0;
-        int baseTicks = SkillEffectInfo.cooldown(wuhun,slot);
-        if (h < 21) {
-            // 屏幕较矮时压成单行紧凑卡片：左侧技能名 + 右侧剩余冷却秒数（技能名过长时自动缩放，避免压到右侧秒数或溢出卡片）
-            boolean showRem = unlocked && cdTicks > 0;
-            int nameAvail = w - (textX - x) - 5 - (showRem ? 36 : 0);
-            float nameScale = Math.min(1.0f, nameAvail / (float) Math.max(1, client.textRenderer.getWidth(name)));
-            if (nameScale < 0.92f) {
-                drawScaledText(context, client, name, textX, y + (h - 8) / 2 + 1, Math.max(0.5f, nameScale), titleColor);
-            } else {
-                context.drawTextWithShadow(client.textRenderer, name, textX, y + (h - 8) / 2, titleColor);
-            }
-            if (showRem) {
-                String rem = String.format(Locale.ROOT, "%.1fs", cdTicks / 20.0);
-                float remScale = 0.58f;
-                int remW = (int) Math.ceil(client.textRenderer.getWidth(rem) * remScale);
-                drawScaledText(context, client, rem, Math.max(textX, x + w - 5 - remW),
-                        y + (h - 8) / 2 + 1, remScale, 0xFFFFC56B);
-            }
-        } else {
-            context.drawTextWithShadow(client.textRenderer, name, textX, y + 2, titleColor);
-            String info;
-            if (!unlocked) {
-                info = slot == 10 ? "未解锁 · 需神赐环归位" : "未解锁 · 需第" + requiredRings(slot) + "魂环";
-            } else {
-                info = "耗" + SkillEffectInfo.cost(wuhun,slot) + " 冷" + String.format(Locale.ROOT, "%.0f", baseTicks / 20.0) + "s"
-                        + (cdTicks > 0 ? " 剩" + String.format(Locale.ROOT, "%.1f", cdTicks / 20.0) + "s" : " 就绪");
-            }
-            // 按可用宽度自适应缩放，保证文字不超出侧边栏卡片范围
-            int availW = Math.max(20, x + w - 5 - textX);
-            float infoScale = Math.min(0.64f,
-                    availW / (float) Math.max(1, client.textRenderer.getWidth(info)));
-            drawScaledText(context, client, info, textX, y + 11, infoScale, infoColor);
-        }
-
-        // v1.3.3 第三批：冷却进度条（严格限制在卡片左右内边距以内，不超出侧边栏）
-        if (unlocked) {
-            int barX = x + 4;
-            int barW = w - 8;
-            int barY = y + h - (h >= 21 ? 4 : 3);
-            int barH = 2;
-            context.fill(barX, barY, barX + barW, barY + barH, 0xFF223041);
-            int fillW;
-            int fillColor;
-            if (cdTicks > 0) {
-                float frac = baseTicks > 0 ? Math.min(1.0f, cdTicks / (float) baseTicks) : 1.0f;
-                fillW = Math.max(1, Math.round(barW * frac));
-                fillColor = 0xFFFFB454;
-            } else {
-                fillW = barW;
-                fillColor = 0xFF4ADE80;
-            }
-            context.fill(barX, barY, barX + fillW, barY + barH, fillColor);
-        }
-    }
-
-    /**
-     * v1.3.1 魂骨技左侧栏：长按 B 呼出，紧凑竖排 6 个部位（头/躯干/左臂/右臂/左腿/右腿），
-     * 显示已吸收魂骨的年份品质与魂骨技名，滚轮上下循环选择，松开 B 释放选中部位。
-     */
-    private static void drawSoulBoneSidebar(DrawContext context, MinecraftClient client, int sw, int sh) {
-        int x = 4;
-        int width = Math.max(150, Math.min(190, sw / 4));
-        int headerH = 13;
-        int footerH = 11;
-        int gap = 2;
-        int avail = sh - 30;
-        int rowH = Math.max(22, Math.min(34, (avail - headerH - footerH - (SOULBONE_SLOT_COUNT - 1) * gap) / SOULBONE_SLOT_COUNT));
-        int totalH = headerH + SOULBONE_SLOT_COUNT * rowH + (SOULBONE_SLOT_COUNT - 1) * gap + footerH;
-        int startY = Math.max(4, (sh - 24 - totalH) / 2);
-
-        context.fill(x - 2, startY - 2, x + width + 2, startY + totalH + 2, 0x66060B12);
-
-        context.fill(x, startY, x + width, startY + headerH, 0xCC0E1826);
-        context.drawBorder(x, startY, width, headerH, 0xFFD9B45A);
-        drawScaledText(context, client, "魂骨技侧栏 · 滚轮选择", x + 4, startY + 3, 0.68f, 0xFFFFE6A3);
-
-        for (int part = 0; part < SOULBONE_SLOT_COUNT; part++) {
-            int y = startY + headerH + part * (rowH + gap);
-            int q = ScoreUtil.get(client, "dl_sb_q" + part);
-            drawSoulBoneOption(context, client, part, q, x, y, width, rowH, soulboneSelection == part);
-        }
-
-        int fy = startY + headerH + SOULBONE_SLOT_COUNT * rowH + (SOULBONE_SLOT_COUNT - 1) * gap;
-        context.fill(x, fy, x + width, fy + footerH, 0xCC0E1826);
-        context.drawBorder(x, fy, width, footerH, 0xFF3B556E);
-        drawScaledText(context, client, "松开 B 释放 · 滚轮选择", x + 4, fy + 2, 0.64f, 0xFFBFE2FF);
-    }
-
-    private static void drawSoulBoneOption(DrawContext context, MinecraftClient client, int part, int quality,
-                                           int x, int y, int w, int h, boolean selected) {
-        boolean owned = quality >= 1 && quality <= SoulBoneData.QUALITY_TIERS;
-        int accent = owned ? SoulBoneData.QUALITY_COLORS[quality - 1] : 0xFF4B5563;
-        int bg;
-        int border;
-        int titleColor;
-        int infoColor;
-        if (selected) {
-            bg = 0xF01C3D66;
-            border = 0xFFFFD86B;
-            titleColor = 0xFFFFFFFF;
-            infoColor = 0xFFD6ECFF;
-        } else if (owned) {
-            bg = 0xCC0E1826;
-            border = accent;
-            titleColor = 0xFFFFFFFF;
-            infoColor = 0xFFBFE2FF;
-        } else {
-            bg = 0x99202630;
-            border = 0x885B6472;
-            titleColor = 0xFF9CA3AF;
-            infoColor = 0xFF7C8594;
-        }
-        context.fill(x, y, x + w, y + h, bg);
-        if (selected) {
-            context.fill(x, y, x + 3, y + h, 0xFFFFD86B);
-        }
-        context.drawBorder(x, y, w, h, border);
-
-        int badge = Math.min(18, h - 4);
-        int bx = x + 6;
-        int by = y + (h - badge) / 2;
-        context.fill(bx, by, bx + badge, by + badge, owned ? accent : 0xFF3A4350);
-        if (selected) {
-            context.drawBorder(bx, by, badge, badge, 0xFFFFFFFF);
-        }
-        String num = String.valueOf(part + 1);
-        int numW = client.textRenderer.getWidth(num);
-        context.drawTextWithShadow(client.textRenderer, num,
-                bx + (badge - numW) / 2, by + Math.max(0, (badge - 8) / 2),
-                owned ? 0xFF08111C : 0xFFC7D2DE);
-
-        int left = owned ? Math.max(0, ScoreUtil.get(client, "dl_bc" + part)) : 0;
-        String remaining = ((left + 1) / 2 / 10) + "." + ((left + 1) / 2 % 10) + "s";
-        String title;
-        String info;
-        if (owned) {
-            title = SoulBoneData.PART_NAMES[part] + " · " + SoulBoneData.skillName(part);
-            info = SoulBoneData.QUALITY_NAMES[quality - 1] + "魂骨 · " + (left > 0 ? "冷却 " + remaining : "已就绪");
-            if (left > 0) {
-                infoColor = 0xFFFFCF92;
-                if (h < 26) title = SoulBoneData.PART_NAMES[part] + " · " + remaining;
-                int ready = w - 6 - Math.min(w - 6, left * (w - 6) / SoulBoneData.COOLDOWN_TICKS);
-                context.fill(x + 3, y + h - 3, x + w - 3, y + h - 2, 0xFF20364C);
-                if (ready > 0) context.fill(x + 3, y + h - 3, x + 3 + ready, y + h - 2, 0xFFFFBC76);
-            }
-        } else {
-            title = SoulBoneData.PART_NAMES[part] + " · 未吸收";
-            info = "该部位尚无魂骨";
-        }
-        int textX = bx + badge + 5;
-        if (h < 26) {
-            context.drawTextWithShadow(client.textRenderer, title, textX, y + (h - 8) / 2, titleColor);
-        } else {
-            context.drawTextWithShadow(client.textRenderer, title, textX, y + 4, titleColor);
-            drawScaledText(context, client, info, textX, y + 16, 0.64f, infoColor);
-        }
-    }
 }

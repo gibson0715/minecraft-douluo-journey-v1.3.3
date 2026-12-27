@@ -51,7 +51,8 @@ public final class BossBgmManager {
         if (client.world == null || client.player == null || !client.player.isAlive()) {
             return false;
         }
-        int id = MobOverlayRenderer.getBossId();
+        int id = BossStage.encounterId();
+        if (id < 0) id = MobOverlayRenderer.getBossId();
         if (id < 0) {
             return false;
         }

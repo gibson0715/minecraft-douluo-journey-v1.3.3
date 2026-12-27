@@ -53,16 +53,15 @@ final class BossArt {
     }
     static void floor(FacetBatch mesh,State s,float delta){
         BossTelegraph.fill(mesh,s,delta);
-        float age=s.action==IDLE?SceneDirector.time()+delta:s.t(delta);
         boolean whale=s.key.equals("deep_sea_whale");
         var p=s.pos(delta);
-        if(s.second && s.action!=SHIFT && whale)surfaces(mesh,p,s.axis,s.action,age,s.target);
-        else if(s.action!=DEATH)shade(mesh,p,s.axis,s.height()*(whale?.61:.36),s.height()*(whale?.83:.277),.84);
+        if(s.second && s.action!=SHIFT && whale)surfaces(mesh,p,s,delta);
+        else if(s.action!=DEATH)shade(mesh,p,s.shownAxis(delta),s.height()*(whale?.61:.36),s.height()*(whale?.83:.277),.84);
         if(s.second && s.rite!=null && s.action!=DEATH){
             var m=mesh.basis(s.center.add(0,.019,0),FRONT,1);
             mesh.alpha=28;
             int color=s.rite.color();
-            double r=s.action==SHIFT?10*ease(.04,.61,s.pct(delta)):10;
+            double r=s.action==SHIFT?10*ease(.04,.61,s.shownPct(delta)):10;
             if(r>.1)for(int i=0;i<56;i++){
                 double a=i*TAU/56,b=(i+1)*TAU/56;
                 mesh.tri(m,color,0,0,0,r*cos(a),0,r*sin(a),r*cos(b),0,r*sin(b));
@@ -73,9 +72,9 @@ final class BossArt {
     private static void rite(LightBatch b,State s,Vec3d p,float now,float delta){
         if(!s.second || s.rite==null)return;
         int col=s.rite.color();boolean change=s.action==SHIFT;
-        double k=change?s.pct(delta):1;
+        double k=change?s.shownPct(delta):1;
         if(change){
-            if(s.rite.rite()==EncounterPhase.Rite.TIDE)ascend(b,p,s.axis,s.t(delta),s.duration,1);
+            if(s.rite.rite()==EncounterPhase.Rite.TIDE)ascend(b,p,s.shownAxis(delta),s.shownAge(delta),s.duration,1);
             else{
                 for(int i=0;i<6;i++){
                     double u=period(1.47*k+i/6.);
@@ -128,21 +127,22 @@ final class BossArt {
         }
     }
     static void draw(LightBatch b,State s,float delta){
-        float age=s.action==IDLE?SceneDirector.time()+delta:s.t(delta);
+        float age=s.shownAge(delta);
         float now=SceneDirector.time()+delta;
         int hue=s.id.tint(),num=s.id.number();
         var p=s.pos(delta);double h=s.height();
-        if(s.action==DEATH){execution(b,s,p,delta);return;}
+        if(s.finishing()){execution(b,s,p,delta);return;}
         BossTelegraph.draw(b,s,delta);
         if(b.left()<256)return;
         rite(b,s,p,now,delta);
         double k=s.pct(delta);
         if(num==4 && s.second){
             var rig=MartialRig.model(s.rig());
-            if(rig!=null)shine(b,rig,p,s.axis,s.action,age,s.duration,s.action==SHIFT?ease(.42,.71,k):1,now,s.target);
+            if(rig!=null)shine(b,rig,p,s,delta,now);
         }
         if(s.action==INTRO || s.action==SHIFT){
-            double g=sin(k*PI);
+            double g=sin(s.shownPct(delta)*PI);
+            Vec3d facing=s.shownAxis(delta);
             if(num==4 && s.action==SHIFT)return;
             int n=switch(num){case 1->5;case 2->2;case 3,9->6;case 4->7;case 5->9;case 6->2;case 7->5;case 8->12;case 10->3;case 11->8;case 12->8;case 13->9;default->4;};
             for(int j=0;j<n;j++){
@@ -155,12 +155,12 @@ final class BossArt {
                         case 2 -> at=at(p,h*(.59-.19*v),e+age*.061,h*v);
                         case 3 -> at=at(p,.94+v*h,a,.19+v*v*h*.64);
                         case 4 -> at=at(p,1.9+j*.55,e-.066*age,.13+.14*cos(6*e));
-                        case 5 -> at=local(p,s.axis,(j-4)*.63*v,.41+h*v*(1.61-.048*abs(j-4))+.23*sin(a+v),-1.24*v+.45*sin(PI*v));
-                        case 6 -> at=local(p,s.axis,2.25*cos(e),h*.61+1.83*sin(e),-.91);
+                        case 5 -> at=local(p,facing,(j-4)*.63*v,.41+h*v*(1.61-.048*abs(j-4))+.23*sin(a+v),-1.24*v+.45*sin(PI*v));
+                        case 6 -> at=local(p,facing,2.25*cos(e),h*.61+1.83*sin(e),-.91);
                         case 7 -> at=at(p,1.9+v*.71,e+.27*sin(33*v),h*1.6*v);
-                        case 8 -> at=local(p,s.axis,cos(a)*(1+v)*1.78,h*.38+(1+v)*sin(a),-1.61+v*.54);
-                        case 9 -> at=local(p,s.axis,(j-2.5)*.58*cos(e),h*.6+2.17*sin(e),-1.04);
-                        case 10 -> at=local(p,s.axis,(j-1)*(1.1+v*.53),4.14*v,-.47-v);
+                        case 8 -> at=local(p,facing,cos(a)*(1+v)*1.78,h*.38+(1+v)*sin(a),-1.61+v*.54);
+                        case 9 -> at=local(p,facing,(j-2.5)*.58*cos(e),h*.6+2.17*sin(e),-1.04);
+                        case 10 -> at=local(p,facing,(j-1)*(1.1+v*.53),4.14*v,-.47-v);
                         case 11 -> at=at(p,.91+v*2.65,a+.34*sin(PI*v),.14+1.51*sin(v*PI*1.4));
                         default -> at=at(p,3.58*v,a,.04+h*.81*(1-v));
                     }
@@ -177,8 +177,9 @@ final class BossArt {
                 b.ring(p.add(0,h*.52,0),1.1,.13,hue,.74,28);
                 return;
             }
+            float hitAge=s.t(delta);
             for(int i=0;i<s.hits();i++){
-                double since=age-s.wind-s.interval()*i;
+                double since=hitAge-s.wind-s.interval()*i;
                 if(since< -7 || since>11)continue;
                 if(num==4 && s.second)continue;
                 var z=BossTelegraph.zone(s,i);
@@ -188,7 +189,7 @@ final class BossArt {
                     for(int d=0;d<3;d++){
                         Vec3d old=null;
                         for(int step=0;step<32;step++){
-                            double u=step/31.,a=d*TAU/3+u*10+.27*age;
+                            double u=step/31.,a=d*TAU/3+u*10+.27*hitAge;
                             Vec3d point=z.at(cos(a)*z.width()*.53,u*z.length()).add(0,.86+.54*sin(a),0);
                             if(old!=null)b.ray(old,point,.061+e*.12,hue,e);
                             old=point;
@@ -210,11 +211,11 @@ final class BossArt {
         }
     }
     private static void execution(LightBatch b,State s,Vec3d p,float delta){
-        double t=s.t(delta),u=t/20.,k=ease(.16,.48,u),a=1-ease(.68,1,u);
+        double u=s.pct(delta),k=ease(.27,.54,u),a=1-ease(.68,1,u);
         int w=s.wid>=1 && s.wid<=16?s.wid:5;
         int[] colors=CombatBook.weapon(w).colors();
-        Vec3d f=s.axis;
-        Vec3d target=p.add(0,s.height()*.53,0);
+        Vec3d f=s.shownAxis(delta);
+        Vec3d target=s.cut;
         if(s.target.distanceTo(p)<18)b.ray(s.target.add(0,1,0),target,.41,colors[0],.52*k*a);
         int cuts=switch(w){case 1,2,5,14->1;case 6,8,13->6;case 3,10->12;case 9,11,16->8;default->4;};
         for(int j=0;j<cuts;j++){
@@ -249,9 +250,9 @@ final class BossArt {
                 prev=vtx;
             }
         }
-        if(u>.41)shock(b,p,w,(u-.41)*30,4.24,colors[1],a);
+        if(u>.5)shock(b,s.cut,w,(u-.5)*30,4.24,colors[1],a);
         light(b,target,1.53,colors[0],sin(PI*k)*a);
-        for(int j=0;j<125;j++){
+        for(int j=0;j<42;j++){
             double h=hash(j+2),r=(1-k)*3.1+max(0,u-.46)*7;
             Vec3d point=at(target,r*h,j*2.4+h*PI*u,r*(hash(j+18)-.37));
             b.dot(point,.036+.139*h,j%3==0?0xfff8ea:colors[j%2],a);

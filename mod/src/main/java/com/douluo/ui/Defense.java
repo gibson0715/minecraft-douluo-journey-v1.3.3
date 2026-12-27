@@ -75,33 +75,49 @@ final class Defense {
                 || p.isFallFlying() || p.isSleeping())return;
         var w=p.getServerWorld();
         if(!(w.getEntity(f.counterTarget) instanceof LivingEntity enemy) || !enemy.isAlive()
-                || !StrikeArea.enemy(p,enemy) || p.squaredDistanceTo(enemy)>4.75*4.75
-                || Math.abs(p.getY()-enemy.getY())>.55)return;
+                || !StrikeArea.enemy(p,enemy))return;
+        Vec3d touch=StrikeArea.contactPoint(p,enemy,4.75,true);
+        if(touch==null || Math.abs(p.getEyeY()-touch.y)>2.45)return;
         Vec3d start=p.getPos(),base=new Vec3d(enemy.getX(),start.y,enemy.getZ());
         Vec3d away=StrikeArea.horizontal(start.subtract(base));double radius=start.distanceTo(base);
+        if(radius<.5)return;
+        // On a giant, pivot about the nearest limb and slip tangent to it. Never orbit the entire boss.
+        boolean flank=radius>4.75 || enemy.getWidth()>3.5;
+        Vec3d normal=StrikeArea.horizontal(start.subtract(touch));
+        if(normal.lengthSquared()<.25)normal=away;
+        Vec3d tangent=BossPattern.turn(normal,side*90);
         double endRadius=Math.max(1.47,.62+enemy.getWidth()*.5);
-        if(radius<.85 || endRadius>2.4 || !StrikeArea.visible(p,p.getEyePos(),enemy.getEyePos()))return;
-        // Inspect the whole short arc. Never cross walls, world border, missing floor, fire or liquids.
+        double approach=Math.min(2.45,Math.max(0,start.distanceTo(touch)-1.65));
         Vec3d spot=start;
-        for(int i=1;i<=14;i++){
-            double u=i/14.;
+        for(int i=1;i<=24;i++){
+            double u=i/24.;
             Vec3d dir=BossPattern.turn(away,side*109*u);
-            spot=base.add(dir.multiply(radius+(endRadius-radius)*u));
+            spot=flank?start.add(tangent.multiply(1.66*u)).subtract(normal.multiply(approach*u)):
+                    base.add(dir.multiply(radius+(endRadius-radius)*u));
             var body=p.getBoundingBox().offset(spot.subtract(start));
-            var ground=net.minecraft.util.math.BlockPos.ofFloored(spot.add(0,-.09,0));
-            var support=w.getBlockState(ground);
-            if(!w.getWorldBorder().contains(body) || !w.isSpaceEmpty(p,body) || w.containsFluid(body)
-                    || !support.isSideSolidFullSquare(w,ground,net.minecraft.util.math.Direction.UP)
-                    || support.isOf(net.minecraft.block.Blocks.MAGMA_BLOCK) || support.isOf(net.minecraft.block.Blocks.CACTUS)
-                    || !w.getBlockState(ground.up()).isAir() || !w.getBlockState(ground.up(2)).isAir())return;
+            if(!safe(p,body))return;
         }
-        Vec3d aim=base.subtract(spot);
+        Vec3d aim=(flank?touch:base).subtract(spot);
+        if(aim.horizontalLength()<.15 || !StrikeArea.visible(p,p.getEyePos().add(spot.subtract(start)),touch))return;
         float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));
         fx(p,EVADE,6);
         p.teleport(w,spot.x,spot.y,spot.z,yaw,0);
         p.setVelocity(Vec3d.ZERO);p.velocityModified=true;
-        fx(p,PARRY,6);
+        fx(p,AFTERIMAGE,6);
         feedback(f,0x7BE9FF,"借影反击  ·  伤害 +30%",9);
+    }
+    private static boolean safe(ServerPlayerEntity p,net.minecraft.util.math.Box box){
+        var w=p.getServerWorld();
+        for(var floor:net.minecraft.util.math.BlockPos.iterate(net.minecraft.util.math.BlockPos.ofFloored(
+                box.minX+.02,box.minY-.06,box.minZ+.02),net.minecraft.util.math.BlockPos.ofFloored(
+                box.maxX-.02,box.minY-.06,box.maxZ-.02))){
+            if(!w.isChunkLoaded(floor))return false;
+            var support=w.getBlockState(floor);
+            if(!support.isSideSolidFullSquare(w,floor,net.minecraft.util.math.Direction.UP)
+                    || support.isOf(net.minecraft.block.Blocks.MAGMA_BLOCK) || support.isOf(net.minecraft.block.Blocks.CACTUS)
+                    || !w.getBlockState(floor.up()).isAir() || !w.getBlockState(floor.up(2)).isAir())return false;
+        }
+        return w.getWorldBorder().contains(box) && w.isSpaceEmpty(p,box) && !w.containsFluid(box);
     }
     static Result resolve(Fighter f,LivingEntity enemy,int kind) {
         return resolve(f,enemy,kind,enemy.getPos(),Vec3d.ZERO);
@@ -129,13 +145,19 @@ final class Defense {
                 if(kind==BLUE){f.addMana(5);openCounter(f,enemy,t);}
                 SpiritStyle.defend(f,true,false);
                 BossBattle.poise(enemy,kind==BLUE?36:18);
-                fx(p,CombatEvents.PARRY,9);
-                p.getServerWorld().playSound(null,p.getX(),p.getY(),p.getZ(),SoundEvents.BLOCK_ANVIL_LAND,
-                        SoundCategory.PLAYERS,.29f,1.78f);
+                fx(p,CombatEvents.PARRY,11);
+                // A short steel strike with a higher, longer harmonic. The blue response has a lower body.
+                var world=p.getServerWorld();
+                world.playSound(null,p.getX(),p.getEyeY(),p.getZ(),SoundEvents.ITEM_TRIDENT_HIT,
+                        SoundCategory.PLAYERS,.69f,kind==BLUE?.72f:1.04f);
+                world.playSound(null,p.getX(),p.getEyeY(),p.getZ(),SoundEvents.BLOCK_ANVIL_PLACE,
+                        SoundCategory.PLAYERS,.28f,1.93f);
+                world.playSound(null,p.getX(),p.getEyeY(),p.getZ(),SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                        SoundCategory.PLAYERS,.66f,kind==BLUE?1.74f:1.28f);
             }
             case BLOCK -> {
                 SpiritStyle.defend(f,false,false);
-                fx(p,GUARD,6);
+                fx(p,REBOUND,9);
                 p.getServerWorld().playSound(null,p.getX(),p.getY(),p.getZ(),SoundEvents.ITEM_SHIELD_BLOCK,
                         SoundCategory.PLAYERS,.57f,1.1f);
             }

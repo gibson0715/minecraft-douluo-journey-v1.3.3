@@ -1,3 +1,5 @@
+tag @s remove dl_shalu_defeated
+execute if score #shalu_tier dl_arena_busy matches 4..6 run scoreboard players set @s dl_shalu_ambush 0
 # v132 方案丙·百胜之路：胜场按对手档位计分（初+1 / 中+5 / 高+10；地狱场主截杀 +15 / +20 / +25）
 tag @s remove dl_shalu_fighting
 execute if score #shalu_tier dl_arena_busy matches 1 run scoreboard players add @s dl_shalu_kills 1

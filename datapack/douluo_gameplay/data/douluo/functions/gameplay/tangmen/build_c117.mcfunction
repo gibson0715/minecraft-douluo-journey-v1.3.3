@@ -1,33 +1,12 @@
-# 唐门秘境分帧构建 117/117（每段约 120 条命令）
-execute in douluo:tangmen_realm run setblock 88 -17 49 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 88 -16 49 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 88 -15 49 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 88 -17 50 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 88 -16 50 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 88 -15 50 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 89 -17 49 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 89 -16 49 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 57 -17 -58 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 57 -16 -58 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 58 -17 -59 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 58 -17 -58 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 58 -16 -58 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 58 -17 -57 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 58 -16 -57 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 59 -17 -60 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 59 -17 -59 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 59 -17 -58 minecraft:stone
-execute in douluo:tangmen_realm run setblock 59 -16 -58 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 59 -15 -58 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 59 -17 -57 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 59 -16 -57 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 59 -17 -56 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 59 -16 -56 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 60 -17 -59 minecraft:stone
-execute in douluo:tangmen_realm run setblock 60 -16 -59 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 60 -17 -58 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 60 -16 -58 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock 60 -17 -57 minecraft:stone
-execute in douluo:tangmen_realm run setblock 61 -17 -58 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 61 -16 -58 minecraft:mossy_cobblestone
-execute in douluo:tangmen_realm run setblock 61 -15 -58 minecraft:mossy_cobblestone
+# Chunk 4, -5 · 117/119. Check the live chunk before every slice.
+function douluo:gameplay/tangmen/stream/open
+execute unless score #tm_ready dl_tmp matches 1 run return 0
+execute if score #tm_slice dl_tmp matches 0 if block 67 -17 -73 minecraft:cobblestone if block 79 -8 -78 minecraft:dark_oak_leaves if block 67 -7 -72 minecraft:spruce_leaves if block 67 -12 -72 minecraft:spruce_log run scoreboard players set #tm_slice dl_tmp 1
+execute if score #tm_slice dl_tmp matches 0 run function douluo:gameplay/tangmen/blocks/c117_0
+execute unless score #tm_slice dl_tmp matches 1 run return 0
+execute if block 67 -17 -73 minecraft:grass_block run scoreboard players set #tm_slice dl_tmp 0
+execute if block 79 -8 -78 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if block 67 -7 -72 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if block 67 -12 -72 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if score #tm_slice dl_tmp matches 0 run return 0
+function douluo:gameplay/tangmen/stream/advance

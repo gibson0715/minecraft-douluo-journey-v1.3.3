@@ -19,8 +19,9 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.List;
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -29,7 +30,7 @@ import java.util.UUID;
  * - 六部位（头/躯干/左臂/右臂/左腿/右腿）各保存年份品质与属性倾向（dl_sb_q0..5 / dl_sb_a0..5）
  * - 右键魂骨吸收，高品质可替换低品质并返还旧魂骨；魂骨匣随机开出魂骨
  * - 将魂骨 + 仙草首次炼化 + 唐门被动汇总为持久属性修饰符
- * - 长按 B 呼出魂骨技侧栏，滚轮选择部位后松开释放对应魂骨技（各部位独立冷却 8 秒）
+ * - 长按 ").append(Text.keybind("key.douluoui.soulbone")).append(" 呼出魂骨技侧栏，滚轮选择部位后松开释放对应魂骨技（各部位独立冷却 8 秒）
  */
 public final class SoulBoneManager {
     private SoulBoneManager() {}
@@ -41,7 +42,14 @@ public final class SoulBoneManager {
     private static final String SCORE_TM_PASSIVE = "dl_tm_passive";
     private static final String SCORE_LEGACY_COUNT = "dl_bone";
 
-    private static final Map<UUID, double[]> BONUS_CACHE = new HashMap<>();
+    // A respawn may reuse both UUID and numerical entity ID (Entity.equals).
+    private record Bonus(WeakReference<ServerPlayerEntity> owner, double[] values) {}
+    private static final Map<UUID, Bonus> BONUS_CACHE = new HashMap<>();
+
+    private static double[] cached(ServerPlayerEntity player) {
+        Bonus bonus = BONUS_CACHE.get(player.getUuid());
+        return bonus != null && bonus.owner.get() == player ? bonus.values : null;
+    }
 
     private static final UUID[] PASSIVE_UUIDS = new UUID[8];
     static {
@@ -128,7 +136,7 @@ public final class SoulBoneManager {
             setScore(server, player, Q_SCORES[1], 2);
             setScore(server, player, A_SCORES[1], 6);
             setScore(server, player, SCORE_LEGACY_COUNT, 1);
-            player.sendMessage(Text.literal("§6[魂骨迁移] 检测到旧版魂骨，已自动转化为 §e千年·躯干骨·生命§6；按 C 打开魂师面板→魂骨 查看属性。"), false);
+            player.sendMessage(Text.literal("§6[魂骨迁移] 检测到旧版魂骨，已自动转化为 §e千年·躯干骨·生命§6；按 ").append(Text.keybind("key.douluoui.panel")).append(" 打开魂师面板→魂骨 查看属性。"), false);
         }
         setScore(server, player, SCORE_MIGRATED, 1);
     }
@@ -160,11 +168,10 @@ public final class SoulBoneManager {
         if (total[6] > 0.35) {
             total[6] = 0.35;
         }
-        double[] prev = BONUS_CACHE.get(player.getUuid());
+        double[] prev = cached(player);
         if (!force && prev != null && java.util.Arrays.equals(prev, total)) {
             return;
         }
-        BONUS_CACHE.put(player.getUuid(), total);
         EntityAttribute[] attrs = {
                 EntityAttributes.GENERIC_MAX_HEALTH,
                 EntityAttributes.GENERIC_ARMOR,
@@ -178,6 +185,7 @@ public final class SoulBoneManager {
         for (int i = 0; i < attrs.length; i++) {
             applyAttr(player, attrs[i], PASSIVE_UUIDS[i], "douluo.soulbone." + i, total[i]);
         }
+        BONUS_CACHE.put(player.getUuid(), new Bonus(new WeakReference<>(player), total));
     }
 
     private static void applyAttr(ServerPlayerEntity player, EntityAttribute attribute, UUID uuid, String name, double amount) {
@@ -277,7 +285,7 @@ public final class SoulBoneManager {
         applyBonuses(player, true);
         List<String> lines = SoulBoneData.describeBonus(part, q, attr);
         player.sendMessage(Text.literal("§6吸收魂骨：" + SoulBoneData.QUALITY_COLOR_CODES[q - 1] + SoulBoneData.boneName(part, q, attr)
-                + " §7→ §f" + String.join("、", lines) + " §d｜魂骨技：" + SoulBoneData.skillName(part) + "（长按 B 呼出侧栏，滚轮选择后松开释放）"), false);
+                + " §7→ §f" + String.join("、", lines) + " §d｜魂骨技：" + SoulBoneData.skillName(part) + "（长按 ").append(Text.keybind("key.douluoui.soulbone")).append(" 呼出侧栏，滚轮选择后松开释放）"), false);
         ServerWorld w = player.getServerWorld();
         w.playSound(null, player.getX(), player.getY() + 1.0, player.getZ(),
                 SoundEvents.ITEM_TOTEM_USE, SoundCategory.PLAYERS, 0.55f, 1.45f);
@@ -333,24 +341,31 @@ public final class SoulBoneManager {
             player.sendMessage(Text.literal("§c你尚未觉醒武魂，无法炼化仙草。"), true);
             return true;
         }
-        try {
-            server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(2).withSilent(), "function douluo:gameplay/train/refresh");
-        } catch (Throwable ignored) {
+        var source = player.getCommandSource().withLevel(2).withSilent();
+        if (server.getCommandManager().executeWithPrefix(source, "function douluo:gameplay/train/refresh") <= 0) {
+            player.sendMessage(Text.literal("§c无法读取修炼上限，仙草未消耗，请检查数据包。"), true);
+            return true;
         }
         int power = readScore(player, "dl_power");
         int cap = readScore(player, "dl_cap");
-        if (cap <= 0) cap = 100; // v49：神位后可达 100 级；正常情况 refresh 已写入 dl_cap
+        if (cap <= 0) {
+            player.sendMessage(Text.literal("§c修炼上限异常，仙草未消耗，请检查数据包。"), true);
+            return true;
+        }
         if (power >= cap) {
             player.sendMessage(Text.literal("§6魂力已达当前上限 Lv." + power + " / " + cap + "，仙草药力无处可纳（未消耗）。"), false);
             return true;
         }
-        try {
-            server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(2).withSilent(), "function douluo:gameplay/train/gain_30");
-        } catch (Throwable ignored) {
+        int exp = readScore(player, "dl_exp");
+        server.getCommandManager().executeWithPrefix(source, "function douluo:gameplay/train/gain_30");
+        // Level-up spends experience immediately, so check both authoritative scores.
+        if (readScore(player, "dl_exp") <= exp && readScore(player, "dl_power") <= power) {
+            player.sendMessage(Text.literal("§c修为未增加，仙草未消耗，请检查数据包。"), true);
+            return true;
         }
+        consumeOne(player, held);
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 20 * 30, 2, true, true, true));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 20 * 8, 1, true, true, true));
-        consumeOne(player, held);
         long mask = herbBonusMask(player);
         if ((mask & 1L) == 0) {
             setScore(server, player, SCORE_HERB_MASK, (int) (mask | 1L));
@@ -477,9 +492,7 @@ public final class SoulBoneManager {
 
     public static void giveOrDrop(ServerPlayerEntity player, ItemStack stack) {
         if (stack.isEmpty()) return;
-        if (!player.getInventory().insertStack(stack)) {
-            player.dropItem(stack, false);
-        }
+        player.getInventory().offerOrDrop(stack);
     }
 
     public static void consumeOne(ServerPlayerEntity player, ItemStack held) {
@@ -491,7 +504,7 @@ public final class SoulBoneManager {
 
     /** +1 attack point from gear contributes 1%, capped for comparison with ring growth. */
     public static double combatBonus(ServerPlayerEntity player) {
-        double[] attributes=BONUS_CACHE.get(player.getUuid());
+        double[] attributes=cached(player);
         return attributes==null?0:Math.min(.25,Math.max(0,attributes[3]*.01));
     }
 }

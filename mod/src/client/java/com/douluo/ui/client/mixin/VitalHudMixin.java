@@ -12,19 +12,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(InGameHud.class)
 abstract class VitalHudMixin {
-    @Inject(method="render",at=@At("HEAD"),cancellable=true)
-    private void douluo$film(DrawContext dc,float delta,CallbackInfo ci){
-        if(com.douluo.ui.client.BossStage.cinematicHud(dc,delta))ci.cancel();
+    // Do not cancel InGameHud.render. Chat, debug, status effects and Fabric callbacks continue.
+    // The offline package reuses a frozen refmap. Include both 1.20.1 names for these extra targets.
+    @Inject(method={"renderHotbar","method_1759","renderCrosshair","method_1736",
+            "renderExperienceBar","method_1754","renderHeldItemTooltip","method_1749",
+            "renderMountJumpBar","method_1752","renderMountHealth","method_1741"},
+            at=@At("HEAD"),cancellable=true,remap=false,require=6)
+    private void douluo$letterbox(CallbackInfo ci){
+        if(VitalHud.film())ci.cancel();
     }
-    @org.spongepowered.asm.mixin.injection.ModifyConstant(method="render",
-            constant=@org.spongepowered.asm.mixin.injection.Constant(intValue=68,ordinal=0),require=0)
-    private int douluo$messageAboveMeters(int pixels) {
-        return VitalHud.enabled() ? 89 : pixels;
+
+    @Inject(method="renderStatusBars",at=@At("HEAD"),cancellable=true)
+    private void douluo$filmBars(DrawContext dc,CallbackInfo ci){
+        if(VitalHud.film() || com.douluo.ui.client.CombatHud.survival(dc))ci.cancel();
     }
-    // Reserve three compact rows below vanilla armour regardless of max HP. Do not touch hunger/air.
+
+    // The new life panel sits outside the survival rows. Vanilla armour keeps its usual position.
     @ModifyArg(method="renderStatusBars",at=@At(value="INVOKE",
             target="Lnet/minecraft/util/math/MathHelper;ceil(F)I",ordinal=2),index=0)
-    private float douluo$rows(float vanilla) { return VitalHud.enabled()?3:vanilla; }
+    private float douluo$rows(float vanilla) { return VitalHud.enabled()?1:vanilla; }
 
     @Inject(method="renderHealthBar",at=@At("HEAD"),cancellable=true)
     private void douluo$bars(DrawContext dc,PlayerEntity player,int x,int y,int lines,int offset,

@@ -13,4 +13,4 @@ playsound douluo:ring_absorb master @a ~ ~ ~ 1.0 1.2
 playsound minecraft:ui.toast.challenge_complete master @a ~ ~ ~ 0.9 1.0
 douluo_scene divine_bloom
 tellraw @s [{"text":"【神赐魂环】","color":"gold","bold":true},{"text":"金色魂环已从头顶融入、常驻脚底！你的第十魂技·神技正式解锁。","color":"yellow"}]
-tellraw @s [{"text":"提示：","color":"gray"},{"text":"按数字键 0 或长按 R 呼出魂技轮盘选择第十魂技。","color":"white"}]
+tellraw @s [{"text":"提示：","color":"gray"},{"text":"按","color":"white","extra":[{"keybind":"key.douluoui.skill10"},{"text":" 或长按 "},{"keybind":"key.douluoui.wheel"},{"text":" 呼出魂技轮盘选择第十魂技。"}]}]

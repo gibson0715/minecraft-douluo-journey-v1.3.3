@@ -51,9 +51,9 @@ final class FrameBudget {
         }catch(LinkageError|RuntimeException ignored){osReading=false;}
     }
     private static long previous,begin;
-    private static int good,bad,frames,shaders;
+    private static int good,bad,frames,shaders,longGaps;
     private static java.lang.reflect.Method irisGet,irisOn;
-    static void reset(){previous=0;good=bad=0;frame=16;work=0;lastUsed=0;tier=2;frames=0;nextRead=0;}
+    static void reset(){previous=0;good=bad=longGaps=0;frame=16;work=0;lastUsed=0;tier=2;frames=0;nextRead=0;}
     static boolean iris(){
         if(!FabricLoader.getInstance().isModLoaded("iris"))return false;
         try{
@@ -78,7 +78,7 @@ final class FrameBudget {
                 PhotonLayer.trim();
             }
         }
-        double gap=(t-previous)*1.e-6;
+        double gap=previous==0?0:(t-previous)*1.e-6;
         previous=t;begin=t;
         var o=SceneOptions.current;var w=client.getWindow();
         long pixels=(long)w.getFramebufferWidth()*w.getFramebufferHeight();
@@ -94,6 +94,20 @@ final class FrameBudget {
         if(rt.maxMemory()-rt.totalMemory()+rt.freeMemory()<144*1024*1024L)high=Math.min(high,1);
         if(client.currentScreen!=null || !client.isWindowFocused())
             high=Math.min(high,1);
+        // Exclude the first frame after a pause or focus change, but not repeated stalls in combat.
+        boolean playing=client.isWindowFocused() && !client.isPaused() && client.currentScreen==null;
+        if(!playing || gap<320)longGaps=0;
+        else {
+            double stalled=Math.min(2000.,gap);
+            if(++longGaps>=2){
+                frame=stalled;
+                tier=good=bad=0;
+            }else{
+                frame+=.069*(stalled-frame);
+                good=0;
+                bad+=5;
+            }
+        }
         if(gap>1 && gap<320 && !client.isPaused()){
             frame+=.069*(gap-frame);
             if(frame>20.2 || work>3.45 || gap>52){

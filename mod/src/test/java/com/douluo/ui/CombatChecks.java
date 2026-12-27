@@ -201,6 +201,13 @@ public final class CombatChecks {
     }
     static void mixedFields(){
         Vec3d point=new Vec3d(0,0,15);
+        for(int code:new int[]{1301,1305,1308,1309,1401,1402,1405,1501,1505,1508}){
+            var g=CombatBook.skill(code/100,code%100).geometry();
+            var lock=new StrikeArea(g,ORIGIN,EYE,point,FORWARD,ONE);
+            check(lock.inBenefitArea(code,ONE,point.add(1.75,0,0),foot(1.75,0,15)),"follow moving ally "+code);
+            check(!lock.inBenefitArea(code,ONE,new Vec3d(0,0,g.reach()+1),foot(0,0,g.reach()+1)),"no out-of-reach assist "+code);
+            if(g.radius()==0)check(!lock.inBenefitArea(code,new UUID(2,3),point,foot(0,0,15)),"single recipient "+code);
+        }
         for(int code:new int[]{603,709,1010,1406,1408,1610}){
             var area=CombatBook.skill(code/100,code%100).geometry();
             var path=new StrikeArea(area,ORIGIN,EYE,point,FORWARD,null);
@@ -221,7 +228,33 @@ public final class CombatChecks {
         check(ids.size()==4,"ring, combo and independent skill burns coexist");
     }
 
+    static void mitigation(){
+        var slow=new CombatBalance.Debuffs();
+        slow.apply(10,80,.32);slow.apply(36,96,.09);
+        check(slow.amount(50)==.32,"a weak application does not erase a strong one");
+        check(!slow.expired(90) && slow.amount(90)==.09,"the surviving effect resumes");
+        check(slow.expired(132) && slow.amount(132)==0,"no lingering effect");
+        check(CombatBalance.shatter(0,62)==0 && CombatBalance.shatter(4.96,62)==8 &&
+                CombatBalance.shatter(16,62)==16,"ward conversion brackets");
+        check(Math.abs(CombatBalance.attack(.20,0,true)/CombatBalance.attack(.20,0,false)-1.30)<1.e-6,"divine");
+        check(CombatBalance.weakness(.11,1)==.11 && CombatBalance.weakness(.07,2)==.12,"weakness cap");
+        check(CombatBalance.protection(0)==0 && CombatBalance.protection(16)==.20,"protection cap");
+        for(int level:new int[]{1,20,40,60,80,99}){
+            for(int armor:new int[]{0,8,16,28,40}){
+                double previous=10000;
+                for(int i=0;i<=20;i++){
+                    double skill=CombatBalance.incomingResistance(i*.01,1,.2,false);
+                    double dot=CombatBalance.incomingResistance(i*.01,1,.2,true);
+                    double damage=CombatBook.incoming(level,14,3,armor,skill)*(1-CombatBalance.protection(i));
+                    check(damage>0 && damage<=previous,"armor monotonic");
+                    check(dot>=skill && dot<=.40,"periodic mitigation cap");
+                    previous=damage;
+                }
+            }
+        }
+    }
     public static void main(String[] args){
+        mitigation();
         check(RingTiming.tapped(true,false,false),"快点后同一帧松开也触发");
         check(RingTiming.tapped(false,true,false),"按下时无需等待长按");
         check(!RingTiming.tapped(true,true,true),"长按时系统重复信号不能入定");

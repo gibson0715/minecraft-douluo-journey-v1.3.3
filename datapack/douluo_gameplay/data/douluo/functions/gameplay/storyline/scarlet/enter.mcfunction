@@ -1,10 +1,12 @@
-# 进入独立副本「腥红祭坛」并重置 Boss（支持中途退出后从影七处重返）
-# 先传送再建造：确保 (0,0) 区块已加载，避免跨维度未加载区块时 block 判定失效
-tag @s add dl_story_boss_fight
-scoreboard players set @s dl_story 13
-execute in douluo:scarlet_altar run tp @s 0.5 -20 14.5 180 0
+# Trigger 221 and the legacy final boss entry both pass through here.
+# Wait at the gate. The ordinary boss cleanup must not see a fight before there is a boss.
+execute unless score @s dl_story matches 12..13 run return 0
+execute if entity @s[tag=dl_story_boss_fight] run return 0
 function douluo:gameplay/storyline/scarlet/ensure_arena
-execute at @s run kill @e[type=!minecraft:player,tag=dl_story_boss,distance=..120]
-execute at @s run kill @e[type=!minecraft:player,tag=dl_story_boss_model,distance=..120]
-execute at @s run kill @e[type=!minecraft:player,tag=dl_story_tentacle,distance=..120]
-execute as @s at @s run function douluo:gameplay/storyline/scarlet/spawn_boss
+scoreboard players operation @s dl_sc_gate = #sc_job dl_tmp
+tag @s remove dl_sc_city
+tag @s remove dl_sc_near
+execute at @s if dimension douluo:slaughter_city run tag @s add dl_sc_city
+execute at @s if dimension douluo:slaughter_city positioned -244 40 257 if entity @s[distance=..24] run tag @s add dl_sc_near
+execute unless entity @s[tag=dl_sc_wait] unless score #sc_verified dl_tmp matches 1 run title @s actionbar {"text":"腥红祭坛正在开启……","color":"red"}
+tag @s add dl_sc_wait

@@ -22,25 +22,37 @@ public final class SkillAnimPlayer {
     private static final Bridge API = connect();
     private static boolean failed;
     private static final Map<AbstractClientPlayerEntity,Object> SPEEDS=new WeakHashMap<>();
-    private static int returnAt;
-    private static AbstractClientPlayerEntity held;
+    private static final Map<AbstractClientPlayerEntity,Integer> RESUME=new WeakHashMap<>();
     static void hitStop(AbstractClientPlayerEntity player,int frames){
+        if(frames<1 || player==null || !SceneOptions.current.hitStop)return;
         PlayerStage.pause(player,frames);
-        if(API==null || !SceneOptions.current.hitStop || !SPEEDS.containsKey(player))return;
-        try{
-            API.rate.setFloat(SPEEDS.get(player),.055f);
-            held=player;returnAt=SceneDirector.time()+frames;
-        }catch(ReflectiveOperationException ignored){}
+        if(rate(player,.48f))RESUME.merge(player,SceneDirector.time()+frames,Math::max);
+    }
+    private static boolean rate(AbstractClientPlayerEntity player,float value){
+        Object speed=SPEEDS.get(player);
+        if(speed==null || API==null)return false;
+        try{API.rate.setFloat(speed,value);return true;}
+        catch(ReflectiveOperationException ignored){return false;}
     }
     static void tick(){
-        if(held==null || SceneDirector.time()<returnAt)return;
-        release();
+        if(RESUME.isEmpty())return;
+        int now=SceneDirector.time();
+        RESUME.entrySet().removeIf(e->{
+            if(SceneOptions.current.hitStop && now<e.getValue())return false;
+            rate(e.getKey(),1f);
+            return true;
+        });
     }
-    private static void release(){
-        if(held!=null && API!=null && SPEEDS.containsKey(held)){
-            try{API.rate.setFloat(SPEEDS.get(held),1f);}catch(ReflectiveOperationException ignored){}
+    /** F3+T replaces the clip registry, not playerAnimator's per-entity stack. */
+    static void reload(){
+        for(var p:RESUME.keySet())rate(p,1f);
+        RESUME.clear();
+        if(API!=null)for(var layer:LAYERS.values()){
+            try{API.play.invoke(layer,(Object)null);}
+            catch(ReflectiveOperationException ignored){}
         }
-        held=null;
+        MISSING.clear();
+        failed=false;
     }
 
     private SkillAnimPlayer() {}
@@ -89,7 +101,7 @@ public final class SkillAnimPlayer {
                 SPEEDS.put(player,speed);
                 LAYERS.put(player, layer);
             }
-            if(held==player)release();
+            if(RESUME.remove(player)!=null)rate(player,1f);
             Object track = API.track.newInstance(clip);
             // Third-person-model first person explicitly asks RenderWorld to draw the actor
             // over the camera. The jointed rig has its own first-person pass.
@@ -107,10 +119,9 @@ public final class SkillAnimPlayer {
     }
 
     public static void clear() {
-        release();SPEEDS.clear();
-        LAYERS.clear();
-        MISSING.clear();
-        failed = false;
+        reload();
+        // A client world can change while the local actor is retained.
+        // Layer and speed entries expire with their weak player keys.
     }
 
     private static final class Bridge {

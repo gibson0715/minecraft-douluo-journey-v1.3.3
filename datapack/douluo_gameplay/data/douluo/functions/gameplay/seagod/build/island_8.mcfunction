@@ -1,0 +1,109 @@
+kill @e[type=!minecraft:player,tag=dl_sg_decor,x=-143,y=-20,z=46,distance=..38]
+kill @e[type=!minecraft:player,tag=dl_sg_mob,x=-143,y=-20,z=46,distance=..38]
+fill -143 -21 20 -143 -21 20 minecraft:dark_prismarine
+fill -150 -21 21 -136 -21 21 minecraft:dark_prismarine
+fill -153 -21 22 -133 -21 22 minecraft:dark_prismarine
+fill -155 -21 23 -131 -21 23 minecraft:dark_prismarine
+fill -156 -21 24 -130 -21 24 minecraft:dark_prismarine
+fill -158 -21 25 -128 -21 25 minecraft:dark_prismarine
+fill -159 -21 26 -127 -21 26 minecraft:dark_prismarine
+fill -160 -21 27 -126 -21 27 minecraft:dark_prismarine
+fill -161 -21 28 -125 -21 28 minecraft:dark_prismarine
+fill -162 -21 29 -124 -21 29 minecraft:dark_prismarine
+fill -163 -21 30 -123 -21 30 minecraft:dark_prismarine
+fill -164 -21 31 -122 -21 31 minecraft:dark_prismarine
+fill -164 -21 32 -122 -21 32 minecraft:dark_prismarine
+fill -165 -21 33 -121 -21 33 minecraft:dark_prismarine
+fill -166 -21 34 -120 -21 34 minecraft:dark_prismarine
+fill -166 -21 35 -120 -21 35 minecraft:dark_prismarine
+fill -167 -21 36 -119 -21 36 minecraft:dark_prismarine
+fill -167 -21 37 -119 -21 37 minecraft:dark_prismarine
+fill -167 -21 38 -119 -21 38 minecraft:dark_prismarine
+fill -168 -21 39 -118 -21 39 minecraft:dark_prismarine
+fill -168 -21 40 -118 -21 40 minecraft:dark_prismarine
+fill -168 -21 41 -118 -21 41 minecraft:dark_prismarine
+fill -168 -21 42 -118 -21 42 minecraft:dark_prismarine
+fill -168 -21 43 -118 -21 43 minecraft:dark_prismarine
+fill -168 -21 44 -118 -21 44 minecraft:dark_prismarine
+fill -168 -21 45 -118 -21 45 minecraft:dark_prismarine
+fill -169 -21 46 -117 -21 46 minecraft:dark_prismarine
+fill -168 -21 47 -118 -21 47 minecraft:dark_prismarine
+fill -168 -21 48 -118 -21 48 minecraft:dark_prismarine
+fill -168 -21 49 -118 -21 49 minecraft:dark_prismarine
+fill -168 -21 50 -118 -21 50 minecraft:dark_prismarine
+fill -168 -21 51 -118 -21 51 minecraft:dark_prismarine
+fill -168 -21 52 -118 -21 52 minecraft:dark_prismarine
+fill -168 -21 53 -118 -21 53 minecraft:dark_prismarine
+fill -167 -21 54 -119 -21 54 minecraft:dark_prismarine
+fill -167 -21 55 -119 -21 55 minecraft:dark_prismarine
+fill -167 -21 56 -119 -21 56 minecraft:dark_prismarine
+fill -166 -21 57 -120 -21 57 minecraft:dark_prismarine
+fill -166 -21 58 -120 -21 58 minecraft:dark_prismarine
+fill -165 -21 59 -121 -21 59 minecraft:dark_prismarine
+fill -164 -21 60 -122 -21 60 minecraft:dark_prismarine
+fill -164 -21 61 -122 -21 61 minecraft:dark_prismarine
+fill -163 -21 62 -123 -21 62 minecraft:dark_prismarine
+fill -162 -21 63 -124 -21 63 minecraft:dark_prismarine
+fill -161 -21 64 -125 -21 64 minecraft:dark_prismarine
+fill -160 -21 65 -126 -21 65 minecraft:dark_prismarine
+fill -159 -21 66 -127 -21 66 minecraft:dark_prismarine
+fill -158 -21 67 -128 -21 67 minecraft:dark_prismarine
+fill -156 -21 68 -130 -21 68 minecraft:dark_prismarine
+fill -155 -21 69 -131 -21 69 minecraft:dark_prismarine
+fill -153 -21 70 -133 -21 70 minecraft:dark_prismarine
+fill -150 -21 71 -136 -21 71 minecraft:dark_prismarine
+fill -143 -21 72 -143 -21 72 minecraft:dark_prismarine
+fill -143 -21 25 -143 -21 25 minecraft:prismarine_bricks
+fill -149 -21 26 -137 -21 26 minecraft:prismarine_bricks
+fill -151 -21 27 -135 -21 27 minecraft:prismarine_bricks
+fill -153 -21 28 -133 -21 28 minecraft:prismarine_bricks
+fill -155 -21 29 -131 -21 29 minecraft:prismarine_bricks
+fill -156 -21 30 -130 -21 30 minecraft:prismarine_bricks
+fill -157 -21 31 -129 -21 31 minecraft:prismarine_bricks
+fill -158 -21 32 -128 -21 32 minecraft:prismarine_bricks
+fill -159 -21 33 -127 -21 33 minecraft:prismarine_bricks
+fill -160 -21 34 -126 -21 34 minecraft:prismarine_bricks
+fill -160 -21 35 -126 -21 35 minecraft:prismarine_bricks
+fill -161 -21 36 -125 -21 36 minecraft:prismarine_bricks
+fill -161 -21 37 -125 -21 37 minecraft:prismarine_bricks
+fill -162 -21 38 -124 -21 38 minecraft:prismarine_bricks
+fill -162 -21 39 -124 -21 39 minecraft:prismarine_bricks
+fill -163 -21 40 -123 -21 40 minecraft:prismarine_bricks
+fill -163 -21 41 -123 -21 41 minecraft:prismarine_bricks
+fill -163 -21 42 -123 -21 42 minecraft:prismarine_bricks
+fill -163 -21 43 -123 -21 43 minecraft:prismarine_bricks
+fill -163 -21 44 -123 -21 44 minecraft:prismarine_bricks
+fill -163 -21 45 -123 -21 45 minecraft:prismarine_bricks
+fill -164 -21 46 -122 -21 46 minecraft:prismarine_bricks
+fill -163 -21 47 -123 -21 47 minecraft:prismarine_bricks
+fill -163 -21 48 -123 -21 48 minecraft:prismarine_bricks
+fill -163 -21 49 -123 -21 49 minecraft:prismarine_bricks
+fill -163 -21 50 -123 -21 50 minecraft:prismarine_bricks
+fill -163 -21 51 -123 -21 51 minecraft:prismarine_bricks
+fill -163 -21 52 -123 -21 52 minecraft:prismarine_bricks
+fill -162 -21 53 -124 -21 53 minecraft:prismarine_bricks
+fill -162 -21 54 -124 -21 54 minecraft:prismarine_bricks
+fill -161 -21 55 -125 -21 55 minecraft:prismarine_bricks
+fill -161 -21 56 -125 -21 56 minecraft:prismarine_bricks
+fill -160 -21 57 -126 -21 57 minecraft:prismarine_bricks
+fill -160 -21 58 -126 -21 58 minecraft:prismarine_bricks
+fill -159 -21 59 -127 -21 59 minecraft:prismarine_bricks
+fill -158 -21 60 -128 -21 60 minecraft:prismarine_bricks
+fill -157 -21 61 -129 -21 61 minecraft:prismarine_bricks
+fill -156 -21 62 -130 -21 62 minecraft:prismarine_bricks
+fill -155 -21 63 -131 -21 63 minecraft:prismarine_bricks
+fill -153 -21 64 -133 -21 64 minecraft:prismarine_bricks
+fill -151 -21 65 -135 -21 65 minecraft:prismarine_bricks
+fill -149 -21 66 -137 -21 66 minecraft:prismarine_bricks
+fill -143 -21 67 -143 -21 67 minecraft:prismarine_bricks
+fill -143 -21 31 -143 -15 31 minecraft:quartz_pillar[axis=y]
+setblock -143 -14 31 minecraft:sea_lantern
+summon minecraft:marker -142.5 -20 31.5 {Tags:["dl_sg_t8_lamp1","dl_sg_decor"]}
+fill -130 -21 54 -130 -15 54 minecraft:quartz_pillar[axis=y]
+setblock -130 -14 54 minecraft:sea_lantern
+summon minecraft:marker -129.5 -20 54.5 {Tags:["dl_sg_t8_lamp2","dl_sg_decor"]}
+fill -156 -21 54 -156 -15 54 minecraft:quartz_pillar[axis=y]
+setblock -156 -14 54 minecraft:sea_lantern
+summon minecraft:marker -155.5 -20 54.5 {Tags:["dl_sg_t8_lamp3","dl_sg_decor"]}
+summon minecraft:text_display -142.5 -6 46.5 {Tags:["dl_sg_decor","dl_sg_island_label"],billboard:"center",alignment:"center",default_background:0b,background:0,shadow:1b,see_through:0b,view_range:128.0f,text:'{"text": "第八岛 · 九环·全魂骨·复活陪伴者", "color": "aqua", "bold": true, "extra": [{"text": "\\n点亮三盏海神魂灯 · 斩杀深海魔鲸王幻影", "color": "white", "bold": false}]}'}
+execute if entity @e[type=minecraft:marker,tag=dl_sg_t8_lamp1,x=-143,y=-20,z=46,distance=..38] if entity @e[type=minecraft:marker,tag=dl_sg_t8_lamp2,x=-143,y=-20,z=46,distance=..38] if entity @e[type=minecraft:marker,tag=dl_sg_t8_lamp3,x=-143,y=-20,z=46,distance=..38] if block -143 -21 20 minecraft:dark_prismarine run data modify storage douluo:seagod done set value 1b

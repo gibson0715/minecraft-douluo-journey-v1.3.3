@@ -35,7 +35,11 @@ final class VeilBatch implements AutoCloseable {
         CoreShaderRegistrationCallback.EVENT.register(h->h.register(new Identifier("douluoui","veil"),
                 VertexFormats.POSITION_COLOR_TEXTURE_LIGHT,s->shader=s));
     }
+    private static int sharedTexture;
+    static int scene(){return SpellLens.active() && FrameBudget.refraction()?SpellLens.backdrop():sharedTexture;}
+    static void reset(){blocked=false;release();}
     static void release(){
+        sharedTexture=0;
         if(copy!=null){copy.delete();copy=null;}
         lastCopy=-200;
     }
@@ -78,6 +82,7 @@ final class VeilBatch implements AutoCloseable {
         }
     }
     VeilBatch(SceneFrame ctx){
+        sharedTexture=0;
         dt=ctx.tickDelta();
         eye=ctx.camera().getPos();
         right=new Vector3f(1,0,0).rotate(ctx.camera().getRotation());
@@ -130,8 +135,10 @@ final class VeilBatch implements AutoCloseable {
         var mc=MinecraftClient.getInstance();int w=mc.getWindow().getFramebufferWidth(),h=mc.getWindow().getFramebufferHeight();
         var old=RenderSystem.getShader();int tex=RenderSystem.getShaderTexture(0);
         try{
-            boolean scene=needScene && capture(w,h);
-            RenderSystem.setShaderTexture(0,scene?copy.getColorAttachment():0);
+            boolean scene=needScene && !SpellLens.active() && capture(w,h);
+            sharedTexture=scene?copy.getColorAttachment():0;
+            sharedTexture=scene();scene=sharedTexture!=0;
+            RenderSystem.setShaderTexture(0,sharedTexture);
             RenderSystem.enableDepthTest();RenderSystem.depthMask(false);
             RenderSystem.enableBlend();RenderSystem.defaultBlendFunc();RenderSystem.disableCull();
             RenderSystem.setShader(()->shader);

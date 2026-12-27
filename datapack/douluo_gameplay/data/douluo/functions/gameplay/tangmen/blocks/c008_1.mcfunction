@@ -1,0 +1,30 @@
+# Chunk 3, 3 · 2/2. Filtered floor, keep above. Called only after stream/open.
+fill 57 -17 61 57 -17 62 minecraft:orange_concrete replace minecraft:grass_block
+fill 58 -17 61 58 -17 61 minecraft:magma_block replace minecraft:grass_block
+fill 59 -17 61 59 -17 61 minecraft:honey_block replace minecraft:grass_block
+fill 60 -17 61 60 -17 61 minecraft:yellow_concrete replace minecraft:grass_block
+fill 62 -17 61 62 -17 61 minecraft:red_concrete replace minecraft:grass_block
+fill 63 -17 61 63 -17 61 minecraft:shroomlight replace minecraft:grass_block
+fill 48 -17 62 49 -17 62 minecraft:packed_ice replace minecraft:grass_block
+fill 56 -17 62 56 -17 62 minecraft:sea_lantern replace minecraft:grass_block
+fill 58 -17 62 58 -17 62 minecraft:red_concrete replace minecraft:grass_block
+fill 59 -17 62 59 -17 62 minecraft:shroomlight replace minecraft:grass_block
+fill 60 -17 62 60 -17 63 minecraft:orange_concrete replace minecraft:grass_block
+fill 61 -17 62 61 -17 62 minecraft:magma_block replace minecraft:grass_block
+fill 62 -17 62 62 -17 62 minecraft:honey_block replace minecraft:grass_block
+fill 63 -17 62 63 -17 62 minecraft:red_nether_bricks replace minecraft:grass_block
+fill 49 -17 63 49 -17 63 minecraft:ice replace minecraft:grass_block
+fill 50 -17 63 50 -17 63 minecraft:snow_block replace minecraft:grass_block
+fill 56 -17 63 56 -17 63 minecraft:polished_diorite replace minecraft:grass_block
+fill 57 -17 63 57 -17 63 minecraft:magma_block replace minecraft:grass_block
+fill 58 -17 63 58 -17 63 minecraft:honey_block replace minecraft:grass_block
+fill 59 -17 63 59 -17 63 minecraft:yellow_concrete replace minecraft:grass_block
+fill 61 -17 63 61 -17 63 minecraft:red_concrete replace minecraft:grass_block
+fill 62 -17 63 62 -17 63 minecraft:blackstone replace minecraft:grass_block
+fill 63 -17 63 63 -17 63 minecraft:glowstone replace minecraft:grass_block
+fill 52 -17 48 55 -17 63 minecraft:water replace minecraft:grass_block
+fill 51 -17 49 51 -17 63 minecraft:water replace minecraft:grass_block
+fill 50 -17 50 50 -17 62 minecraft:water replace minecraft:grass_block
+fill 49 -17 51 49 -17 61 minecraft:water replace minecraft:grass_block
+fill 48 -17 52 48 -17 60 minecraft:water replace minecraft:grass_block
+scoreboard players add #tm_slice dl_tmp 1

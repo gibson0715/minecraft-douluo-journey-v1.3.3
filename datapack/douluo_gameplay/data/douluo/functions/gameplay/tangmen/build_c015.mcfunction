@@ -1,121 +1,13 @@
-# 唐门秘境分帧构建 15/117（每段约 120 条命令）
-execute in douluo:tangmen_realm run fill -40 -17 -58 -36 -17 -54 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -41 -16 -34 minecraft:stone_brick_wall
-execute in douluo:tangmen_realm run setblock -41 -15 -34 minecraft:stone_brick_wall
-execute in douluo:tangmen_realm run setblock -41 -14 -34 minecraft:lantern[hanging=false]
-execute in douluo:tangmen_realm run setblock -41 -16 -42 minecraft:stone_brick_wall
-execute in douluo:tangmen_realm run setblock -41 -15 -42 minecraft:stone_brick_wall
-execute in douluo:tangmen_realm run setblock -41 -14 -42 minecraft:lantern[hanging=false]
-execute in douluo:tangmen_realm run setblock -41 -16 -50 minecraft:stone_brick_wall
-execute in douluo:tangmen_realm run setblock -41 -15 -50 minecraft:stone_brick_wall
-execute in douluo:tangmen_realm run setblock -41 -14 -50 minecraft:lantern[hanging=false]
-execute in douluo:tangmen_realm run setblock -56 -17 -74 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -61 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -60 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -59 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -58 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -57 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -56 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -55 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -54 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -53 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -52 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -51 -17 -73 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -64 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -63 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -62 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -61 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -60 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -59 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -58 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -57 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -56 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -55 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -54 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -53 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -52 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -51 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -50 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -49 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -48 -17 -72 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -65 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -64 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -63 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -62 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -61 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -60 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -59 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -58 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -57 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -56 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -55 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -54 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -53 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -52 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -51 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -50 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -49 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -48 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -47 -17 -71 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -67 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -66 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -65 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -64 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -63 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -62 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -61 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -60 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -59 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -58 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -57 -17 -70 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -56 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -55 -17 -70 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -54 -17 -70 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -53 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -52 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -51 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -50 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -49 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -48 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -47 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -46 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -45 -17 -70 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -68 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -67 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -66 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -65 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -64 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -63 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -62 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -61 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -60 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -59 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -58 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -57 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -56 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -55 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -54 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -53 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -52 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -51 -17 -69 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -50 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -49 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -48 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -47 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -46 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -45 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -44 -17 -69 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -69 -17 -68 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -68 -17 -68 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -67 -17 -68 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -66 -17 -68 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -65 -17 -68 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -64 -17 -68 minecraft:polished_blackstone_bricks
-execute in douluo:tangmen_realm run setblock -63 -17 -68 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -62 -17 -68 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -61 -17 -68 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -60 -17 -68 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -59 -17 -68 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -58 -17 -68 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -57 -17 -68 minecraft:polished_blackstone
-execute in douluo:tangmen_realm run setblock -56 -17 -68 minecraft:polished_blackstone
+# Chunk 0, 2 · 15/119. Check the live chunk before every slice.
+function douluo:gameplay/tangmen/stream/open
+execute unless score #tm_ready dl_tmp matches 1 run return 0
+execute if score #tm_slice dl_tmp matches 0 if block 0 -17 32 minecraft:polished_andesite if block 11 -8 47 minecraft:spruce_leaves if block 15 -17 34 minecraft:stone_bricks if block 7 -8 35 minecraft:dark_oak_slab run scoreboard players set #tm_slice dl_tmp 1
+execute if score #tm_slice dl_tmp matches 0 run function douluo:gameplay/tangmen/blocks/c015_0
+execute unless score #tm_slice dl_tmp matches 1 run return 0
+execute if block 0 -17 32 minecraft:grass_block run scoreboard players set #tm_slice dl_tmp 0
+execute if block 11 -8 47 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if block 15 -17 34 minecraft:grass_block run scoreboard players set #tm_slice dl_tmp 0
+execute if block 7 -8 35 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if score #tm_slice dl_tmp matches 0 run return 0
+execute positioned 0 -8.6 35.8 unless entity @e[type=minecraft:text_display,tag=dl_tm_decor,distance=..0.6] run summon minecraft:text_display 0 -8.6 35.8 {Tags:["dl_tm_decor"],text:'{"text":"唐 门 遗 址","color":"yellow","bold":true}',billboard:"center",alignment:"center",background:0,shadow:1b,see_through:0b,view_range:64.0f}
+function douluo:gameplay/tangmen/stream/advance

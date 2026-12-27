@@ -2,7 +2,6 @@ package com.douluo.ui.client;
 
 import com.douluo.ui.*;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.item.ItemStack;
@@ -18,7 +17,7 @@ final class SpiritJournal extends JournalPanel {
     private static final String[] TOPICS={"如何起手","如何防守","我上次输在哪","真身与魂环","再来一轮"};
     private static final String[] MARKS={"初入魂途","见招拆招","第七环亮起","十三战记"};
     private static final int[] EXTRAS={0,16,17,18};
-    private static final int[] DRILL={NORMAL,BLUE,RED,YELLOW,BLUE,BLUE,RED};
+    private static final int[] DRILL={NORMAL,BLUE,GuardRules.RED,YELLOW,BLUE,BLUE,GuardRules.RED};
     private static long earned;
     private static int lastBoss=5;
     private final String mistake;
@@ -48,15 +47,16 @@ final class SpiritJournal extends JournalPanel {
     private static String key(KeyBinding k,String fallback){return CombatInput.label(k,fallback);}
     private CombatBook.Enemy spec(){return CombatBook.enemy(SpiritHonors.encounter(enemy));}
     private void tab(int target){
-        page=Math.floorMod(target,TABS.length);
+        clearHits();page=Math.floorMod(target,TABS.length);
         selection=0;
         start=Util.getMeasuringTimeMs();
         if(page==2){kind=BLUE;resetRound();}
     }
     private void next(int delta){
+        clearHits();
         if(page==0)choose(Math.floorMod(lesson+delta,4));
         else if(page==1){weapon=1+Math.floorMod(weapon-1+delta,16);slot=1;}
-        else if(page==2){kind=Math.floorMod(kind+delta,4);resetRound();}
+        else if(page==2){selection=0;kind=Math.floorMod(kind+delta,4);resetRound();}
         else {enemy=1+Math.floorMod(enemy-1+delta,SpiritHonors.ENCOUNTERS);move=0;}
     }
     private void choose(int n){if(n==4){tab(2);return;}lesson=n;start=Util.getMeasuringTimeMs();}
@@ -68,20 +68,20 @@ final class SpiritJournal extends JournalPanel {
     @Override public boolean shouldPause(){return true;}
     @Override public void render(DrawContext d,int x,int y,float delta){
         start(d,x,y);
-        txt(d,"魂 师 手 札",18,16,GOLD,1.20f,false);
-        for(int i=0;i<5;i++){int n=i;button(d,135+67*i,10,62,22,TABS[i],page==i,()->tab(n));}
-        button(d,478,10,33,22,"×",false,this::close);
-        d.fill(13,38,W-13,39,0xff49605a);
+        header(d,"魂 师 手 札","");
+        for(int i=0;i<TABS.length;i++){
+            int n=i;tab(d,121+66*i,17,61,TABS[i],page==i,()->tab(n));
+        }
         switch(page){case 0->conversation(d);case 1->spirit(d);case 2->training(d);case 3->boss(d);default->honors(d);}
         d.fill(13,H-29,W-13,H-28,0xff354849);
-        txt(d,"左右键 切换条目     Tab 翻页     Esc 合上",16,282,DIM,.90f,false);
+        fit(d,"左右方向键切换条目     Tab 翻页     Esc 合上",16,282,248,DIM);
         String footer=client!=null && !client.isInSingleplayer()?"联机中  ·  世界仍在运行":"单人手札  ·  练习不消耗魂力";
-        txt(d,footer,431,282,0x7ab3ac,.84f,true);
+        fit(d,footer,396,282,218,GREEN,.93f,true);
         finish(d);
     }
     private void conversation(DrawContext d){
         cliffs(d,15,47,170,217,lessonTime()*.05);
-        label(d,"渡口  /  暮色",26,59,0xfff0c8);
+        label(d,"渡口  /  月夜",26,59,GOLD);
         txt(d,"引路人   沈砚",100,239,0xffecbf,1.11f,true);
         var style=SpiritStyle.of(weapon);
         String w=CombatBook.weapon(weapon).name();
@@ -90,13 +90,13 @@ final class SpiritJournal extends JournalPanel {
             case 1->"迎着来招按住 "+g+"。红光要用 "+r+" 闪开，蓝、黄都能挡。临近命中再按一次，借势回魂。早了就继续守。";
             case 2->(mistake.isBlank()?"先看脚下，再看招式。":mistake+"。")+"对上"+spec().name()+"，"+BossPattern.identity(spec().id()).counters();
             case 3->"即使魂力到了八十级，第七魂环没吸收也开不了真身。拿到第七环再发动，十五秒内攻击增幅二成。";
-            default->(CombatInput.wid==0?"先在村里觉醒武魂。拿七杀剑举例，":"你使的是"+w+"。")+"按 "+i+" 起势，空手普攻三段。"+style.lesson();
+            default->(CombatInput.wid==0?"先在村里觉醒武魂。拿"+w+"举例，":"以"+w+"为例。")+"按 "+KeyCaps.label(DouluoUiClient.KEY_WUHUN)+" 开武魂，"+i+" 锁定，"+KeyCaps.name(client.options.attackKey)+" 普攻三段。"+style.lesson();
         };
         int amount=(int)min(message.length(),1+(Util.getMeasuringTimeMs()-start)/27);
         d.fill(196,47,509,143,0xff0c1d29);border(d,196,47,313,96,0xff385253);
         label(d,"沈砚",207,56,GOLD);
         txt(d,"第 "+(lesson+1)+" 札",475,57,DIM,.82f,true);
-        paragraph(d,message.substring(0,amount),207,75,292,PAPER,4);
+        paragraph(d,message.substring(0,amount),207,75,292,PAPER,5);
         click(196,47,313,96,()->start-=10000);
         for(int n=0;n<4;n++){
             int a=n;
@@ -109,26 +109,34 @@ final class SpiritJournal extends JournalPanel {
     private void spirit(DrawContext d){
         var book=CombatBook.weapon(weapon);var style=SpiritStyle.of(weapon);
         for(int i=1;i<=16;i++){
-            int n=i;
-            button(d,14+(i-1)%2*84,47+(i-1)/2*27,81,23,CombatBook.weapon(i).name(),i==weapon,()->{weapon=n;slot=1;});
+            int n=i,x=14+(i-1)%4*44,y=46+(i-1)/4*55;
+            boolean hot=over(x,y,43,53);
+            if(hot || i==weapon){
+                d.fillGradient(x,y,x+43,y+53,0x73193E45,0xDA255459);
+                border(d,x,y,43,53,hot?GREEN:GOLD);
+            }
+            portrait(d,i,x+7,y+5,28);
+            fit(d,CombatBook.weapon(i).name(),x+21,y+39,40,i==weapon?GOLD:hot?PAPER:DIM,.94f,true);
+            if(lit(18+i))gem(d,x+35,y+6,2,GREEN);
+            click(x,y,43,53,()->{weapon=n;slot=1;});
         }
-        int x=195;
-        txt(d,book.name(),x,51,style.accent(),1.28f,false);
-        fit(d,style.meter()+"   "+style.limit()+" 层    ·    "+(lit(18+weapon)?"已见证":"待见证"),366,53,140,DIM);
-        String chain=style.first()+"   ›   "+style.second()+"   ›   "+style.third()+"    /    潜行 + 普攻   "+style.finisher();
-        fit(d,chain,x,75,310,GOLD);
-        paragraph(d,style.lesson(),x,91,305,PAPER,2);
-        fit(d,"起手 "+style.wind()+" 刻     基础距离 "+book.basic().reach()+" 格     普攻间隔 "+book.basic().ticks()+" 刻",x,119,307,DIM);
+        int x=201;
+        fit(d,book.name(),x,49,97,style.accent(),1.35f,false);
+        fit(d,AwakenScreen.school(weapon)+"    "+style.meter()+" "+style.limit()+" 层    "+(lit(18+weapon)?"已见证":"待见证"),307,51,200,DIM);
+        String chain=style.first()+"   >   "+style.second()+"   >   "+style.third()+"   /   "+KeyCaps.name(client.options.sneakKey)+"+"+KeyCaps.name(client.options.attackKey)+"   "+style.finisher();
+        fit(d,chain,x,72,306,GOLD);
+        paragraph(d,style.lesson(),x,88,306,PAPER,2);
+        fit(d,"起手 "+style.wind()+" 刻     距离 "+book.basic().reach()+" 格     普攻间隔 "+book.basic().ticks()+" 刻",x,117,306,DIM);
         for(int i=1;i<=10;i++){
             int n=i;
-            button(d,x+(i-1)*31,137,28,21,i==7?"真":Integer.toString(i),slot==i,()->slot=n);
+            button(d,x+(i-1)*31,134,28,21,i==7?"真":Integer.toString(i),slot==i,()->slot=n);
         }
         var skill=CombatBook.skill(weapon,slot);var budget=skill.damage();
-        label(d,slot+"   "+skill.name(),x,168,GREEN);
-        fit(d,"魂力 "+skill.mp()+"   冷却 "+seconds(skill.cdTicks())+" 秒   前摇 "+skill.startupTicks()+" 刻",325,168,180,PAPER);
-        fit(d,"基础直伤  "+budget.perHit()+" × "+budget.hits()+"      持续  "+budget.dotPerSecond()+" × "+budget.dotSeconds()+" 秒     追击  "+skill.echo(),x,186,310,PAPER);
-        fit(d,area(skill.geometry())+"     至多 "+skill.targetCap()+" 目标     次目标 "+skill.secondaryPct()+"%",x,204,310,DIM);
-        paragraph(d,skill.effects(),x,221,311,0xb0d7cd,3);
+        fit(d,"["+KeyCaps.label(KeyCaps.skill(slot))+"] "+skill.name(),x,165,122,GREEN);
+        fit(d,"魂力 "+skill.mp()+"   冷却 "+seconds(skill.cdTicks())+" 秒   前摇 "+skill.startupTicks()+" 刻",329,165,178,PAPER);
+        fit(d,"直伤  "+budget.perHit()+" × "+budget.hits()+"      持续  "+budget.dotPerSecond()+" × "+budget.dotSeconds()+" 秒     追击  "+skill.echo(),x,184,306,PAPER);
+        fit(d,area(skill.geometry())+"     至多 "+skill.targetCap()+" 目标     次目标 "+skill.secondaryPct()+"%",x,203,306,DIM);
+        paragraph(d,skill.effects(),x,221,306,0xb0d7cd,3);
     }
     static String seconds(int t){return t%20==0?Integer.toString(t/20):Float.toString(t/20f);}
     static String area(CombatBook.Area g){
@@ -182,7 +190,7 @@ final class SpiritJournal extends JournalPanel {
         int m=262;
         double v=max(0,(markAt-frame)/(double)markAt);
         int off=(int)(184*v);
-        round(d,m,133,19,0xff49545c);round(d,m,133,20+v*23,0xff000000|col);
+        orbit(d,HALO,m,133,48,rotation(),0xFFFFFF);orbit(d,RING,m,133,52+(int)(v*42),-rotation(),col);
         for(int s=-1;s<=1;s+=2){
             d.fill(m+s*27,133,m+s*201,134,0xff45626a);
             d.fill(m+s*6,152,m+s*24,155,0xff3f9286);
@@ -191,7 +199,7 @@ final class SpiritJournal extends JournalPanel {
         }
         BossRibbon.sign(d,m,133,kind,frame);
         txt(d,BossRibbon.advice(kind),m,164,col,1f,true);
-        centered(d,verdict,m,184,lessonTime()<resultUntil?verdictColor:PAPER);
+        fit(d,verdict,m,184,460,lessonTime()<resultUntil?verdictColor:PAPER,1,true);
         String g=key(CombatInput.block,"左 Alt"),r=key(CombatInput.dodge,"V");
         button(d,19,211,155,24,"["+g+"]  防御 / 弹刀",pressed,()->press(false,true));
         button(d,185,211,154,24,"["+r+"]  闪避",lessonTime()-evade<6,()->press(true,true));
@@ -219,7 +227,10 @@ final class SpiritJournal extends JournalPanel {
         foeMenu(d);
         var e=spec();var identity=BossPattern.identity(e.id());var rite=EncounterPhase.LIST.get(e.id());
         int x=191;
-        txt(d,e.name(),x,51,identity.tint(),min(1.27f,132f/max(1,textRenderer.getWidth(e.name()))),false);
+        var image=PortraitLibrary.resolve(e.name(),e.name());
+        if(image!=null)image(d,image,x,46,28,23);
+        else orbit(d,SEAL,x+14,57,26,rotation(),identity.tint());
+        fit(d,e.name(),x+33,51,103,identity.tint(),1.25f,false);
         var trial=CombatBook.trial(e.id());
         fit(d,trial!=null && trial.survival()?"生存 60 秒   ·   不可击杀":"参考 "+e.refLevel()+" 级    单人总生命 "+e.hp(),332,53,174,PAPER);
         paragraph(d,identity.counters(),x,74,314,DIM,2);
@@ -228,12 +239,13 @@ final class SpiritJournal extends JournalPanel {
         else fit(d,"普攻距离 "+e.reach()+"    领域  "+e.domainName()+"   半径 "+e.domainRadius(),x,104,311,GOLD);
         for(int i=0;i<e.moves().length;i++){
             int n=i;
-            button(d,x+i*39,124,35,22,Integer.toString(i+1),i==move,()->move=n);
+            int width=min(53,314/e.moves().length);
+            button(d,x+i*width,124,width-4,22,Integer.toString(i+1),i==move,()->move=n);
         }
         var skill=e.moves()[move];int kind=BossPattern.kind(e.id(),move);
         BossRibbon.sign(d,x+6,164,kind,0);
-        label(d,skill.name(),x+20,160,PAPER);
-        txt(d,skill.hits()==0?"护体":BossRibbon.advice(kind),429,161,COLOR[kind],.9f,true);
+        fit(d,skill.name(),x+20,160,147,PAPER);
+        fit(d,skill.hits()==0?"护体":BossRibbon.advice(kind),436,160,139,COLOR[kind],1,true);
         fit(d,area(skill.geom())+"    前摇 "+skill.lockTicks()+" 刻    "+skill.hits()+" 段    后摇 "+skill.endLagTicks()+" 刻",x,183,310,DIM);
         fit(d,"基准生命占比 "+skill.pct()+"%    冷却 "+seconds(skill.cdTicks())+" 秒  "+(skill.rageOnly()?"狂暴后":"")+"",x,202,312,DIM);
         paragraph(d,trial==null?skill.effects():"任务由副本判定。"+(trial.survival()?"存活通关留念，不触发处决。":"首胜可收藏纪念摆件，正常掉落保留。"),x,221,308,GREEN,3);
@@ -247,20 +259,22 @@ final class SpiritJournal extends JournalPanel {
         for(int i=first;i<first+15 && i<=SpiritHonors.ENCOUNTERS;i++){
             int x=19+(i-first)%5*58,y=77+(i-first)/5*49,n=i;
             int hue=BossPattern.identity(SpiritHonors.encounter(i)).tint();
-            d.fill(x,y,x+53,y+44,collected(i)?0xff1d3740:0xff101f2a);
-            border(d,x,y,53,44,i==enemy?0xffe9c374:0xff36515a);
-            if(collected(i)||i==enemy)d.drawItem(new ItemStack(SpiritHonors.MEDALS[i]),x+19,y+6);
-            else {gem(d,x+26,y+14,8,0x34424a);gem(d,x+26,y+14,5,0x192933);}
+            boolean hot=over(x,y,53,44);
+            d.fill(x,y,x+53,y+44,hot?0xF72A555A:collected(i)?0xff1d3740:INK);
+            border(d,x,y,53,44,hot?GREEN:i==enemy?GOLD:LINE);
+            if(collected(i)||i==enemy||hot)d.drawItem(new ItemStack(SpiritHonors.MEDALS[i]),x+19,y+6);
+            else orbit(d,RING,x+26,y+14,22,0,0x41626C);
             String foe=CombatBook.enemy(SpiritHonors.encounter(i)).name();
             txt(d,foe,x+26,y+29,collected(i)?hue:DIM,min(.72f,49f/max(1,textRenderer.getWidth(foe))),true);
             click(x,y,53,44,()->{enemy=n;move=0;});
         }
         var item=new ItemStack(SpiritHonors.MEDALS[enemy]);
         d.fill(315,77,506,219,0xff10232d);border(d,315,77,191,142,0xff4c5c55);
-        var m=d.getMatrices();m.push();m.translate(386,88,0);m.scale(3,3,1);d.drawItem(item,0,0);m.pop();
+        orbit(d,HALO,410,111,68,rotation(),0xFFFFFF);
+        var m=d.getMatrices();m.push();m.translate(394,95,0);m.scale(2,2,1);d.drawItem(item,0,0);m.pop();
         String title=item.getName().getString();
         txt(d,title,410,147,GOLD,min(1.07f,180f/max(1,textRenderer.getWidth(title))),true);
-        centered(d,(collected(enemy)?"已获得  ·  ":"未获得  ·  ")+spec().name(),410,166,collected(enemy)?GREEN:DIM);
+        fit(d,(collected(enemy)?"已获得  ·  ":"未获得  ·  ")+spec().name(),410,166,180,collected(enemy)?GREEN:DIM,1,true);
         button(d,331,187,160,23,"查看招式",false,()->tab(3));
         for(int i=0;i<4;i++){
             int x=23+i*75;gem(d,x,237,3,lit(EXTRAS[i])?GOLD:0x556267);txt(d,MARKS[i],x+7,233,DIM,.8f,false);
@@ -271,9 +285,15 @@ final class SpiritJournal extends JournalPanel {
         }
         txt(d,"武魂见证  "+Long.bitCount((earned>>>19)&65535L)+" / 16",410,233,DIM,.9f,true);
     }
+    @Override public boolean mouseScrolled(double x,double y,double amount){
+        clearHits();
+        if(page>=3)turnShelf(amount>0?-1:1);else next(amount>0?-1:1);
+        return true;
+    }
     private Runnable selectWeapon(int n){return ()->{weapon=n;slot=1;tab(1);};}
-    private boolean matches(KeyBinding key,int code,int scan,int fallback){return key==null?code==fallback:key.matchesKey(code,scan);}
+    private boolean matches(KeyBinding key,int code,int scan,int fallback){return KeyCaps.keyboard(key,code,scan);}
     @Override public boolean keyPressed(int code,int scan,int mods){
+        if(code==GLFW.GLFW_KEY_ESCAPE){close();return true;}
         if(page==2){
             if(matches(CombatInput.block,code,scan,GLFW.GLFW_KEY_LEFT_ALT)){press(false,false);return true;}
             if(matches(CombatInput.dodge,code,scan,GLFW.GLFW_KEY_V)){press(true,false);return true;}
@@ -282,8 +302,23 @@ final class SpiritJournal extends JournalPanel {
         if(code==GLFW.GLFW_KEY_LEFT || code==GLFW.GLFW_KEY_RIGHT){next(code==GLFW.GLFW_KEY_LEFT?-1:1);return true;}
         if(code>=GLFW.GLFW_KEY_1 && code<=GLFW.GLFW_KEY_4 && page==0){choose(code-GLFW.GLFW_KEY_1);return true;}
         if(code==GLFW.GLFW_KEY_ENTER && page==0){tab(2);return true;}
-        if(matches(CombatInput.lesson,code,scan,GLFW.GLFW_KEY_H)){close();return true;}
+        if(matches(CombatInput.lesson,code,scan,GLFW.GLFW_KEY_H)){CombatInput.consumeJournalKey();close();return true;}
         return super.keyPressed(code,scan,mods);
+    }
+    @Override public boolean mouseClicked(double x,double y,int button){
+        // Primary clicks belong to buttons. Outside a button the drill can also use them.
+        if(page==2 && (button>=2 || !overControl(x,y,button))){
+            if(KeyCaps.mouse(CombatInput.block,button)){press(false,false);return true;}
+            if(KeyCaps.mouse(CombatInput.dodge,button)){press(true,false);return true;}
+        }
+        if(button>=2 && KeyCaps.mouse(CombatInput.lesson,button)){CombatInput.consumeJournalKey();close();return true;}
+        return super.mouseClicked(x,y,button);
+    }
+    @Override public boolean mouseReleased(double x,double y,int button){
+        if(page==2 && pressed && KeyCaps.mouse(CombatInput.block,button)){
+            updateDrill();pressed=false;guard.release(lessonTime());return true;
+        }
+        return super.mouseReleased(x,y,button);
     }
     @Override public boolean keyReleased(int code,int scan,int mods){
         if(page==2 && matches(CombatInput.block,code,scan,GLFW.GLFW_KEY_LEFT_ALT)){

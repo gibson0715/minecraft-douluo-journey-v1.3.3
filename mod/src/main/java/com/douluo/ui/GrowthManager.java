@@ -122,12 +122,18 @@ public final class GrowthManager {
         }
     }
 
-    /**
-     * v1.3.1 飞行修复：
-     * - 仅在 douluo:boss_arena 维度，或唐门秘境试炼/药园战斗进行中（dl_tm_fight=1..2 且在该维度）禁止 40 级魂宗飞行；
-     * - 离开禁飞机体/战斗后自动清理过期的 dl_nofly 标签（旧版异常退出可能残留，导致回到主世界也不能飞）；
-     * - 离开禁飞区后立即恢复 allowFlying，并提示玩家飞行已恢复。
-     */
+    static boolean grounded(ServerPlayerEntity player) {
+        String dimension=player.getWorld().getRegistryKey().getValue().toString();
+        boolean inBossArena = "douluo:boss_arena".equals(dimension) || "douluo:seagod_realm".equals(dimension)
+                || "douluo:scarlet_altar".equals(dimension) || "douluo:slaughter_city".equals(dimension)
+                || "douluo:god_realm".equals(dimension);
+        boolean inTangmen = "douluo:tangmen_realm".equals(dimension);
+        int tmFight = readScore(player.getScoreboard(), player, "dl_tm_fight");
+        boolean activeTangmenFight = inTangmen && tmFight >= 1 && tmFight <= 2;
+        return inBossArena || activeTangmenFight;
+    }
+
+    /** Recompute the no-flight rule from live dimension and quest state, including after reconnect. */
     private static void tickFlight(MinecraftServer server, ServerPlayerEntity player, Scoreboard scoreboard, int power, int awakened) {
         String dimension = player.getWorld().getRegistryKey().getValue().toString();
         int ticks = server.getTicks();
@@ -137,19 +143,11 @@ public final class GrowthManager {
             // 跨维度后客户端会重建玩家实体；在接下来 100 tick 内持续重发能力包，避免 respawn 包覆盖导致无法起飞
             RESYNC_UNTIL.put(player.getUuid(), ticks + 100);
         }
-        boolean inBossArena = "douluo:boss_arena".equals(dimension) || "douluo:seagod_realm".equals(dimension)
-                || "douluo:scarlet_altar".equals(dimension) || "douluo:slaughter_city".equals(dimension);
-        boolean inTangmen = "douluo:tangmen_realm".equals(dimension);
-        int tmFight = readScore(scoreboard, player, "dl_tm_fight");
-        boolean activeTangmenFight = inTangmen && tmFight >= 1 && tmFight <= 2;
-        boolean hadNoFlyTag = player.getCommandTags().contains("dl_nofly");
-        // 过期标签清理：不在 Boss 战场，也不在唐门试炼/药园战斗中，dl_nofly 不应继续生效
-        if (hadNoFlyTag && !inBossArena && !activeTangmenFight) {
-            player.getCommandTags().remove("dl_nofly");
-            hadNoFlyTag = false;
-        }
-        boolean noFlyZone = inBossArena || (hadNoFlyTag && activeTangmenFight);
-        boolean canFly = awakened == 1 && power >= 40;
+        boolean noFlyZone=grounded(player);
+        if(!noFlyZone)player.removeScoreboardTag("dl_nofly");
+        boolean innate=awakened==1 && power>=40;
+        boolean temporary=WingGift.tick(player,ticks,noFlyZone,innate);
+        boolean canFly=innate || temporary;
         boolean creative = player.isCreative() || player.isSpectator();
         int resyncUntil = RESYNC_UNTIL.getOrDefault(player.getUuid(), -1);
         if (resyncUntil >= 0 && ticks > resyncUntil) {
@@ -177,11 +175,11 @@ public final class GrowthManager {
             if (changed || dimChanged || ticks <= resyncUntil || ticks % 40 == 0) {
                 player.sendAbilitiesUpdate();
             }
-            if (changed && !Boolean.TRUE.equals(FLY_UNLOCKED.get(player.getUuid()))) {
-                player.sendMessageToClient(Text.literal("§b【魂宗】魂力达到 40 级，已解锁飞行！双击空格起飞，Shift 降落。"), false);
+            if (innate && changed && !Boolean.TRUE.equals(FLY_UNLOCKED.get(player.getUuid()))) {
+                player.sendMessageToClient(Text.literal("§b【魂宗】魂力达到 40 级，已解锁飞行！双击 ").append(Text.keybind("key.jump")).append(" 起飞，").append(Text.keybind("key.sneak")).append(" 降落。"), false);
             }
-            FLY_UNLOCKED.put(player.getUuid(), true);
-            if (FLY_BLOCKED.remove(player.getUuid()) != null && (changed || dimChanged)) {
+            if(innate)FLY_UNLOCKED.put(player.getUuid(), true);
+            if (FLY_BLOCKED.remove(player.getUuid()) != null && innate && (changed || dimChanged)) {
                 player.sendMessageToClient(Text.literal("§b已离开禁飞区域，40 级魂宗飞行已恢复。"), true);
             }
         } else if (!creative) {
@@ -218,5 +216,6 @@ public final class GrowthManager {
     public static void clear(UUID uuid) {
         FLY_UNLOCKED.remove(uuid);
         FLY_BLOCKED.remove(uuid);
+        LAST_DIM.remove(uuid); RESYNC_UNTIL.remove(uuid);
     }
 }

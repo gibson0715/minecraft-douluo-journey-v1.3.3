@@ -11,12 +11,12 @@ execute if score @s dl_story matches 1 if entity @s[tag=dl_ch1_done] run tellraw
 execute if score @s dl_story matches 2 if entity @s[tag=!dl_story_letter_shown] run tellraw @s {"text":"第二章「暗鳞名单」：带着染血密函去诺丁城找守夜人·霍安。","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 2 if entity @s[tag=dl_story_letter_shown] run tellraw @s {"text":"第二章「暗鳞名单」：在诺丁城霍安处，选择密函抄本交给谁。","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 3 run tellraw @s {"text":"第二章「星湖异动」：去星斗小镇找采药姑娘·阿萝。","color":"white","bold":false,"italic":false}
-execute if score @s dl_story matches 4 unless entity @s[tag=dl_story_lake_clues_done] run tellraw @s {"text":"星斗湖：在湖边右键调查 3 处线索，再回石伯处。","color":"white","bold":false,"italic":false}
+execute if score @s dl_story matches 4 unless entity @s[tag=dl_story_lake_clues_done] run tellraw @s {"text":"星斗湖：在湖边","color":"white","bold":false,"italic":false,"extra":[{"keybind":"key.use"},{"text":"调查 3 处线索，再回石伯处。"}]}
 execute if score @s dl_story matches 4 if entity @s[tag=dl_story_lake_clues_done] run tellraw @s {"text":"星斗湖：回守林人·石伯处，接下三处营地清剿。","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 5 run tellraw @s {"text":"第三章前奏「湖畔营地」：依次清剿三处营地（前两处蚀魂卫，第三处精英蚀魂执事）。","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 6 run tellraw @s {"text":"回星斗湖向守林人·石伯复命。","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 7 run tellraw @s {"text":"第三章「天斗暗潮」：去天斗城找禁卫统领·秦岳。","color":"white","bold":false,"italic":false}
-execute if score @s dl_story matches 8 unless entity @s[tag=dl_story_pharmacy_done] run tellraw @s {"text":"第三章「药庐追迹」：在七宝药庐周围右键调查 3 处线索，击退精英蚀魂执事，再找青禾。","color":"white","bold":false,"italic":false}
+execute if score @s dl_story matches 8 unless entity @s[tag=dl_story_pharmacy_done] run tellraw @s {"text":"第三章「药庐追迹」：在七宝药庐周围","color":"white","bold":false,"italic":false,"extra":[{"keybind":"key.use"},{"text":"调查 3 处线索，击退精英蚀魂执事，再找青禾。"}]}
 execute if score @s dl_story matches 8 if entity @s[tag=dl_story_pharmacy_done] if entity @s[tag=!dl_story_qinghe_heard] run tellraw @s {"text":"第三章「药庐追迹」：回青禾处听取失窃真相。","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 8 if entity @s[tag=dl_story_qinghe_heard] run tellraw @s {"text":"第三章「药庐追迹」：在七宝琉璃宗药庐，选择药庐失窃证据的去向。","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 9 unless entity @s[tag=dl_story_archive_done] run tellraw @s {"text":"第四章「教皇殿的阴影」：在武魂城档案库周围右键寻找 3 卷蚀魂卷宗，击退 2 名档案守卫，再找沈墨。","color":"white","bold":false,"italic":false}

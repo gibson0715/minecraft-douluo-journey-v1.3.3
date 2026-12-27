@@ -6,6 +6,8 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "ArenaSurfaceMixin",
+    "TemporaryGroundPistonMixin",
+    "TemporaryGroundBlastMixin",
     "DouluoRealmBorderMixin",
     "PlayerFlightMixin",
     "SpawnHelperMixin",

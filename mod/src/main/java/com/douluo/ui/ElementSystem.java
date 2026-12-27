@@ -22,11 +22,10 @@ public final class ElementSystem {
     static final int BASIC_SOURCE=-1, RING_SOURCE=-2;
     record PulseKey(UUID author,UUID target,int kind,int source) {}
     private record Pulse(ServerPlayerEntity author,LivingEntity enemy,int kind,double raw,int start,int end) {}
-    private record Debuff(int until,double value) {}
     private record TimedAttribute(LivingEntity actor,UUID id,int end) {}
     private static final Map<Key,Integer> MARKS=new HashMap<>();
     private static final Map<PulseKey,Pulse> PULSES=new HashMap<>();
-    private static final Map<UUID,Debuff> WEAK=new HashMap<>(), WOUNDS=new HashMap<>();
+    private static final Map<UUID,CombatBalance.Debuffs> WEAK=new HashMap<>(), WOUNDS=new HashMap<>();
     private static final Map<Key,TimedAttribute> SPEEDS=new HashMap<>();
     private static final UUID SPEED=UUID.fromString("316fdf14-2dc5-4b61-afdd-12008b6591ae");
     private static final UUID SLOWNESS=UUID.fromString("6ae07cac-a45d-4857-a68f-99dc5105ee31");
@@ -112,12 +111,34 @@ public final class ElementSystem {
         for(Pulse pulse:PULSES.values())if(pulse.enemy==e && pulse.kind==kind)return true;
         return false;
     }
-    static void weaken(LivingEntity e,double n,int ticks){WEAK.put(e.getUuid(),new Debuff(e.getServer().getTicks()+ticks,n));}
-    static void wound(LivingEntity e,double n,int ticks){WOUNDS.put(e.getUuid(),new Debuff(e.getServer().getTicks()+ticks,n));}
-    static double weakness(LivingEntity e){var v=WEAK.get(e.getUuid());return v==null?0:v.value;}
+    static void weaken(LivingEntity e,double n,int ticks){
+        WEAK.computeIfAbsent(e.getUuid(),k->new CombatBalance.Debuffs()).apply(e.getServer().getTicks(),ticks,n);
+    }
+    static void wound(LivingEntity e,double n,int ticks){
+        WOUNDS.computeIfAbsent(e.getUuid(),k->new CombatBalance.Debuffs()).apply(e.getServer().getTicks(),ticks,n);
+    }
+    static double weakness(LivingEntity e){
+        var v=WEAK.get(e.getUuid());
+        var status=e.getStatusEffect(StatusEffects.WEAKNESS);
+        return CombatBalance.weakness(v==null?0:v.amount(e.getServer().getTicks()),status==null?0:1+status.getAmplifier());
+    }
     public static float heal(LivingEntity e,float value){
         if(e.getWorld().isClient)return value;
-        var v=WOUNDS.get(e.getUuid());return v==null?value:(float)(value*(1-v.value));
+        var v=WOUNDS.get(e.getUuid());return v==null?value:(float)(value*(1-v.amount(e.getServer().getTicks())));
+    }
+
+    // The old radius selector also hit passive animals, pets and merchants.
+    static void domain(ServerPlayerEntity p){
+        boolean full=p.getCommandTags().contains("dl_killing_domain_awakened");
+        int reach=full?16:12;
+        for(var e:p.getServerWorld().getEntitiesByClass(LivingEntity.class,p.getBoundingBox().expand(reach),
+                a->(a instanceof HostileEntity || a.getCommandTags().contains("dl_soulbeast") || BossBattle.isBoss(a))
+                        && StrikeArea.enemy(p,a) && p.squaredDistanceTo(a)<=reach*reach)){
+            if(!StrikeArea.visible(p,p.getEyePos(),e.getBoundingBox().getCenter()))continue;
+            if(BossBattle.isBoss(e))weaken(e,full?.12:.06,40);
+            else SkillEffects.potion(e,StatusEffects.WEAKNESS,40,full?1:0);
+            if(p.squaredDistanceTo(e)<=144)SkillEffects.slow(e,.15,40);
+        }
     }
     static void pace(LivingEntity e,double n,int ticks){
         if(ticks<=0 || (n<0 && e instanceof ServerPlayerEntity p && fighter(p).cleanseUntil>p.getServer().getTicks()))return;
@@ -145,6 +166,10 @@ public final class ElementSystem {
     static void periodic(ServerPlayerEntity p,LivingEntity enemy,double raw,int seconds,int kind,int source){
         if(seconds<1 || !(raw>0) || !Double.isFinite(raw))return;
         int now=p.getServer().getTicks();
+        if(kind==BURN && enemy.isTouchingWater()){
+            fx(enemy,DOUSE,14);
+            return;
+        }
         var key=new PulseKey(p.getUuid(),enemy.getUuid(),kind,source);
         Pulse previous=PULSES.get(key);
         // An early refresh extends the effect without postponing the first tick indefinitely.
@@ -192,7 +217,7 @@ public final class ElementSystem {
         int t=server.getTicks();
         diversions(t);
         if(t%20==0)MARKS.values().removeIf(x->x<=t);
-        WEAK.values().removeIf(x->x.until<=t); WOUNDS.values().removeIf(x->x.until<=t);
+        WEAK.values().removeIf(x->x.expired(t)); WOUNDS.values().removeIf(x->x.expired(t));
         SPEEDS.values().removeIf(s->{
             if(s.actor.isRemoved())return true;
             if(t<s.end)return false;
@@ -206,6 +231,13 @@ public final class ElementSystem {
             if(PULSES.get(entry.getKey())!=a)continue;
             if(!a.author.isAlive() || a.author.isRemoved() || !a.enemy.isAlive() || a.enemy.isRemoved() || a.author.getWorld()!=a.enemy.getWorld()){
                 PULSES.remove(entry.getKey());continue;
+            }
+            if(a.kind==BURN && a.enemy.isTouchingWater()){
+                // Extinguish every independent burn lane, never a toxin or
+                // the original strike. One packet per immersion, not per source.
+                PULSES.values().removeIf(v->v.kind==BURN && v.enemy==a.enemy);
+                fx(a.enemy,DOUSE,14);
+                continue;
             }
             if(t>a.start && (t-a.start)%20==0 && t<=a.end)hit(a.author,a.enemy,a.raw,0);
             if(t>=a.end)PULSES.remove(entry.getKey());

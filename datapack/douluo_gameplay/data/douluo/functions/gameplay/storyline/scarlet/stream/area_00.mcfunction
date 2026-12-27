@@ -1,0 +1,16 @@
+execute if score #sc_index dl_tmp matches 1 positioned -32 -21 -32 run function douluo:gameplay/storyline/scarlet/stream/chunk_01
+execute if score #sc_index dl_tmp matches 2 positioned -16 -21 -32 run function douluo:gameplay/storyline/scarlet/stream/chunk_02
+execute if score #sc_index dl_tmp matches 3 positioned 0 -21 -32 run function douluo:gameplay/storyline/scarlet/stream/chunk_03
+execute if score #sc_index dl_tmp matches 4 positioned 16 -21 -32 run function douluo:gameplay/storyline/scarlet/stream/chunk_04
+execute if score #sc_index dl_tmp matches 5 positioned -32 -21 -16 run function douluo:gameplay/storyline/scarlet/stream/chunk_05
+execute if score #sc_index dl_tmp matches 6 positioned -16 -21 -16 run function douluo:gameplay/storyline/scarlet/stream/chunk_06
+execute if score #sc_index dl_tmp matches 7 positioned 0 -21 -16 run function douluo:gameplay/storyline/scarlet/stream/chunk_07
+execute if score #sc_index dl_tmp matches 8 positioned 16 -21 -16 run function douluo:gameplay/storyline/scarlet/stream/chunk_08
+execute if score #sc_index dl_tmp matches 9 positioned -32 -21 0 run function douluo:gameplay/storyline/scarlet/stream/chunk_09
+execute if score #sc_index dl_tmp matches 10 positioned -16 -21 0 run function douluo:gameplay/storyline/scarlet/stream/chunk_10
+execute if score #sc_index dl_tmp matches 11 positioned 16 -21 0 run function douluo:gameplay/storyline/scarlet/stream/chunk_11
+execute if score #sc_index dl_tmp matches 12 positioned -32 -21 16 run function douluo:gameplay/storyline/scarlet/stream/chunk_12
+execute if score #sc_index dl_tmp matches 13 positioned -16 -21 16 run function douluo:gameplay/storyline/scarlet/stream/chunk_13
+execute if score #sc_index dl_tmp matches 14 positioned 0 -21 16 run function douluo:gameplay/storyline/scarlet/stream/chunk_14
+execute if score #sc_index dl_tmp matches 15 positioned 16 -21 16 run function douluo:gameplay/storyline/scarlet/stream/chunk_15
+execute if score #sc_index dl_tmp matches 16 positioned 0 -21 0 run function douluo:gameplay/storyline/scarlet/stream/chunk_16

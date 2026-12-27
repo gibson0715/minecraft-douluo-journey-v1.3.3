@@ -89,7 +89,7 @@ final class PhotonLayer {
         var it=ACTIVE.iterator();
         while(it.hasNext()){
             Probe instance=it.next();
-            if(instance.expires<=SceneDirector.time() || !SceneOptions.current.photon || FrameBudget.tier==0){
+            if(instance.expires<=SceneDirector.time() || !SceneOptions.current.photon || SceneOptions.current.quality==0 || FrameBudget.tier==0){
                 try{api.kill.invoke(instance.runtime,true);}catch(ReflectiveOperationException | LinkageError ignored){}
                 it.remove();
             }
@@ -117,7 +117,7 @@ final class PhotonLayer {
         CACHE.put(key,value);return value;
     }
     static void emit(String key,Vec3d point,float yaw,float size,boolean important){
-        if(!PRESENT || incompatible || !SceneOptions.current.photon)return;
+        if(!PRESENT || incompatible || !SceneOptions.current.photon || SceneOptions.current.quality==0 || FrameBudget.pressured())return;
         if(important ? FrameBudget.tier<2 && !FrameBudget.oneHeroLayer() : FrameBudget.tier<3)return;
         int cap=Math.max(1,FrameBudget.tier);
         if(ACTIVE.size()>=(important?cap:cap-1))return;

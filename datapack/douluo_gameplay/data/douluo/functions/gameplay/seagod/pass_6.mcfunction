@@ -11,4 +11,4 @@ title @s times 8 50 16
 playsound douluo:true_body master @s ~ ~ ~ 0.8 1.05
 particle minecraft:totem_of_undying ~ ~1 ~ 1.0 1.2 1.0 0.12 45
 tellraw @s {"text":"◈ 海神九考·第6考「坚持一炷香」通过！海神亲和力 +20%（当前 70%）。","color":"aqua","bold":true,"italic":false}
-execute in douluo:seagod_realm run kill @e[type=!minecraft:player,tag=dl_sg_bosai]
+execute in douluo:seagod_realm run kill @e[type=!minecraft:player,tag=dl_sg_bosai,distance=..48]

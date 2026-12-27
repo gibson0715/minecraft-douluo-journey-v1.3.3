@@ -1,0 +1,24 @@
+渐渐的斗罗之旅 1.4.1 Atelier 测试版 1
+创作人 渐渐　特效与审核 Terence
+Minecraft Java 1.20.1 · Fabric Loader 0.20.1 · Java 17
+
+用支持 Modrinth 整合包的启动器将 .mrpack 导入新实例。进入单人游戏，选择随包地图「斗罗大陆」。
+地图含任务、传送点和副本。请保留原实例与存档，不要覆盖旧世界，也不用叠加旧版战斗更新。
+
+初始按键
+H 打开指引，C 查看人物，G 展开武魂，I 切换战斗姿态，R 打开魂技轮盘，B 使用魂骨。
+左 Alt 防御，V 翻滚。K 查看剧情任务，L 离开挑战。F6 打开 FTB 任务书，英文句号查看进度。
+靠近可吸收的魂环时轻点一次英文逗号引导。到安全地点站定，再点一次进入吸收。
+按键可在控制设置里更改。游戏内提示以当前键位为准。
+
+画面
+沿用原版光影包。初次进入关闭光影，左方括号 [ 开关。可在视频设置中选择 BSL 或 Complementary Reimagined。
+默认环境受光为柔和档。聊天框输入 /dlscene light off 可单独关闭技能补光，保留技能主体。
+/dlscene light soft 恢复柔和档。/dlscene light normal 加强补光。
+/dlscene heat 切换折射和热浪。/dlscene photon 可开启可选的 Photon 叠加层，初始关闭。
+若出现卡顿，可用 /dlscene particles low 降低粒子负担，或按 [ 关闭光影。
+/dlscene camera 切换运镜，/dlscene flash 切换闪光，/dlscene stop 切换命中停顿。
+有闪光敏感或容易晕动时，建议先关闭闪光与运镜。
+
+本包为测试版。联机前备份世界，尤其避免在首领倒地和转场时退出。
+详见「说明文档/战斗与场景更新.md」和「说明文档/资源来源.md」。

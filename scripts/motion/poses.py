@@ -1,5 +1,7 @@
 """Author attack accents and bake local rotations at the Minecraft tick rate."""
 from sculpt import *
+import boss_choreography as stage
+from boss_regalia import enrich
 # Each entry: tag, waist coil, waist delivery, arm pull, arm delivery, hand roll,
 # lateral lean, take-off, ground lift. Successive hits use independent stage beats.
 POSES={
@@ -56,7 +58,13 @@ def pulse(t,a,b,c):
     return smooth((t-a)/max(.01,b-a))*(1-smooth((t-b)/max(c-b,.01)))
 def basekey(r):return r.key[:-2]if r.key.endswith('_2')else r.key
 def timings(r,index):
-    if index<0:return {-7:(0,1,0,74),-6:(6,1,0,20),-5:(0,1,0,40),-4:(0,1,0,80),-3:(23,1,0,120),-2:(40,3,40,132),-1:(11,1,0,23)}[index]
+    if index<0:
+        key=basekey(r)
+        number,intro=stage.CAST[key]
+        wind=10+number%4
+        return {-8:(12,1,0,24),-7:(0,1,0,stage.SHIFT.get(key,74)),-6:(12,1,0,24),
+                -5:(0,1,0,40),-4:(0,1,0,80),-3:(0,1,0,intro),
+                -2:(40,3,40,132),-1:(wind,1,0,wind+12)}[index]
     s=BOSS[basekey(r)]['moves'][index]
     return s['lockTicks'],max(1,s['hits']),s['intervalTicks'],s['totalTicks']
 def pose(r,index,t):
@@ -190,18 +198,38 @@ def pose(r,index,t):
     if r.key=='deep_sea_whale_2':
         from sovereign_pose import pose_king
         pose_king(r,t,index,out,duration)
-    if dead:joint('base',-.23*pulse(u,0,.25,.53)+drop*.32,drop*.09,-.26*drop,0,-.45*drop,-.21*drop)
     return out
 def bake(r):
-    entries=list(range(-7,len(POSES[basekey(r)])))
+    # atelier.py and trials.py both call bake after the base mesh. Encode the
+    # additional bones here too, so a regeneration always yields matching pairs.
+    enrich(r)
+    r.encode()
+    entries=list(range(-8,len(POSES[basekey(r)])))
+    probes=stage.sole_probes(r)
+    clips={}
+    for i in [-4,-5,-8,-6]+[k for k in entries if k not in (-4,-5,-8,-6)]:
+        timing=timings(r,i)
+        tag=POSES[basekey(r)][i][0] if i>=0 else 'field' if i==-2 else 'basic'
+        samples=[]
+        for t in range(timing[-1]+1):
+            if i in (-6,-8,-5):
+                clock=t+(20 if i!=-5 else 0)
+                frame=pose(r,-4,clock)
+                stage.stance(frame,r.key,clock)
+            else:frame=pose(r,i,t)
+            samples.append(stage.compose(r,i,t,frame,timing,tag))
+        clips[i]=stage.prepare(r,i,samples,timing,None if i==-4 else clips[-4][0],probes)
+        if i==-8:clips[i][0]=clips[-5][20]
+        if i==-6:
+            assert clips[i][1:13]==clips[-8][1:13]
+            clips[i][0]=clips[-5][20]
     b=bytearray(struct.pack('>IHH',0x444C4131,len(r.parts),len(entries)))
     for i in entries:
-        frames=timings(r,i)[-1]+1
-        b.extend(struct.pack('>bH',i,frames))
-        for t in range(frames):
-            frame=pose(r,i,t)
+        b.extend(struct.pack('>bH',i,len(clips[i])))
+        for t,frame in enumerate(clips[i]):
             for bone in r.parts:
-                values=frame.get(bone.name,[0]*6)
-                b.extend(struct.pack('>6h',*[round(v*3072) for v in values]))
+                v=[round(q*3072) for q in frame[bone.name]]
+                assert min(v)>=-32768 and max(v)<=32767,(r.key,i,t,bone.name,v)
+                b.extend(struct.pack('>6h',*v))
     (OUT/(r.key+'.dla')).write_bytes(b)
     return len(b)

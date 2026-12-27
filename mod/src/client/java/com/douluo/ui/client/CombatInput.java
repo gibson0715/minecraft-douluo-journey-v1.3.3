@@ -1,7 +1,6 @@
 package com.douluo.ui.client;
 
 import com.douluo.ui.CombatEvents;
-import com.douluo.ui.SpiritStyle;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -14,7 +13,6 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.MathHelper;
@@ -30,12 +28,22 @@ import static com.douluo.ui.CombatEvents.*;
 final class CombatInput {
     static KeyBinding block,dodge,focus,lesson,skip;
     static float ward;
+    static int clashAt=-200,blockedAt=-200,evadeAt=-200;
     static int wid,combo,resource,chain,parry,ready,riposte,flank,wardTime,surge,feedbackColor,noticeUntil;
     static boolean guarding,dodging,stance;
-    private static boolean holding;
+    static void consumeJournalKey(){lessonHeld=true;KeyCaps.tap(lesson);}
+    private static boolean holding,lessonHeld,focusHeld,skipHeld,dodgeHeld;
+    private static final FocusMotion follow=new FocusMotion();
+    static boolean locked(){return lock!=null;}
+    private static Vec3d aim(LivingEntity e,Vec3d eye){
+        Vec3d center=e.getBoundingBox().getCenter();
+        if(!BossStage.has(e.getId()))return center;
+        return new Vec3d(center.x,MathHelper.clamp(center.y,e.getY()+.68,eye.y+1.15),center.z);
+    }
     private static String notice="",lastMistake="";
     private static int hintAt=-1;
     private static LivingEntity lock;
+    private static int awaitingMode;
     private static int lastTechnique=-200;
     static boolean fighting(){
         return stance || guarding || BossStage.engaged() || SceneDirector.time()-lastTechnique<70;
@@ -48,8 +56,9 @@ final class CombatInput {
     private static final Map<AbstractClientPlayerEntity,Integer> GUARDS=new WeakHashMap<>();
 
     static void reset(){
-        stance=guarding=dodging=holding=false;wid=combo=resource=chain=parry=ready=riposte=flank=wardTime=surge=noticeUntil=0;
-        ward=0;hintAt=-1;lock=null;notice="";
+        clashAt=blockedAt=evadeAt=-200;follow.clear();stance=guarding=dodging=holding=false;wid=combo=resource=chain=parry=ready=riposte=flank=wardTime=surge=noticeUntil=0;
+        ward=0;hintAt=-1;awaitingMode=0;lock=null;notice="";
+        lessonHeld=focusHeld=skipHeld=dodgeHeld=false;
         BasicTrails.reset();GUARDS.clear();lastTechnique=-200;SpiritJournal.reset();lastMistake="";
     }
     private static KeyBinding key(String name,int code){
@@ -57,7 +66,7 @@ final class CombatInput {
                 code,"key.categories.douluoui"));
     }
     static String label(KeyBinding key,String fallback){
-        return key==null?fallback:key.getBoundKeyLocalizedText().getString();
+        return KeyCaps.label(key);
     }
     static void openJournal(MinecraftClient mc){
         if(mc.player!=null && (mc.currentScreen==null || mc.currentScreen instanceof net.minecraft.client.gui.screen.ChatScreen))
@@ -100,7 +109,12 @@ final class CombatInput {
                 if(mc.player==null)return;
                 if(w>=1 && w<=16 && wid!=w && SceneOptions.current.guidance)hintAt=SceneDirector.time()+210;
                 wid=w;combo=seq;resource=units;chain=comboStack;ward=pool;
-                guarding=guard;dodging=roll;stance=mode;
+                guarding=guard;dodging=roll;
+                // STATE is a 3-tick snapshot and an older one can already be in
+                // flight when the user presses focus. Wait briefly for the echo.
+                if(stance==mode || w<=0 || SceneDirector.time()>=awaitingMode){
+                    stance=mode;awaitingMode=0;
+                }
                 parry=cd;ready=delay;riposte=reward;flank=flankTicks;wardTime=reserve;surge=stun;
                 if(!guard)release(mc.player);
             });
@@ -132,11 +146,19 @@ final class CombatInput {
                 notice=text;feedbackColor=color;noticeUntil=SceneDirector.time()+(flags==6?48:22);
                 if(flags==6)lastMistake=text;
                 if(flags==2){
-                    GUARDS.remove(mc.player);SkillAnimPlayer.action(mc.player,wid,6,SceneOptions.current.arms);
-                    CameraMotion.kick(0,.54,1,false);
+                    clashAt=SceneDirector.time();lastTechnique=clashAt;
+                    GUARDS.remove(mc.player);
+                    SkillAnimPlayer.action(mc.player,wid,6,SceneOptions.current.arms);
+                    PlayerStage.perfectGuard(mc.player,wid);
+                    if(SceneOptions.current.hitStop)SkillAnimPlayer.hitStop(mc.player,2);
+                    CameraMotion.kick(0,.78,1,true);
+                }else if(flags==5){
+                    blockedAt=SceneDirector.time();CameraMotion.kick(0,.23,-1,false);
+                }else if(flags==1){
+                    evadeAt=SceneDirector.time();
                 }
                 if(flags==3 || flags==4 || flags==7)SkillAnimPlayer.hitStop(mc.player,flags==3?1:2);
-                if(flags==7)CameraMotion.kick(1,1.15,-1,true);
+                if(flags==7 && !BossStage.showingIntro())CameraMotion.kick(0,.83,-1,true);
             });
         });
     }
@@ -160,10 +182,10 @@ final class CombatInput {
         var p=c.player;
         return c.world.getEntitiesByClass(LivingEntity.class,p.getBoundingBox().expand(20),
                 e->e.isAlive() && e!=p && !e.isSpectator() && p.squaredDistanceTo(e)<400 &&
-                        (e instanceof HostileEntity || BossStage.has(e.getId())) && p.canSee(e) &&
-                        e.getBoundingBox().getCenter().subtract(p.getEyePos()).normalize().dotProduct(p.getRotationVec(1))>.4)
+                        MobOverlayRenderer.targetable(e,p) && p.canSee(e) &&
+                        aim(e,p.getEyePos()).subtract(p.getEyePos()).normalize().dotProduct(p.getRotationVec(1))>.4)
                 .stream().min(Comparator.comparingDouble(e->e.squaredDistanceTo(p)*.002+
-                        1-e.getBoundingBox().getCenter().subtract(p.getEyePos()).normalize().dotProduct(p.getRotationVec(1))))
+                        1-aim(e,p.getEyePos()).subtract(p.getEyePos()).normalize().dotProduct(p.getRotationVec(1))))
                 .orElse(null);
     }
     static void tick(MinecraftClient mc){
@@ -171,32 +193,36 @@ final class CombatInput {
         if(mc.player==null)return;
         if(dodge==null)for(var k:mc.options.allKeys)if(k.getTranslationKey().equals("keybinds.combatroll.roll")){dodge=k;break;}
         int now=SceneDirector.time();
-        if(mc.currentScreen!=null || !mc.player.isAlive()){
+        // Sample even while a menu is open. Closing the journal with its own
+        // shortcut or accepting a rebind must not queue a second activation.
+        boolean l=KeyCaps.down(mc,lesson),s=KeyCaps.down(mc,skip),f=KeyCaps.down(mc,focus);
+        boolean ownRoll=dodge!=null && "key.douluoui.dodge".equals(dodge.getTranslationKey());
+        boolean dodgeDown=ownRoll && KeyCaps.down(mc,dodge);
+        boolean journal=(KeyCaps.tap(lesson)||l) && !lessonHeld,pass=(KeyCaps.tap(skip)||s) && !skipHeld;
+        boolean target=(KeyCaps.tap(focus)||f) && !focusHeld,roll=ownRoll && (KeyCaps.tap(dodge)||dodgeDown) && !dodgeHeld;
+        lessonHeld=l;skipHeld=s;focusHeld=f;dodgeHeld=dodgeDown;
+        boolean blockTap=KeyCaps.tap(block);
+        if(mc.currentScreen!=null || !mc.player.isAlive() || !mc.isWindowFocused()){
             if(holding){holding=false;request(0);}
             return;
         }
-        if(lesson.wasPressed()){openJournal(mc);hintAt=0;return;}
-        if(skip.wasPressed())BossStage.skip();
-        if(focus.wasPressed() && wid>0){
-            stance=!stance;request(stance?4:5);
-            lock=stance?acquire(mc):null;
-            notice=stance?(lock==null?"武魂架势  ·  空手可出招":"架势锁定  ·  再按解除"):"解除架势";
+        if(journal){openJournal(mc);hintAt=0;return;}
+        if(pass)BossStage.skip();
+        if(target && wid>0){
+            stance=!stance;awaitingMode=now+15;request(stance?4:5);
+            lock=stance?acquire(mc):null;follow.clear();
+            notice=stance?(lock==null?"武魂架势  ·  未锁定目标":"架势锁定  ·  再按解除"):"解除架势";
             feedbackColor=0xF1CF90;noticeUntil=now+34;
         }
         if(lock!=null){
             var p=mc.player;
-            if(!stance || !lock.isAlive() || lock.isRemoved() || lock.squaredDistanceTo(p)>24*24 || !p.canSee(lock)){
-                lock=null;
-            }else{
-                Vec3d d=lock.getBoundingBox().getCenter().subtract(p.getEyePos());
-                float yaw=(float)Math.toDegrees(Math.atan2(-d.x,d.z));
-                float pitch=(float)-Math.toDegrees(Math.atan2(d.y,d.horizontalLength()));
-                p.setYaw(MathHelper.stepUnwrappedAngleTowards(p.getYaw(),yaw,15));
-                p.setPitch(MathHelper.stepTowards(p.getPitch(),pitch,9));
+            if(!stance || !MobOverlayRenderer.targetable(lock,p) || lock.squaredDistanceTo(p)>24*24 ||
+                    !p.canSee(lock) || BossStage.showingIntro()){
+                lock=null;follow.clear();
             }
         }
-        boolean down=block.isPressed() && wid>0;
-        boolean tap=false;while(block.wasPressed())tap=true;
+        boolean down=KeyCaps.down(mc,block) && wid>0;
+        boolean tap=blockTap && wid>0;
         if(tap || down && !holding){
             if(holding)request(0);
             request(1);
@@ -204,13 +230,47 @@ final class CombatInput {
         }else if(!down && holding)request(0);
         else if(down && now%4==0)request(7);
         holding=down;
-        if(dodge!=null && dodge.getTranslationKey().equals("key.douluoui.dodge"))while(dodge.wasPressed())request(2);
+        if(roll)request(2);
+    }
+    /** The local camera reads raw player yaw. Waiting for END_CLIENT_TICK to
+     * write it would move the entire image in discrete 50 ms steps. */
+    static void track(MinecraftClient mc,float delta){
+        if(lock==null)return;
+        var p=mc.player;
+        if(p==null || !stance || !lock.isAlive() || lock.isRemoved() || lock.getWorld()!=mc.world ||
+                p.isSpectator() || !p.isAlive() || BossStage.showingIntro()){
+            lock=null;follow.clear();return;
+        }
+        if(mc.isPaused() || mc.currentScreen!=null || !mc.isWindowFocused() || mc.getCameraEntity()!=p ||
+                p.isSleeping() || p.hasVehicle() || BossStage.filming()){
+            follow.clear();return;
+        }
+        float part=MathHelper.clamp(delta,0f,1f);
+        Vec3d eye=p.getCameraPosVec(part);
+        Vec3d shift=lock.getLerpedPos(part).subtract(lock.getPos());
+        Vec3d d=aim(lock,eye.subtract(shift)).add(shift).subtract(eye);
+        double flat=d.horizontalLength();
+        double yaw=flat<.18?p.getYaw():Math.toDegrees(Math.atan2(-d.x,d.z));
+        double pitch=-Math.toDegrees(Math.atan2(d.y,Math.max(.18,flat)));
+        if(!follow.follow((double)SceneDirector.time()+part,p.getYaw(),p.getPitch(),yaw,pitch)){
+            lock=null;return;
+        }
+        // Move the previous sample by exactly the input delta, matching mouse
+        // look. In particular, never wrap the player through +/-180 on a turn.
+        p.prevYaw+=follow.yaw-p.getYaw();
+        p.prevPitch+=follow.pitch-p.getPitch();
+        p.setYaw(follow.yaw);p.setPitch(follow.pitch);
+    }
+    static double convergence(Vec3d eye,float dt,double fallback){
+        if(lock==null || !lock.isAlive() || lock.isRemoved())return fallback;
+        Vec3d change=lock.getLerpedPos(dt).subtract(lock.getPos());
+        return MathHelper.clamp(eye.distanceTo(aim(lock,eye.subtract(change)).add(change)),1.3,24);
     }
     static void draw(LightBatch b,float delta){
         BasicTrails.draw(b,delta);
         if(lock!=null && lock.isAlive()){
             var p=lock.getLerpedPos(delta);
-            b.arc(p.add(0,.09,0),lock.getWidth()*.6+.4,.054,0xFFF3CD,.95,26,SceneDirector.time()*.075,4.3);
+            b.arc(p.add(0,.09,0),lock.getWidth()*.6+.4,.054,0xFFF3CD,.95,26,(SceneDirector.time()+(double)delta)*.075,4.3);
         }
     }
     static void small(DrawContext dc,String text,int x,int y,float s,int color,boolean centered){
@@ -219,46 +279,39 @@ final class CombatInput {
         dc.drawTextWithShadow(font,text,centered?-font.getWidth(text)/2:0,0,0xff000000|color);
         m.pop();
     }
-    /**
-     * V1.4.1 双模式：魂力槽 / 连携 / 招架 / 回魂状态行（单行，宽 width）。
-     * 探索态画在原位置（x=w/2-90, y=h-79, width=181）；战斗态画在 CombatHud 战斗条上行（更宽）。
-     */
-    static void meter(DrawContext dc,int x,int y,int width){
-        var style=SpiritStyle.of(wid);
-        small(dc,style.meter(),x+2,y+1,.75f,style.accent(),false);
-        int pips=x+2+(int)Math.ceil(MinecraftClient.getInstance().textRenderer.getWidth(style.meter())*.75)+5;
-        for(int i=0;i<style.limit();i++){
-            int a=pips+i*7;
-            if(a+5>=x+width/2-14)break; // 不压到中间的连携/招架提示
-            dc.fill(a,y+2,a+5,y+7,i<resource?0xff000000|style.accent():0xff465161);
-            if(i<resource)dc.fill(a,y+2,a+5,y+3,0xfffbeccd);
-        }
-        String hint=flank>0?"侧移反击":dodging?"闪避":riposte>0?"反击":guarding?"格挡":
-                resource>=style.limit()?"重击就绪":chain>0?"连携  +"+(4*chain)+"%":stance?"架势":"";
-        small(dc,hint,x+width/2,y+1,.72f,0xFFE2A6,true);
-        if(surge>0){
-            VitalHud.row(dc,x+width-81,y,80,9,"回魂 ×2",surge/20f,5,0,0xFF267D90,0xFFBAF9FF,false);
-        }else{
-            small(dc,guarding?"正面防御中":parry>0?"防御可用":"精准防御可回魂",x+width-41,y+1,.69f,guarding?0xFFDA87:0xB8D3EA,true);
-        }
-    }
     static void hud(DrawContext dc,float delta){
-        if(wid<1 || wid>16 || BossStage.showingIntro())return;
+        var c=MinecraftClient.getInstance();
+        if(wid<1 || wid>16 || BossStage.showingIntro() || AstralHud.selecting() || c.player==null
+                || c.player.isSpectator() || !c.player.isAlive() || c.options.debugEnabled)return;
         int w=dc.getScaledWindowWidth(),h=dc.getScaledWindowHeight(),now=SceneDirector.time();
-        // 旧位置（快捷栏上方 h-79）的魂力槽状态行：仅非战斗态（探索态仍有架势/格挡/连携等状态时）绘制；
-        // 战斗态由 CombatHud 的战斗条上行接管（同一个 meter 画法，更宽）。
-        if(SceneOptions.current.hud && !CombatHud.active() && (stance||guarding||resource>0||chain>0||surge>0||BossStage.engaged())){
-            int x=w/2-90,y=h-79;
-            dc.fill(x-1,y-1,x+181,y+10,0xB10A101A);
-            meter(dc,x,y,181);
+        if(SceneOptions.current.hud && !CombatHud.active() && fighting())
+            TechniqueHud.resource(dc,AstralHud.wide(w)?4:w-AstralHud.lifeSpan(w)-4,AstralHud.lifeY(w,h)-16,AstralHud.lifeSpan(w),wid);
+        if(BossRibbon.execution())return;
+        boolean boss=BossStage.engaged();
+        // Never put lesson prompts or parry feedback across the third-person silhouette.
+        int right=Math.max(90,w-AstralHud.effectsWidth(c));
+        int mid=Math.min(w/2,right/2+22);
+        int limit=Math.min(224,Math.min(mid,right-mid)*2-8);
+        int y=8;
+        if(boss){
+            int reserved=AstralHud.effectsWidth(c);
+            int margin=CombatHud.active()?6:Math.min(145,w/4);
+            y=60;
+            if(w-margin-reserved<168)y+=AstralHud.effectsBottom(c);
+            if(y+16>=h/2-7)return;
+            mid=w/2;
+            limit=Math.min(w-16,222);
+        }else if(limit<100){
+            y=AstralHud.effectsBottom(c)+3;
+            mid=w/2;
+            limit=Math.min(w-16,222);
         }
-        if(flank>0 && now>=noticeUntil-10)small(dc,"左右移动 + 普攻  ·  借影反击",w/2,h/2+24,.82f,0x90EFFF,true);
-        else if(now<noticeUntil)small(dc,notice,w/2,h/2+24,.86f,feedbackColor,true);
-        else if(now<hintAt && !BossStage.engaged() && !guarding && chain==0){
-            String a="["+label(lesson,"H")+"] 魂师手札   ·   试练 "+com.douluo.ui.CombatBook.weapon(wid).name();
-            dc.fill(w/2-82,10,w/2+82,24,0xDA101B28);
-            small(dc,a,w/2,13,.78f,0xF4D59D,true);
-        }
+        if(flank>0 && now>=noticeUntil-10)
+            AstralHud.scroll(dc,"左右移动 + 普攻  ·  借影反击",mid,y,limit,AstralHud.AQUA);
+        else if(now<noticeUntil)
+            AstralHud.scroll(dc,notice,mid,y,limit,feedbackColor);
+        else if(now<hintAt && !boss && !guarding && chain==0 && !fighting() && !CombatHud.active() && w>=510 && (h>=281 || !AstralHud.wide(w)))
+            AstralHud.scroll(dc,KeyCaps.journal()+" 翻开魂师手札",w/2,8,Math.min(w-344,limit),AstralHud.OCHRE);
     }
     private CombatInput(){}
 }

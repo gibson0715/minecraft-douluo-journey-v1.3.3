@@ -1,3 +1,8 @@
-# v1.3.4 一次性重建第一步：标记 loading 并强制加载旧版中心范围，下一秒由 global/second_tick 执行 finish_rebuild
+# Keep the current page and ticket receipt across reloads. Upgrade interrupted pre-141 builds.
+execute if data storage douluo:seagod {loading:1b} if data storage douluo:seagod page run return 0
+data remove storage douluo:seagod built
 data modify storage douluo:seagod loading set value 1b
-execute in douluo:seagod_realm run forceload add -176 -176 176 176
+data modify storage douluo:seagod page set value -2
+scoreboard players set #sgStrip dl_tick 0
+scoreboard players set #sgWait dl_tick 0
+schedule function douluo:gameplay/seagod/finish_rebuild 2t replace

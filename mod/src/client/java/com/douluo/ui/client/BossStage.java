@@ -28,13 +28,37 @@ public final class BossStage {
         final int eid,display,serial,action,age,wind,duration,pass,phase,posture,level,spent,wid,hero;
         final boolean member,barrier,executed,second;
         final float hp,full,length;
-        final Vec3d from,axis,target,center;
+        final Vec3d from,axis,target,center,cut;
+        double lensSide;
+        boolean finishing(){return action==DEATH || action==FINISH;}
         final BossPattern.Identity id;
         final CombatBook.Enemy spec;
         final EncounterPhase rite;
         int received,start;
         boolean skip,paused;
-        float speed,laggingHp;
+        float speed,oldSpeed,laggingHp;
+        MotionRhythm.Heading heading;
+        double displayLag,displayCatch;
+        Vec3d shownAxis(float delta){
+            double a=heading.sample((double)time()+delta);
+            return new Vec3d(sin(a),0,cos(a));
+        }
+        float poseTime(float delta){
+            double k=displayCatch<=0?1:min(1,max(0,((double)time()-received+delta)/displayCatch));
+            return (float)max(0,t(delta)+displayLag*(1-k*k*(3-2*k)));
+        }
+        // One presentation clock for the body, attachments, and shadow. Hit warnings
+        // continue to use t(), pct(), and the encounter's unmodified axis.
+        float shownAge(float delta){return action==IDLE?time()+delta:poseTime(delta);}
+        float shownSpeed(float delta){return oldSpeed+delta*(speed-oldSpeed);}
+        double shownPct(float delta){return min(1,poseTime(delta)/max(1,duration));}
+        double shownSize(float delta){
+            if(action!=SHIFT)return action==DEATH?1-ease(.76,1,shownPct(delta)):1;
+            double u=shownPct(delta),size=ease(.42,.71,u);
+            // If a late join only has the new rig, give it the outgoing silhouette, too.
+            if(u<.55 && (!second || MartialRig.model(key)==null))size=max(size,1-ease(.28,.55,u));
+            return size;
+        }
         Vec3d last;
         State(PacketByteBuf b){
             eid=b.readVarInt();uuid=b.readUuid();display=b.readVarInt();key=b.readString(64);
@@ -43,6 +67,7 @@ public final class BossStage {
             member=b.readBoolean();barrier=b.readBoolean();executed=b.readBoolean();
             hp=b.readFloat();full=b.readFloat();from=vec(b);axis=vec(b);target=vec(b);length=b.readFloat();
             second=b.readBoolean();center=vec(b);spent=b.readUnsignedByte();wid=b.readVarInt();hero=b.readVarInt();
+            cut=finishing() && b.readableBytes()>=24?vec(b):from.add(0,1,0);
             id=BossPattern.identity(key);spec=CombatBook.enemy(key);rite=EncounterPhase.LIST.get(key);
             last=from;laggingHp=hp;
         }
@@ -52,7 +77,7 @@ public final class BossStage {
         int hits(){return action==DOMAIN?3:action==BASIC_HIT?1:action<0?0:move().hits();}
         int interval(){return action==DOMAIN?40:action<0?0:move().intervalTicks();}
         String rig(){return second?key+"_2":key;}
-        float t(float delta){return max(0,time()+delta-start);}
+        float t(float delta){return max(0,(time()-start)+delta);}
         double pct(float delta){return min(1,t(delta)/max(1,duration));}
         double height(){return switch(key) {
             case "titan_ape" -> 4.35;
@@ -77,21 +102,40 @@ public final class BossStage {
             return a==null||action==DEATH?last:a.getLerpedPos(delta);
         }
         void accept(MinecraftClient mc){
-            if(mc.world==null || id==null || spec==null || action<SHIFT || action>=spec.moves().length ||
-                    !Double.isFinite(hp+full+length+from.lengthSquared()+axis.lengthSquared()+center.lengthSquared()+target.lengthSquared()))return;
+            if(mc.world==null || id==null || spec==null || action<FINISH || action>=spec.moves().length ||
+                    !Double.isFinite(hp+full+length+cut.lengthSquared()+from.lengthSquared()+axis.lengthSquared()+center.lengthSquared()+target.lengthSquared()))return;
             var old=stages.get(uuid);
             received=time();start=time()-age;
             if(old!=null){
                 if(old.serial==serial && old.action==action){
                     if(abs(old.start-start)<3)start=old.start;
-                    skip=old.skip;paused=old.paused;
+                    skip=old.skip;paused=old.paused;lensSide=old.lensSide;
+                }else if(action==DEATH && executed && old.action==FINISH && old.hero==hero){
+                    skip=old.skip;paused=old.paused;lensSide=old.lensSide;
+                    if(abs(old.start-start)<3)start=old.start;
                 }
-                last=old.last;speed=old.speed;
+                last=old.last;speed=old.speed;oldSpeed=old.oldSpeed;
+                if(old.serial==serial && old.action==action && action!=IDLE){
+                    // Packet clock corrections affect gameplay immediately. Ease the
+                    // skeletal recovery instead of rewinding an arm on a late packet.
+                    displayLag=old.poseTime(0)-t(0);
+                    if(abs(displayLag)>6)displayLag=0;
+                    displayCatch=max(3,abs(displayLag)*2.4);
+                }
                 if(old.second==second)laggingHp=max(hp,old.laggingHp);
             }
             if(action==DEATH)last=from;
-            if(action==SHIFT && abs(center.y-last.y)>6){last=center;speed=0;}
+            if(action==SHIFT && abs(center.y-last.y)>6){last=center;oldSpeed=speed=0;}
+            double rotate=action==IDLE?4.35:action==SHIFT?0:min(2.7,max(0,wind-age-1));
+            if(old!=null && old.action==action && old.serial==serial && old.axis.squaredDistanceTo(axis)<1.e-8)
+                heading=old.heading;
+            else heading=new MotionRhythm.Heading(old==null?null:old.heading,time(),axis.x,axis.z,rotate);
             stages.put(uuid,this);
+            if(SceneOptions.current.models && (old==null || old.second!=second)){
+                MartialRig.prefetch(rig());
+                // Four encounters have a second skin. Fetch it while the first is active.
+                if(rite!=null)MartialRig.prefetch(second?key:key+"_2");
+            }
             if(member && mc.player!=null){
                 SpiritJournal.encounter(id.number());
                 if(focus==null || focus.uuid.equals(uuid) || action==DEATH || mc.player.squaredDistanceTo(last)<mc.player.squaredDistanceTo(focus.last))
@@ -99,10 +143,15 @@ public final class BossStage {
                 if(action==INTRO && !SceneOptions.current.intro && !skip){skip=true;CombatInput.request(6);}
                 if((old==null || old.serial!=serial) && focus==this) {
                     SpiritSurfaces.encounter(this);
-                    if(action==DEATH){
-                        if(wid>0 && wid<=16 && mc.world.getEntityById(hero) instanceof AbstractClientPlayerEntity p)
+                    if(finishing()){
+                        boolean resumed=action==DEATH && executed && old!=null && old.action==FINISH;
+                        if(!resumed && wid>0 && wid<=16 && mc.world.getEntityById(hero) instanceof AbstractClientPlayerEntity p)
+                        {
                             SkillAnimPlayer.action(p,wid,8,p==mc.player && SceneOptions.current.arms);
-                        CameraMotion.kick(9,1.35,1,true);
+                            PlayerStage.execute(p,wid);
+                        }
+                        if(!resumed && !skip && (action==DEATH || mc.player.getId()==hero))
+                            CameraMotion.kick(max(0,CUT_TICK-age),1.16,wid%2==0?-1:1,true);
                     }else if(action==SHIFT)CameraMotion.kick(duration/2,1,-1,true);
                     else if(action==INTRO && !skip)CameraMotion.kick((int)(duration*.59),.73,id.number()%2==0?1:-1,false);
                 }
@@ -118,8 +167,11 @@ public final class BossStage {
     static boolean has(int eid){for(var s:stages.values())if(eid==s.eid && s.action!=DEATH)return true;return false;}
     public static boolean hides(int eid){
         if(!SceneOptions.current.models)return false;
-        for(State s:stages.values())if((eid==s.display || eid==s.eid) && MartialRig.model(s.rig())!=null &&
-                s.actor()!=null && inView(s))return true;
+        for(State s:stages.values())if((eid==s.display || eid==s.eid) && s.actor()!=null && inView(s)){
+            // Keep the vanilla actor visible while a replacement is still decoding.
+            return MartialRig.model(s.rig())!=null ||
+                    s.second && s.action==SHIFT && MartialRig.model(s.key)!=null;
+        }
         return false;
     }
     private static boolean inView(State s){
@@ -127,12 +179,22 @@ public final class BossStage {
         return player!=null && player.squaredDistanceTo(s.last)<95*95;
     }
     static boolean engaged(){return focus!=null;}
-    static boolean showingIntro(){return focus!=null && !focus.skip &&
-            (focus.action==INTRO || focus.action==SHIFT || focus.action==DEATH) && SceneOptions.current.intro;}
+    static int encounterId(){
+        return focus!=null && focus.member && focus.action!=DEATH && focus.actor()!=null && inView(focus)
+                ? focus.eid : -1;
+    }
+    static boolean showingIntro(){
+        var p=MinecraftClient.getInstance().player;
+        if(focus==null || focus.skip || p==null || !p.isAlive() || p.isSpectator()
+                || !SceneOptions.current.intro || !SceneOptions.current.camera)return false;
+        if(focus.finishing())return focus.id.number()<=13 && (p.getId()==focus.hero ||
+                focus.action==DEATH && !focus.executed) && p.squaredDistanceTo(focus.last)<36*36;
+        return focus.action==INTRO || focus.action==SHIFT;
+    }
     static void skip(){
         if(focus==null)return;
         if(focus.action==INTRO)CombatInput.request(6);
-        if(showingIntro())focus.skip=true;
+        if(showingIntro()){focus.skip=true;CameraMotion.reset();}
     }
     static void tick(MinecraftClient mc){
         filming=false;
@@ -147,11 +209,11 @@ public final class BossStage {
             }
             if(e!=null && s.action!=DEATH){
                 float speed=(float)min(1,s.last.distanceTo(e.getPos())*5);
-                s.speed+=.29f*(speed-s.speed);
+                s.oldSpeed=s.speed;s.speed+=.29f*(speed-s.speed);
                 s.last=e.getPos();
             }
             s.laggingHp+=.14f*(s.hp-s.laggingHp);
-            if(s.action==DEATH && !s.paused && s.t(0)>=9){
+            if(s.finishing() && !s.paused && s.t(0)>=CUT_TICK){
                 s.paused=true;
                 if(mc.world.getEntityById(s.hero) instanceof AbstractClientPlayerEntity p && SceneOptions.current.hitStop)
                     SkillAnimPlayer.hitStop(p,2);
@@ -169,17 +231,19 @@ public final class BossStage {
         try(var m=new FacetBatch(ctx,false)){
             for(State s:stages.values()){
                 if(!inView(s))continue;
-                float delta=ctx.tickDelta(),age=s.action==IDLE?time()+delta:s.t(delta);
+                float delta=ctx.tickDelta(),age=s.shownAge(delta);
                 var rig=MartialRig.model(s.rig());
-                if(rig==null)continue;
+                double u=s.shownPct(delta);
+                var old=s.second && s.action==SHIFT && (u<.55 || rig==null)?MartialRig.model(s.key):null;
+                if(rig==null && old==null)continue;
                 var p=s.pos(delta);
-                double u=s.pct(delta);
-                if(s.action==SHIFT && u<.55){
-                    var old=MartialRig.model(s.key);
-                    if(old!=null)old.draw(m,m.basis(p,s.axis,1),SHIFT,age*1.9f,s.duration,1-ease(.28,.55,u),0);
+                var axis=s.shownAxis(delta);
+                double k=s.shownSize(delta);
+                if(old!=null){
+                    double scale=rig==null?1:1-ease(.28,.55,u);
+                    if(scale>.01)old.draw(m,m.basis(p,axis,1),SHIFT,age*1.9f,s.duration,scale,0);
                 }
-                double k=s.action==SHIFT?ease(.42,.71,u):s.action==DEATH?1-ease(.76,1,u):1;
-                if(k>.01)rig.draw(m,m.basis(p,s.axis,1),s.action,age,s.duration,k,s.speed);
+                if(rig!=null && k>.01)rig.draw(m,m.basis(p,axis,1),s.action,age,s.duration,k,s.shownSpeed(delta));
                 if(s.second && s.rite!=null && s.action!=DEATH && (s.action!=SHIFT || u>.57))BossArt.nodes(m,s,time()+delta);
             }
         }
@@ -211,9 +275,7 @@ public final class BossStage {
         double t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t);
     }
     static double fov(float delta){
-        if(!filming || !showingIntro())return 0;
-        double t=focus.pct(delta);
-        return focus.action==DEATH?-6.5*sin(PI*t):focus.action==SHIFT?-5*sin(2*PI*t):-6*sin(PI*t);
+        return SceneOptions.current.intro && SceneOptions.current.camera ? CinematicLens.fov(delta) : 0;
     }
     // Angle, radius, look height and lens height at the start / end of each of three connected shots.
     private static final double[][] LENS={
@@ -232,25 +294,34 @@ public final class BossStage {
         {65,1.68,.39,.51,   31,1.38,.52,.26,    12,1.17,.82,.38, -9,2.09,.56,.23},
         {22,1.61,.51,.36,   11,1.41,.72,.49,     3,1.51,.67,.48, -4,1.75,.58,.34}
     };
-    public static Shot shot(float delta){
+    public static Shot shot(float delta,Shot live){
         filming=false;
-        if(!showingIntro() || !SceneOptions.current.camera)return null;
         var mc=MinecraftClient.getInstance();
-        if(mc.world==null || mc.player==null || mc.getCameraEntity()!=mc.player || mc.currentScreen!=null || mc.player.isSpectator())return null;
+        if(!SceneOptions.current.camera || !SceneOptions.current.intro || mc.world==null || mc.player==null ||
+                mc.getCameraEntity()!=mc.player || mc.currentScreen!=null || !mc.player.isAlive() ||
+                mc.player.isSpectator() || mc.player.isSleeping() || mc.player.isUsingSpyglass()){
+            CinematicLens.clear();
+            return null;
+        }
+        double now=CinematicLens.clock(delta);
+        if(!showingIntro()){
+            var shot=CinematicLens.release(mc.player,live,now);
+            filming=shot!=null;
+            return shot;
+        }
         State s=focus;
-        double u=s.pct(delta),h=s.height();
-        if(u>=1)return null;
-        Vec3d p=s.pos(delta),center,eye;
-        if(s.action==DEATH){
-            Vec3d line=s.target.subtract(p).multiply(1,0,1);
-            double r=min(5,line.length()),k=ease(0,.85,u);
-            Vec3d dir=line.lengthSquared()<.01?s.axis:line.normalize();
-            center=p.add(dir.multiply(r*.29)).add(0,h*(.68-.32*k),0);
-            eye=p.add(BossPattern.turn(dir,87-33*k).multiply(max(3.3,h*1.63)+r*.46)).add(0,.61+h*(.48-.31*k),0);
+        var track=CinematicLens.begin(s,now,live);
+        double u=track.u(now),h=s.height();
+        // SHIFT teleports the group between floors. Stay relative to the packet's
+        // arena centre and keep the orbital axis stable across that teleport.
+        Vec3d p=s.action==SHIFT?s.center:s.pos(delta),center,eye;
+        if(s.finishing()){
+            var frame=CinematicLens.finish(s,track,u);
+            center=frame.at();eye=frame.eye();
         }else if(s.action==SHIFT){
             double m=s.key.equals("deep_sea_whale")?1.65:1;
             center=p.add(0,h*(.56+.11*sin(PI*u)),0);
-            eye=p.add(BossPattern.turn(s.axis,-48+82*ease(0,1,u)).multiply(h*(1.94*m-(m-.36)*sin(u*PI))))
+            eye=p.add(BossPattern.turn(track.axis,-48+82*ease(0,1,u)).multiply(h*(1.94*m-(m-.36)*sin(u*PI))))
                     .add(0,max(.48,h*(.48+.36*cos(PI*u))),0);
         }else{
             double[] a=LENS[min(s.id.number(),14)-1];
@@ -259,20 +330,11 @@ public final class BossStage {
             double k=ease(0,1,z-i/4.);
             double angle=a[i]+(a[i+4]-a[i])*k,radius=a[i+1]+(a[i+5]-a[i+1])*k;
             center=p.add(0,h*(a[i+2]+(a[i+6]-a[i+2])*k),0);
-            eye=p.add(BossPattern.turn(s.axis,angle).multiply(h*radius)).add(0,h*(a[i+3]+(a[i+7]-a[i+3])*k),0);
+            eye=p.add(BossPattern.turn(track.axis,angle).multiply(h*radius)).add(0,h*(a[i+3]+(a[i+7]-a[i+3])*k),0);
         }
-        // Ease back to the player's real eye on the last beat.
-        double ret=ease(s.action==DEATH?.88:.84,1,u);
-        if(ret>0){
-            var real=mc.player.getCameraPosVec(delta);
-            eye=eye.lerp(real,ret);center=center.lerp(real.add(mc.player.getRotationVec(delta).multiply(max(1,real.distanceTo(center)))),ret);
-        }
-        HitResult hit=mc.world.raycast(new RaycastContext(center,eye,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,mc.player));
-        if(hit.getType()!=HitResult.Type.MISS)eye=hit.getPos().lerp(center,min(1,.21/max(.01,hit.getPos().distanceTo(center))));
-        Vec3d view=center.subtract(eye);
-        if(view.lengthSquared()<.25)return null;
-        filming=true;
-        return new Shot(eye,(float)toDegrees(atan2(-view.x,view.z)),(float)-toDegrees(atan2(view.y,view.horizontalLength())));
+        var shot=track.resolve(mc.player,center,eye,live,now);
+        filming=shot!=null;
+        return shot;
     }
     private BossStage(){}
 }

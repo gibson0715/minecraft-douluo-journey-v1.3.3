@@ -6,4 +6,4 @@ execute at @s if score @s dl_seagod_p matches 3 if entity @e[type=minecraft:mark
 execute if score @s dl_seagod_p matches 0..3 run title @s actionbar {"text":"环形封锁 · 已触碰浮标 ","color":"aqua","extra":[{"score":{"name":"@s","objective":"dl_seagod_p"},"color":"yellow"},{"text":" / 4","color":"aqua"}]}
 execute if score @s dl_seagod_p matches 4 run title @s actionbar {"text":"浮标已齐，游回南码头！","color":"gold"}
 execute at @s if score @s dl_seagod_p matches 4 if entity @e[type=minecraft:marker,tag=dl_sg_t2_end,distance=..4] run function douluo:gameplay/seagod/pass
-execute in douluo:seagod_realm if entity @e[type=minecraft:dolphin,tag=dl_sg_t2_shark,nbt={HurtTime:1s}] run particle minecraft:angry_villager 0 0 0 0 0 0 0 1
+execute at @e[type=minecraft:dolphin,tag=dl_sg_t2_shark,distance=..45,nbt={HurtTime:1s}] run particle minecraft:angry_villager ~ ~1 ~ 0 0 0 0 1

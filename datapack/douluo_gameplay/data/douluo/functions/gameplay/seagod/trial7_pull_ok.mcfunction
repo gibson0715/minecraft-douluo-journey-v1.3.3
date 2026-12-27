@@ -1,5 +1,16 @@
-execute in douluo:seagod_realm run kill @e[type=minecraft:item_display,tag=dl_sg_trident_display]
-playsound douluo:true_body master @a ~ ~ ~ 1.0 1.0
+execute unless data storage douluo:seagod {built:1b,layout:141} run return 0
+execute unless entity @s[tag=dl_sg_active,tag=dl_sg_t7,scores={dl_seagod=7,dl_seagod_p=3}] run return 0
+execute unless dimension douluo:seagod_realm run return 0
+execute positioned -95.5 -17 115.5 unless entity @s[distance=..4.5] run return 0
+execute positioned -95.5 -17 115.5 unless entity @e[type=minecraft:marker,tag=dl_sg_altar_marker,distance=..0.05] run return 0
+execute positioned -95.5 -17 115.5 if entity @e[type=!minecraft:player,tag=dl_sg_t7_wave,distance=..50] run return 0
+execute unless entity @s[gamemode=!spectator,scores={dl_sg_dead=0,dl_sg_quit=0}] run return 0
+execute positioned -95.5 -17 115.5 unless entity @e[type=minecraft:interaction,tag=dl_sg_trident_click,distance=..0.05] run return 0
+tag @s remove dl_sg_t7
+scoreboard players set @s dl_sg_glow 3
+tag @s add dl_sg_pulled
+execute positioned -95.5 -17 115.5 run kill @e[type=minecraft:interaction,tag=dl_sg_trident_click,distance=..0.05]
+playsound douluo:true_body master @a[distance=..32] ~ ~ ~ 1.0 1.0
 particle minecraft:glow ~ ~1 ~ 2 2 2 0.2 80
 title @s title {"text":"海 神 三 叉 戟","color":"aqua","bold":true,"italic":false}
 title @s subtitle {"text":"神器认可 · 原重十万八千斤","color":"gold","italic":false}

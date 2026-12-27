@@ -1,16 +1,10 @@
 package com.douluo.ui.client;
 
+import com.douluo.ui.CombatBook;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
-/**
- * v27 武魂觉醒 · 方向选择界面（真正的 UI 卡片，不再依赖聊天栏可点文字）。
- * 数据包 awaken/menu 的 tellraw 菜单被 DialogBridge 捕获 → DialogScreen 识别为「武魂觉醒」后立刻切换到这里。
- * 五张方向卡：强攻系 / 敏攻系 / 控制系 / 辅助系 / 食物系；点击后发送 /trigger dl_trigger set 1..5，
- * 并直接进入抽奖页面 AwakenRollScreen（服务端在该方向武魂池中随机觉醒）。
- */
-public class AwakenScreen extends Screen {
+public class AwakenScreen extends FolioScreen {
     public static final String[] DIR_NAMES = {"强攻系", "敏攻系", "控制系", "辅助系", "食物系"};
     public static final String[] DIR_TAGS = {
             "正面攻坚 · 爆发压制", "高速突进 · 灵活追击", "束缚削弱 · 掌控战场",
@@ -32,168 +26,66 @@ public class AwakenScreen extends Screen {
     };
     private static final int[] ACCENTS = {0xFFE06C75, 0xFF56B6C2, 0xFF7BD88F, 0xFFC678DD, 0xFFFFC857};
 
-    private static final int PANEL_W = 478;
-    private static final int PANEL_H = 268;
-    private static final int CARD_W = 140;
-    private static final int CARD_H = 92;
-    private float uiScale = 1.0f;
-    private float originX;
-    private float originY;
-    private int hovered = -1;
 
-    public AwakenScreen() {
-        super(Text.literal("武魂觉醒"));
-    }
-
-    @Override
-    protected void init() {
-        uiScale = Math.min(1.0f, Math.min((this.width - 14f) / PANEL_W, (this.height - 14f) / PANEL_H));
-        uiScale = Math.max(0.5f, uiScale);
-        originX = Math.round((this.width - PANEL_W * uiScale) / 2.0f);
-        originY = Math.round((this.height - PANEL_H * uiScale) / 2.0f);
-    }
-
-    @Override
-    public boolean shouldPause() {
-        return false;
-    }
-
-    @Override
-    public void removed() {
+    private int path;
+    private boolean sent;
+    public AwakenScreen(){super("武魂觉醒",514,310);}
+    @Override public void removed(){
         super.removed();
-        if (this.client == null || !(this.client.currentScreen instanceof AwakenRollScreen)) {
-            DouluoUiClient.sendDialogClose();
-        }
+        if(!sent)DouluoUiClient.sendDialogClose();
     }
-
-    private static int cardX(int i) {
-        if (i < 3) {
-            return 21 + i * (CARD_W + 8);
-        }
-        int j = i - 3;
-        // 第二排 2 张卡整体居中：(478 - (2*140+8)) / 2 = 95
-        return (PANEL_W - (2 * CARD_W + 8)) / 2 + j * (CARD_W + 8);
+    static String school(int id){
+        for(int i=0;i<DIR_POOLS.length;i++)for(int n:DIR_POOLS[i])if(n==id)return DIR_NAMES[i];
+        return "";
     }
-
-    private static int cardY(int i) {
-        return i < 3 ? 52 : 158;
+    private void choose(){
+        if(sent || client.player==null || client.player.networkHandler==null || score("awakened")==1)return;
+        sent=true;
+        DouluoUiClient.sendTrigger(path+1);
+        client.setScreen(new AwakenRollScreen(path+1));
     }
-
-    private void choose(int idx) {
-        int dir = idx + 1;
-        try {
-            if (this.client != null && this.client.player != null) {
-                this.client.player.networkHandler.sendChatCommand("trigger dl_trigger set " + dir);
-            }
-        } catch (Throwable ignored) {
+    @Override public boolean keyPressed(int key,int scan,int mods){
+        if(key>=GLFW.GLFW_KEY_1 && key<=GLFW.GLFW_KEY_5){clearHits();path=key-GLFW.GLFW_KEY_1;return true;}
+        if(key==GLFW.GLFW_KEY_UP || key==GLFW.GLFW_KEY_DOWN){
+            clearHits();path=Math.floorMod(path+(key==GLFW.GLFW_KEY_UP?-1:1),5);return true;
         }
-        if (this.client != null) {
-            this.client.setScreen(new AwakenRollScreen(dir));
-        }
+        return super.keyPressed(key,scan,mods);
     }
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, this.width, this.height, 0xB8060C18);
-        float lx = (mouseX - originX) / uiScale;
-        float ly = (mouseY - originY) / uiScale;
-
-        var matrices = context.getMatrices();
-        matrices.push();
-        matrices.translate(originX, originY, 0.0f);
-        matrices.scale(uiScale, uiScale, 1.0f);
-
-        // 面板底与边框（与魂师面板同一套金蓝风格）
-        context.fill(-3, 3, PANEL_W + 4, PANEL_H + 4, 0x66000000);
-        drawVerticalGradient(context, 0, 0, PANEL_W, PANEL_H, 0xF2182742, 0xF20A1120);
-        context.drawBorder(0, 0, PANEL_W, PANEL_H, 0xFFD9B45A);
-        context.drawBorder(3, 3, PANEL_W - 6, PANEL_H - 6, 0x885EA8E0);
-        context.fill(5, 5, PANEL_W - 5, 31, 0xCC152A46);
-        context.fill(5, 30, PANEL_W - 5, 31, 0xFFD9B45A);
-        context.drawCenteredTextWithShadow(this.textRenderer, "◈  武 魂 觉 醒 · 选 择 你 的 道 路  ◈", PANEL_W / 2, 11, 0xFFFFD86B);
-        context.drawCenteredTextWithShadow(this.textRenderer,
-                "武魂终生不可更改 —— 方向决定武魂池，具体武魂由命运抽奖决定", PANEL_W / 2, 38, 0xFFB8CBE0);
-
-        hovered = -1;
-        for (int i = 0; i < 5; i++) {
-            int x = cardX(i);
-            int y = cardY(i);
-            boolean hov = lx >= x && lx <= x + CARD_W && ly >= y && ly <= y + CARD_H;
-            if (hov) {
-                hovered = i;
-            }
-            int accent = ACCENTS[i];
-            context.fill(x, y, x + CARD_W, y + CARD_H, hov ? 0xFF1E3A63 : 0xCC12233C);
-            context.drawBorder(x, y, CARD_W, CARD_H, hov ? 0xFFFFE28A : accent);
-            context.fill(x, y, x + 4, y + CARD_H, accent);
-            // 标题
-            context.drawTextWithShadow(this.textRenderer, DIR_NAMES[i], x + 12, y + 9, hov ? 0xFFFFFFFF : accent);
-            // 标签
-            context.drawTextWithShadow(this.textRenderer, DIR_TAGS[i], x + 12, y + 23, 0xFFB8CBE0);
-            // 描述（自动换行到卡片宽度）
-            var lines = this.textRenderer.wrapLines(Text.literal(DIR_DESC[i]), CARD_W - 22);
-            int dy = y + 38;
-            for (var l : lines) {
-                if (dy > y + CARD_H - 20) break;
-                context.drawText(this.textRenderer, l, x + 12, dy, 0xFFEAF6FF, false);
-                dy += 10;
-            }
-            // 武魂池
-            StringBuilder sb = new StringBuilder("武魂池：");
-            int[] pool = DIR_POOLS[i];
-            for (int k = 0; k < pool.length; k++) {
-                if (k > 0) sb.append(" / ");
-                sb.append(DouluoUiClient.WUHUN_NAMES[pool[k]]);
-                if (sb.length() > 34 && k < pool.length - 1) {
-                    sb.append("…");
-                    break;
-                }
-            }
-            context.drawTextWithShadow(this.textRenderer, sb.toString(), x + 12, y + CARD_H - 14, 0xFF9FB4C8);
+    @Override public void render(DrawContext d,int x,int y,float delta){
+        start(d,x,y);
+        header(d,"武 魂 觉 醒","圣魂村    /    选择你的修行方向");
+        for(int i=0;i<5;i++){
+            int y0=47+i*43,n=i;
+            boolean hot=over(16,y0,146,39);
+            if(i==path || hot)d.fillGradient(16,y0,162,y0+39,hot?0xAA2C6970:0xAB2A5155,0x95173944);
+            d.fill(16,y0+38,162,y0+39,LINE);
+            gem(d,28,y0+19,4,ACCENTS[i]);
+            if(i!=path)gem(d,28,y0+19,2,0x0F2839);
+            fit(d,""+(i+1)+"   "+DIR_NAMES[i],44,y0+6,110,i==path?GOLD:PAPER,1.18f,false);
+            fit(d,DIR_TAGS[i],44,y0+23,114,DIM);
+            click(16,y0,146,39,()->path=n);
         }
-
-        context.drawCenteredTextWithShadow(this.textRenderer,
-                "点击方向卡片开始转动武魂转盘 ｜ ESC 关闭 ｜ 也可右键圣魂村「武魂觉醒师」再次打开", PANEL_W / 2, PANEL_H - 13, 0xFF97A9BD);
-        matrices.pop();
-        super.render(context, mouseX, mouseY, delta);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && hovered >= 0) {
-            choose(hovered);
-            return true;
+        int[] pool=DIR_POOLS[path];
+        section(d,DIR_NAMES[path]+"   /   "+pool.length+" 门武魂",179,49,316);
+        fit(d,DIR_DESC[path],179,70,315,PAPER);
+        int rows=(pool.length+2)/3;
+        int focus=-1;
+        for(int i=0;i<pool.length;i++){
+            int n=Math.min(3,pool.length-i/3*3),cx=337-(n-1)*53+i%3*106;
+            int cy=162-(rows-1)*41+i/3*82;
+            int size=rows==1?76:54;
+            boolean hot=over(cx-50,cy-size/2-3,100,size+20);
+            if(hot)focus=pool[i];
+            if(hot || pool.length==1)orbit(d,HALO,cx,cy,size+29,rotation(),0xFFFFFF);
+            portrait(d,pool[i],cx-size/2,cy-size/2,size);
+            fit(d,CombatBook.weapon(pool[i]).name(),cx,cy+size/2+6,100,hot?GREEN:GOLD,1,true);
         }
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode >= org.lwjgl.glfw.GLFW.GLFW_KEY_1 && keyCode <= org.lwjgl.glfw.GLFW.GLFW_KEY_5) {
-            choose(keyCode - org.lwjgl.glfw.GLFW.GLFW_KEY_1);
-            return true;
-        }
-        return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    static void drawVerticalGradient(DrawContext context, int x, int y, int w, int h, int top, int bottom) {
-        int bands = Math.max(1, h / 4);
-        for (int i = 0; i < bands; i++) {
-            float t = i / (float) Math.max(1, bands - 1);
-            int color = lerpColor(top, bottom, t);
-            int y0 = y + h * i / bands;
-            int y1 = y + h * (i + 1) / bands;
-            context.fill(x, y0, x + w, y1, color);
-        }
-    }
-
-    static int lerpColor(int a, int b, float t) {
-        int aa = (a >>> 24) & 0xFF, ar = (a >>> 16) & 0xFF, ag = (a >>> 8) & 0xFF, ab = a & 0xFF;
-        int ba = (b >>> 24) & 0xFF, br = (b >>> 16) & 0xFF, bg = (b >>> 8) & 0xFF, bb = b & 0xFF;
-        int ca = (int) (aa + (ba - aa) * t);
-        int cr = (int) (ar + (br - ar) * t);
-        int cg = (int) (ag + (bg - ag) * t);
-        int cb = (int) (ab + (bb - ab) * t);
-        return (ca << 24) | (cr << 16) | (cg << 8) | cb;
+        d.fill(15,259,499,260,LINE);
+        boolean done=score("awakened")==1;
+        fit(d,done?"已完成觉醒":focus>0?CombatBook.weapon(focus).name()+"   /   "+SkillEffectInfo.attribute(focus)+"属性":
+                "数字键 1 至 5 预览，各系武魂随机觉醒。",18,268,298,GREEN);
+        fit(d,done?"可在魂师录查看本命武魂。":"确认后无法更改武魂。按 Esc 可暂时离开。",18,285,298,DIM);
+        button(d,326,268,171,28,done?"返回":"确认觉醒   /   "+DIR_NAMES[path],true,done?this::close:this::choose);
+        finish(d);
     }
 }

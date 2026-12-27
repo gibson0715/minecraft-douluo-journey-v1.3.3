@@ -1,9 +1,7 @@
 package com.douluo.ui.client;
 
-import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.CharacterVisitor;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
@@ -20,33 +18,14 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * V1.3.5 视觉小说对话界面（Duelcraft 结构借鉴 + 需求规格）：
- *  - 世界不暂停、镜头保持游戏内视角，不绘制全屏遮罩；
- *  - 屏幕顶部/底部各一条 8% 高的纯黑边；
- *  - 左下磨砂玻璃面板显示说话人与正文，正文 45 字/秒逐字显示（F / Ctrl 快进）；
- *  - 正文显示完后 0.05s 开始，右侧 200–300px 宽的选项按钮每隔 0.08s 依次滑入；
- *  - 支持多页多说话人（===== 标题 ===== 分段）、H 历史、A 自动、F 快进、1–9 数字键、ESC 离开；
- *  - 角色立绘保留在左下玻璃面板上方的小画框内；没有立绘时自动省略；
- *  - 选项点击走服务端会话校验（sessionId + optionIndex），一次性选项由服务端去重；
- *  - 对话内打开商城后关闭商城，可恢复原对话页与已选状态并回到原节点。
- */
-public class DialogScreen extends Screen {
-    public static final float CHARS_PER_SECOND = 45f;
-    public static final long OPTION_START_DELAY_MS = 50L;
-    public static final long OPTION_STAGGER_MS = 80L;
-    public static final long OPTION_SLIDE_MS = 170L;
-    private static final long AUTO_ADVANCE_MS = 800L;
-    private static final float FAST_MULTIPLIER = 4.0f;
-    private static final int LINE_H = 11;
-    private static final int OPTION_GAP = 6;
-    private static final int BODY_PAD = 14;
-
-    private static final int COL_TEXT = 0xFFE8EEF7;
-    private static final int COL_SPEAKER = 0xFFFFD98A;
-    private static final int COL_SUB = 0xFF8FB8E8;
-    private static final int COL_HINT = 0xFF8CA0BC;
-    private static final int COL_GOLD = 0xFFD9B45A;
+/** Visual novel reader. Pages preserve the original server-assigned option order. */
+public class DialogScreen extends FolioScreen {
+    public static final float CHARS_PER_SECOND=45f;
+    public static final long OPTION_START_DELAY_MS=50L, OPTION_STAGGER_MS=80L, OPTION_SLIDE_MS=170L;
+    private static final long AUTO_ADVANCE_MS=800L;
+    private static final int LINE_H=13,OPTION_GAP=6,bodyWrapW=279,bodyH=78;
+    private static final int optX=339,optY=50,optW=192,optH=211;
+    private static final int COL_TEXT=PAPER,COL_SPEAKER=GOLD;
 
     /** 恢复/重开对话用快照：商城返回原节点、按 J 重开上次对话。 */
     public static final class Snapshot {
@@ -85,17 +64,7 @@ public class DialogScreen extends Screen {
         }
     }
 
-    private static final class Glyph {
-        String s;
-        int x;
-        int color;
-        boolean bold;
-        int ordinal;
-    }
-
-    private static final class VisLine {
-        final List<Glyph> glyphs = new ArrayList<>();
-    }
+    private record VisLine(OrderedText text,String plain,int start,int end) {}
 
     private static final class Page {
         String title = "";
@@ -125,18 +94,11 @@ public class DialogScreen extends Screen {
     private final List<Page> pages = new ArrayList<>();
     private boolean awakenMenu;
 
-    // 布局（由 init 计算）
-    private int barH;
-    private int panelX, panelY, panelW, panelH;
-    private int bodyX, bodyY, bodyH;
-    private int bodyWrapW;
-    private int optX, optY, optW, optH;
-    private int portraitX, portraitY, portraitW, portraitH;
-    private boolean portraitVisible;
+    private double revealed;
+    private long lastTypingMs;
 
     // 页面/打字机/选项动画状态
     private int pageIndex;
-    private long pageStartedAtMs;
     private boolean textComplete;
     private long textDoneAtMs;
     private int optionScroll;
@@ -163,11 +125,22 @@ public class DialogScreen extends Screen {
     }
 
     private DialogScreen(List<Text> lines, int sessionId, int flags, Snapshot restore) {
-        super(Text.literal("对话"));
+        super("对话",552,312);
         this.sourceLines = lines == null ? new ArrayList<>() : new ArrayList<>(lines);
         this.sessionId = sessionId;
         this.flags = flags;
         this.restore = restore;
+        // The opener queries this flag before Minecraft calls init().
+        for(Text t:sourceLines){
+            if(t==null)continue;
+            String raw=t.getString().trim();
+            if(isHeader(raw) && raw.contains("武魂觉醒")){awakenMenu=true;break;}
+            List<Entry> entries=new ArrayList<>();
+            flatten(t,entries,new int[]{0});
+            if(entries.stream().anyMatch(e->e.option && parseAwakenDir(e.command)>0)){
+                awakenMenu=true;break;
+            }
+        }
         if (restore != null) {
             this.usedOptions.addAll(restore.usedOptions);
         }
@@ -204,79 +177,20 @@ public class DialogScreen extends Screen {
 
     @Override
     protected void init() {
-        computeLayout();
+        super.init();
+        if(initializedOnce)return;
+        initializedOnce=true;
         buildPages();
-        if (pages.isEmpty()) {
-            pages.add(new Page());
+        if(pages.isEmpty())pages.add(new Page());
+        startPage(restore==null?0:restore.pageIndex);
+        if(restore!=null){
+            textComplete=true;
+            textDoneAtMs=System.currentTimeMillis()-100000L;
         }
-        long now = System.currentTimeMillis();
-        if (!initializedOnce) {
-            initializedOnce = true;
-            pageIndex = restore != null ? MathHelper.clamp(restore.pageIndex, 0, pages.size() - 1) : 0;
-            if (restore != null) {
-                textComplete = true;
-                textDoneAtMs = now - 100000L;
-                pageStartedAtMs = now - 100000L;
-            } else {
-                textComplete = false;
-                textDoneAtMs = 0L;
-                pageStartedAtMs = now;
-            }
-            visitedPages.add(pageIndex);
-        } else {
-            pageIndex = MathHelper.clamp(pageIndex, 0, pages.size() - 1);
-            if (pages.get(pageIndex).glyphCount == 0) {
-                textComplete = true;
-                if (textDoneAtMs == 0L) {
-                    textDoneAtMs = now;
-                }
-            }
-        }
-        // 恢复快照里已用过的选项
-        for (Page p : pages) {
-            for (Option o : p.options) {
-                if (usedOptions.contains(o.globalIndex)) {
-                    o.used = true;
-                }
-            }
-        }
-        clampOptionScroll();
     }
 
-    private void computeLayout() {
-        barH = Math.max(1, Math.round(this.height * 0.08f));
-        int marginX = MathHelper.clamp(Math.round(this.width * 0.03f), 10, 40);
-        int wantOptW = MathHelper.clamp(Math.round(this.width * 0.29f), 200, 300);
-        // 极窄窗口下保证左侧面板至少还有 200px
-        if (this.width - wantOptW - marginX * 3 < 200) {
-            wantOptW = Math.max(160, this.width - marginX * 3 - 200);
-        }
-        optW = MathHelper.clamp(wantOptW, 160, 300);
-        int wantPanelW = Math.min(Math.round(this.width * 0.58f), this.width - optW - marginX * 3);
-        panelW = MathHelper.clamp(wantPanelW, 180, 760);
-        int availH = Math.max(90, this.height - barH * 2 - 18);
-        panelH = Math.min(MathHelper.clamp(Math.round(this.height * 0.30f), 118, 196), availH);
-        panelX = marginX;
-        panelY = this.height - barH - Math.max(8, Math.round(this.height * 0.02f)) - panelH;
-
-        bodyX = panelX + BODY_PAD;
-        bodyY = panelY + BODY_PAD + 20;
-        bodyH = Math.max(LINE_H * 2, panelH - BODY_PAD * 2 - 20 - 14);
-        bodyWrapW = Math.max(80, panelW - BODY_PAD * 2 - 4);
-
-        optX = this.width - marginX - optW;
-        optY = barH + Math.round(this.height * 0.10f);
-        optH = Math.max(60, this.height - barH - Math.round(this.height * 0.10f) - optY);
-
-        int pw = Math.min(132, Math.max(90, Math.round(panelW * 0.23f)));
-        int ph = Math.round(pw * 368f / 440f);
-        int px = panelX + 6;
-        int py = panelY - ph - 8;
-        portraitVisible = py >= barH + 4;
-        portraitX = px;
-        portraitY = py;
-        portraitW = pw;
-        portraitH = ph;
+    private static boolean reusable(String command){
+        return command!=null && command.trim().matches("/?douluo_shop (tools|mats|legacy)");
     }
 
     private static boolean isHeader(String raw) {
@@ -314,17 +228,6 @@ public class DialogScreen extends Screen {
             }
             parseLine(t, curBlock, optionCounter);
         }
-        awakenMenu = false;
-        for (Block b : blocks) {
-            if (b.title.contains("武魂觉醒")) {
-                awakenMenu = true;
-            }
-            for (Entry e : b.entries) {
-                if (e.option && parseAwakenDir(e.command) >= 1) {
-                    awakenMenu = true;
-                }
-            }
-        }
         if (blocks.isEmpty()) {
             return;
         }
@@ -341,12 +244,13 @@ public class DialogScreen extends Screen {
                     o.command = entry.command;
                     o.text = entry.text;
                     o.highlight = entry.highlight;
+                    if(reusable(o.command))usedOptions.remove(o.globalIndex);
                     o.used = usedOptions.contains(o.globalIndex);
-                    o.wrapped = this.textRenderer.wrapLines(entry.text, optTextW);
+                    o.wrapped = this.textRenderer.wrapLines(Text.literal(o.label), optTextW);
                     if (o.wrapped.isEmpty()) {
                         o.wrapped = Collections.singletonList(OrderedText.styledForwardsVisitedString(o.label, Style.EMPTY));
                     }
-                    o.height = Math.max(1, o.wrapped.size()) * LINE_H + 9;
+                    o.height = Math.max(1, o.wrapped.size()) * LINE_H + 12;
                     cur.options.add(o);
                     continue;
                 }
@@ -378,30 +282,27 @@ public class DialogScreen extends Screen {
         Page p = new Page();
         p.title = title == null ? "" : title;
         p.portrait = PortraitLibrary.resolve(p.title, p.title);
+        if(p.portrait==null && flags==3)p.portrait=PortraitLibrary.resolve("线索","");
         return p;
     }
 
     private VisLine makeVisLine(OrderedText ot, Page page) {
-        VisLine vl = new VisLine();
-        final int[] cursorX = {0};
-        if (ot != null) {
-            ot.accept((CharacterVisitor) (index, style, codePoint) -> {
-                Glyph g = new Glyph();
-                g.s = new String(Character.toChars(codePoint));
-                g.x = cursorX[0];
-                cursorX[0] += this.textRenderer.getWidth(g.s);
-                int color = COL_TEXT;
-                if (style != null && style.getColor() != null) {
-                    color = 0xFF000000 | style.getColor().getRgb();
-                }
-                g.color = color;
-                g.bold = style != null && style.isBold();
-                g.ordinal = page.glyphCount++;
-                vl.glyphs.add(g);
-                return true;
-            });
-        }
-        return vl;
+        int start=page.glyphCount;
+        StringBuilder plain=new StringBuilder();
+        ot.accept((index,style,cp)->{
+            plain.appendCodePoint(cp);page.glyphCount++;return true;
+        });
+        // Some source lines target Minecraft's black chat backdrop. Lift dark text
+        // while retaining the original glyph order, font, emphasis and wrapping.
+        OrderedText readable=visitor->ot.accept((index,style,cp)->{
+            if(style.getColor()!=null){
+                int rgb=style.getColor().getRgb();
+                int brightness=3*(rgb>>16&255)+6*(rgb>>8&255)+(rgb&255);
+                if(brightness<1060)style=style.withColor(DIM&0xFFFFFF);
+            }
+            return visitor.accept(index,style,cp);
+        });
+        return new VisLine(readable,plain.toString(),start,page.glyphCount);
     }
 
     private void parseLine(Text root, Block block, int[] optionCounter) {
@@ -459,7 +360,7 @@ public class DialogScreen extends Screen {
             out.add(e);
             return;
         }
-        MutableText own = node.copyContentOnly();
+        MutableText own = node.copyContentOnly().setStyle(style);
         if (!own.getString().isEmpty()) {
             Entry e = new Entry();
             e.option = false;
@@ -517,15 +418,17 @@ public class DialogScreen extends Screen {
     // ---------- 页面推进 ----------
 
     private void startPage(int index) {
+        clearHits();
         long now = System.currentTimeMillis();
         pageIndex = MathHelper.clamp(index, 0, pages.size() - 1);
-        pageStartedAtMs = now;
+        revealed=0;
+        lastTypingMs=now;
         textComplete = false;
         textDoneAtMs = 0L;
         optionScroll = 0;
-        visitedPages.add(pageIndex);
+        boolean seen=!visitedPages.add(pageIndex);
         Page p = pages.get(pageIndex);
-        if (p.glyphCount <= 0) {
+        if (p.glyphCount <= 0 || seen) {
             completeText(now);
         }
     }
@@ -562,28 +465,6 @@ public class DialogScreen extends Screen {
     private void closeFromUser() {
         suppressClosePacket = false;
         this.close();
-    }
-
-    private Option hoveredOption(int mouseX, int mouseY) {
-        Page cur = current();
-        if (cur == null || cur.options.isEmpty() || !textComplete || historyOpen) {
-            return null;
-        }
-        long now = System.currentTimeMillis();
-        int baseY = optionBaseY(cur);
-        int y = baseY;
-        for (int i = 0; i < cur.options.size(); i++) {
-            Option o = cur.options.get(i);
-            if (now < optionRevealMs(i) + OPTION_SLIDE_MS) {
-                y += o.height + OPTION_GAP;
-                continue;
-            }
-            if (mouseX >= optX && mouseX < optX + optW && mouseY >= y && mouseY < y + o.height) {
-                return o;
-            }
-            y += o.height + OPTION_GAP;
-        }
-        return null;
     }
 
     private long optionRevealMs(int index) {
@@ -631,8 +512,10 @@ public class DialogScreen extends Screen {
         if (idx < 0 || now < optionRevealMs(idx) + OPTION_SLIDE_MS) {
             return;
         }
-        opt.used = true;
-        usedOptions.add(opt.globalIndex);
+        if(!reusable(opt.command)){
+            opt.used=true;
+            usedOptions.add(opt.globalIndex);
+        }
         Snapshot snap = makeSnapshot();
         DouluoUiClient.onDialogChoiceActivated(snap);
         int dir = parseAwakenDir(opt.command);
@@ -673,16 +556,18 @@ public class DialogScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
+        if(awakenMenu && restore!=null && client.currentScreen==this){
+            markSuperseded();
+            client.setScreen(new AwakenScreen());
+            return;
+        }
         Page cur = current();
         if (cur == null) {
             return;
         }
         long now = System.currentTimeMillis();
         if (!textComplete) {
-            float speed = CHARS_PER_SECOND * ((fastMode || Screen.hasControlDown()) ? FAST_MULTIPLIER : 1f);
-            if ((now - pageStartedAtMs) * speed >= cur.glyphCount * 1000f) {
-                completeText(now);
-            }
+            updateTyping(now);
             return;
         }
         if (historyOpen) {
@@ -700,10 +585,18 @@ public class DialogScreen extends Screen {
         }
     }
 
+    private void updateTyping(long t){
+        if(textComplete)return;
+        revealed+=Math.max(0,t-lastTypingMs)*CHARS_PER_SECOND*(fastMode || Screen.hasControlDown()?4:1)/1000;
+        lastTypingMs=t;
+        if(revealed>=current().glyphCount)completeText(t);
+    }
+
     // ---------- 输入 ----------
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        clearHits();
         if (historyOpen) {
             if (keyCode == GLFW.GLFW_KEY_H || keyCode == GLFW.GLFW_KEY_ESCAPE) {
                 historyOpen = false;
@@ -717,7 +610,7 @@ public class DialogScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_A) {
             autoMode = !autoMode;
-            if (autoMode && textComplete) {
+            if (autoMode && textComplete && current().options.isEmpty()) {
                 textDoneAtMs = System.currentTimeMillis();
             }
             return true;
@@ -730,13 +623,26 @@ public class DialogScreen extends Screen {
             closeFromUser();
             return true;
         }
+        if(keyCode==GLFW.GLFW_KEY_LEFT){
+            if(pageIndex>0){autoMode=false;startPage(pageIndex-1);}
+            return true;
+        }
+        if(keyCode==GLFW.GLFW_KEY_DOWN || keyCode==GLFW.GLFW_KEY_UP){
+            optionScroll+=keyCode==GLFW.GLFW_KEY_DOWN?30:-30;
+            clampOptionScroll();return true;
+        }
         if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_9) {
             int idx = keyCode - GLFW.GLFW_KEY_1;
             Page cur = current();
             if (cur != null && idx < cur.options.size() && textComplete) {
                 long now = System.currentTimeMillis();
                 if (now >= optionRevealMs(idx) + OPTION_SLIDE_MS) {
-                    activateOption(cur.options.get(idx));
+                    int y=optionBaseY(cur);
+                    for(int i=0;i<idx;i++)y+=cur.options.get(i).height+OPTION_GAP;
+                    Option target=cur.options.get(idx);
+                    if(Math.min(y+target.height,optY+optH)-Math.max(y,optY)<LINE_H){
+                        optionScroll+=y-optY;clampOptionScroll();
+                    }else activateOption(target);
                 }
             }
             return true;
@@ -750,25 +656,8 @@ public class DialogScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) {
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
-        if (historyOpen) {
-            historyOpen = false;
-            return true;
-        }
-        Option hovered = hoveredOption((int) mouseX, (int) mouseY);
-        if (hovered != null) {
-            activateOption(hovered);
-            return true;
-        }
-        advance();
-        return true;
-    }
-
-    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        clearHits();
         if (historyOpen) {
             historyScroll = MathHelper.clamp(historyScroll - (int) Math.round(amount * 28), 0, Math.max(0, historyMaxScroll));
             return true;
@@ -776,7 +665,7 @@ public class DialogScreen extends Screen {
         Page cur = current();
         if (cur != null) {
             int max = maxOptionScroll(cur);
-            if (max > 0 && mouseX >= optX - 8) {
+            if (max > 0 && lx(mouseX) >= optX - 8) {
                 optionScroll = MathHelper.clamp(optionScroll - (int) Math.round(amount * 24), 0, max);
                 return true;
             }
@@ -785,6 +674,7 @@ public class DialogScreen extends Screen {
     }
 
     private void toggleHistory() {
+        clearHits();
         historyOpen = !historyOpen;
         if (historyOpen) {
             buildHistoryCache();
@@ -795,28 +685,25 @@ public class DialogScreen extends Screen {
     private void buildHistoryCache() {
         historyLines = new ArrayList<>();
         historyColors = new ArrayList<>();
-        int histW = Math.max(180, Math.min(this.width - 80, 720) - 36);
+        int histW = 438;
         for (int idx : visitedPages) {
             if (idx < 0 || idx >= pages.size()) {
                 continue;
             }
             Page p = pages.get(idx);
-            List<OrderedText> sp = this.textRenderer.wrapLines(Text.literal("◆ " + p.title), histW);
+            List<OrderedText> sp = this.textRenderer.wrapLines(Text.literal(p.title), histW);
             for (OrderedText ot : sp) {
                 historyLines.add(ot);
                 historyColors.add(COL_SPEAKER);
             }
             for (VisLine vl : p.lines) {
-                StringBuilder sb = new StringBuilder();
-                for (Glyph g : vl.glyphs) {
-                    sb.append(g.s);
-                }
+                String sb=vl.plain;
                 if (sb.length() == 0) {
                     historyLines.add(OrderedText.EMPTY);
                     historyColors.add(COL_TEXT);
                     continue;
                 }
-                for (OrderedText ot : this.textRenderer.wrapLines(Text.literal(sb.toString()), histW)) {
+                for (OrderedText ot : this.textRenderer.wrapLines(Text.literal(sb), histW)) {
                     historyLines.add(ot);
                     historyColors.add(COL_TEXT);
                 }
@@ -824,276 +711,105 @@ public class DialogScreen extends Screen {
             historyLines.add(OrderedText.EMPTY);
             historyColors.add(COL_TEXT);
         }
-        int histPanelH = Math.max(120, this.height - barH * 2 - 60);
-        int viewH = histPanelH - 44;
-        historyMaxScroll = Math.max(0, historyLines.size() * LINE_H - viewH);
+        historyMaxScroll = Math.max(0, historyLines.size()*LINE_H - 208);
     }
 
-    // ---------- 渲染 ----------
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        long now = System.currentTimeMillis();
-        // 上下各 8% 黑边（世界保持可见、不暂停）
-        context.fill(0, 0, this.width, barH, 0xFF000000);
-        context.fill(0, this.height - barH, this.width, this.height, 0xFF000000);
-
-        if (pages.isEmpty()) {
-            return;
+    private void crop(DrawContext d,int x,int y,int w,int h){
+        d.enableScissor(Math.round(ox+x*scale),Math.round(oy+y*scale),
+                Math.round(ox+(x+w)*scale),Math.round(oy+(y+h)*scale));
+    }
+    @Override public void render(DrawContext d,int mouseX,int mouseY,float delta){
+        d.fillGradient(0,0,width,height/5,0x8F040D18,0x00040D18);
+        d.fillGradient(0,height/2,width,height,0x00040813,0xB305101B);
+        start(d,mouseX,mouseY,false);
+        if(historyOpen){
+            history(d);finish(d);return;
         }
-        Page cur = current();
-        if (cur == null) {
-            return;
-        }
-        if (!textComplete) {
-            float speed = CHARS_PER_SECOND * ((fastMode || Screen.hasControlDown()) ? FAST_MULTIPLIER : 1f);
-            if ((now - pageStartedAtMs) * speed >= cur.glyphCount * 1000f) {
-                completeText(now);
+        long time=System.currentTimeMillis();
+        updateTyping(time);
+        Page p=current();
+        if(p.portrait!=null){
+            frame(d,23,25,156,132);
+            image(d,p.portrait,26,28,150,126);
+            d.fillGradient(26,129,176,154,0x0006131D,0x9506131D);
+        }else orbit(d,SEAL,83,103,108,rotation(),0xFFF5D8);
+        frame(d,12,153,310,146);
+        gem(d,28,172,3,GOLD);
+        fit(d,p.title,39,166,211,GOLD,1.22f,false);
+        fit(d,(pageIndex+1)+" / "+pages.size(),284,168,47,DIM,1,true);
+        d.fill(27,185,307,186,LINE);
+        int ty=193,shown=textComplete?p.glyphCount:(int)revealed;
+        for(VisLine row:p.lines){
+            if(shown>row.start){
+                OrderedText visible=row.text;
+                if(shown<row.end)visible=visitor->{
+                    int[] index={row.start};
+                    return row.text.accept((i,s,c)->index[0]++<shown && visitor.accept(i,s,c));
+                };
+                d.drawText(textRenderer,visible,28,ty,PAPER,false);
             }
+            ty+=LINE_H;
         }
-        if (historyOpen) {
-            renderHistory(context);
-            renderTopBottomAccent(context);
-            return;
-        }
-        renderPortrait(context, cur);
-        renderGlassPanel(context, cur, now, mouseX, mouseY);
-        renderOptions(context, cur, now, mouseX, mouseY);
+        boolean canAdvance=!textComplete || pageIndex+1<pages.size() || p.options.isEmpty();
+        if(canAdvance)click(19,159,296,109,this::advance);
+        button(d,25,270,50,19,"< 上页",false,pageIndex==0?null:()->{autoMode=false;startPage(pageIndex-1);});
+        button(d,79,270,51,19,"H 回顾",false,this::toggleHistory);
+        button(d,134,270,49,19,"A 自动",autoMode,()->autoMode=!autoMode);
+        button(d,187,270,49,19,"F 快进",fastMode,()->fastMode=!fastMode);
+        String action=!textComplete?"显示全文":pageIndex+1<pages.size()?"下一页 >":p.options.isEmpty()?"结束":"请选择";
+        button(d,240,270,69,19,action,canAdvance,canAdvance?this::advance:null);
+        button(d,481,12,54,21,"Esc 离开",false,this::closeFromUser);
+        if(textComplete && !p.options.isEmpty())options(d,p,time);
+        finish(d);
     }
-
-    private void renderTopBottomAccent(DrawContext context) {
-        // 黑边内侧极细金线，保持“上下黑边”清晰但不喧宾夺主
-        context.fill(0, barH, this.width, barH + 1, 0x44D9B45A);
-        context.fill(0, this.height - barH - 1, this.width, this.height - barH, 0x44D9B45A);
-    }
-
-    private void renderPortrait(DrawContext context, Page cur) {
-        if (!portraitVisible || cur.portrait == null) {
-            return;
-        }
-        int x = portraitX, y = portraitY, w = portraitW, h = portraitH;
-        context.fill(x + 3, y + 4, x + w + 3, y + h + 4, 0x66000000);
-        context.fill(x - 1, y - 1, x + w + 1, y + h + 1, COL_GOLD);
-        context.fill(x, y, x + w, y + h, 0xFF081120);
-        try {
-            context.drawTexture(cur.portrait, x, y, w, h, 0f, 0f, 440, 368, 440, 368);
-        } catch (Throwable ignored) {
-        }
-        context.fillGradient(x, y + h - 16, x + w, y + h, 0x00000000, 0xCC081020);
-        context.drawCenteredTextWithShadow(this.textRenderer, "◆ 对 话 ◆", x + w / 2, y + h - 11, 0xFFFFE9A8);
-    }
-
-    private void renderGlassPanel(DrawContext context, Page cur, long now, int mouseX, int mouseY) {
-        int x = panelX, y = panelY, w = panelW, h = panelH;
-        // 投影 + 磨砂玻璃两层渐变 + 顶部高光
-        context.fill(x + 4, y + 5, x + w + 4, y + h + 5, 0x55000000);
-        context.fillGradient(x, y, x + w, y + h, 0xD21A2B45, 0xE00A1322);
-        context.fillGradient(x + 1, y + 1, x + w - 1, y + Math.min(26, h / 4), 0x35FFFFFF, 0x00FFFFFF);
-        context.fillGradient(x + 1, y + h - Math.min(28, h / 4), x + w - 1, y + h - 1, 0x00000000, 0x33000000);
-        context.drawBorder(x, y, w, h, 0xFFD9B45A);
-        context.drawBorder(x + 2, y + 2, w - 4, h - 4, 0x665EA8E0);
-        context.fill(x + 3, y + 3, x + w - 3, y + 4, 0x66A9D6FF);
-        drawCorner(context, x, y, 1, 1);
-        drawCorner(context, x + w - 1, y, -1, 1);
-        drawCorner(context, x, y + h - 1, 1, -1);
-        drawCorner(context, x + w - 1, y + h - 1, -1, -1);
-
-        // 说话人 + 对话徽记 + 分隔线
-        String badge = "◆ 对话";
-        int bw = this.textRenderer.getWidth(badge);
-        String speaker = clip(cur.title, this.textRenderer, Math.max(60, w - BODY_PAD * 2 - bw - 10));
-        context.drawText(this.textRenderer, speaker, x + BODY_PAD, y + BODY_PAD - 2, COL_SPEAKER, true);
-        context.drawText(this.textRenderer, badge, x + w - BODY_PAD - bw, y + BODY_PAD, COL_SUB, false);
-        context.fill(x + BODY_PAD, y + BODY_PAD + 14, x + w - BODY_PAD, y + BODY_PAD + 15, 0x55D9B45A);
-
-        // 正文：45 字/秒逐字显示
-        float speed = CHARS_PER_SECOND * ((fastMode || Screen.hasControlDown()) ? FAST_MULTIPLIER : 1f);
-        int shown;
-        if (textComplete) {
-            shown = cur.glyphCount;
-        } else {
-            shown = Math.min(cur.glyphCount, (int) ((now - pageStartedAtMs) * speed / 1000f));
-        }
-        int ty = bodyY;
-        int bottomLimit = bodyY + bodyH;
-        for (VisLine vl : cur.lines) {
-            if (ty + LINE_H > bottomLimit + LINE_H) {
-                break;
+    private void options(DrawContext d,Page p,long time){
+        int top=optionBaseY(p),maximum=maxOptionScroll(p);
+        crop(d,optX,optY,optW,optH);
+        for(int i=0;i<p.options.size();i++){
+            Option o=p.options.get(i);
+            int y=top;top+=o.height+OPTION_GAP;
+            if(y>=optY+optH || y+o.height<=optY)continue;
+            long elapsed=time-optionRevealMs(i);
+            if(elapsed<0)continue;
+            float t=Math.min(1,elapsed/(float)OPTION_SLIDE_MS);
+            int x=optX+Math.round(36*(1-t)*(1-t));
+            int topY=Math.max(y,optY),h=Math.min(optY+optH,y+o.height)-topY;
+            boolean enabled=t>=1 && !o.used && h>=LINE_H;
+            boolean hot=enabled && over(optX,topY,optW,h);
+            int accent=o.used?MUTED:hot?GREEN:o.highlight?GOLD:PAPER;
+            d.fillGradient(x,y,x+optW,y+o.height,hot?0xFF296468:0xF5183643,0xF7081927);
+            d.drawBorder(x,y,optW,o.height,hot?GREEN:o.highlight && !o.used?GOLD:LINE);
+            if(hot)d.fill(x,y,x+3,y+o.height,GREEN);
+            fit(d,o.used?"已选":Integer.toString(i+1),x+14,y+(o.height-8)/2,18,accent,1,true);
+            d.fill(x+25,y+5,x+26,y+o.height-5,LINE);
+            int lineY=y+7;
+            for(OrderedText line:o.wrapped){
+                d.drawText(textRenderer,line,x+32,lineY,accent,false);
+                lineY+=LINE_H;
             }
-            for (Glyph g : vl.glyphs) {
-                if (g.ordinal >= shown) {
-                    break;
-                }
-                context.drawText(this.textRenderer, g.s, bodyX + g.x, ty, g.color, true);
-                if (g.bold) {
-                    context.drawText(this.textRenderer, g.s, bodyX + g.x + 1, ty, g.color, true);
-                }
-            }
-            ty += LINE_H;
+            if(enabled)click(optX,topY,optW,h,()->activateOption(o));
         }
-        // 打字完成但无选项时的继续/结束提示
-        if (textComplete && cur.options.isEmpty()) {
-            String tip = pageIndex < pages.size() - 1 ? "▼ 空格 / 点击继续" : "■ 空格 / 点击结束";
-            int tw = this.textRenderer.getWidth(tip);
-            int blink = (int) ((now / 600L) % 2);
-            if (pageIndex < pages.size() - 1 || blink == 0) {
-                context.drawText(this.textRenderer, tip, x + w - BODY_PAD - tw, y + h - BODY_PAD - 9, COL_HINT, false);
-            }
+        d.disableScissor();
+        if(maximum>0){
+            int thumb=optH*optH/(optH+maximum),startY=optY+(optH-thumb)*optionScroll/maximum;
+            d.fill(535,optY,537,optY+optH,INK);d.fill(535,startY,537,startY+thumb,GREEN);
         }
-
-        // 底部提示栏（左：按键说明；右：页码）
-        StringBuilder hint = new StringBuilder();
-        if (textComplete && cur.options.isEmpty()) {
-            hint.append("空格继续 · ");
-        } else {
-            hint.append("H 历史 · ");
-        }
-        hint.append(autoMode ? "[A 自动开]" : "A 自动").append(" · ");
-        hint.append(fastMode ? "[F 快进开]" : "F 快进").append(" · 1-9 选择 · ESC 离开");
-        String hintStr = clip(hint.toString(), this.textRenderer, Math.max(40, w - BODY_PAD * 2 - 44));
-        context.drawText(this.textRenderer, hintStr, x + BODY_PAD, y + h - BODY_PAD - 9, COL_HINT, false);
-        String pageStr = (pageIndex + 1) + "/" + pages.size();
-        context.drawText(this.textRenderer, pageStr, x + w - BODY_PAD - this.textRenderer.getWidth(pageStr),
-                y + h - BODY_PAD - 9, 0xFFB7C6DB, false);
+        d.fill(339,273,531,292,INK);
+        fit(d,maximum>0?"滚轮查看更多    数字键 1 至 9 选择":"点击选项或使用数字键 1 至 9",435,279,180,DIM,1,true);
     }
-
-    private void renderOptions(DrawContext context, Page cur, long now, int mouseX, int mouseY) {
-        if (cur.options.isEmpty() || !textComplete) {
-            return;
+    private void history(DrawContext d){
+        frame(d,39,22,474,268);
+        section(d,"往事回顾",56,42,318);
+        button(d,418,36,76,20,"H 返回",true,this::toggleHistory);
+        crop(d,56,64,438,208);
+        for(int i=0;i<historyLines.size();i++){
+            int y=64+i*LINE_H-historyScroll;
+            if(y>51 && y<272)d.drawText(textRenderer,historyLines.get(i),56,y,historyColors.get(i),false);
         }
-        int baseY = optionBaseY(cur);
-        // 裁剪到右侧选项区域，避免滚动时越界
-        context.enableScissor(optX - 2, optY - 2, this.width, optY + optH + 2);
-        int y = baseY;
-        for (int i = 0; i < cur.options.size(); i++) {
-            Option opt = cur.options.get(i);
-            long start = optionRevealMs(i);
-            int h = opt.height;
-            if (now >= start) {
-                float p = MathHelper.clamp((now - start) / (float) OPTION_SLIDE_MS, 0f, 1f);
-                float eased = 1f - (1f - p) * (1f - p) * (1f - p);
-                int dx = Math.round((1f - eased) * 46f);
-                int x = optX + dx;
-                boolean revealed = p >= 0.999f;
-                boolean hover = revealed && !opt.used && mouseX >= optX && mouseX < optX + optW
-                        && mouseY >= y && mouseY < y + h;
-
-                context.fill(x + 2, y + 3, x + optW + 2, y + h + 3, 0x55000000);
-                int top, bottom, border;
-                if (opt.used) {
-                    top = 0xC020222A;
-                    bottom = 0xD0161820;
-                    border = 0xFF58606E;
-                } else if (opt.highlight) {
-                    top = hover ? 0xF03B567C : 0xE02D4160;
-                    bottom = hover ? 0xF0283C58 : 0xD0182940;
-                    border = 0xFFE8C46A;
-                } else {
-                    top = hover ? 0xE0284B75 : 0xD01A3051;
-                    bottom = hover ? 0xE01B3658 : 0xC0102038;
-                    border = hover ? 0xFFB9E2FF : 0xFF6C9BD1;
-                }
-                context.fillGradient(x, y, x + optW, y + h, top, bottom);
-                context.drawBorder(x, y, optW, h, border);
-                if (opt.highlight && !opt.used) {
-                    context.fill(x, y, x + 3, y + h, 0xFFFFD166);
-                }
-                if (hover) {
-                    context.drawBorder(x - 1, y - 1, optW + 2, h + 2, 0x88FFFFFF);
-                }
-                // 序号徽章（1–9 可用数字键；更多候选仅以圆点提示可滚动）
-                int badgeW = 15, badgeH = 14;
-                int bx = x + 7;
-                int by = y + (h - badgeH) / 2;
-                context.fill(bx, by, bx + badgeW, by + badgeH, opt.used ? 0xFF353A44 : 0xCC0C1728);
-                context.drawBorder(bx, by, badgeW, badgeH, opt.used ? 0xFF58606E : (opt.highlight ? 0xFFE8C46A : 0xFF6C9BD1));
-                String num = opt.used ? "✓" : (i < 9 ? String.valueOf(i + 1) : "·");
-                context.drawCenteredTextWithShadow(this.textRenderer, num, bx + badgeW / 2, by + 3,
-                        opt.used ? 0xFF8C95A3 : 0xFFFFE9A8);
-                // 选项文字（保留原 tellraw 的颜色样式；已选置灰）
-                int textY = y + (h - opt.wrapped.size() * LINE_H) / 2 + 1;
-                int defaultColor = opt.used ? 0xFF8892A0 : (hover ? 0xFFFFFFFF : 0xFFEAF4FF);
-                for (OrderedText ot : opt.wrapped) {
-                    context.drawText(this.textRenderer, ot, bx + badgeW + 7, textY, defaultColor, true);
-                    textY += LINE_H;
-                }
-            }
-            y += h + OPTION_GAP;
+        d.disableScissor();
+        if(historyMaxScroll>0){
+            int thumb=208*208/(208+historyMaxScroll),y=64+(208-thumb)*historyScroll/historyMaxScroll;
+            d.fill(500,64,502,272,LINE);d.fill(500,y,502,y+thumb,GREEN);
         }
-        context.disableScissor();
-        // 选项超出时显示滚动提示
-        if (maxOptionScroll(cur) > 0) {
-            String up = optionScroll > 0 ? "▲" : "　";
-            String down = optionScroll < maxOptionScroll(cur) ? "▼" : "　";
-            context.drawText(this.textRenderer, up, optX + optW - 10, optY - 2, COL_HINT, false);
-            context.drawText(this.textRenderer, down, optX + optW - 10, optY + optH - 9, COL_HINT, false);
-        }
-    }
-
-    private void renderHistory(DrawContext context) {
-        int w = Math.min(this.width - 60, 760);
-        int h = Math.max(120, this.height - barH * 2 - 60);
-        int x = (this.width - w) / 2;
-        int y = barH + 30;
-        context.fill(0, barH, this.width, this.height - barH, 0x88050A12);
-        context.fill(x + 4, y + 5, x + w + 4, y + h + 5, 0x66000000);
-        context.fillGradient(x, y, x + w, y + h, 0xF0182742, 0xF20A1120);
-        context.drawBorder(x, y, w, h, 0xFFD9B45A);
-        context.drawBorder(x + 2, y + 2, w - 4, h - 4, 0x665EA8E0);
-        context.drawText(this.textRenderer, "对话历史", x + 18, y + 13, COL_SPEAKER, true);
-        String tip = "滚轮翻看 · H / ESC 返回";
-        context.drawText(this.textRenderer, tip, x + w - 18 - this.textRenderer.getWidth(tip), y + 14, COL_HINT, false);
-        context.fill(x + 16, y + 28, x + w - 16, y + 29, 0x55D9B45A);
-
-        int viewTop = y + 34;
-        int viewH = h - 44;
-        int histW = w - 36;
-        // 重新计算最大滚动（窗口尺寸变化时）
-        historyMaxScroll = Math.max(0, historyLines.size() * LINE_H - viewH);
-        historyScroll = MathHelper.clamp(historyScroll, 0, historyMaxScroll);
-        context.enableScissor(x + 10, viewTop, x + w - 10, viewTop + viewH);
-        int ty = viewTop - historyScroll;
-        for (int i = 0; i < historyLines.size(); i++) {
-            if (ty + LINE_H >= viewTop && ty <= viewTop + viewH) {
-                int col = i < historyColors.size() ? historyColors.get(i) : COL_TEXT;
-                context.drawText(this.textRenderer, historyLines.get(i), x + 18, ty, col, false);
-            }
-            ty += LINE_H;
-        }
-        context.disableScissor();
-        if (historyMaxScroll > 0) {
-            int barX = x + w - 10;
-            int barHgt = Math.max(20, (int) ((float) viewH * viewH / Math.max(1, historyLines.size() * LINE_H)));
-            int barY = viewTop + (int) ((float) (viewH - barHgt) * historyScroll / historyMaxScroll);
-            context.fill(barX, viewTop, barX + 3, viewTop + viewH, 0x33000000);
-            context.fill(barX, barY, barX + 3, barY + barHgt, 0xCCD9B45A);
-        }
-    }
-
-    private static String clip(String s, TextRenderer tr, int maxW) {
-        if (s == null) {
-            return "";
-        }
-        if (tr.getWidth(s) <= maxW) {
-            return s;
-        }
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < s.length(); i++) {
-            if (tr.getWidth(b.toString() + s.charAt(i) + "…") > maxW) {
-                break;
-            }
-            b.append(s.charAt(i));
-        }
-        return b + "…";
-    }
-
-    private static void drawCorner(DrawContext context, int x, int y, int dx, int dy) {
-        int len = 14;
-        int hx0 = dx > 0 ? x : x - len;
-        int hy0 = dy > 0 ? y : y - 2;
-        context.fill(hx0, hy0, hx0 + len, hy0 + 2, COL_GOLD);
-        int vx0 = dx > 0 ? x : x - 2;
-        int vy0 = dy > 0 ? y : y - len;
-        context.fill(vx0, vy0, vx0 + 2, vy0 + len, COL_GOLD);
     }
 }

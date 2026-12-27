@@ -5,23 +5,13 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import static com.douluo.ui.client.AstralHud.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * v38 客户端任务指引 HUD：紧贴左上角 Xaero 小地图正下方，显示
- * “接下来要做什么（目标）｜地点｜坐标/距离/方向｜进度”。
- * 数据由服务端 QuestGuideManager 计算并通过 douluoui:quest 差分同步；按 K 可临时隐藏/显示。
- *
- * v38 优化：
- * 1) 背景完全透明（不再绘制底板/投影/描边），文字用 1px 深色描边 + 阴影，保证亮色天空/雪地也能看清；
- * 2) 整体缩小到 0.70 倍、折行宽度收窄到 146，视野占用明显减小；
- * 3) 位置贴近小地图下方（y=154，紧邻小地图坐标/群系文字下缘）；
- * 4) 文本折行/截断结果按指引对象缓存，不再每帧做 O(n²) 宽度测量与字符串分配。
- */
+/** The tracker yields to combat mode and the skill lists. Keep its text caches across frames. */
 public final class QuestGuideHud {
     private static final String DIM_SEAGOD = "douluo:seagod_realm";
     private static final String DIM_SHALU = "douluo:slaughter_city";
@@ -29,9 +19,8 @@ public final class QuestGuideHud {
     /** 逻辑坐标锚点：小地图约 x=4..139、y=5..141，坐标/群系文字到 y≈152，指引从 y=154 紧贴开始。 */
     private static final int ANCHOR_X = 4;
     private static final int ANCHOR_Y = 154;
-    private static final int LOGICAL_W = 150;
-    private static final float SCALE = 0.70f;
-    private static final int TEXT_MAX_W = LOGICAL_W - 4;
+    private static final int LOGICAL_W = 151;
+    private static final int TEXT_MAX_W = LOGICAL_W - 17;
 
     private static volatile QuestGuideData current = null;
     private static volatile boolean visible = true;
@@ -39,7 +28,7 @@ public final class QuestGuideHud {
     // 按指引对象缓存布局文本（服务端只在状态变化时下发新对象，引用变化才重算）
     private static QuestGuideData cachedGuide = null;
     private static List<String> cachedObjLines = List.of();
-    private static Text cachedTitle = Text.empty();
+    private static String cachedTitle = "";
     private static String cachedProgress = "";
     private static String cachedLocation = "";
 
@@ -72,21 +61,32 @@ public final class QuestGuideHud {
         visible = !visible;
         if (client != null && client.player != null) {
             client.player.sendMessage(Text.literal(visible
-                    ? "§b任务指引：§a已显示§7（左上角小地图下方 · 透明背景）"
-                    : "§b任务指引：§c已隐藏§7（按 K 再次显示）"), true);
+                    ? "§b任务指引：§a已显示"
+                    : "§b任务指引：§c已隐藏"), true);
         }
     }
 
+    private static String panelKey="",boneKey="",useKey="";
+    // Also understand older servers' stock instruction text. Keep the original wire
+    // value intact, so reassigning a key can reflow a quest already on screen.
+    private static String hint(String text) {
+        return text==null?"":text.replace("按 C ","按 "+panelKey+" ").replace("按 B ","按 "+boneKey+" ")
+            .replace("右键","["+useKey+"]");
+    }
     private static void ensureLayout(TextRenderer tr, QuestGuideData g) {
-        if (g == cachedGuide) {
+        var mc=MinecraftClient.getInstance();
+        String panel=KeyCaps.label(DouluoUiClient.KEY_PANEL),bone=KeyCaps.label(DouluoUiClient.KEY_SOULBONE);
+        String use=KeyCaps.name(mc.options.useKey);
+        if (g == cachedGuide && panel.equals(panelKey) && bone.equals(boneKey) && use.equals(useKey)) {
             return;
         }
         cachedGuide = g;
-        cachedObjLines = wrap(tr, g.objective, TEXT_MAX_W, 2);
+        panelKey=panel;boneKey=bone;useKey=use;
+        cachedObjLines = wrap(tr, hint(g.objective), TEXT_MAX_W, 2);
         String title = clip(tr, g.title, TEXT_MAX_W);
-        cachedTitle = Text.literal(title).formatted(Formatting.BOLD);
-        cachedProgress = (g.progress == null || g.progress.isEmpty()) ? "" : clip(tr, g.progress, TEXT_MAX_W);
-        cachedLocation = (g.location == null || g.location.isEmpty()) ? "" : clip(tr, "地点 " + g.location, TEXT_MAX_W);
+        cachedTitle = title;
+        cachedProgress = (g.progress == null || g.progress.isEmpty()) ? "" : clip(tr, hint(g.progress), TEXT_MAX_W);
+        cachedLocation = (g.location == null || g.location.isEmpty()) ? "" : clip(tr, "地点 " + hint(g.location), TEXT_MAX_W);
     }
 
     public static void render(DrawContext context, MinecraftClient client, int sw, int sh) {
@@ -99,79 +99,52 @@ public final class QuestGuideHud {
             return;
         }
         ensureLayout(tr, g);
-        List<String> objLines = cachedObjLines;
-        boolean hasProgress = !cachedProgress.isEmpty();
-        boolean hasLocation = !cachedLocation.isEmpty();
-
-        // 逻辑高度：标题 11 + 目标行 10/行 + 进度 10 + 间隔 3 + 地点 10 + 坐标 10
-        int logicalH = 11 + objLines.size() * 10 + (hasProgress ? 10 : 0) + 3
-                + (hasLocation ? 10 : 0) + (g.hasTarget ? 10 : 0);
-        int boxH = Math.round(logicalH * SCALE);
-
-        // 小屏幕下避免面板顶到屏幕底部（保留快捷栏/状态栏空间）
-        int maxBottom = sh - 50;
-        int y0 = ANCHOR_Y;
-        if (y0 + boxH > maxBottom && maxBottom > 80) {
-            y0 = Math.max(84, maxBottom - boxH);
+        int bottom=sh-74;
+        int room=bottom-ANCHOR_Y;
+        int x=ANCHOR_X,y=ANCHOR_Y;
+        // On short screens use the space to the right of the minimap instead of backing into it.
+        if(room<53){
+            x=wide(sw)?(sw-LOGICAL_W)/2:sw-LOGICAL_W-4;
+            y=effectsBottom(client)+3;
+            bottom=dock(sw,sh)-5;
+            room=bottom-y;
         }
-
-        int accent = g.accent == 0 ? 0xFFFFC857 : g.accent;
-
-        var matrices = context.getMatrices();
-        matrices.push();
-        matrices.translate(ANCHOR_X, y0, 0.0f);
-        matrices.scale(SCALE, SCALE, 1.0f);
-
-        int y = 0;
-        // 标题（加粗 + 主题色）
-        drawOutlined(tr, context, cachedTitle, 0, y, 0xFF000000 | (accent & 0x00FFFFFF));
-        y += 11;
-
-        // 目标：白色，最多两行
-        for (String line : objLines) {
-            drawOutlinedString(tr, context, line, 0, y, 0xFFF2F6FF);
-            y += 10;
+        boolean cross=g.hasTarget && !sameDimension(client,g.dimension);
+        boolean progress=!cachedProgress.isEmpty();
+        boolean location=!cachedLocation.isEmpty();
+        int accent=g.accent==0?AQUA:0xff000000|g.accent;
+        int maxLines=Math.max(1,(room-9)/11);
+        if(sh<281)maxLines=Math.min(maxLines,5);
+        int wanted=1+cachedObjLines.size()+(g.hasTarget?1:0)+(progress?1:0)+(location?1:0);
+        int rows=Math.min(maxLines,wanted),height=rows*11+8;
+        if(rows==1){
+            String line=g.hasTarget?targetLineCached(tr,client,g,cross):cachedObjLines.isEmpty()?cachedTitle:cachedObjLines.get(0);
+            scroll(context,line,x+LOGICAL_W/2,y,LOGICAL_W,accent);
+            return;
         }
-        // 进度/计数器：金色
-        if (hasProgress) {
-            drawOutlinedString(tr, context, cachedProgress, 0, y, 0xFFFFD86B);
-            y += 10;
+        context.fillGradient(x+2,y,x+LOGICAL_W,y+height,0xd40b2735,0x990b202e);
+        context.fill(x+2,y+2,x+3,y+height-2,accent);
+        BossRibbon.gem(context,x+3,y+8,3,accent);
+        int textX=x+10,dy=y+4;
+        if(rows>=3 || !g.hasTarget){
+            fit(context,cachedTitle,textX,dy,TEXT_MAX_W,accent,false);
+            dy+=11;rows--;
         }
-        y += 3;
-
-        // 地点
-        if (hasLocation) {
-            drawOutlinedString(tr, context, cachedLocation, 0, y, 0xFF8FE3FF);
-            y += 10;
+        if(g.hasTarget)rows--;
+        for(String objective:cachedObjLines){
+            if(rows<1)break;
+            fit(context,objective,textX,dy,TEXT_MAX_W,PAPER,false);
+            dy+=11;rows--;
         }
-
-        // 坐标 + 距离 + 方向（同维度）或跨维度提示（v50：结果缓存，不再每帧拼字符串/测宽）
-        if (g.hasTarget) {
-            boolean crossDim = !sameDimension(client, g.dimension);
-            drawOutlinedString(tr, context, targetLineCached(tr, client, g, crossDim), 0, y,
-                    crossDim ? 0xFFFFB86B : 0xFFD2DCEA);
+        if(progress && rows>0){
+            fit(context,cachedProgress,textX,dy,TEXT_MAX_W,OCHRE,false);
+            dy+=11;rows--;
         }
-
-        matrices.pop();
-    }
-
-    /** 1px 深色四向描边 + 本体文字：背景全透明时在天空、雪地、亮色建筑上都能清晰阅读。 */
-    private static void drawOutlined(TextRenderer tr, DrawContext ctx, Text text, int x, int y, int color) {
-        int outline = 0xD0000000;
-        ctx.drawText(tr, text, x + 1, y, outline, false);
-        ctx.drawText(tr, text, x - 1, y, outline, false);
-        ctx.drawText(tr, text, x, y + 1, outline, false);
-        ctx.drawText(tr, text, x, y - 1, outline, false);
-        ctx.drawTextWithShadow(tr, text, x, y, color);
-    }
-
-    private static void drawOutlinedString(TextRenderer tr, DrawContext ctx, String text, int x, int y, int color) {
-        int outline = 0xD0000000;
-        ctx.drawText(tr, text, x + 1, y, outline, false);
-        ctx.drawText(tr, text, x - 1, y, outline, false);
-        ctx.drawText(tr, text, x, y + 1, outline, false);
-        ctx.drawText(tr, text, x, y - 1, outline, false);
-        ctx.drawTextWithShadow(tr, text, x, y, color);
+        if(location && rows>0){
+            fit(context,cachedLocation,textX,dy,TEXT_MAX_W,BLUE,false);
+            dy+=11;
+        }
+        if(g.hasTarget)fit(context,targetLineCached(tr,client,g,cross),textX,dy,TEXT_MAX_W,cross?OCHRE:AQUA,false);
     }
 
     /**
@@ -198,7 +171,7 @@ public final class QuestGuideHud {
             cachedTargetYaw = yaw;
             cachedTargetCrossDim = crossDim;
             cachedTargetDim = dim;
-            cachedTargetLine = clip(tr, targetLine(client, g), TEXT_MAX_W);
+            cachedTargetLine = clip(tr, targetLine(client, g), (int)(TEXT_MAX_W/.82f));
         }
         return cachedTargetLine;
     }
@@ -206,7 +179,7 @@ public final class QuestGuideHud {
     private static String targetLine(MinecraftClient client, QuestGuideData g) {
         String coords = g.x + ", " + g.y + ", " + g.z;
         if (!sameDimension(client, g.dimension)) {
-            return "跨维度 → " + dimLabel(g.dimension) + " · " + coords;
+            return "前往 " + dimLabel(g.dimension) + "  " + coords;
         }
         double px = client.player.getX();
         double py = client.player.getY();
@@ -219,7 +192,7 @@ public final class QuestGuideHud {
         if (dist <= 4.0) {
             return coords + " · 已抵达附近";
         }
-        return coords + " · " + distText + " · " + direction(client.player.getYaw(), dx, dz);
+        return direction(client.player.getYaw(), dx, dz) + "  " + distText + "  ·  " + coords;
     }
 
     private static boolean sameDimension(MinecraftClient client, String targetDim) {
@@ -249,7 +222,13 @@ public final class QuestGuideHud {
         if ("minecraft:the_end".equals(id)) {
             return "末地";
         }
-        return id;
+        return switch(id) {
+            case "douluo:tangmen_realm" -> "唐门秘境";
+            case "douluo:scarlet_altar" -> "腥红祭坛";
+            case "douluo:boss_arena" -> "首领战场";
+            case "douluo:god_realm" -> "神域";
+            default -> id;
+        };
     }
 
     private static String formatDistance(double dist) {

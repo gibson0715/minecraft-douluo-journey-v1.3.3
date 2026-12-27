@@ -23,11 +23,6 @@ tag @s add dl_sg_armor_v2
 scoreboard players add @s dl_gold 300
 give @s minecraft:snowball{CustomModelData:2217,display:{Name:'{"text":"魂环结晶","italic":false,"color":"aqua"}',Lore:['{"text":"魂环凝聚而成的结晶，悬赏与合成的珍贵材料","italic":false,"color":"gray"}']}} 20
 give @s minecraft:snowball{CustomModelData:2218,display:{Name:'{"text":"魂骨碎片","italic":false,"color":"gold"}',Lore:['{"text":"五枚可锻造魂骨：右键融合为魂骨","italic":false,"color":"gray"}']}} 4
-execute in douluo:seagod_realm run kill @e[type=!minecraft:player,tag=dl_sg_mob]
-execute in douluo:seagod_realm run kill @e[type=!minecraft:player,tag=dl_sg_guardian]
-execute in douluo:seagod_realm run kill @e[type=!minecraft:player,tag=dl_sg_bosai]
-execute in douluo:seagod_realm run kill @e[type=!minecraft:player,tag=dl_sg_t4_boss]
-execute in douluo:seagod_realm run kill @e[type=!minecraft:player,tag=dl_sg_t8_boss]
 title @s title {"text":"海 神 神 位","color":"aqua","bold":true,"italic":false}
 title @s subtitle {"text":"七情已渡 · 海神之心重塑 · 海神九考圆满","color":"gold","bold":true,"italic":false}
 title @s times 12 90 24

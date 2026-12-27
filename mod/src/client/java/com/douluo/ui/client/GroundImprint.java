@@ -1,30 +1,29 @@
 package com.douluo.ui.client;
 
+import com.douluo.ui.CombatBook;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback;
-import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.ShaderProgram;
 import net.minecraft.client.render.*;
-import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.*;
-import net.minecraft.world.RaycastContext;
-import org.joml.Matrix4f;
-import java.util.*;
+import net.minecraft.util.math.Vec3d;
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 import static com.douluo.ui.client.SpiritSurfaces.*;
 import static java.lang.Math.*;
 
-/** Cast once at impact, not on every rendered frame. Tiles follow exposed surfaces
- * and never place fire, break blocks or summon short-lived entities. */
+/** A single translucent batch of post-contact marks. No gameplay geometry,
+ * world writes, particles or second warning layer. Only the impacted floor
+ * is sampled. The shader is free to animate inside that clipped footprint. */
 final class GroundImprint {
-    private static final int STEAM=13;
     private static ShaderProgram shader;
     private static final Deque<Trace> TRACES=new ArrayDeque<>();
-    private record Tile(BlockPos block,double y,double minX,double minZ,double maxX,double maxZ,int kind){}
-    private record Trace(Vec3d p,double size,int at,int lifetime,int color,double heading,
-                         int seed,int kind,boolean owner,List<Tile> tiles){}
+    record Trace(Vec3d p,double size,int at,int lifetime,int color,double heading,
+                 int stamp,int shape,int seed,int element,boolean owner,SurfaceReactions.Patch patch,
+                 ContactSculpt.Plan contact){}
+    static Iterable<Trace> traces(){return TRACES;}
     private static int last,count;
     static void init(){
         CoreShaderRegistrationCallback.EVENT.register(e->e.register(new Identifier("douluoui","imprint"),
@@ -34,97 +33,120 @@ final class GroundImprint {
     static void tick(){
         if(TRACES.isEmpty())return;
         int t=SceneDirector.time();
-        TRACES.removeIf(tr->t-tr.at>=tr.lifetime);
+        TRACES.removeIf(tr->t<tr.at || t-tr.at>=tr.lifetime);
     }
-    private static Tile top(MinecraftClient mc,int x,int z,double ox,double oy,double oz,int kind){
-        Vec3d from=new Vec3d(ox,oy+.24,oz);
-        var w=mc.world;
-        var hit=w.raycast(new RaycastContext(from,from.add(0,-3.14,0),
-                RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.ANY,mc.player));
-        if(hit.getType()==HitResult.Type.MISS || hit.getSide()!=Direction.UP || hit.isInsideBlock())return null;
-        BlockPos bp=hit.getBlockPos();
-        if(bp.getX()!=x || bp.getZ()!=z)return null;
-        var block=w.getBlockState(bp);
-        var fluid=block.getFluidState();
-        double y=hit.getPos().y+.017;
-        boolean water=fluid.isIn(FluidTags.WATER) || block.isOf(Blocks.ICE) || block.isOf(Blocks.PACKED_ICE) ||
-                block.isOf(Blocks.SNOW) || block.isOf(Blocks.SNOW_BLOCK);
-        boolean wet=!fluid.isEmpty();
-        if(kind==FIRE && water)kind=STEAM;
-        else if(fluid.isIn(FluidTags.LAVA))kind=(kind==SEA || kind==FROST)?STEAM:FIRE;
-        else if(wet && kind!=FROST && kind!=STORM)kind=SEA;
-        if(wet)return new Tile(bp,y,x,z,x+1,z+1,kind);
-        var shape=block.getCollisionShape(w,bp);
-        if(shape.isEmpty())return null;
-        // Clip to a single exposed box. Avoid drawing over fences, stairs' missing halves or tiny decorations.
-        Box box=shape.getBoundingBox();
-        if(abs(y-.017-bp.getY()-box.maxY)>.03 || box.getXLength()<.49 || box.getZLength()<.49)return null;
-        if(!shape.equals(net.minecraft.util.shape.VoxelShapes.fullCube())){
-            int faces=0;
-            for(var part:shape.getBoundingBoxes()){
-                if(abs(y-.017-bp.getY()-part.maxY)>.02)continue;
-                if(++faces>1)return null;
-                box=part;
-            }
-            if(faces!=1)return null;
-        }
-        return new Tile(bp,y,x+box.minX,z+box.minZ,x+box.maxX,z+box.maxZ,kind);
+
+    // Codes 0..159 are skills, 160..223 basic combos, 225..236 generic cues.
+    // Deliberately ignore Cue.mark for this index. Multi-hit skills salt it.
+    private static int stamp(Cue c,boolean basic){
+        if(c.weapon>=1 && c.weapon<=16 && c.slot>=1 && c.slot<=(basic?4:10))
+            return basic?160+4*(c.weapon-1)+c.slot-1:10*(c.weapon-1)+c.slot-1;
+        return 224+max(0,min(c.kind,15));
+    }
+    private static int shape(Cue c,int stamp){
+        if(stamp>=224)return 0;
+        if(stamp>=160)return c.slot==4?2:3;
+        return switch(CombatBook.skill(c.weapon,c.slot).geometry().shape()){
+            case "线"->1;
+            case "突"->2;
+            case "扇"->3;
+            case "锁"->4;
+            case "点"->5;
+            case "自"->6;
+            case "群"->7;
+            case "友"->8;
+            case "链"->9;
+            default->0;
+        };
+    }
+    private static int lifetime(Cue c,boolean basic,int medium){
+        if(basic)return 12;
+        if(c.kind==FROST)return 80;
+        if(c.kind==FIRE || c.weapon==3)
+            return medium==SurfaceReactions.WATER || medium==SurfaceReactions.ICE?32:68;
+        if(c.kind==EARTH)return 37;
+        if(c.kind==SEA || medium==SurfaceReactions.WATER)return 32;
+        if(c.weapon==7 || c.weapon==14 || c.weapon==10)return 31;
+        return c.slot>=7?28:23;
     }
     static void touch(Cue c){
         var mc=MinecraftClient.getInstance();
-        if(mc.world==null || mc.player==null || FrameBudget.critical() || c.kind==HAZE)return;
+        if(mc.world==null || mc.player==null || FrameBudget.critical())return;
+        // Atmospheric haze remains airborne. The shadow spirit's numbered
+        // attacks do have contact points, despite sharing the HAZE material.
+        if(c.kind==HAZE && c.weapon!=12)return;
         if(c.key.startsWith("status/") && c.kind!=FIRE && c.kind!=FROST && !c.key.equals("status/water"))return;
         int now=SceneDirector.time();
         if(last!=now){last=now;count=0;}
         if(count>=(FrameBudget.tier>1?3:1))return;
         Vec3d q=c.end;
-        if(mc.player.squaredDistanceTo(q)>28*28 || !Double.isFinite(q.lengthSquared()))return;
-        if(!c.hero && FrameBudget.tier<=1)return;
-        for(Trace tr:TRACES)if(now-tr.at<6 && tr.p.squaredDistanceTo(q)<.62 && tr.kind==c.kind)return;
-        int bx=MathHelper.floor(q.x),bz=MathHelper.floor(q.z);
-        Tile hub=top(mc,bx,bz,q.x,q.y,q.z,c.kind);
-        if(hub==null)return;
-        count++;
+        if(!Double.isFinite(q.lengthSquared()+c.radius+c.yaw) || c.radius<=0 || mc.player.squaredDistanceTo(q)>28*28)return;
+        if(!c.hero && FrameBudget.tier<=1 && c.kind!=FIRE && c.kind!=FROST && c.kind!=STORM && c.kind!=SEA)return;
         boolean basic=c.key.startsWith("basic/");
-        double size=min(FrameBudget.tier>=2?2.44:1.51,c.radius*(basic?.88:1.34));
-        int ticks=basic?12:switch(hub.kind){case FROST->51;case FIRE->44;case EARTH->37;case SEA,STEAM->32;default->23;};
-        ArrayList<Tile> tiles=new ArrayList<>();
-        tiles.add(hub);
-        for(int x=MathHelper.floor(q.x-size);x<=MathHelper.floor(q.x+size);x++){
-            for(int z=MathHelper.floor(q.z-size);z<=MathHelper.floor(q.z+size);z++){
-                if(x==bx && z==bz)continue;
-                double dx=max(0,abs(x+.5-q.x)-.5),dz=max(0,abs(z+.5-q.z)-.5);
-                if(dx*dx+dz*dz>size*size)continue;
-                var tile=top(mc,x,z,x+.5,q.y,z+.5,c.kind);
-                if(tile!=null && abs(tile.y-hub.y)<=.69)tiles.add(tile);
-            }
+        int id=stamp(c,basic);
+        boolean steam=c.key.equals("status/quench");
+        if(steam)TRACES.removeIf(t->t.element==FIRE && q.squaredDistanceTo(t.p)<1.2);
+        for(Trace tr:TRACES){
+            double dx=tr.p.x-q.x,dz=tr.p.z-q.z;
+            if(now-tr.at<6 && tr.stamp==id && dx*dx+dz*dz<.62 && abs(tr.p.y-q.y)<2.1)return;
         }
-        TRACES.addFirst(new Trace(new Vec3d(q.x,hub.y,q.z),size,now,ticks,c.rgb,toRadians(c.yaw),c.mark,
-                hub.kind,c.hero,tiles));
+        double size=min(FrameBudget.tier>=2?2.44:1.51,c.radius*(basic?.88:1.34));
+        if(size<.075)return;
+        // Failed contacts consume one of the same bounded cast attempts.
+        count++;
+        var patch=SurfaceReactions.sample(mc,q,size);
+        if(patch==null)return;
+        var hub=patch.tiles[patch.hub];
+        int ticks=lifetime(c,basic,hub.medium());
+        int seed=(c.mark*31+now*13)&7;
+        var contact=ContactSculpt.plan(c,patch,size,ticks,seed,basic);
+        if(contact!=null)CelestialStage.prepare(24);
+        TRACES.addFirst(new Trace(new Vec3d(q.x,hub.y(),q.z),size,now,ticks,c.rgb,toRadians(c.yaw),
+                id,shape(c,id),seed,steam?SEA:c.weapon==3?FIRE:c.kind,c.hero,patch,contact));
         while(TRACES.size()>8)TRACES.removeLast();
     }
+
     static void draw(SceneFrame ctx){
-        if(shader==null || TRACES.isEmpty() || FrameBudget.critical())return;
+        if(shader==null || TRACES.isEmpty() || FrameBudget.critical() || ctx.world()==null)return;
         var eye=ctx.camera().getPos();
         var m=ctx.matrixStack().peek().getPositionMatrix();
         var buffer=Tessellator.getInstance().getBuffer();
         buffer.begin(VertexFormat.DrawMode.QUADS,VertexFormats.POSITION_COLOR_TEXTURE_LIGHT);
-        int remaining=2+FrameBudget.tier;
+        int now=SceneDirector.time(),remaining=2+FrameBudget.tier;
         for(var tr:TRACES){
             if(remaining<=0)break;
-            if(eye.squaredDistanceTo(tr.p)>34*34 || eye.y<tr.p.y)continue;
-            double age=SceneDirector.time()+ctx.tickDelta()-tr.at;
-            int life=(int)round(16384*min(1,age/tr.lifetime));
+            if(!tr.owner && FrameBudget.tier<=1 && tr.element!=FIRE && tr.element!=FROST && tr.element!=STORM && tr.element!=SEA)continue;
+            double distance=eye.squaredDistanceTo(tr.p);
+            if(distance>34*34 || eye.y<tr.p.y)continue;
+            double age=now+ctx.tickDelta()-tr.at;
+            if(age<=0 || age>=tr.lifetime)continue;
+            long faces=tr.patch.faces(ctx.world(),now);
+            if(faces==0)continue;
+            // Both light shorts stay below 32768. All four vertices of a
+            // face carry identical integer data so material IDs never blend.
+            int timeline=(tr.shape<<11)|(int)round(2047*age/tr.lifetime);
+            int code=tr.stamp | (tr.seed<<12);
+            if(FrameBudget.tier<=1 || distance>16*16)code|=1<<11;
             double c=cos(tr.heading)/tr.size,s=sin(tr.heading)/tr.size;
             int alpha=tr.owner?211:132;
-            for(Tile f:tr.tiles){
-                if(ctx.world().getBlockState(f.block).isAir())continue;
+            for(;faces!=0;faces&=faces-1){
+                int k=Long.numberOfTrailingZeros(faces);
+                var f=tr.patch.tiles[k];
+                if(eye.y<f.y())continue;
+                int material=code | (f.medium()<<8);
+                // Clip small footfalls before rasterization. Keep fluid vertices
+                // at their measured corners so adjacent sloped quads still meet.
+                boolean wet=f.medium()==SurfaceReactions.WATER || f.medium()==SurfaceReactions.LAVA;
+                double x0=wet?f.x0():max(f.x0(),tr.p.x-tr.size),x1=wet?f.x1():min(f.x1(),tr.p.x+tr.size);
+                double z0=wet?f.z0():max(f.z0(),tr.p.z-tr.size),z1=wet?f.z1():min(f.z1(),tr.p.z+tr.size);
+                if(x1<=x0 || z1<=z0)continue;
                 for(int i=0;i<4;i++){
-                    double x=i==1||i==2?f.maxX:f.minX,z=i<2?f.minZ:f.maxZ;
+                    double x=i==1||i==2?x1:x0,z=i<2?z0:z1;
+                    double y=f.y()+tr.patch.slope[4*k+i];
                     double u=x-tr.p.x,v=z-tr.p.z;
-                    buffer.vertex(m,(float)(x-eye.x),(float)(f.y-eye.y),(float)(z-eye.z))
+                    buffer.vertex(m,(float)(x-eye.x),(float)(y-eye.y),(float)(z-eye.z))
                             .color(tr.color>>16&255,tr.color>>8&255,tr.color&255,alpha)
-                            .texture((float)(c*u+s*v),(float)(c*v-s*u)).light(f.kind,life).next();
+                            .texture((float)(c*u+s*v),(float)(c*v-s*u)).light(material,timeline).next();
                 }
             }
             remaining--;
@@ -141,52 +163,9 @@ final class GroundImprint {
             RenderSystem.enableCull();RenderSystem.defaultBlendFunc();RenderSystem.disableBlend();RenderSystem.depthMask(true);
         }
     }
-    static void sparks(LightBatch fx,float dt){
-        if(TRACES.isEmpty() || FrameBudget.tier<=0 || fx.left()<40)return;
-        int left=min(168,fx.left()/3);
-        for(var tr:TRACES){
-            if(left<4)break;
-            if(fx.camera.squaredDistanceTo(tr.p)>24*24)continue;
-            double age=SceneDirector.time()+dt-tr.at,u=age/tr.lifetime;
-            double gain=sin(PI*sqrt(min(1,u)))*(tr.owner?.68:.4);
-            int n=FrameBudget.tier>1?24:12;
-            for(int i=0;i<n && left>=2;i++){
-                double a=tr.seed+i*2.39996,r=tr.size*(.16+.72*((i*.7341)%1));
-                double x=tr.p.x+cos(a)*r,z=tr.p.z+sin(a)*r;
-                Tile ground=null;
-                for(var v:tr.tiles)if(x>=v.minX && x<=v.maxX && z>=v.minZ && z<=v.maxZ){ground=v;break;}
-                if(ground==null)continue;
-                double y=ground.y;
-                double q=(i*.618+age*.047)%1;
-                switch(ground.kind){
-                    case FIRE -> {
-                        double h=q*q*.56;
-                        fx.ray(x,y+h,z,x+.045*sin(a+age*.27),y+h+.072,z,.026,0xff6218,gain*(1-q));
-                        fx.dot(x,y+h,z,.041,0xffce52,gain*(1-q));
-                    }
-                    case STEAM -> {
-                        double h=q*.89;
-                        fx.dot(x+.09*cos(a+q*3),y+h,z+.08*sin(a+q*3),.126+.22*q,0xaed8ea,gain*.4*sin(PI*q));
-                    }
-                    case SEA,EARTH -> {
-                        double h=(.68+.41*sin(17*i))*u*(1-u)*2.7;
-                        fx.ray(x,y+h,z,x+.02*cos(a),y+h+.084*(1-u),z+.02*sin(a),.042,
-                                ground.kind==SEA?0xA0EEFF:0xDFA958,gain*.78);
-                    }
-                    case FROST -> {
-                        double h=gain*(.24+.104*cos(i*3.12));
-                        fx.ray(x,y,z,x+.043*cos(a),y+h,z+.043*sin(a),.055,0x78d6ff,gain);
-                        fx.dot(x+.043*cos(a),y+h,z+.043*sin(a),.044,0xdff8ff,gain);
-                    }
-                    case STORM -> {
-                        if(i%3!=0)continue;
-                        fx.ray(x,y,z,x+.14*cos(a+floor(age)),y+.12,z+.12*sin(a+floor(age)),.022,0x67CFFF,gain);
-                    }
-                    default -> {continue;}
-                }
-                left-=2;
-            }
-        }
-    }
+
+    // SceneDirector still calls this hook. Heat, conduction and dissolved
+    // edges are now continuous surface shaders, with no LightBatch dot budget.
+    static void sparks(LightBatch fx,float dt){}
     private GroundImprint(){}
 }

@@ -49,6 +49,18 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
         return new Vec3d(MathHelper.clamp(origin.x,box.minX,box.maxX),
                 MathHelper.clamp(origin.y,box.minY,box.maxY),MathHelper.clamp(origin.z,box.minZ,box.maxZ));
     }
+    /** Measure reach from the eye to animated flesh, including low tails and extended limbs. */
+    static Vec3d contactPoint(ServerPlayerEntity p,LivingEntity e,double reach,boolean sight){
+        Vec3d eye=p.getEyePos(),best=null;
+        double limit=reach*reach;
+        for(Box box:BossBattle.boxes(e)){
+            Vec3d at=closest(box,eye);
+            double d=at.squaredDistanceTo(eye);
+            if(d>limit || sight && !visible(p,eye,at))continue;
+            limit=d;best=at;
+        }
+        return best;
+    }
     private static boolean footing(ServerPlayerEntity p, Box body,double depth){
         double x=(body.minX+body.maxX)*.5,z=(body.minZ+body.maxZ)*.5;
         // The centre of the sole must be supported. The outer edge can overlap a ledge
@@ -77,14 +89,17 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
         int steps=(int)Math.ceil(distance/step);
         double traveled=0;
         // 首选原地形；其次沿台阶/半砖下落或抬升。抬升顺序放在下落之后，避免在平地上误吸附到空中。
-        double[] offsets={0,-.5,-1.0,-1.5,1.0,.5};
+        double[] offsets={0,-.5,-1.0,-1.5,.5,1.0};
+        // An edge can carry the front of the foot up a stair, or the heel on the way down.
+        // A dash can end only after the centre of the sole has support again.
+        double stableY=feetY, stableDistance=0;
+        double edgeReach=body.getXLength()*.5/Math.max(Math.abs(dir.x),Math.abs(dir.z))+.005;
         for(int n=1;n<=steps;n++){
             double d=Math.min(distance,n*step);
             double dx=dir.x*d,dz=dir.z*d;
             boolean ok=false;
             double nextY=feetY;
             if(!grounded){
-                Vec3d at=new Vec3d(start.x+dx,feetY,start.z+dz);
                 Box probe=body.offset(dx,0,dz);
                 if(world.getWorldBorder().contains(probe) && world.isSpaceEmpty(p,probe)){traveled=d;ok=true;}
             }else{
@@ -92,20 +107,26 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
                     double candidate=feetY+off;
                     Box probe=body.offset(dx,candidate-start.y,dz);
                     if(!world.getWorldBorder().contains(probe) || !world.isSpaceEmpty(p,probe))continue;
-                    if(!footingIn(world,p,probe,.34))continue;
+                    if(off>0){
+                        var lift=body.offset(dir.x*traveled,feetY-start.y,dir.z*traveled).stretch(0,off,0);
+                        if(!world.isSpaceEmpty(p,lift))continue;
+                    }
+                    if(footing(p,probe,.34)){
+                        stableDistance=d;
+                        stableY=candidate;
+                    }else if(off<0 || d-stableDistance>edgeReach+step || !stepSupport(world,p,probe))continue;
                     nextY=candidate;traveled=d;ok=true;break;
                 }
             }
             if(!ok)break;
             feetY=nextY;
         }
+        if(grounded){traveled=stableDistance;feetY=stableY;}
         Vec3d end=new Vec3d(start.x+dir.x*traveled,feetY,start.z+dir.z*traveled);
         return end.squaredDistanceTo(start)<.01?start:end;
     }
-    /** 与 footing 相同，但允许任意 ServerWorld（只读碰撞盒，不依赖实体世界）。 */
-    private static boolean footingIn(ServerWorld world,ServerPlayerEntity p,Box body,double depth){
-        double x=(body.minX+body.maxX)*.5,z=(body.minZ+body.maxZ)*.5;
-        var sole=new Box(x-.029,body.minY-depth,z-.029,x+.029,body.minY+.001,z+.029);
+    private static boolean stepSupport(ServerWorld world,ServerPlayerEntity p,Box body){
+        var sole=new Box(body.minX,body.minY-.075,body.minZ,body.maxX,body.minY+.001,body.maxZ);
         return world.getBlockCollisions(p,sole).iterator().hasNext();
     }
     static StrikeArea snapshot(ServerPlayerEntity actor,CombatBook.Area g) {
@@ -146,7 +167,7 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
         LivingEntity best=null;
         double bestScore=Double.MAX_VALUE;
         for(LivingEntity candidate:p.getServerWorld().getEntitiesByClass(LivingEntity.class,
-                new Box(start,start.add(aim.multiply(reach))).expand(7+reach*widen),e->ally?
+                new Box(start,start.add(aim.multiply(reach))).expand(14+reach*widen),e->ally?
                         (e instanceof ServerPlayerEntity && e!=p && e.isAlive() && !e.isSpectator()):enemy(p,e))){
             for(Box box:BossBattle.boxes(candidate)){
             double along=aim.dotProduct(box.getCenter().subtract(start));
@@ -235,7 +256,7 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
     }
     List<LivingEntity> hits(ServerPlayerEntity actor,int cap) {
         if(area.shape().equals("自") || area.shape().equals("友") || area.shape().equals("群"))return List.of();
-        double r=area.extent()+area.radius()+7;
+        double r=area.extent()+area.radius()+14;
         Vec3d from=area.ground()?end.add(0,1,0):eye;
         List<LivingEntity> chosen=actor.getServerWorld().getEntitiesByClass(LivingEntity.class,new Box(origin,origin).expand(r),
                 e->enemy(actor,e)&&touchesVisiblePart(actor,e,from));
@@ -272,22 +293,39 @@ record StrikeArea(CombatBook.Area area,Vec3d origin,Vec3d eye,Vec3d end,Vec3d fo
         }
         // Sacred beam attacks down the line, but its cleanse and shield apply to the party in range.
         if(code==610)return feet.squaredDistanceTo(origin)<=area.length()*area.length();
-        if(area.shape().equals("友") && area.radius()==0 && locked!=null && !locked.equals(id))return false;
+        if(area.shape().equals("友") && locked!=null){
+            if(locked.equals(id))return origin.squaredDistanceTo(feet)<=area.reach()*area.reach();
+            if(area.radius()==0)return false;
+        }
         return feet.squaredDistanceTo(benefitCenter())<=area.radius()*area.radius()+.25;
     }
     List<ServerPlayerEntity> allies(ServerPlayerEntity actor,int cap,int code) {
         Vec3d p=benefitCenter();
-        Vec3d from=area.ground()?p.add(0,1,0):eye;
+        boolean directed=area.shape().equals("友");
+        Vec3d from=area.ground()?p.add(0,1,0):directed?actor.getEyePos():eye;
         List<ServerPlayerEntity> allies=new ArrayList<>();
         if(area.shape().equals("自"))return List.of(actor);
+        StrikeArea live=this;
+        if(directed){
+            var receiver=locked==null?actor:actor.getServerWorld().getPlayerByUuid(locked);
+            if(receiver==null || !receiver.isAlive() || receiver.isSpectator() || receiver.getWorld()!=actor.getWorld()
+                    || receiver.squaredDistanceTo(actor)>area.reach()*area.reach()
+                    || !visible(actor,from,receiver.getEyePos()))return allies;
+            // Follow the selected person's identity, including a self-cast.
+            // The party disk moves with the receiver until the actual contact tick.
+            p=receiver.getPos();
+            live=new StrikeArea(area,actor.getPos(),from,p,forward,receiver.getUuid());
+        }
         for(ServerPlayerEntity a:actor.getServerWorld().getPlayers()){
             if(!a.isAlive() || a.isSpectator())continue;
-            if(!inBenefitArea(code,a.getUuid(),a.getPos(),a.getBoundingBox()) ||
+            if(!live.inBenefitArea(code,a.getUuid(),a.getPos(),a.getBoundingBox()) ||
                     !visible(actor,from,a.getEyePos()))continue;
             allies.add(a);
         }
-        allies.sort(Comparator.<ServerPlayerEntity>comparingInt(a->a.getUuid().equals(locked)?0:1)
-                .thenComparingDouble(a->a.squaredDistanceTo(p)).thenComparingInt(Entity::getId));
+        final var hub=p;
+        UUID favorite=live.locked;
+        allies.sort(Comparator.<ServerPlayerEntity>comparingInt(a->a.getUuid().equals(favorite)?0:1)
+                .thenComparingDouble(a->a.squaredDistanceTo(hub)).thenComparingInt(Entity::getId));
         return allies.size()>cap?allies.subList(0,cap):allies;
     }
 }

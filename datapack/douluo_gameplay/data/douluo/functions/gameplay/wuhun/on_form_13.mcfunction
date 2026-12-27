@@ -10,4 +10,4 @@ function douluo:gameplay/wuhun/buff
 title @s title {"text":"武 魂 附 体","italic":false,"color":"gold","bold":true}
 title @s subtitle {"text":"七宝琉璃塔 · 附体","italic":false,"color":"yellow"}
 title @s times 5 30 10
-title @s actionbar {"text":"已附体『七宝琉璃塔』 · 再按 G 收回武魂","italic":false,"color":"gold"}
+title @s actionbar {"text":"已附体『七宝琉璃塔』 · 再按 ","italic":false,"color":"gold","extra":[{"keybind":"key.douluoui.wuhun"},{"text":" 收回武魂"}]}

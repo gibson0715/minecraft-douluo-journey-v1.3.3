@@ -1,6 +1,6 @@
 tellraw @s {"text":"===== 信使 · 阿七 =====","color":"gold","bold":true,"italic":false}
 execute if score @s dl_story matches 0 run tellraw @s {"text":"阿七靠着树干喘着气：“咳……你是谁派来的？先去……找老杰克村长……”","color":"gray","bold":false,"italic":false}
-execute if score @s dl_story matches 1 unless entity @s[tag=dl_ch1_done] run tellraw @s {"text":"阿七按住伤口，抬手指向村口老树四周：“树后有人盯梢……先帮我查清血迹、断箭、脚印三处痕迹（右键调查），再击退附近的蚀魂哨兵。”","color":"gray","bold":false,"italic":false}
+execute if score @s dl_story matches 1 unless entity @s[tag=dl_ch1_done] run tellraw @s {"text":"阿七按住伤口，抬手指向村口老树四周：“树后有人盯梢……先帮我查清血迹、断箭、脚印三处痕迹（","color":"gray","bold":false,"italic":false,"extra":[{"keybind":"key.use"},{"text":"调查），再击退附近的蚀魂哨兵。”"}]}
 execute if score @s dl_story matches 1 unless entity @s[tag=dl_ch1_done] run tellraw @s {"text":"【任务】调查村口 3 处线索并击退 3 名蚀魂哨兵，然后回到阿七处接取染血密函。","color":"yellow","bold":false,"italic":false}
 execute if score @s dl_story matches 1 if entity @s[tag=dl_ch1_done] run tellraw @s {"text":"阿七把染血密函从怀里抽出来，递到你面前。","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 1 if entity @s[tag=dl_ch1_done] run tellraw @s {"text":"“名单上的人，都在诺丁、星斗、天斗和武魂城。去诺丁城找守夜人霍安……”","color":"gray","bold":false,"italic":false}

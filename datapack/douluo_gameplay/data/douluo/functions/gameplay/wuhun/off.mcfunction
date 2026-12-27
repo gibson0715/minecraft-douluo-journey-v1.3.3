@@ -30,12 +30,6 @@ execute if score @s dl_pid matches 5 run kill @e[type=minecraft:item_display,tag
 execute if score @s dl_pid matches 6 run kill @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_6,distance=..10]
 execute if score @s dl_pid matches 7 run kill @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_7,distance=..10]
 execute if score @s dl_pid matches 8 run kill @e[type=minecraft:item_display,tag=dl_wuhun_model,tag=dl_wslot_8,distance=..10]
-effect clear @s minecraft:strength
-effect clear @s minecraft:speed
-effect clear @s minecraft:resistance
-effect clear @s minecraft:jump_boost
-effect clear @s minecraft:regeneration
-effect clear @s minecraft:fire_resistance
 playsound minecraft:ui.button.click master @s ~ ~ ~ 0.5 0.8
 title @s actionbar {"text":"武魂已收回。","italic":false,"color":"gray"}
 tag @s remove dl_wuhun_toggling

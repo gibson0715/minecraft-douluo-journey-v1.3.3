@@ -18,7 +18,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.ArrayList;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+
 import java.util.List;
 
 /**
@@ -28,107 +30,75 @@ import java.util.List;
  */
 @Mixin(InventoryScreen.class)
 public class InventoryScreenMixin {
-    private static final int SLOT_OFFSET_X = -26;
-    private static final int SLOT_OFFSET_Y = 62;
-
     private int douluo$slotX() {
-        return ((HandledScreenAccessor) (Object) this).douluo$getX() + SLOT_OFFSET_X;
+        return ((HandledScreenAccessor) (Object) this).douluo$getX() - 28;
     }
 
     private int douluo$slotY() {
-        return ((HandledScreenAccessor) (Object) this).douluo$getY() + SLOT_OFFSET_Y;
+        return ((HandledScreenAccessor) (Object) this).douluo$getY() + 62;
+    }
+
+    private boolean douluo$visible() {
+        // The open book can either sit on the left or replace the inventory on small screens.
+        return !((InventoryScreen)(Object)this).getRecipeBookWidget().isOpen() && douluo$slotX()>=3;
+    }
+
+    private boolean douluo$hover(double x,double y) {
+        int sx=douluo$slotX(), sy=douluo$slotY();
+        return x>=sx && x<sx+20 && y>=sy && y<sy+20;
     }
 
     @Inject(method = "render", at = @At("TAIL"))
     private void douluo$renderToolSlot(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null) return;
-        int sx = douluo$slotX();
-        int sy = douluo$slotY();
+        if (mc.player == null || !douluo$visible()) return;
+        int sx = douluo$slotX(), sy = douluo$slotY();
         int tier = ScoreUtil.get(mc, "dl_tool");
-        boolean hover = mouseX >= sx && mouseX < sx + 18 && mouseY >= sy && mouseY < sy + 18;
+        boolean installed = tier>=1 && tier<=SoulToolData.TIERS;
+        boolean hover = douluo$hover(mouseX,mouseY) && mc.player.currentScreenHandler.getCursorStack().isEmpty();
 
-        // 槽位底板
-        context.fill(sx - 3, sy - 14, sx + 21, sy + 21, 0xDD0E1626);
-        context.drawBorder(sx - 3, sy - 14, 24, 35, 0xFFD9B45A);
-        context.drawCenteredTextWithShadow(mc.textRenderer, "魂导器", sx + 9, sy - 10, 0xFFE8C874);
-
-        context.fill(sx, sy, sx + 16, sy + 16, hover ? 0xDD2E4A70 : 0xCC1A2438);
-        context.drawBorder(sx, sy, 16, 16, hover ? 0xFFFFD86B : 0xFF5E7EA0);
-        ItemStack icon;
-        if (tier >= 1 && tier <= SoulToolData.TIERS) {
-            icon = CustomItems.makeStack(SoulToolData.cmdOfTier(tier), 1);
+        context.fill(sx-2,sy-2,sx+22,sy+22,0xe50d1722);
+        context.drawBorder(sx-2,sy-2,24,24,hover?0xffffd984:0xff918161);
+        context.fill(sx,sy,sx+20,sy+20,hover?0xff29425b:0xff17293a);
+        context.drawBorder(sx,sy,20,20,hover?0xffa5d6d8:0xff41576c);
+        if(installed) {
+            ItemStack icon=CustomItems.makeStack(SoulToolData.cmdOfTier(tier),1);
+            context.drawItem(icon,sx+2,sy+2);
         } else {
-            icon = CustomItems.makeStack(SoulToolData.cmdOfTier(1), 1);
+            context.fill(sx+5,sy+9,sx+15,sy+11,0xffcadbcf);
+            context.fill(sx+9,sy+5,sx+11,sy+15,0xffcadbcf);
         }
-        context.drawItem(icon, sx, sy);
+        context.drawCenteredTextWithShadow(mc.textRenderer,"魂导",sx+10,sy-13,0xfff6daa0);
 
-        if (hover) {
-            List<String> lines = new ArrayList<>();
-            if (tier >= 1 && tier <= SoulToolData.TIERS) {
-                lines.add("§6魂导器 · " + SoulToolData.nameOfTier(tier));
-                lines.add("§7存储空间：§e+" + SoulToolData.capacityOfTier(tier) + " 格");
-                lines.add("§7左键：打开存储空间");
-                lines.add("§7右键：卸下魂导器（物品退回背包）");
-            } else {
-                lines.add("§e魂导器槽位（空）");
-                lines.add("§7左键：安装背包中的魂导器");
-                lines.add("§7每个角色只能安装 1 个魂导器");
-                lines.add("§7魂导器可在魂导器阁用金魂币购买");
-            }
-            int tw = 0;
-            for (String line : lines) {
-                tw = Math.max(tw, mc.textRenderer.getWidth(stripSection(line)));
-            }
-            int boxW = tw + 12;
-            int boxH = lines.size() * 11 + 8;
-            int tx = sx - boxW - 6;
-            if (tx < 2) tx = sx + 24;
-            int ty = sy + 8 - boxH / 2;
-            if (ty < 2) ty = 2;
-            context.fill(tx, ty, tx + boxW, ty + boxH, 0xF0101828);
-            context.drawBorder(tx, ty, boxW, boxH, 0xFFD9B45A);
-            for (int i = 0; i < lines.size(); i++) {
-                context.drawTextWithShadow(mc.textRenderer, lines.get(i), tx + 6, ty + 5 + i * 11, 0xFFFFFFFF);
-            }
+        if(hover) {
+            List<Text> lines=installed ? List.of(
+                    Text.literal(SoulToolData.nameOfTier(tier)).formatted(Formatting.GOLD),
+                    Text.literal("存储空间  "+SoulToolData.capacityOfTier(tier)+" 格").formatted(Formatting.AQUA),
+                    Text.literal("左键打开   右键卸下").formatted(Formatting.GRAY),
+                    Text.literal("卸下后物品退回背包").formatted(Formatting.GRAY))
+                    : List.of(Text.literal("魂导器槽位 · 空").formatted(Formatting.GOLD),
+                    Text.literal("左键安装背包中的魂导器").formatted(Formatting.GRAY),
+                    Text.literal("可在魂导器阁购买").formatted(Formatting.GRAY));
+            // Vanilla positions and raises its own tooltip above all item layers.
+            context.drawTooltip(mc.textRenderer,lines,mouseX,mouseY);
         }
-    }
-
-    private static String stripSection(String s) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            if (c == '§' && i + 1 < s.length()) {
-                i++;
-                continue;
-            }
-            sb.append(c);
-        }
-        return sb.toString();
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void douluo$clickToolSlot(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        int sx = douluo$slotX();
-        int sy = douluo$slotY();
-        if (mouseX < sx || mouseX >= sx + 18 || mouseY < sy || mouseY >= sy + 18) return;
+        if (!douluo$visible() || !douluo$hover(mouseX,mouseY)) return;
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null) return;
+        // This button sits outside the handled area. Don't let a click drop the cursor stack.
+        cir.setReturnValue(true);
+        if (!mc.player.currentScreenHandler.getCursorStack().isEmpty() || (button!=0 && button!=1)) return;
         int tier = ScoreUtil.get(mc, "dl_tool");
-        int action;
-        if (button == 1) {
-            action = 2; // 卸下
-        } else if (button == 0) {
-            action = tier > 0 ? 1 : 0; // 打开 / 安装
-            if (action == 1) SoulToolClientData.wantOpen = true;
-        } else {
-            cir.setReturnValue(true);
-            return;
-        }
+        if (button==1 && tier<=0) return;
+        int action = button==1 ? 2 : tier>0 ? 1 : 0;
+        if (action==1) SoulToolClientData.wantOpen=true;
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         buf.writeInt(action);
         ClientPlayNetworking.send(DouluoUiMod.TOOL_SLOT_CHANNEL, buf);
         mc.player.playSound(net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK.value(), 0.6f, 1.1f);
-        cir.setReturnValue(true);
     }
 }

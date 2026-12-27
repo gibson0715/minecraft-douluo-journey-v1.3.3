@@ -76,6 +76,8 @@ final class BasicAttacks {
             int cap=a.charged && f.wid==5?4:(a.path.area().line()?1:a.heavy?3:a.step==3?2:1);
             BossBattle.attackNode(p);
             List<LivingEntity> enemies=a.path.hits(p,cap);
+            if(a.heavy && a.charged && !CombatBook.weapon(f.wid).support())
+                CombatGround.hero(p,f.wid,0,a.path,enemies.isEmpty()?null:enemies.get(0));
             boolean main=true;
             for(LivingEntity e:enemies) {
                 if(main && BossBattle.execute(f,e)){main=false;break;}

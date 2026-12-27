@@ -33,9 +33,9 @@ public final class CombatEvents {
         net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry.register("douluoSkillTerrain",
             net.minecraft.world.GameRules.Category.MISC, net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory.createBooleanRule(true));
     public static final Identifier FORM=id("form_state"), BONE=id("bone_action"), POSE=id("guard_pose"), INPUT=id("martial_input"), STATE=id("martial_state"),
-            OUTFIT=id("spirit_rig"), MEDITATION=id("meditation"), EFFECT=id("status_scene"), BASIC=id("basic_scene"), BOSS=id("encounter"), FEEDBACK=id("combat_notice"), RECEIPT=id("dealt");
+            OUTFIT=id("spirit_rig"), MEDITATION=id("meditation"), EFFECT=id("status_scene"), BASIC=id("basic_scene"), BOSS=id("encounter"), FEEDBACK=id("combat_notice"), RECEIPT=id("dealt"), UNSEAL=id("seventh_trial"), BLESS=id("received_art");
     public static final int SLOW=1, ICE=2, POISON=3, BURN=4, THUNDER=5, HEAL=6, WARD=7, STUN=8,
-            PARRY=9, GUARD=10, EVADE=11, MARK=12, HIT=13, SHATTER=14, TETHER=15, EXECUTE=16, MIST=17, AFTERIMAGE=18;
+            PARRY=9, GUARD=10, EVADE=11, MARK=12, HIT=13, SHATTER=14, TETHER=15, EXECUTE=16, MIST=17, AFTERIMAGE=18, REBOUND=19, DOUSE=20;
     public static final RegistryKey<DamageType> SPIRIT=RegistryKey.of(RegistryKeys.DAMAGE_TYPE,id("spirit")),
             TRIAL=RegistryKey.of(RegistryKeys.DAMAGE_TYPE,id("trial"));
     private static final Set<UUID> FORMS=new HashSet<>();
@@ -80,8 +80,8 @@ public final class CombatEvents {
                     case 8,9->BasicAttacks.request(p,action==8?-1:1);
                     case 2->Defense.fallbackDodge(f);
                     case 3->BasicAttacks.request(p);
-                    case 4->STANCE.add(p.getUuid());
-                    case 5->STANCE.remove(p.getUuid());
+                    case 4->{STANCE.add(p.getUuid());sendState(f);}
+                    case 5->{STANCE.remove(p.getUuid());sendState(f);}
                     case 6->BossBattle.skip(p);
                 }
             });
@@ -90,8 +90,10 @@ public final class CombatEvents {
         RingDropManager.register();RingLead.register();
         SpiritHonors.init();
         TrialActors.init();
+        EncounterDefeats.init();
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
             ArenaParty.join(handler.player);
+            BossBattle.rejoin(handler.player);
             SoulRingAbsorbManager.restorePlayer(handler.player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((h,s)->{
@@ -102,22 +104,48 @@ public final class CombatEvents {
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity,source)->{
             if(entity instanceof ServerPlayerEntity p)clearPlayer(p);
-            else BossBattle.death(entity,source);
+            else {
+                creditTrialKill(entity,source);
+                BossBattle.death(entity,source);
+            }
         });
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity,source,amount)->{
             if(BossBattle.advance(entity,source))return false;
             if(!(entity instanceof ServerPlayerEntity p) || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY))return true;
             Fighter f=FIGHTERS.get(p.getUuid());
             if(f==null || f.revived || f.reviveUntil<=f.now())return true;
-            f.revived=true;f.reviveUntil=0;
+            f.revived=BossBattle.inArena(p);
+            f.reviveUntil=0;f.fieldLifeReady=f.now()+480;
             p.setHealth(1);heal(p,.15);f.immuneUntil=f.now()+10;
             return false;
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(CombatGround::shutdown);
         ServerLifecycleEvents.SERVER_STOPPED.register(server->{
             FIGHTERS.clear();FORMS.clear();STANCE.clear();BasicAttacks.clear();BoneActions.clear();SkillCastController.clear();
-            ElementSystem.clear();BossBattle.clear();RingLead.clear();
+            ElementSystem.clear();BossBattle.clear();RingLead.clear();WingGift.clear();
         });
     }
+    private static void creditTrialKill(LivingEntity e,DamageSource source){
+        if(!(e.getWorld() instanceof ServerWorld w) || !e.getCommandTags().contains("dl_sg_mob")
+                || source.isOf(net.minecraft.entity.damage.DamageTypes.GENERIC_KILL)
+                || !w.getRegistryKey().getValue().toString().equals("douluo:seagod_realm"))return;
+        var manager=w.getServer().getCommandFunctionManager();
+        manager.getFunction(new Identifier("douluo","gameplay/seagod/defeat"))
+                .ifPresent(defeat->manager.execute(defeat,e.getCommandSource().withLevel(2).withSilent()));
+    }
+    private static void tridentReceipt(Fighter f,ServerPlayerEntity p){
+        boolean confirmed=p.getCommandTags().contains("dl_sg_pulled");
+        boolean fresh=confirmed && !f.seenTrident;
+        f.seenTrident=confirmed;
+        if(!fresh || !"douluo:seagod_realm".equals(p.getWorld().getRegistryKey().getValue().toString())
+                || p.squaredDistanceTo(-95.5,-17,115.5)>10*10)return;
+        for(ServerPlayerEntity v:watchers(p,UNSEAL)){
+            var b=PacketByteBufs.create();
+            b.writeBoolean(p==v);
+            ServerPlayNetworking.send(v,UNSEAL,b);
+        }
+    }
+
     static boolean stance(ServerPlayerEntity p){return STANCE.contains(p.getUuid());}
     /** V1.4.1 双模式：dl_wuhun_on 标签即战斗态（按 G 开启武魂 → 战斗态；再按 G / 死亡 / 睡觉 → 探索态）。 */
     public static boolean combat(ServerPlayerEntity p){return p.getCommandTags().contains("dl_wuhun_on");}
@@ -128,6 +156,7 @@ public final class CombatEvents {
         server.getCommandManager().executeWithPrefix(p.getCommandSource().withLevel(2).withSilent(),"function douluo:gameplay/wuhun/off");
     }
     private static void clearPlayer(ServerPlayerEntity p){
+        WingGift.forget(p);
         RingLead.cancel(p,null);
         FIGHTERS.remove(p.getUuid());STANCE.remove(p.getUuid());FORMS.remove(p.getUuid());
         BasicAttacks.cancel(p); BoneActions.cancel(p); SkillCastController.cancel(p);
@@ -215,6 +244,20 @@ public final class CombatEvents {
         if(!(e.getWorld() instanceof ServerWorld world))return List.of();
         return world.getPlayers(v->v.squaredDistanceTo(e)<64*64 && ServerPlayNetworking.canSend(v,channel));
     }
+    static void bless(ServerPlayerEntity caster,ServerPlayerEntity receiver,int spell,int effect){
+        for(var v:watchers(receiver,BLESS)){
+            if(v.squaredDistanceTo(receiver)>32*32 || receiver!=v && receiver.isInvisibleTo(v))continue;
+            var b=PacketByteBufs.create();
+            b.writeVarInt(receiver.getId());b.writeUuid(receiver.getUuid());
+            b.writeVarInt(spell);b.writeVarInt(effect);
+            // No tracking of the caster by the recipient. Send just the incident bearing.
+            var ray=caster.getPos().subtract(receiver.getPos());
+            boolean linked=caster!=receiver && !caster.isInvisibleTo(v) && ray.horizontalLengthSquared()>.64;
+            b.writeBoolean(linked);
+            b.writeFloat(linked?(float)Math.atan2(ray.x,ray.z):0);
+            ServerPlayNetworking.send(v,BLESS,b);
+        }
+    }
     // Positive ticks mean in progress, zero cancels, -1 is a confirmed grant.
     static void meditation(ServerPlayerEntity p,int tone,int left,int total){
         meditation(p,tone,left,total,null,0,false);
@@ -232,6 +275,7 @@ public final class CombatEvents {
     }
     public static void fx(LivingEntity e,int kind,int ticks){
         if(e==null || !(e.getWorld() instanceof ServerWorld))return;
+        if(ticks>0 && (kind==ICE || kind==BURN || kind==THUNDER))CombatGround.element(e,kind);
         for(ServerPlayerEntity v:watchers(e,EFFECT)){
             var b=PacketByteBufs.create();
             b.writeVarInt(e.getId());b.writeByte(kind);b.writeVarInt(Math.max(0,Math.min(600,ticks)));
@@ -327,7 +371,7 @@ public final class CombatEvents {
         return f.absorb(amount*(float)(1-f.bonus("resist")));
     }
     public static void tick(MinecraftServer server){
-        RingLead.tick(server);
+        CombatGround.tick(server);RingLead.tick(server);
         BasicAttacks.tick();BoneActions.tick();SkillCastController.tick();ElementSystem.tick(server);BossBattle.maintain(server);
         for(ServerPlayerEntity p:server.getPlayerManager().getPlayerList()){
             // V1.4.1 双模式：死亡 / 上床睡觉自动收回武魂、退出战斗态（只有 G、死亡、睡觉三种退出方式）
@@ -337,6 +381,9 @@ public final class CombatEvents {
             if(server.getTicks()%10==0)SpiritHonors.deliverPending(p);
             Fighter f=fighter(p);
             f.tick();
+            if((server.getTicks()+p.getId())%20==0 && p.getCommandTags().contains("dl_killing_domain") && !p.isSpectator())
+                ElementSystem.domain(p);
+            tridentReceipt(f,p);
             sendReceipt(f);
             boolean body=p.getCommandTags().contains("dl_possessing")||p.getCommandTags().contains("dl_wuhun_on");
             if(f.outfitSent<0 && body){

@@ -41,7 +41,7 @@ execute in douluo:slaughter_city as @e[type=!minecraft:player,tag=dl_boss] at @s
 execute in douluo:boss_arena as @e[type=!minecraft:player,tag=dl_boss] at @s run function douluo:gameplay/boss/ability_tick
 execute in minecraft:overworld run function douluo:gameplay/boss/check_victory
 execute in douluo:slaughter_city run function douluo:gameplay/boss/check_victory
-execute in douluo:boss_arena run function douluo:gameplay/boss/check_victory
+execute unless score #dl_final_pose dl_tick matches 1.. in douluo:boss_arena run function douluo:gameplay/boss/check_victory
 execute if score #v1304_slow dl_tick matches 1 if score #arena dl_arena_busy matches 0 in douluo:boss_arena as @e[type=!minecraft:player,tag=dl_boss] at @s if dimension douluo:boss_arena run kill @s
 execute if score #v1304_slow dl_tick matches 1 if score #arena dl_arena_busy matches 0 in douluo:boss_arena as @e[type=minecraft:item_display,tag=dl_boss_model] at @s if dimension douluo:boss_arena run kill @s
 execute if score #v1304_slow dl_tick matches 1 if score #arena dl_arena_busy matches 0 in douluo:boss_arena as @e[type=minecraft:marker,tag=dl_boss_anchor] at @s if dimension douluo:boss_arena run kill @s

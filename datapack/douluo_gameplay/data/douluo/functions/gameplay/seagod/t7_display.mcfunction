@@ -1,2 +1,2 @@
-execute in douluo:seagod_realm run kill @e[type=minecraft:item_display,tag=dl_sg_trident_display]
-execute in douluo:seagod_realm run summon minecraft:item_display -95.5 -16.2 115.5 {Tags:["dl_sg_trident_display","dl_sg_trident_click","dl_sg_decor"],item:{id:"minecraft:trident",Count:1b},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[2.4f,2.4f,2.4f]},view_range:64.0f}
+# The client renders the weapon at this server-side hitbox. Keep both tags for the interaction bridge.
+execute positioned -95.5 -17 115.5 unless entity @e[type=minecraft:interaction,tag=dl_sg_trident_click,distance=..0.05] run summon minecraft:interaction -95.5 -17 115.5 {Tags:["dl_sg_trident_display","dl_sg_trident_click","dl_sg_decor"],width:1.3f,height:3.8f,response:1b}

@@ -2,6 +2,7 @@ scoreboard players add @s dl_gold 100
 give @s minecraft:snowball{CustomModelData:2217,display:{Name:'{"text":"魂环结晶","italic":false,"color":"aqua"}',Lore:['{"text":"魂环凝聚的结晶，锻造与炼药的高级材料","italic":false,"color":"gray"}']}} 8
 give @s minecraft:snowball{CustomModelData:2218,display:{Name:'{"text":"魂骨碎片","italic":false,"color":"gold"}',Lore:['{"text":"五枚可在唐门工坊锻造为百年魂骨匣","italic":false,"color":"gray"}']}} 5
 give @s minecraft:snowball{CustomModelData:2431,display:{Name:'{"text":"千年魂骨匣","italic":false,"color":"gold"}',Lore:['{"text":"右键开启：随机获得一块千年年份六部位魂骨","italic":false,"color":"gray"}']}} 2
+give @s minecraft:snowball{CustomModelData:2331,display:{Name:'{"text":"仙草·八角玄冰草","italic":false,"color":"aqua"}',Lore:['{"text":"首次炼化：永久护甲 +1","italic":false,"color":"gray"}']}} 1
 give @s minecraft:snowball{CustomModelData:2332,display:{Name:'{"text":"仙草·烈火杏娇疏","italic":false,"color":"red"}',Lore:['{"text":"首次炼化：永久攻击伤害 +0.5","italic":false,"color":"gray"}']}} 1
 give @s minecraft:snowball{CustomModelData:2333,display:{Name:'{"text":"仙草·水仙玉肌骨","italic":false,"color":"white"}',Lore:['{"text":"首次炼化：永久移动速度 +1.5%","italic":false,"color":"gray"}']}} 1
 give @s minecraft:snowball{CustomModelData:2334,display:{Name:'{"text":"仙草·望穿秋水露","italic":false,"color":"dark_aqua"}',Lore:['{"text":"首次炼化：永久最大生命 +1","italic":false,"color":"gray"}']}} 1

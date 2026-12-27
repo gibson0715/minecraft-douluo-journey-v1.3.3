@@ -1,7 +1,7 @@
 execute unless score @s dl_story matches 4..6 run tellraw @s {"text":"石伯正望着湖面，没有新的事要交代。","color":"gray","bold":false,"italic":false}
 execute if score @s dl_story matches 4 unless entity @s[tag=dl_story_lake_clues_done] run tellraw @s {"text":"===== 星斗湖 · 石伯 =====","color":"gold","bold":true,"italic":false}
 execute if score @s dl_story matches 4 unless entity @s[tag=dl_story_lake_clues_done] run tellraw @s {"text":"石伯用烟杆指了指湖岸四周：“别急着打草惊蛇。先看看湖边三处可疑痕迹——灰烬、黑布、车辙，查清了几处营地再回来。”","color":"white","bold":false,"italic":false}
-execute if score @s dl_story matches 4 unless entity @s[tag=dl_story_lake_clues_done] run tellraw @s {"text":"【任务】在星斗湖边右键调查 3 处线索，再回石伯处。","color":"yellow","bold":false,"italic":false}
+execute if score @s dl_story matches 4 unless entity @s[tag=dl_story_lake_clues_done] run tellraw @s {"text":"【任务】在星斗湖边","color":"yellow","bold":false,"italic":false,"extra":[{"keybind":"key.use"},{"text":"调查 3 处线索，再回石伯处。"}]}
 execute if score @s dl_story matches 4 if entity @s[tag=dl_story_lake_clues_done] run tellraw @s {"text":"===== 星斗湖 · 石伯 =====","color":"gold","bold":true,"italic":false}
 execute if score @s dl_story matches 4 if entity @s[tag=dl_story_lake_clues_done] run tellraw @s {"text":"石伯听完你的回报，磕了磕烟杆：“三处营地，一处比一处凶。最后那处还藏着个蚀魂执事——把他们全拔了。”","color":"white","bold":false,"italic":false}
 execute if score @s dl_story matches 4 if entity @s[tag=dl_story_lake_clues_done] run scoreboard players set @s dl_story 5

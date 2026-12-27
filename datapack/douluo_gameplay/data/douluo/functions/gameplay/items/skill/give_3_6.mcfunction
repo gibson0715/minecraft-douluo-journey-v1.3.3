@@ -1,2 +1,2 @@
 tellraw @s {"text":"解锁第六魂技：凤凰穿云击！","italic":false,"color":"red","bold":true}
-tellraw @s {"text":"按数字键 6（或长按 R 打开魂技轮盘选择第 6 格）释放。","italic":false,"color":"gray"}
+tellraw @s {"text":"按","italic":false,"color":"gray","extra":[{"keybind":"key.douluoui.skill6"},{"text":"（或长按 "},{"keybind":"key.douluoui.wheel"},{"text":" 打开魂技轮盘选择第 6 格）释放。"}]}

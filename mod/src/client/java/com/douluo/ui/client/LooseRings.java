@@ -24,8 +24,8 @@ final class LooseRings {
     static int edge(int tone){return EDGE[tone];}
     static String label(int year,int sp){return RingMeta.speciesName(sp)+"  ·  "+(year>0?RingMeta.fmtYear(year)+" 年":"年份未定");}
     private static final double TAU=2*PI;
-    private record Entry(InteractionEntity e,int year,int tone,String label,long birth,double base,long expiry){
-        double age(float dt){return max(0,e.getWorld().getTime()-birth+dt);}
+    private record Entry(InteractionEntity e,int year,int tone,String label,long localBirth,double base){
+        double age(float dt){return max(0,(double)SceneDirector.time()-localBirth+dt);}
         double y(float dt){return RingTiming.height(base,e.getY()+.27,age(dt),year);}
         Vec3d hub(float dt){return new Vec3d(e.getX(),y(dt),e.getZ());}
     }
@@ -50,9 +50,8 @@ final class LooseRings {
             double start=f.length>9?Double.parseDouble(f[9]):e.getY()-.69;
             if(!Double.isFinite(start) || abs(start-e.getY())>2)return null;
             long birth=f.length>10?Long.parseLong(f[10]):e.getWorld().getTime()-120;
-            long expiry=Long.parseLong(f[6]);
             return new Entry(e,year,tone,label(year,sp),
-                    birth,start,expiry);
+                    SceneDirector.time()-max(0L,min(24000L,e.getWorld().getTime()-birth)),start);
         }catch(IllegalArgumentException malformed){return null;}
     }
     static void tick(){
@@ -84,6 +83,10 @@ final class LooseRings {
         // Do not let a held mouse button also use the ring just placed in an empty hotbar slot.
         boolean down=mc.options.useKey.isPressed();
         if(releaseUse && down)return true;
+        if(!KeyCaps.active(DouluoUiClient.KEY_PICKUP) && LeadStage.following(mc)
+                && (direct==null || isRing(direct)) && LeadStage.input(mc)){
+            releaseUse=down;return true;
+        }
         if(direct!=null && isRing(direct)){
             if(direct.squaredDistanceTo(mc.player)>36 || !send(direct.getId()))return false;
             releaseUse=down;return true;
@@ -119,12 +122,11 @@ final class LooseRings {
     // Drain queued taps, including a down+up within a single tick. OS repeats, a held
     // key or a screen closing under that key must not become a second confirmation.
     static void key(MinecraftClient mc,KeyBinding key,boolean physical){
-        boolean queued=false;
-        while(key.wasPressed())queued=true;
-        boolean down=physical || key.isPressed();
+        boolean queued=KeyCaps.tap(key);
+        boolean down=physical;
         boolean tapped=RingTiming.tapped(queued,down,keyDown);
         keyDown=down;
-        if(!tapped || key.isUnbound() || mc.currentScreen!=null || mc.player==null || mc.world==null
+        if(!tapped || !mc.isWindowFocused() || !KeyCaps.active(key) || mc.currentScreen!=null || mc.player==null || mc.world==null
                 || mc.player.isSpectator() || MeditationStage.sitting(mc.player) || BossStage.showingIntro())return;
         send(-1);
     }
@@ -163,15 +165,15 @@ final class LooseRings {
         if(hint==null || hint.e.isRemoved() || BossStage.engaged() || mc.player.hurtTime>0)return;
         Entry chosen=focus(mc);
         if(chosen==null)chosen=hint;
-        String tap=key.isUnbound()?"潜行+右键":LeadStage.shortcut(key);
-        String help=tap+" 跟随   ·   右键收存";
+        String use=KeyCaps.name(mc.options.useKey);
+        String tap=KeyCaps.active(key)?LeadStage.shortcut(key):KeyCaps.name(mc.options.sneakKey)+"+"+use;
+        String help=tap+" 跟随   ·   "+use+" 收存";
         LeadStage.card(g,mc,sw,sh,chosen.label,help,EDGE[chosen.tone],false);
     }
     static void draw(SceneFrame ctx,LightBatch fx){
         if(visible.isEmpty() || BossStage.showingIntro())return;
         var camera=ctx.camera().getPos();
         double t=SceneDirector.time()+ctx.tickDelta();
-        long now=System.currentTimeMillis();
         int detailed=FrameBudget.critical()?0:FrameBudget.tier>=2?10:4;
         try(AureoleBatch batch=fx==null?new AureoleBatch(ctx):null){
             for(Entry d:visible){
@@ -184,7 +186,7 @@ final class LooseRings {
                 double rise=ease((age-RingTiming.FREE_GATHER)/travel);
                 double born=ease((age-2.5)/min(12,travel*.48));
                 double u=sin(PI*rise),k=ease((36.-dist)/10);
-                if(d.expiry-now<30000 && d.expiry>=now)k*=.8+.2*cos(t*.32);
+                if(age>=RingDropManager.EXPIRE_MS/50-600 && age<=RingDropManager.EXPIRE_MS/50)k*=.8+.2*cos(t*.32);
                 k*=BossStage.engaged()?.55:1;
                 double angle=RingStage.orbit(t,0);
                 int rgb=EDGE[d.tone];

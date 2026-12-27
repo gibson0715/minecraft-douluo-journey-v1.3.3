@@ -182,7 +182,11 @@ public final class DialogBridge {
                 || "douluo:scarlet_altar".equals(dim) || "douluo:tangmen_realm".equals(dim)) {
             return true;
         }
-        return player.getCommandTags().contains("dl_in_arena") || player.getCommandTags().contains("dl_shalu_fighting");
+        var tags = player.getCommandTags();
+        return tags.contains("dl_in_arena") || tags.contains("dl_shalu_fighting")
+                || ("douluo:seagod_realm".equals(dim) && tags.contains("dl_sg_active"))
+                || ("douluo:god_realm".equals(dim) && (tags.contains("dl_gt_asura_boss_spawned")
+                || tags.contains("dl_gt_angel_boss_spawned") || tags.contains("dl_gt_rakshasa_boss_spawned")));
     }
 
     /** 对话选项打开商城 / 觉醒等模态界面：保留当前会话与无敌。 */
@@ -262,7 +266,8 @@ public final class DialogBridge {
                     player.getName().getString(), sessionId, optionIndex);
             return;
         }
-        s.used[optionIndex] = true;
+        // Only a pure navigation command can be reopened. Rewards and quest choices remain one-shot.
+        s.used[optionIndex] = !s.commands.get(optionIndex).matches("/?douluo_shop (tools|mats|legacy)");
         s.revision++;
         s.lastChoiceTick = now;
         s.modal = false;
@@ -279,7 +284,7 @@ public final class DialogBridge {
         try {
             String raw = cmd.startsWith("/") ? cmd.substring(1) : cmd;
             server.getCommandManager().executeWithPrefix(
-                    server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(), raw);
+                    server.getCommandSource().withWorld(player.getServerWorld()).withEntity(player).withPosition(player.getPos()).withRotation(new net.minecraft.util.math.Vec2f(player.getPitch(),player.getYaw())).withSilent(), raw);
         } catch (Throwable t) {
             DouluoUiMod.LOGGER.warn("[douluo-dialog] choice_exec_fail player={} cmd={} err={}",
                     player.getName().getString(), cmd, t.toString());

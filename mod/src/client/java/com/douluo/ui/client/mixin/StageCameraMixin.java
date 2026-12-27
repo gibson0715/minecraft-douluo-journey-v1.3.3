@@ -18,13 +18,16 @@ abstract class StageCameraMixin {
     @Shadow protected abstract void setRotation(float yaw,float pitch);
     @Inject(method="update",at=@At("TAIL"))
     private void douluo$shot(BlockView world,Entity focus,boolean third,boolean inverse,float delta,CallbackInfo ci){
-        var shot=BossStage.shot(delta);
-        if(shot==null && third && !inverse){
-            Camera camera=(Camera)(Object)this;
-            shot=com.douluo.ui.client.Shoulder.offset(camera,focus,delta);
-        }
+        Camera camera=(Camera)(Object)this;
+        if(!third || inverse)com.douluo.ui.client.Shoulder.leave();
+        var shoulder=third && !inverse?com.douluo.ui.client.Shoulder.offset(camera,focus,delta):null;
+        var live=shoulder!=null?shoulder:new BossStage.Shot(camera.getPos(),camera.getYaw(),camera.getPitch());
+        var shot=BossStage.shot(delta,live);
+        if(shot==null)shot=shoulder;
         if(shot==null)return;
-        thirdPerson=true;
+        // During the first and final centimetres of a first-person dissolve the
+        // camera can still be inside the head. Keep the local model hidden there.
+        thirdPerson=third || shot.position().squaredDistanceTo(focus.getCameraPosVec(delta))>.24;
         setRotation(shot.yaw(),shot.pitch());
         setPos(shot.position());
     }

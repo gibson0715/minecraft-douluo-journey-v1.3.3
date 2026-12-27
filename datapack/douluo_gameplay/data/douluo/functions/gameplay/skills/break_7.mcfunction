@@ -1,1 +1,1 @@
-# Compatibility entry only. The server uses douluoSkillTerrain, off by default.
+# Compatibility entry only. The server uses douluoSkillTerrain, temporary and enabled by default.

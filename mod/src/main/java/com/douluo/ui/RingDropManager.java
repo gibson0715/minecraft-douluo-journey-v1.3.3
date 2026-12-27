@@ -29,6 +29,8 @@ public final class RingDropManager {
         boolean reserved(UUID user,long now){return owner!=null && !owner.equals(user) && now<ownerUntil;}
     }
     private static final Map<UUID,Drop> DROPS=new LinkedHashMap<>();
+    // World age is persisted across saves and does not move while single-player is paused.
+    private static long gameMs(net.minecraft.world.World world){return world.getTime()*50L;}
 
     public static int visualTier(int year){return year>=1_000_000?6:max(1,RingMeta.tierOfYear(year));}
     static void register(){
@@ -65,11 +67,23 @@ public final class RingDropManager {
             UUID owner="-".equals(fields[4])?null:UUID.fromString(fields[4]);
             long until=Long.parseLong(fields[5]),expires=Long.parseLong(fields[6]),born=Long.parseLong(fields[7]);
             if(year<1 || sp<0 || expires<=born)return null;
-            if(now>=expires){e.discard();return null;}
             double y=fields.length>9?Double.parseDouble(fields[9]):e.getY()-.69;
-            long tick=fields.length>10?Long.parseLong(fields[10]):e.getWorld().getTime()-Math.max(0,(now-born)/50);
             if(!Double.isFinite(y))return null;
-            var d=new Drop(e,year,sp,owner,until,expires,born,y,tick);
+            long tick;
+            if(fields.length>10)tick=Long.parseLong(fields[10]);
+            else {
+                // One-time migration for records predating the persisted birth tick.
+                long age=max(0L,min(System.currentTimeMillis()-born,EXPIRE_MS));
+                tick=e.getWorld().getTime()-age/50;
+                fields=Arrays.copyOf(fields,11);
+                fields[9]=Double.toString(y);fields[10]=Long.toString(tick);
+                e.setCustomName(Text.literal(String.join("|",fields)));
+            }
+            long origin=tick*50L;
+            long deadline=origin+Math.min(EXPIRE_MS,expires-born);
+            if(now>=deadline){e.discard();return null;}
+            long lock=owner==null?0:origin+max(0L,min(until-born,OWNER_MS));
+            var d=new Drop(e,year,sp,owner,lock,deadline,origin,y,tick);
             DROPS.put(e.getUuid(),d);return d;
         }catch(IllegalArgumentException badData){return null;}
     }
@@ -84,7 +98,7 @@ public final class RingDropManager {
     }
     public static boolean spawnAt(ServerWorld w,Vec3d pos,int year,int sp,int tier,ServerPlayerEntity killer){
         if(w==null || pos==null || year<1 || !Double.isFinite(pos.lengthSquared()))return false;
-        long now=System.currentTimeMillis();
+        long now=gameMs(w);
         scan(w,pos,48.,now);
         var nearby=new ArrayList<Drop>();
         for(Drop d:DROPS.values())if(d.inter.getWorld()==w && !d.inter.isRemoved()
@@ -98,8 +112,10 @@ public final class RingDropManager {
         UUID owner=killer==null || killer.isSpectator()?null:killer.getUuid();
         long until=owner==null?0:now+OWNER_MS;
         Drop d=new Drop(inter,year,max(0,sp),owner,until,now+EXPIRE_MS,now,MathHelper.clamp(pos.y+.065,y+.065,y+.25),w.getTime());
+        // Preserve the wall-time fields for old renderers. Server deadlines only use game time.
+        long legacy=System.currentTimeMillis();
         String name=NAME_PREFIX+year+"|"+d.sp+"|"+MathHelper.clamp(tier,1,5)+"|"+(owner==null?"-":owner)
-                +"|"+until+"|"+d.expireAt+"|"+now+"|"+inter.getUuid()+"|"+d.startY+"|"+d.bornTick;
+                +"|"+(owner==null?0:legacy+OWNER_MS)+"|"+(legacy+EXPIRE_MS)+"|"+legacy+"|"+inter.getUuid()+"|"+d.startY+"|"+d.bornTick;
         inter.setCustomName(Text.literal(name));inter.setCustomNameVisible(false);
         inter.setNoGravity(true);inter.setInvulnerable(true);inter.addCommandTag(TAG);
         if(!w.spawnEntity(inter)){inter.discard();return false;}
@@ -117,14 +133,13 @@ public final class RingDropManager {
         if(!d.inter.isRemoved())d.inter.discard();
     }
     public static void tick(MinecraftServer server){
-        long now=System.currentTimeMillis();
         for(var it=DROPS.values().iterator();it.hasNext();){
             var d=it.next();
             if(d.inter.isRemoved()){it.remove();continue;}
-            if(now>=d.expireAt){it.remove();d.inter.discard();}
+            if(gameMs(d.inter.getWorld())>=d.expireAt){it.remove();d.inter.discard();}
         }
         if(server.getTicks()%40==0)for(var p:server.getPlayerManager().getPlayerList())
-            scan(p.getServerWorld(),p.getPos(),32.,now);
+            scan(p.getServerWorld(),p.getPos(),32.,gameMs(p.getWorld()));
     }
     private static boolean clearPath(ServerPlayerEntity p,InteractionEntity e){
         return p.getWorld().raycast(new RaycastContext(p.getEyePos(),e.getPos().add(0,.27,0),
@@ -155,7 +170,7 @@ public final class RingDropManager {
     public static boolean tryPickup(ServerPlayerEntity p,int id,boolean attune){
         if(p==null || !p.isAlive() || p.isSpectator() || p.getCommandTags().contains("dl_in_dialog")
                 || SoulRingAbsorbManager.isAbsorbing(p) || BossBattle.inCut(p))return false;
-        long now=System.currentTimeMillis();
+        long now=gameMs(p.getWorld());
         Drop d=pick(p,id,now);
         if(d==null || d.inter.isRemoved())return false;
         if(now>=d.expireAt){remove(d);CombatEvents.message(p,"§7魂环已经消散。");return true;}
@@ -168,7 +183,9 @@ public final class RingDropManager {
         if(attune && !RingLead.canBegin(p))return true;
         // Store the actual ring first. A full pack leaves the pickup
         // in the world. A cancelled ritual leaves the item in its owner's pack.
-        if(!p.getInventory().insertStack(ring.copy())){
+        var inv=p.getInventory();
+        if((inv.getEmptySlot()<0 && inv.getOccupiedSlotWithRoomForStack(ring)<0)
+                || !inv.insertStack(ring.copy())){
             CombatEvents.message(p,"§c背包已满，魂环仍留在原地。");return true;
         }
         double drawY=RingTiming.height(d.startY,d.inter.getY()+.27,

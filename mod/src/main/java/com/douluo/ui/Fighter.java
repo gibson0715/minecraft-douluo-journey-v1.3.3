@@ -13,10 +13,11 @@ final class Fighter {
     int ready, nextBasic, lastBasic=-200, combo, resource, lastCharge, formDash, chain, lastCast=-200, lastSlot;
     final GuardRules.Window guard=new GuardRules.Window();
     int flankUntil, dodgeUntil, dodgeReady, lastUpdate, lastHit;
+    int fieldLifeReady,coverReady,mendTicks;
     int immuneUntil, cleanseUntil, immunityLock, reviveUntil, nextLife, escape, lastDodge=-200;
     int savedElement, saveUntil, lastMeal=1, riposte, concentration, trainingFlag, recast, lastExecute;
     int castNumber,surgeUntil,flow;
-    boolean revived,guardSent;
+    boolean revived,guardSent,seenTrident;
     int outfitSent=-1,ringSignature=-1;
     float dealt;
     int connections,confirmedKills;
@@ -63,8 +64,20 @@ final class Fighter {
     double multiplier(int effectiveChain) {
         double extra=bonus("attack")+(CombatEvents.inForm(player)?.20:0)+.04*effectiveChain;
         int level=Math.min(100,Math.max(1,CombatEvents.score(player,"dl_power")));
+        var strong=player.getStatusEffect(StatusEffects.STRENGTH);
+        double power=CombatBalance.attack(extra,strong==null?0:strong.getAmplifier()+1,CombatEvents.score(player,"dl_god_done")>=1);
         return (1-ElementSystem.weakness(player))*(1+level*.025)*(1+RingMeta.totalBonus(player.getScoreboard(),player))
-                *(1+SoulBoneManager.combatBonus(player))*(1+Math.min(.40,extra));
+                *(1+SoulBoneManager.combatBonus(player))*power;
+    }
+    boolean grantLife(){
+        if(BossBattle.inArena(player)){
+            if(revived)return false;
+        }else{
+            if(now()<fieldLifeReady)return false;
+            revived=false;
+        }
+        reviveUntil=now()+120;
+        return true;
     }
     void shield(double fraction,int ticks) {
         float hp=player.getMaxHealth();
@@ -99,6 +112,21 @@ final class Fighter {
     void tick() {
         int t=now();
         if(t>=wardUntil)ward=0;
+        // A short lease is renewed by the datapack for the other paths. Using
+        // a vanilla regeneration lease would reset its 50 tick healing phase.
+        int path=wid>0 && !player.isSpectator() && player.getCommandTags().contains("dl_wuhun_on")
+                ?CombatEvents.score(player,"dl_direction"):0;
+        if(path==4 || path==5){
+            if(++mendTicks>=50){
+                mendTicks=0;
+                if(!player.hasStatusEffect(StatusEffects.REGENERATION) && player.getHealth()<player.getMaxHealth())
+                    player.heal(1);
+            }
+            if(path==4 && t>=coverReady && ward<=0){
+                shield(4.0/Math.max(1,player.getMaxHealth()),160);
+                coverReady=t+400;
+            }
+        }else mendTicks=0;
         if(t>=saveUntil)savedElement=0;
         if(t-lastCast>80)chain=0;
         if(t-lastBasic>38)combo=0;

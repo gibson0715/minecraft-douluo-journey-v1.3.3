@@ -1710,7 +1710,7 @@
           },
           "targetCap": 5,
           "secondaryPct": 75,
-          "effects": "消耗当前护盾，破韧+16，不消耗魂环"
+          "effects": "基础破韧16，消耗技能护盾再加至多16，不扣吸收与魂环"
         },
         {
           "id": "w1_s5",
@@ -2833,7 +2833,7 @@
           "cdTicks": 1200,
           "startupTicks": 6,
           "geometry": {
-            "shape": "突",
+            "shape": "线",
             "length": 10.0,
             "halfWidth": 2.2
           },
@@ -3893,7 +3893,7 @@
           "cdTicks": 1200,
           "startupTicks": 5,
           "geometry": {
-            "shape": "突",
+            "shape": "线",
             "length": 12.0,
             "halfWidth": 2.0
           },
@@ -4475,7 +4475,7 @@
           },
           "targetCap": 6,
           "secondaryPct": 65,
-          "effects": "6秒内首次致死留1血并回15%，每战1次"
+          "effects": "6秒内首次致死留1血并回15%，Boss每战1次，野外间隔24秒"
         },
         {
           "id": "w11_s10",
@@ -5242,7 +5242,7 @@
           },
           "targetCap": 6,
           "secondaryPct": 65,
-          "effects": "区域友军6秒内首次致死留1血并回15%，每战1次"
+          "effects": "区域友军6秒内首次致死留1血并回15%，Boss每战1次，野外间隔24秒"
         },
         {
           "id": "w14_s9",
@@ -5430,7 +5430,7 @@
           },
           "targetCap": 4,
           "secondaryPct": 0,
-          "effects": "缓降和移速+25%共6秒，禁飞场只给移速"
+          "effects": "透明膜翼飞行60秒，移速+25%共6秒，禁飞区只给移速"
         },
         {
           "id": "w15_s6",

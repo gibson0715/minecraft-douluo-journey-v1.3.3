@@ -80,15 +80,15 @@ final class LeadStage {
         return true;
     }
     static String shortcut(KeyBinding key){
-        String name=key.getBoundKeyTranslationKey().equals("key.keyboard.comma")?"逗号":key.getBoundKeyLocalizedText().getString();
+        String name=KeyCaps.label(key);
         return "["+name+"]";
     }
     static boolean hint(DrawContext g,MinecraftClient mc,int sw,int sh,KeyBinding key){
         var a=live.get(mc.player.getUuid());
         if(a==null)return false;
-        String k=key.isUnbound()?"右键环":shortcut(key);
+        String k=shortcut(KeyCaps.active(key)?key:mc.options.useKey);
         String help=a.state==RingLead.READY?k+" 入定":RingLead.reason(a.state);
-        help+="   潜行+"+k+" 收存";
+        help+="   "+KeyCaps.name(mc.options.sneakKey)+"+"+k+" 收存";
         if(BossStage.engaged() || mc.player.hurtTime>0)help="";
         card(g,mc,sw,sh,a.label,help,LooseRings.edge(a.tone),true);
         return true;

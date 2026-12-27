@@ -59,7 +59,7 @@ public final class GuardRules {
     public static String feedback(Result r,int kind) {
         return switch(r){
             case DODGE -> "避开";
-            case PARRY -> kind==BLUE?"蓝招借力  ·  回魂 ×2  ·  可侧步反击":"弹刀  ·  回魂 ×2 五秒  ·  反击强化";
+            case PARRY -> kind==BLUE?"精准弹刀  ·  魂力 +5  ·  可侧步反击":"弹刀  ·  回魂 ×2 五秒  ·  反击强化";
             case BLOCK -> "正面防御";
             case HIT -> kind==RED?"红招命中  ·  闪避或走出范围":"受击  ·  面向来招防御";
         };

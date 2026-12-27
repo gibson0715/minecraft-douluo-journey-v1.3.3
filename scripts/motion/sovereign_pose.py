@@ -65,11 +65,16 @@ def pose_king(r,t,index,out,duration):
                 15+47*wind-14*fly+27*pull,55+86*wind+106*fly,-26+6*wind+35*fly,-9*wind)
             leg(s,5+24*wind+9*fly,8+30*wind+24*fly,6+10*wind)
             fac=wind-.89*fly
-            if (t<25 and s==1) or (t>=25 and s==-1):
-                joint('base',0,0,0,.11*s*wind,-.061*abs(fac),.14*fly)
-                joint('hip',2,-14*s*fac)
-                joint('spine',-6*wind+17*fly,-35*s*fac,10*s*wind)
-                joint('head',6*wind-11*fly,35*s*fac,-6*s*wind)
+            # Transfer load across the ribs while the first maul is returning.
+            if s==1:
+                joint('base');joint('hip',2,0);joint('spine');joint('head')
+            blend=ramp(t,21,28)
+            weight=blend if s<0 else 1-blend
+            for name,values in [('base',(0,0,0,.11*s*wind,-.061*abs(fac),.14*fly)),
+                     ('hip',(0,-14*s*fac,0,0,0,0)),
+                     ('spine',(-6*wind+17*fly,-35*s*fac,10*s*wind,0,0,0)),
+                     ('head',(6*wind-11*fly,35*s*fac,-6*s*wind,0,0,0))]:
+                out[name]=tuple(q+weight*(deg(v) if i<3 else v) for i,(q,v) in enumerate(zip(out[name],values)))
             motion=max(motion,fly)
         for s,at in ((1,20),(-1,34)):
             if at-5<t<at+9:
@@ -92,9 +97,10 @@ def pose_king(r,t,index,out,duration):
         joint('base',0,0,0,-.08*p,-.051*p,0)
         joint('hip',2,15*sustain)
         joint('spine',2-11*sustain+5*fire,22*sustain,8*sustain)
-        joint('head',1-13*sustain+5*fire,-28*sustain,-6*sustain)
+        look=sum(turn*hit(t,at-4,at,at+4)for at,turn in zip((24,31,38,45,52),(-23,-35,23,35,0)))
+        joint('head',1-13*sustain+5*fire,-28*sustain+look,-6*sustain)
         arm(-1,9+14*p,16-3*p,0,12+11*p,48+105*p,-18+10*p)
-        arm(1,14+131*sustain-23*fire,19+16*sustain,15*fire,18+17*sustain,
+        arm(1,14+131*sustain-23*fire,19+16*sustain,15*fire+look*.66,18+17*sustain,
             64+132*sustain-21*fire,-16-17*sustain+39*fire,16*fire)
         leg(1,7+22*p,8+32*p,7+7*p);leg(-1,6+14*p,9+17*p,5+6*p)
         motion=fire
@@ -123,8 +129,8 @@ def pose_king(r,t,index,out,duration):
         joint('spine',12*coil-18*high+29*crash,face*(25*coil-19*high+8*crash))
         joint('head',1+12*coil+21*high-14*crash,-face*(16*coil-15*high))
         for s in (-1,1):
-            arm(s,11+142*high+8*crash-8*coil,17+8*high-3*crash+16*coil,6*high-2*crash,14+18*high-9*crash,
-                56+121*high+141*crash, -21+17*high+15*crash,5*high)
+            arm(s,11+142*high+14*crash-8*coil,17+8*high-3*crash+16*coil,6*high-2*crash,14+18*high-9*crash,
+                56+121*high+67*crash, -21+17*high+15*crash,5*high)
             leg(s,6+42*crash+33*coil+(23+25*s*face)*hop,8+46*crash+39*coil+50*hop,6+6*crash+9*coil)
         lift=hop;motion=crash
     joint('hair',4+8*sin(t*.106)+16*lift+11*motion,2*w,-6*motion)

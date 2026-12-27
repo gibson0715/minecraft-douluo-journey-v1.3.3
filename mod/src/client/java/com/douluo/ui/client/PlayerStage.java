@@ -10,8 +10,8 @@ import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.item.ArmorItem;
+import net.minecraft.util.Arm;
+import net.minecraft.item.Items;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.*;
 import org.joml.Matrix4f;
@@ -34,7 +34,8 @@ public final class PlayerStage {
     }
     private static final class Binder {
         final Map<Integer,Motion> data=new HashMap<>();
-        final MartialRig rig;
+        final String rigKey;
+        MartialRig rig(){return MartialRig.model(rigKey);}
         Binder(int w)throws IOException{
             String key=String.format(Locale.ROOT,"%02d",w);
             Identifier id=new Identifier("douluoui","player/"+key+".dlp");
@@ -50,23 +51,27 @@ public final class PlayerStage {
                     for(int k=0;k<values.length;k++)values[k]=input.readShort();
                     data.put(seq,new Motion(n,values));
                 }
+                if(!data.containsKey(-10) || !data.containsKey(-11) || input.read()!=-1)throw new IOException("Incomplete poses");
             }
-            rig=MartialRig.model("spirit_"+key);
+            rigKey="spirit_"+key;MartialRig.prefetch(rigKey);
         }
     }
     private static final Map<Integer,Binder> BINDERS=new HashMap<>();
     private static final Map<AbstractClientPlayerEntity,Body> BODIES=new WeakHashMap<>();
     private static final class Body {
         final PlayerBones bones=new PlayerBones();
-        final float[] pose=new float[38],last=new float[38],handKey=new float[38];
+        final float[] pose=new float[38],last=new float[38],handKey=new float[38],base=new float[38];
         final GripSolver grip=new GripSolver();
-        int w,seq,at,freeze,paused,until,outfit,drawAt=-1;
-        float yaw,flightLean;
-        boolean allowed,begin;
+        final PlayerLocomotion movement=new PlayerLocomotion();
+        final MotionRhythm rhythm=new MotionRhythm();
+        int w,seq,at,until,outfit,drawAt=-1,wind,using,hitSide=1,reaction=-20;
+        float yaw;
+        boolean allowed=true,begin,charged;
         Binder binder;
+        Vec3d anchor;
         boolean setup(int wid){
             if(wid<1 || wid>16)return false;
-            if(wid!=w){
+            if(wid!=w || binder==null){
                 if(!BINDERS.containsKey(wid)){
                     try{BINDERS.put(wid,new Binder(wid));}
                     catch(IOException|RuntimeException ex){
@@ -74,129 +79,128 @@ public final class PlayerStage {
                         BINDERS.put(wid,null);
                     }
                 }
+                if(wid!=w){
+                    seq=0;begin=false;rhythm.reset();
+                }
                 w=wid;binder=BINDERS.get(w);
-                seq=0;begin=false;freeze=paused=0;
             }
             return binder!=null;
         }
         float elapsed(float delta){
-            int now=SceneDirector.time();
-            return Math.max(0,now-at-paused+Math.max(0,freeze-now)+(freeze>now?0:delta));
+            return rhythm.sample(SceneDirector.time(),at,delta);
+        }
+        boolean basic(){return seq>=-4 && seq<=-1;}
+        int duration(){
+            int n=CombatPose.length(seq);
+            if(n>0)return n;
+            var m=binder.data.get(seq);
+            if(m==null)return 0;
+            return m.length+(basic()?wind-GripSolver.peak(w,seq):0);
         }
         void begin(int wid,int motion){
-            if(!setup(wid) || !binder.data.containsKey(motion))return;
-            if(motion==-7 && seq!=-5)return;
-            if(motion==-12 && seq!=0)return;
-            if(motion==-5 && seq==-5)return;
+            if(!setup(wid) || CombatPose.length(motion)==0 && !binder.data.containsKey(motion))return;
+            if(CombatPose.execution(seq) && elapsed(0)<duration())return;
+            if(motion==-6)motion=CombatPose.PERFECT;
+            if(motion==-7 && seq!=-5 || motion==-5 && seq==-5)return;
+            if((seq==CombatPose.PERFECT || seq==CombatPose.REBOUND) &&
+                    (motion==-12 || motion==seq || motion==-5) && elapsed(0)<duration())return;
+            if(motion==-12){
+                hitSide=-hitSide;
+                if(seq>0 || basic() || seq==-5){reaction=SceneDirector.time();return;}
+            }
+            reaction=-20;
             System.arraycopy(pose,0,last,0,pose.length);
-            at=SceneDirector.time();seq=motion;paused=freeze=0;
+            at=SceneDirector.time();seq=motion;rhythm.reset();charged=false;
+            if(basic())wind=GripSolver.peak(w,seq);
+        }
+        void blend(float[] v,float amount){
+            for(int i=0;i<38;i++){
+                if(i==18 || i==19 || i==20)pose[i]+=MathHelper.wrapDegrees(v[i]-pose[i])*amount;
+                else pose[i]=MathHelper.lerp(amount,pose[i],v[i]);
+            }
+        }
+        float sample(float t){
+            System.arraycopy(base,0,pose,0,38);
+            if(seq==0)return 0;
+            float frame=basic()?CombatPose.frame(w,seq,t,wind):t;
+            Motion m=binder.data.get(seq);
+            if(m!=null)m.sample(pose,frame,1);
+            if(basic())CombatPose.strike(pose,w,-seq,t,wind,charged);
+            if(seq>0 || seq==-5 || CombatPose.length(seq)>0)CombatPose.accent(pose,w,seq,t,hitSide);
+            if((seq<=-12 || seq==-7) && seq!=CombatPose.EXECUTE)SpiritChoreography.recovery(pose,w,seq,t,duration());
+            float enter=seq==CombatPose.PERFECT || seq==-12 || seq==CombatPose.REBOUND?1:
+                    PlayerLocomotion.smooth(t/(seq==-5?1.2f:1.8f));
+            if(enter<1)blend(begin?last:base,1-enter);
+            float rest=seq==-5?0:PlayerLocomotion.smooth(1-(duration()-t)/(CombatPose.execution(seq)?5:2.7f));
+            if(rest>0)blend(base,rest);
+            return 1-rest;
         }
         boolean update(AbstractClientPlayerEntity p,float dt,boolean first){
-            if(FlightStage.flying(p) && p.isAlive() && !p.isSpectator() && !p.isInvisible() && !p.hasVehicle() && !p.isFallFlying()){
-                // V1.4.0 御气飞行：独立于战斗骨架的滑翔姿态，速度越快身体越前倾，双臂后掠，腿随气流后摆。
-                w=FlightStage.wid(p);
-                float speed=Math.max(FlightStage.speed(p),
-                        (float)p.getVelocity().horizontalLength());
-                float glide=MathHelper.clamp((speed-0.12f)/0.95f,0f,1f);
-                flightLean=MathHelper.lerp(MathHelper.clamp(dt*0.14f,0f,1f),flightLean,glide);
-                float t=SceneDirector.time()+dt;
-                float sway=MathHelper.sin(t*0.13f)*2.4f;
-                Arrays.fill(pose,0f);
-                if(first){
-                    // 第一人称：只显示向前下方伸展的双臂与灵装袖口，避免整只人物倾斜挡住镜头。
-                    pose[6]=-30f;pose[9]=-30f;pose[7]=-10f;pose[10]=10f;pose[8]=-12f;pose[11]=12f;
-                    pose[24]=pose[25]=24f;pose[30]=pose[33]=14f;
-                    yaw=MathHelper.lerpAngleDegrees(dt,p.prevBodyYaw,p.bodyYaw);
-                    bones.solve(pose,PlayerBones.slim(p),0,0,0,true);
-                    return true;
-                }
-                float g=flightLean;
-                float body=MathHelper.lerpAngleDegrees(dt,p.prevBodyYaw,p.bodyYaw);
-                float head=MathHelper.lerpAngleDegrees(dt,p.prevHeadYaw,p.headYaw);
-                float turn=MathHelper.wrapDegrees(head-body);
-                yaw=body+.7f*turn;
-                pose[0]=-26f+sway*.45f;                 // 抬头看路
-                pose[1]=0;pose[2]=0;
-                pose[3]=-9f;pose[4]=sway*.28f;pose[5]=0;
-                pose[18]=17f+41f*g;                     // 悬停较直、前冲俯身
-                pose[19]=0;pose[20]=0;
-                float arm=24f+58f*g;
-                pose[6]=arm-5f+sway;pose[7]=-9f-5f*g;pose[8]=-12f-8f*g;
-                pose[9]=arm-2f-sway;pose[10]=9f+5f*g;pose[11]=12f+8f*g;
-                pose[24]=18f+16f*g;pose[25]=18f+16f*g;
-                pose[12]=3f+8f*g+sway*.5f;pose[13]=-2f;pose[14]=-4f;
-                pose[15]=1f+2f*g-sway*.5f;pose[16]=2f;pose[17]=4f;
-                pose[26]=10f+18f*g;pose[27]=10f+24f*g;
-                pose[36]=-12f;pose[37]=-12f;
-                pose[30]=18f+14f*g;pose[33]=15f+12f*g;
-                pose[21]=0f;pose[22]=-2f+MathHelper.sin(t*.11f)*1.2f;pose[23]=0f;
-                bones.solve(pose,PlayerBones.slim(p),p.getPitch(dt),turn*(1-.7f),0,false);
-                return true;
-            }
-            if(binder==null || !allowed || !SceneOptions.current.skeleton || !p.isAlive() || p.isSpectator() ||
-                    p.isInvisible() || p.hasVehicle() || p.isUsingItem() || p.isFallFlying() || p.isSwimming() ||
-                    p.getPose()!=EntityPose.STANDING && p.getPose()!=EntityPose.CROUCHING)return false;
-            if((outfit==0 || until<=SceneDirector.time()) && seq==0)return false;
-            // V1.4.1 双模式：战斗态（dl_wuhun_on → 服务端持续下发 outfit）武魂外观常驻，不再因主手有其它物品而消失：
-            // 原先“主手非空且不是 1000+w 临时武器就 return false”的门槛已移除，切槽不影响武魂渲染。
-            float t=elapsed(dt);
-            float age=SceneDirector.time()+dt;
-            float speed=MathHelper.clamp(p.limbAnimator.getSpeed(dt)*1.54f,0,1);
-            float phase=p.limbAnimator.getPos(dt)*1.65f;
-            Motion motion=binder.data.get(seq);
-            if(seq==0){
-                binder.data.get(-10).sample(pose,age%60,1);
-                binder.data.get(-11).sample(pose,phase%16,speed);
-            }else{
-                if(motion==null)return false;
-                motion.sample(pose,t,1);
-                if(t<1.85f && begin && seq!=-5 && seq!=-6)blend(last,1-t/1.85f);
-                float rest=MathHelper.clamp((t-motion.length+2.2f)/3.2f,0,1);
-                if(seq!=-5 && rest>0){
-                    unwind();
-                    binder.data.get(-10).sample(pose,age%60,rest);
-                    binder.data.get(-11).sample(pose,phase%16,speed*rest);
-                }
-            }
-            begin=true;
+            var flight=FlightStage.state(p);
+            if(!allowed || !SceneOptions.current.skeleton || !p.isAlive() || p.isSpectator() || p.isInvisible())return false;
+            if(flight==null && (outfit==0 || until<=SceneDirector.time()) && seq==0 && !MantleStage.eating(p))return false;
+            if(!setup(flight!=null?flight.wid:w))return false;
+            float age=SceneDirector.time()+dt,t=elapsed(dt);
             float body=MathHelper.lerpAngleDegrees(dt,p.prevBodyYaw,p.bodyYaw);
             float head=MathHelper.lerpAngleDegrees(dt,p.prevHeadYaw,p.headYaw);
             float turn=MathHelper.wrapDegrees(head-body);
-            float aim=seq==0?.55f:.92f;
-            yaw=(body+aim*turn);
-            if(first){
-                System.arraycopy(pose,0,handKey,0,pose.length);
-                // Anchor both shoulders below the eye. Root spins are shown by the world rig only.
-                handKey[18]=handKey[19]=handKey[20]=handKey[21]=handKey[22]=handKey[23]=0;
-                handKey[3]*=.38f;handKey[4]*=.34f;handKey[5]*=.4f;
-                for(int k=6;k<12;k+=3){
-                    float right=k==6?1:-1;
-                    handKey[k]=MathHelper.clamp(-51+handKey[k]*.35f,-101,-35);
-                    handKey[k+1]=MathHelper.clamp(.34f*handKey[k+1]+right*4,-32,32);
-                    handKey[k+2]*=.48f;
-                }
-                handKey[24]*=.47;handKey[25]*=.47;
-                if(w==1 || w==5 || w==6){
-                    handKey[30]=MathHelper.clamp(handKey[30]+7,-38,38);
-                    handKey[31]=MathHelper.clamp(handKey[31]+9,-18,35);
+            binder.data.get(-10).sample(base,age%60,1);
+            float stride=MathHelper.clamp(p.limbAnimator.getSpeed(dt),0,1);
+            binder.data.get(-11).sample(base,p.limbAnimator.getPos(dt)*1.65f%16,stride*.56f);
+            SpiritChoreography.stance(base,w,age);
+            movement.gait(p,base,dt,age);
+            SpiritChoreography.stride(base,w,p.limbAnimator.getPos(dt)*.73f,stride);
+            float action=sample(t);
+            float aim=.92f*action*PlayerLocomotion.smooth(t/1.3f);
+            if(flight!=null)aim=MathHelper.lerp(flight.air(age),aim,.77f);
+            yaw=body+aim*turn;
+            if(p.isSleeping() && p.getSleepingDirection()!=null)yaw=p.getSleepingDirection().asRotation()+180;
+            if(stride>.01f && (seq>0 || basic() || seq==-5) && w!=16){
+                float gait=stride*action*(seq==-5?.94f:seq==-4?.21f:.49f);
+                for(int k=12;k<=17;k++)pose[k]=MathHelper.lerp(gait,pose[k],base[k]);
+                for(int k=26;k<=27;k++){
+                    pose[k]=MathHelper.lerp(gait,pose[k],base[k]);
+                    pose[k+10]=MathHelper.lerp(gait,pose[k+10],base[k+10]);
                 }
             }
-            var key=first?handKey:pose;
-            float pitch=first?0:p.getPitch(dt);
-            bones.solve(key,PlayerBones.slim(p),pitch,first?0:turn*(1-aim),p.isSneaking()?1:0,first);
-            grip.apply(bones.bind,w,seq,t,pitch,first,key);
-            if(!first && seq>=-4 && seq<=-1)BasicTrails.trace(p,w,-seq,at,dt,bones,yaw);
+            if(age-reaction<8)CombatPose.accent(pose,w,-12,age-reaction,hitSide);
+            float look=movement.special(p,pose,dt,age,action);
+            bones.wingSpread=bones.wingBeat=bones.bank=0;
+            if(flight!=null)flight.apply(pose,bones,age,dt,action);
+            else if((w==3 || w==6) && action>0){
+                float contact=basic()?wind:GripSolver.peak(w,seq);
+                var clip=MartialScore.get(w,seq);
+                bones.wingSpread=action;
+                bones.wingBeat=clip!=null?clip.wingBeat(basic()?CombatPose.frame(w,seq,t,wind):t):
+                        PlayerLocomotion.pulse(t,contact-6,contact-1,contact+3)
+                        -.74f*PlayerLocomotion.pulse(t,contact-1,contact+2,contact+7);
+                bones.bank=MathHelper.clamp(pose[5]/45,-1,1);
+            }
+            using=seq==0 && !p.isSleeping() && !inBattle(p)?PlayerLocomotion.item(p,pose,dt):0;
+            // Root X and Z always follow the exact vanilla renderer anchor. Weapon
+            // reach comes from the clavicles, hands and weapon, never a pelvis slide.
+            if(using==0 && (seq==0 || w==15 && seq==5))MantleStage.bitePose(p,pose,age);
+            pose[21]=0;
+            if(!p.isSleeping())pose[23]=0;
+            begin=true;
+            var key=first?grip.cameraPose(pose,handKey):pose;
+            float pitch=first?0:p.getPitch(dt)*look*(flight==null?1:1-.60f*flight.air(age));
+            bones.solve(key,PlayerBones.slim(p),pitch,first?0:turn*(1-aim)*look,0,first);
+            boolean standing=p.getPose()==EntityPose.STANDING || p.getPose()==EntityPose.CROUCHING;
+            if(!first && standing && !p.hasVehicle() && !p.isClimbing() && p.isOnGround() &&
+                    Math.abs(MathHelper.wrapDegrees(key[18]))<55){
+                bones.plant(flight==null?Math.max(0,key[22]*.01f):0,flight==null?1:1-flight.air(age));
+            }
+            if(using!=0)grip.item(bones.bind,p,key,dt,first);
+            else if(!MantleStage.eating(p) && (action>0 || flight==null && standing && !p.hasVehicle() && !p.isClimbing()))
+                grip.apply(bones.bind,w,seq,basic()?CombatPose.frame(w,seq,t,wind):t,pitch,first,key);
+            if(first && using==0)grip.project(bones.bind,w,seq,pose,key);
+            if(!first && standing && p.isOnGround() && Math.abs(MathHelper.wrapDegrees(key[18]))>55)
+                bones.clearRoll();
+            if(!first && basic())BasicTrails.trace(p,w,-seq,at,dt,bones,yaw);
             return true;
         }
-        void unwind(){
-            for(int k=18;k<=19;k++)pose[k]=MathHelper.wrapDegrees(pose[k]);
-        }
-        void blend(float[] v,float amount){
-            for(int i=0;i<38;i++)pose[i]=MathHelper.lerp(amount,pose[i],v[i]);
-        }
     }
-    private static final EquipmentSlot[] EQUIPMENT={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
-    private static final Set<String> MATERIALS=Set.of("leather","chainmail","gold","iron","diamond","netherite","turtle","seagod");
     static void init(){
         ClientPlayNetworking.registerGlobalReceiver(CombatEvents.OUTFIT,(mc,h,b,r)->{
             int id=b.readVarInt();UUID user=b.readUuid();int w=b.readUnsignedByte();
@@ -217,18 +221,36 @@ public final class PlayerStage {
             });
         });
     }
-    static void reset(){BINDERS.clear();BODIES.clear();Shoulder.reset();RingStage.reset();}
+    static void reload(){
+        BINDERS.clear();
+        PlayerBones.reload();
+        for(Body b:BODIES.values()){b.binder=null;b.drawAt=-1;}
+    }
+    static void reset(){BODIES.clear();reload();Shoulder.reset();RingStage.reset();}
     static void ensureFlight(AbstractClientPlayerEntity p){body(p);}
+    static void ensureMeal(AbstractClientPlayerEntity p){
+        if(!SceneOptions.current.skeleton)return;
+        Body b=body(p);
+        if(b.w==0)b.setup(15);
+    }
     private static Body body(AbstractClientPlayerEntity p){return BODIES.computeIfAbsent(p,k->new Body());}
     static void start(AbstractClientPlayerEntity p,int w,int pose){
         if(SceneOptions.current.skeleton && p!=null){Body b=body(p);b.allowed=true;b.begin(w,pose);}
     }
     static void pause(AbstractClientPlayerEntity p,int t){
         Body b=BODIES.get(p);
-        if(b!=null && SceneOptions.current.hitStop && b.seq!=0){
-            int now=SceneDirector.time();b.paused+=Math.max(0,now+t-Math.max(now,b.freeze));b.freeze=now+t;
+        if(b!=null && SceneOptions.current.hitStop && b.seq!=0 && t>0){
+            b.rhythm.impact(SceneDirector.time(),t);
         }
     }
+    static void basicTiming(AbstractClientPlayerEntity p,int wind,boolean charged){
+        Body b=BODIES.get(p);
+        if(b!=null && b.basic()){b.wind=MathHelper.clamp(wind,1,40);b.charged=charged;}
+    }
+    static void perfectGuard(AbstractClientPlayerEntity p,int w){start(p,w,CombatPose.PERFECT);}
+    static void rebound(AbstractClientPlayerEntity p,int w){start(p,w,CombatPose.REBOUND);}
+    static void execute(AbstractClientPlayerEntity p,int w){start(p,w,CombatPose.EXECUTE);}
+    static void executed(AbstractClientPlayerEntity p,int w){start(p,w,CombatPose.EXECUTED);}
     static void react(AbstractClientPlayerEntity p,int w){start(p,w,-12);}
     static void tick(){
         var mc=MinecraftClient.getInstance();
@@ -240,20 +262,28 @@ public final class PlayerStage {
         while(it.hasNext()){
             var entry=it.next(); Body b=entry.getValue();
             var p=entry.getKey();
-            if(p==null || p.isRemoved() || p.getWorld()!=mc.world || !p.isAlive() || (b.binder==null && !FlightStage.flying(p))){it.remove();continue;}
-            boolean flight=FlightStage.flying(p);
-            if(!flight && b.seq!=0 && b.seq!=-5 && b.elapsed(0)>b.binder.data.get(b.seq).length+1)b.seq=0;
-            if(!flight && b.seq==-5 && now-b.at>350 && p!=mc.player)b.seq=0;
-            if(!flight && b.seq==0 && (now>b.until || b.outfit==0)){it.remove();continue;}
+            if(p==null || p.isRemoved() || p.getWorld()!=mc.world || !p.isAlive()){it.remove();continue;}
+            var flight=FlightStage.state(p);
+            if(!b.setup(flight==null?b.w:flight.wid)){it.remove();continue;}
+            if(b.seq!=0 && b.seq!=-5 && b.elapsed(0)>=b.duration())b.seq=0;
+            if(b.seq==-5 && now-b.at>350 && p!=mc.player)b.seq=0;
+            if(flight==null && b.seq==0 && !MantleStage.eating(p) && (now>b.until || b.outfit==0)){it.remove();continue;}
+            b.movement.tick(p,now);
             b.allowed=p==mc.player || p.squaredDistanceTo(mc.player)<32*32 && ++others<=FrameBudget.extras()+2;
         }
     }
+    private static boolean inBattle(AbstractClientPlayerEntity p){
+        return p==MinecraftClient.getInstance().player ? CombatHud.combat() : SceneDirector.embodied(p);
+    }
     private static void held(AbstractClientPlayerEntity p,Body b,MatrixStack stack,VertexConsumerProvider buffers,int light,boolean left){
-        // V1.4.0：武魂外显（附体/真身/战斗姿态/御气飞行）期间不叠加主副手物品与原版盔甲层，防止挡住武魂模型。
-        if(b.outfit>0)return;
-        var item=left?p.getOffHandStack():p.getMainHandStack();
-        if(item.isEmpty() || !left && item.hasNbt() && item.getNbt().getInt("CustomModelData")==1000+b.w)return;
-        if(!left && (b.seq!=0 || SceneDirector.embodied(p)))return;
+        if(inBattle(p) || MantleStage.eating(p) && !left)return;
+        boolean off=left!=(p.getMainArm()==Arm.LEFT);
+        boolean active=(b.using&(left?2:1))!=0 && (!p.isUsingItem() ||
+                PlayerLocomotion.sideOf(p,p.getActiveHand())==(left?1:0));
+        if(!active && b.outfit>0)return;
+        var item=off?p.getOffHandStack():p.getMainHandStack();
+        if(item.isEmpty() || item.hasNbt() && item.getNbt().getInt("CustomModelData")==1000+b.w)return;
+        if(!active && !off && (b.seq!=0 || SceneDirector.embodied(p)))return;
         stack.push();
         var matrix=b.bones.bind[left?PlayerBones.LHAND:PlayerBones.RHAND];
         var entry=stack.peek();entry.getPositionMatrix().mul(matrix);entry.getNormalMatrix().mul(new Matrix3f(matrix));
@@ -273,7 +303,9 @@ public final class PlayerStage {
         Body b=BODIES.get(p);
         if(b==null || !b.update(p,delta,false))return false;
         var mc=MinecraftClient.getInstance();var dispatcher=mc.getEntityRenderDispatcher();
-        int light=dispatcher.getLight(p,delta);Vec3d anchor=p.getLerpedPos(delta);
+        int light=dispatcher.getLight(p,delta);
+        Vec3d anchor=b.anchor=new Vec3d(MathHelper.lerp(delta,p.lastRenderX,p.getX()),
+                MathHelper.lerp(delta,p.lastRenderY,p.getY()),MathHelper.lerp(delta,p.lastRenderZ,p.getZ()));
         b.drawAt=SceneDirector.time();
         stack.push();
         stack.translate(anchor.x-x,anchor.y-y,anchor.z-z);
@@ -293,31 +325,38 @@ public final class PlayerStage {
         try(var batch=new FacetBatch(ctx,false)){
             for(var en:BODIES.entrySet()){
                 var b=en.getValue();var p=en.getKey();
-                if(p==null || b.drawAt!=SceneDirector.time() || b.binder==null || b.binder.rig==null || p.isInvisible()
+                if(p==null || b.drawAt!=SceneDirector.time() || b.binder==null || p.isInvisible()
                         || p==mc.player && !ctx.camera().isThirdPerson())continue;
-                var pos=p.getLerpedPos(dt).subtract(ctx.camera().getPos());
+                b.drawAt=-1;
+                var pos=b.anchor.subtract(ctx.camera().getPos());
                 var base=new Matrix4f().translation((float)pos.x,(float)pos.y,(float)pos.z).rotateY(-b.yaw*PlayerBones.DEG);
-                b.binder.rig.equip(batch,base,b.bones,SceneDirector.time()+dt,false);
+                b.bones.ornaments=MantleStage.bind(p,b.anchor,b.yaw,b.bones,b.w,b.outfit,b.seq);
+                var rig=b.binder.rig();
+                if(rig!=null && (b.outfit!=0 || b.seq!=0))rig.equip(batch,base,b.bones,SceneDirector.time()+dt,false,b.using);
             }
         }
     }
     public static boolean first(AbstractClientPlayerEntity p,float dt,MatrixStack stack,VertexConsumerProvider.Immediate buffers,int light){
         if(SceneOptions.current.skeleton && MeditationStage.sitting(p))return true;
-        // V1.4.1 双模式：战斗态隐藏原版副手/手持物品，副手有物品也照常显示武魂手臂；探索态维持原判定。
-        if(!SceneOptions.current.arms || !MinecraftClient.isHudEnabled() || !SceneOptions.current.skeleton)return false;
-        if(!CombatHud.combat() && !p.getOffHandStack().isEmpty())return false;
+        if(!SceneOptions.current.arms || !MinecraftClient.isHudEnabled() || !SceneOptions.current.skeleton || p.isSleeping())return false;
+        if(!inBattle(p) && (p.isUsingSpyglass() || p.getMainHandStack().isOf(Items.FILLED_MAP) ||
+                p.getOffHandStack().isOf(Items.FILLED_MAP)))return false;
         Body b=BODIES.get(p);if(b==null || !b.update(p,dt,true))return false;
         stack.push();
         stack.translate(0,-1.446,-.158);
         stack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
         stack.scale(.85f,.85f,.85f);
         b.bones.paint(p,stack,buffers,light,true,b.outfit>0);
+        held(p,b,stack,buffers,light,false);held(p,b,stack,buffers,light,true);
         buffers.draw();
-        if(b.binder.rig!=null && !Tessellator.getInstance().getBuffer().isBuilding()){
+        var rig=(b.outfit!=0 || b.seq!=0)?b.binder.rig():null;
+        if(rig!=null && !Tessellator.getInstance().getBuffer().isBuilding()){
             try(var batch=new FacetBatch(stack.peek().getPositionMatrix())){
-                b.binder.rig.equip(batch,new Matrix4f(),b.bones,SceneDirector.time()+dt,true);
+                rig.equip(batch,new Matrix4f(),b.bones,SceneDirector.time()+dt,true,b.using);
             }
         }
+        if(b.outfit>0 || b.seq!=0 || MantleStage.eating(p))
+            CelestialStage.firstPerson(stack.peek().getPositionMatrix(),p,b.bones,b.w,b.seq,b.using,dt);
         stack.pop();
         return true;
     }

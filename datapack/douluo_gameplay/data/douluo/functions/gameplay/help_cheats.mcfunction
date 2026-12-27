@@ -1,6 +1,6 @@
 tellraw @s {"text":"===== 斗罗大陆 · 作弊指令大全 =====","italic":false,"color":"gold","bold":true}
 tellraw @s {"text":"本册收录数据包与模组的全部玩家可用作弊 / 快捷指令，每条都写明作用；点击分类按钮进入子页，子页内每一行都可以直接点击执行对应指令。","italic":false,"color":"white"}
-tellraw @s {"text":"使用提示：单人需在创建世界时开启「允许作弊」，联机需 OP 权限；执行命令后界面关闭属正常，按 J 可重新打开上一次界面。","italic":false,"color":"gray"}
+tellraw @s {"text":"使用提示：单人需在创建世界时开启「允许作弊」，联机需 OP 权限；执行命令后界面关闭属正常，按 ","italic":false,"color":"gray","extra":[{"keybind":"key.douluoui.dialog"},{"text":" 可重新打开上一次界面。"}]}
 tellraw @s [{"text":"[① 基础开关 · 魂技 · 觉醒/指定武魂]","color":"aqua","bold":true,"clickEvent":{"action":"run_command","value":"/function douluo:gameplay/help_cheats/basic"},"hoverEvent":{"action":"show_text","contents":{"text":"武魂开关、释放魂技、补领与 16 武魂直接切换","italic":false,"color":"yellow"}}}]
 tellraw @s [{"text":"[② 魂技令牌大全（160 条）]","color":"aqua","bold":true,"clickEvent":{"action":"run_command","value":"/function douluo:gameplay/help_cheats/skills"},"hoverEvent":{"action":"show_text","contents":{"text":"16 武魂 × 10 魂技令牌补发，右键可释放对应魂技","italic":false,"color":"yellow"}}}]
 tellraw @s [{"text":"[③ 道具 · 魂环 · 魂骨]","color":"aqua","bold":true,"clickEvent":{"action":"run_command","value":"/function douluo:gameplay/help_cheats/items"},"hoverEvent":{"action":"show_text","contents":{"text":"货币/药剂/魂环/魂骨补领","italic":false,"color":"yellow"}}}]

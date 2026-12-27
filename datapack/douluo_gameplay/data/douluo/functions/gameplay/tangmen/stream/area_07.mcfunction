@@ -1,0 +1,12 @@
+execute if score #tm_index dl_tmp matches 85 positioned -80 -17 48 run function douluo:gameplay/tangmen/build_c085
+execute if score #tm_index dl_tmp matches 86 positioned -48 -17 80 run function douluo:gameplay/tangmen/build_c086
+execute if score #tm_index dl_tmp matches 87 positioned 32 -17 -64 run function douluo:gameplay/tangmen/build_c087
+execute if score #tm_index dl_tmp matches 88 positioned 32 -17 80 run function douluo:gameplay/tangmen/build_c088
+execute if score #tm_index dl_tmp matches 89 positioned 64 -17 -32 run function douluo:gameplay/tangmen/build_c089
+execute if score #tm_index dl_tmp matches 90 positioned -16 -17 -80 run function douluo:gameplay/tangmen/build_c090
+execute if score #tm_index dl_tmp matches 91 positioned 0 -17 -80 run function douluo:gameplay/tangmen/build_c091
+execute if score #tm_index dl_tmp matches 92 positioned 80 -17 0 run function douluo:gameplay/tangmen/build_c092
+execute if score #tm_index dl_tmp matches 93 positioned 80 -17 16 run function douluo:gameplay/tangmen/build_c093
+execute if score #tm_index dl_tmp matches 94 positioned -80 -17 -48 run function douluo:gameplay/tangmen/build_c094
+execute if score #tm_index dl_tmp matches 95 positioned -80 -17 64 run function douluo:gameplay/tangmen/build_c095
+execute if score #tm_index dl_tmp matches 96 positioned -64 -17 80 run function douluo:gameplay/tangmen/build_c096

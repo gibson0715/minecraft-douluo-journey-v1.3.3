@@ -6,7 +6,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.Camera;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -14,7 +13,6 @@ import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -114,6 +112,7 @@ public final class MobOverlayRenderer {
     }
 
     public static void clearBoss() {
+        clearBeasts();
         bossId = -1;
         bossName = "";
         bossLagHp = -1f;
@@ -127,47 +126,14 @@ public final class MobOverlayRenderer {
 
     // ------------------------------------------------------------------ 判定
     private static boolean isBoss(Entity e) {
-        for (String t : e.getCommandTags()) {
-            if (t.equals("dl_boss") || t.startsWith("dl_boss_")) return true;
-        }
-        return false;
+        return bossId>=0 && e.getId()==bossId || BossStage.has(e.getId());
     }
 
-    private static boolean isSoulBeast(Entity e) {
-        return SOUL_BEASTS.containsKey(e.getId()) || e.getCommandTags().contains("dl_soulbeast");
-    }
-
-    private static int beastTier(Entity e) {
-        Integer synced = SOUL_BEASTS.get(e.getId());
-        if (synced != null) return synced;
-        int fallback = 1;
-        // v28：血条颜色 / “高阶魂兽” 按这只魂兽自己的年份档位（dl_beast_agetier），没有时退回物种基础档位
-        for (String t : e.getCommandTags()) {
-            if (t.startsWith("dl_beast_agetier")) {
-                try {
-                    return Integer.parseInt(t.substring("dl_beast_agetier".length()));
-                } catch (NumberFormatException ignored) {
-                }
-            }
-            if (t.startsWith("dl_beast_tier")) {
-                try {
-                    fallback = Integer.parseInt(t.substring("dl_beast_tier".length()));
-                } catch (NumberFormatException ignored) {
-                }
-            }
-        }
-        return fallback;
-    }
-
-    /** 是否是需要显示血条的“怪物”：当前 Boss、魂兽、Boss 载体，或未带任何 dl_ 标签的敌对生物（NPC 排除）。 */
-    private static boolean isMonster(Entity e) {
-        if (bossId >= 0 && e.getId() == bossId) return true;
-        if (isSoulBeast(e) || isBoss(e)) return true;
-        if (!(e instanceof HostileEntity)) return false;
-        for (String t : e.getCommandTags()) {
-            if (t.startsWith("dl_")) return false;
-        }
-        return true;
+    /** Invisible carriers (including Zoglins) are targetable only when the server
+     * identified the actor. Ordinary invisible mobs never gain a plate or a lock. */
+    static boolean targetable(LivingEntity e,ClientPlayerEntity player){
+        if(e==player || !e.isAlive() || e.isSpectator() || e.isRemoved() || player.isTeammate(e))return false;
+        return isBoss(e) || SOUL_BEASTS.containsKey(e.getId()) || e instanceof HostileEntity && !e.isInvisible();
     }
 
     // v1304 性能：每 4 tick 才做一次 48 格实体检索并重建血条列表；伤害飘字仍每 tick 用缓存列表监视血量。
@@ -232,9 +198,9 @@ public final class MobOverlayRenderer {
         }else{
             Set<UUID> seen = SEEN;
             seen.clear();
-            for (LivingEntity e : NEARBY) {
+            for (HudMob hm : HUD_MOBS) {
+                LivingEntity e=hm.entity;
                 if (e == null || e.isRemoved() || e.isSpectator()) continue;
-                if (!isMonster(e)) continue;
                 UUID id = e.getUuid();
                 seen.add(id);
                 float hp = e.getHealth();
@@ -289,12 +255,12 @@ public final class MobOverlayRenderer {
     private static void refreshHudMobs(ClientPlayerEntity player, List<LivingEntity> nearby) {
         HUD_MOBS.clear();
         for (LivingEntity e : nearby) {
-            if (!isMonster(e) || e.getHealth() <= 0.0f) continue;
+            if (!targetable(e,player)) continue;
             HudMob hm = new HudMob();
             hm.entity = e;
             hm.boss = isBoss(e);
-            hm.soulBeast = isSoulBeast(e);
-            hm.tier = hm.soulBeast ? beastTier(e) : 1;
+            hm.soulBeast = SOUL_BEASTS.containsKey(e.getId());
+            hm.tier = SOUL_BEASTS.getOrDefault(e.getId(),1);
             hm.distSq = e.squaredDistanceTo(player);
             HUD_MOBS.add(hm);
         }
@@ -330,44 +296,6 @@ public final class MobOverlayRenderer {
             return String.valueOf(Math.round(dmg));
         }
         return String.format(java.util.Locale.ROOT, "%.1f", dmg);
-    }
-
-    // ------------------------------------------------------------------ 世界坐标 → 屏幕坐标
-    private static final class ScreenPos {
-        int x, y;
-        double depth;
-    }
-
-    private static ScreenPos project(MinecraftClient client, double wx, double wy, double wz) {
-        Camera cam = client.gameRenderer.getCamera();
-        Vec3d cp = cam.getPos();
-        double dx = wx - cp.x;
-        double dy = wy - cp.y;
-        double dz = wz - cp.z;
-        double yaw = Math.toRadians(cam.getYaw());
-        double pitch = Math.toRadians(cam.getPitch());
-        double sinY = Math.sin(yaw);
-        double cosY = Math.cos(yaw);
-        double sinP = Math.sin(pitch);
-        double cosP = Math.cos(pitch);
-        // 右方向 (-cosY, 0, -sinY)，前方向 (-sinY*cosP, -sinP, cosY*cosP)，上方向 (-sinY*sinP, cosP, cosY*sinP)
-        double xc = dx * (-cosY) + dz * (-sinY);
-        double yc = dx * (-sinY * sinP) + dy * cosP + dz * (cosY * sinP);
-        double zc = dx * (-sinY * cosP) + dy * (-sinP) + dz * (cosY * cosP);
-        if (zc <= 0.08) return null;
-        double fov = client.options.getFov().getValue();
-        double tanHalf = Math.tan(Math.toRadians(fov * 0.5));
-        int sw = client.getWindow().getScaledWidth();
-        int sh = client.getWindow().getScaledHeight();
-        double aspect = (double) sw / (double) sh;
-        double ndcX = xc / (zc * tanHalf * aspect);
-        double ndcY = yc / (zc * tanHalf);
-        if (Math.abs(ndcX) > 1.25 || Math.abs(ndcY) > 1.25) return null;
-        ScreenPos p = new ScreenPos();
-        p.x = (int) Math.round((ndcX * 0.5 + 0.5) * sw);
-        p.y = (int) Math.round((0.5 - ndcY * 0.5) * sh);
-        p.depth = zc;
-        return p;
     }
 
     // ------------------------------------------------------------------ v26 顶部固定 Boss 血条
@@ -436,41 +364,40 @@ public final class MobOverlayRenderer {
         if (BossStage.showingIntro()) return;
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null || client.player == null) return;
-        if (client.options.hudHidden || client.currentScreen!=null) return;
+        if (client.options.hudHidden || client.currentScreen!=null || client.options.debugEnabled
+                || AstralHud.selecting() || BossRibbon.execution()) return;
 
         // ---- 1. 怪物 / Boss 血条（v38：使用每 4 tick 刷新的 HUD_MOBS 缓存，渲染线程零检索/零排序） ----
         TextRenderer tr = client.textRenderer;
         int hudSw = client.getWindow().getScaledWidth();
         int hudSh = client.getWindow().getScaledHeight();
         int drawn = 0;
+        float frameDelta = WorldProjection.delta();
+        var viewer = client.player.getLerpedPos(frameDelta);
         for (int i = 0; i < HUD_MOBS.size(); i++) {
             if (drawn >= (CombatInput.fighting()?4:8)) break;
             HudMob hm = HUD_MOBS.get(i);
             LivingEntity e = hm.entity;
             if (e == null || e.isRemoved() || e.getHealth() <= 0.0f) continue;
             // v26：当前 Boss 改由屏幕顶部固定血条显示，不再在（巨大的）头顶飘条
-            if (bossId >= 0 && e.getId() == bossId) continue;
-            double distSq = e.squaredDistanceTo(client.player);
-            double dist = Math.sqrt(distSq);
+            if (bossId >= 0 && e.getId() == bossId || BossStage.engaged() && BossStage.has(e.getId())) continue;
+            var at = e.getLerpedPos(frameDelta);
+            double dist = at.distanceTo(viewer);
             boolean focused=CombatInput.focus(e);
-            if(!focused && (dist>26 || (dist>12 && e.getHealth()>=e.getMaxHealth()) || e.isInvisibleTo(client.player)))continue;
-            var at=e.getLerpedPos(tickDelta);
-            ScreenPos sp = project(client, at.x, at.y + e.getHeight() + 0.42, at.z);
+            if(e.getWorld()!=client.world || !targetable(e,client.player))continue;
+            if(!focused && (dist>26 || (dist>12 && e.getHealth()>=e.getMaxHealth())))continue;
+            if(!client.player.canSee(e))continue;
+            var sp = WorldProjection.project(client.world,hudSw,hudSh,at.x,at.y+e.getHeight()+.42,at.z);
+            if (sp==null && focused)sp=WorldProjection.project(client.world,hudSw,hudSh,at.x,at.y+e.getHeight()*.5,at.z);
             if (sp == null) continue;
-            if (sp.x < -40 || sp.x > hudSw + 40 || sp.y < -30 || sp.y > hudSh + 30) continue;
+            if (sp.x() < -40 || sp.x() > hudSw + 40 || sp.y() < -30 || sp.y() > hudSh + 30) continue;
             boolean boss = hm.boss;
             int tier = hm.tier;
             int border;
             if (boss) {
                 border = 0xFFE8B93A;
             } else if (hm.soulBeast) {
-                border = switch (tier) {
-                    case 2 -> 0xFF5BD75B;
-                    case 3 -> 0xFF55AAFF;
-                    case 4 -> 0xFFB56BFF;
-                    case 5 -> 0xFFFFD24A;
-                    default -> 0xFFC5C9CE;
-                };
+                border = RingInfoUtil.tierColor(tier);
             } else {
                 border = 0xFFC0392B;
             }
@@ -481,19 +408,25 @@ public final class MobOverlayRenderer {
             float hp = e.getHealth();
             float max = Math.max(1.0f, e.getMaxHealth());
             float ratio = MathHelper.clamp(hp / max, 0.0f, 1.0f);
-            int x0 = sp.x - barW / 2;
+            int x0 = sp.x() - barW / 2;
             int half=Math.max(barW/2,Math.round(Math.min(144,tr.getWidth(e.getDisplayName()))*.36f));
-            if(sp.x-half<1||sp.x+half>=hudSw-1)continue;
-            int top=BossStage.engaged()?60:15;
-            int bottom=hudSh-89;
-            int y0=sp.y;
-            if(y0<top-20 || y0>bottom || bottom<top)continue;
-            y0=Math.max(top,y0);
-            if(overlaps(sp.x-half,sp.x+half,y0,drawn)){
+            if(sp.x()-half<1||sp.x()+half>=hudSw-1)continue;
+            int top=BossStage.engaged()?71:bossId>=0?57:16;
+            if(sp.x()+half>hudSw-AstralHud.effectsWidth(client))top=Math.max(top,AstralHud.effectsBottom(client)+12);
+            int bottom=hudSh-88;
+            if(!AstralHud.wide(hudSw) && (CombatHud.active() || VitalHud.enabled()))
+                bottom=AstralHud.dock(hudSw,hudSh)-22;
+            if(!focused && !DMGS.isEmpty() && sp.x()+half>hudSw-132 && sp.y()>hudSh/2-61 && sp.y()<hudSh/2+15)continue;
+            int y0=sp.y();
+            if(bottom<top || !focused && (y0<top-20 || y0>bottom))continue;
+            y0=MathHelper.clamp(y0,top,bottom);
+            if(Math.abs(sp.x()-hudSw/2)<=half+9 && Math.abs(y0-hudSh/2)<22)y0=hudSh/2-23;
+            if(y0<top)continue;
+            if(overlaps(sp.x()-half,sp.x()+half,y0,drawn)){
                 y0-=26;
-                if(y0<top || overlaps(sp.x-half,sp.x+half,y0,drawn))continue;
+                if(y0<top || overlaps(sp.x()-half,sp.x()+half,y0,drawn))continue;
             }
-            barLeft[drawn]=sp.x-half;barRight[drawn]=sp.x+half;barY[drawn++]=y0;
+            barLeft[drawn]=sp.x()-half;barRight[drawn]=sp.x()+half;barY[drawn++]=y0;
 
             // 外框 + 底
             context.fill(x0 - 1, y0 - 1, x0 + barW + 1, y0 + barH + 1, border);
@@ -515,19 +448,19 @@ public final class MobOverlayRenderer {
                 }
             }
 
-            // 名字（0.78 缩放）
+            // 名字
             MatrixStack m = context.getMatrices();
             m.push();
-            m.translate(sp.x, y0 - 11.5f, 0);
-            float size=Math.min(.72f,2f*half/Math.max(1,tr.getWidth(e.getDisplayName())));
+            m.translate(sp.x(), y0 - 11.5f, 0);
+            float size=Math.min(.86f,2f*half/Math.max(1,tr.getWidth(e.getDisplayName())));
             m.scale(size,size,1.0f);
             context.drawCenteredTextWithShadow(tr, e.getDisplayName(), 0, 0, boss ? 0xFFFFD24A : 0xFFF2F2F2);
             m.pop();
 
-            // 生命数值（0.62 缩放）
+            // 生命数值
             m.push();
-            m.translate(sp.x, y0 + barH + 2.0f, 0);
-            m.scale(0.62f, 0.62f, 1.0f);
+            m.translate(sp.x(), y0 + barH + 2.0f, 0);
+            m.scale(.82f,.82f,1.0f);
             String hpTxt = ((int) Math.ceil(hp)) + "/" + ((int) Math.ceil(max));
             String finalTxt = boss ? "BOSS  " + hpTxt : (hm.soulBeast && tier >= 4 ? "高阶魂兽  " + hpTxt : hpTxt);
             context.drawCenteredTextWithShadow(tr, finalTxt, 0, 0, 0xFFE6E6E6);
@@ -543,7 +476,8 @@ public final class MobOverlayRenderer {
         int sw2 = client.getWindow().getScaledWidth();
         int sh2 = client.getWindow().getScaledHeight();
         float anchorX = sw2 - 16f;
-        float anchorY = sh2 * 0.48f;
+        float anchorY = Math.min(sh2*.48f,AstralHud.dock(sw2,sh2)-28);
+        if(AstralHud.wide(sw2))anchorY=sh2*.48f;
         int slot = 0;
         for (int i = DMGS.size() - 1; i >= 0 && slot < DMG_MAX_SHOW; i--) {
             Dmg d = DMGS.get(i);
@@ -558,6 +492,7 @@ public final class MobOverlayRenderer {
             float s = d.scale * pop;
             int tw = tr.getWidth(d.text);
             float y = anchorY - slot * 13f;
+            if(y<Math.max(BossStage.engaged()?59:28,AstralHud.effectsBottom(client)))break;
             MatrixStack m = context.getMatrices();
             m.push();
             m.translate(anchorX + slide * 10f, y, 0);

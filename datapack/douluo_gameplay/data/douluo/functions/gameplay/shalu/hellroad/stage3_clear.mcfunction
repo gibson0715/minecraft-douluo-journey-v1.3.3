@@ -1,3 +1,4 @@
+tag @s remove dl_hr_defeated
 tag @s remove dl_hr_active
 scoreboard players set @s dl_hr_stage 0
 tag @s add dl_hellroad_clear
@@ -11,7 +12,3 @@ title @s times 10 60 20
 tellraw @s {"text":"【地狱路】三段拦路恶灵尽数伏诛！奖励：150 金魂币、8 魂环结晶、3 魂骨碎片。","color":"gold","bold":true}
 playsound douluo:true_body master @s ~ ~ ~ 1.0 0.9
 particle minecraft:dust 0.8 0.1 0.1 1.4 ~ ~1 ~ 2 2 2 0.1 80
-# v132：卸载地狱路三处临时强加载区块
-execute in douluo:slaughter_city run forceload remove 0 -430 0 -430
-execute in douluo:slaughter_city run forceload remove 0 -730 0 -730
-execute in douluo:slaughter_city run forceload remove 0 -1010 0 -1010

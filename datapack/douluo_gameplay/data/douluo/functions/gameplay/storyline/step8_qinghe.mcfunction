@@ -1,5 +1,5 @@
 execute unless score @s dl_story matches 8 run tellraw @s {"text":"青禾正低头整理药柜，似乎不便再多言。","color":"gray","bold":false,"italic":false}
-execute if score @s dl_story matches 8 if entity @s[tag=!dl_story_pharmacy_done] run tellraw @s {"text":"青禾压低声音：“药庐最近失窃了三瓶凝魂露，我已经被盯上了。你先别声张——帮我查清药庐周围三处痕迹（右键调查），再处理跟来的尾巴。”","color":"white","bold":false,"italic":false}
+execute if score @s dl_story matches 8 if entity @s[tag=!dl_story_pharmacy_done] run tellraw @s {"text":"青禾压低声音：“药庐最近失窃了三瓶凝魂露，我已经被盯上了。你先别声张——帮我查清药庐周围三处痕迹（","color":"white","bold":false,"italic":false,"extra":[{"keybind":"key.use"},{"text":"调查），再处理跟来的尾巴。”"}]}
 execute if score @s dl_story matches 8 if entity @s[tag=!dl_story_pharmacy_done] run tellraw @s {"text":"【任务】调查七宝药庐周围的 3 处线索，击退追踪而来的蚀魂执事后，再回青禾处。","color":"yellow","bold":false,"italic":false}
 execute if score @s dl_story matches 8 if entity @s[tag=dl_story_pharmacy_done] if entity @s[tag=!dl_story_qinghe_heard] run tellraw @s {"text":"===== 七宝药庐 · 青禾 =====","color":"gold","bold":true,"italic":false}
 execute if score @s dl_story matches 8 if entity @s[tag=dl_story_pharmacy_done] if entity @s[tag=!dl_story_qinghe_heard] run tellraw @s {"text":"青禾把一包药粉推到你面前，压低声音：“最近药庐失窃了三瓶‘凝魂露’，账册上却写着‘损耗’。我偷偷留了失窃记录和一瓶残液。”","color":"white","bold":false,"italic":false}

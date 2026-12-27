@@ -161,7 +161,7 @@ scoreboard players add #tick dl_tick 0
 gamerule keepInventory true
 gamerule announceAdvancements false
 gamerule doImmediateRespawn true
-tellraw @a {"text":"【斗罗大陆 v17】魂师玩法层已加载：按 C 打开魂师面板，按 G 一键召唤/收回武魂并开启魂环，数字键 1~4 释放魂技，长按 R 呼出左侧魂技栏。","italic":false,"color":"gold","bold":true}
+tellraw @a {"text":"【斗罗大陆 v17】魂师玩法层已加载：按 ","italic":false,"color":"gold","bold":true,"extra":[{"keybind":"key.douluoui.panel"},{"text":" 打开魂师面板，按 "},{"keybind":"key.douluoui.wuhun"},{"text":" 一键召唤/收回武魂并开启魂环，数字键 1~4 释放魂技，长按 "},{"keybind":"key.douluoui.wheel"},{"text":" 呼出左侧魂技栏。"}]}
 tellraw @a [{"text":"输入 ","italic":false,"color":"gray"},{"text":"/function douluo:gameplay/help","color":"yellow","clickEvent":{"action":"run_command","value":"/function douluo:gameplay/help"},"hoverEvent":{"action":"show_text","contents":"点击查看魂师玩法帮助"}},{"text":" 查看玩法说明。","italic":false,"color":"gray"}]
 scoreboard objectives add dl_bounty dummy
 scoreboard objectives add dl_bounty_base dummy
@@ -186,10 +186,8 @@ execute in douluo:boss_arena run forceload remove -16 -16 32 32
 execute in douluo:boss_arena run forceload add -6 -6 6 6
 difficulty normal
 function douluo:gameplay/story/migrate_v14_giants
-execute in minecraft:overworld run forceload add 1968 416 1999 447
+# 只处理已经载入的巨兽。v17 的整图去重已退出启动流程，保留手动修复入口。
 function douluo:gameplay/story/dedupe_giants_load
-execute in minecraft:overworld run forceload remove 1968 416 1999 447
-function douluo:gameplay/story/dedupe_v17_load
 # v35_story_begin
 scoreboard objectives add dl_story dummy
 scoreboard objectives add dl_story_choice1 dummy
@@ -198,12 +196,14 @@ scoreboard objectives add dl_story_path dummy
 scoreboard objectives add dl_story_final dummy
 scoreboard objectives add dl_story_end dummy
 scoreboard objectives add dl_story_clue dummy
+scoreboard objectives add dl_hunt_id dummy
+scoreboard objectives add dl_hunt_left dummy
 scoreboard objectives add dl_story_camp_wave dummy
 scoreboard objectives add dl_story_shards dummy
 function douluo:gameplay/storyline/load_init
 # v35_story_end
 # v1.3.1：禁用 v1.7 遗留的启动 dedupe 迁移（每档启动强加载 25 个 NPC 区块再卸载保存，造成进服/切维度卡顿；NPC 早已去重）
-scoreboard players set #v17_dedupe dl_tick 1000
+
 # v36_seagod_begin
 scoreboard objectives add dl_seagod dummy
 scoreboard objectives add dl_seagod_affinity dummy
@@ -277,6 +277,3 @@ function douluo:gameplay/setup/fix_awaken_master
 scoreboard objectives add dl_god_trial dummy
 scoreboard objectives add dl_god_trial_p dummy
 scoreboard objectives add dl_god_trial_tmp dummy
-# V1.4.0：旧存档若曾持久化 douluoSkillTerrain=false，这里一次性恢复默认开启（野外可破坏，斗罗保护区仍由模组判定保护）
-execute unless data storage douluo:config {terrain_default_v140:1b} run gamerule douluoSkillTerrain true
-execute unless data storage douluo:config {terrain_default_v140:1b} run data modify storage douluo:config terrain_default_v140 set value 1b

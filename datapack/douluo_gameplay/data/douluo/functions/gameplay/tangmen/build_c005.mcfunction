@@ -1,121 +1,14 @@
-# 唐门秘境分帧构建 5/117（每段约 120 条命令）
-execute in douluo:tangmen_realm run setblock -21 -14 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -21 -13 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -20 -16 35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -20 -15 35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -20 -14 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -20 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -20 -16 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -20 -15 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -20 -14 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -20 -13 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -19 -16 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -19 -15 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -19 -14 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -19 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -19 -16 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -19 -15 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -19 -14 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -19 -13 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -18 -16 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -18 -15 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -18 -14 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -18 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -18 -16 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -18 -15 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -18 -14 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -18 -13 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -17 -16 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -17 -15 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -17 -14 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -17 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -17 -16 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -17 -15 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -17 -14 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -17 -13 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -16 -16 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -16 -15 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -16 -14 35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -16 -13 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -16 -16 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -16 -15 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -16 -14 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -16 -13 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -15 -16 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -15 -15 35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -15 -14 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -15 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -15 -16 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -15 -15 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -15 -14 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -15 -13 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -14 -16 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -14 -15 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -14 -14 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -14 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -14 -16 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -14 -15 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -14 -14 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -14 -13 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -13 -16 35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -13 -15 35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -13 -14 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -13 -13 35 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock -13 -16 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -13 -15 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -13 -14 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -13 -13 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -12 -16 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -12 -15 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -12 -14 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -12 -13 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -12 -16 -35 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock -12 -15 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -12 -14 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -12 -13 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -11 -16 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -11 -15 35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -11 -14 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -11 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -11 -16 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -11 -15 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -11 -14 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -11 -13 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -10 -16 35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -10 -15 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -10 -14 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -10 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -10 -16 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -10 -15 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -10 -14 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -10 -13 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -9 -16 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -9 -15 35 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock -9 -14 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -9 -13 35 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock -9 -16 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -9 -15 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -9 -14 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -9 -13 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -8 -16 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -8 -15 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -8 -14 35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -8 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -8 -16 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -8 -15 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -8 -14 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -8 -13 -35 minecraft:mossy_stone_bricks
-execute in douluo:tangmen_realm run setblock -7 -16 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -7 -15 35 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock -7 -14 35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -7 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -7 -16 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -7 -15 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -7 -14 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -7 -13 -35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -6 -16 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -6 -15 35 minecraft:cobblestone
-execute in douluo:tangmen_realm run setblock -6 -14 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -6 -13 35 minecraft:stone_bricks
-execute in douluo:tangmen_realm run setblock -6 -16 -35 minecraft:cracked_stone_bricks
-execute in douluo:tangmen_realm run setblock -6 -15 -35 minecraft:cobblestone
+# Chunk -3, -4 · 5/119. Check the live chunk before every slice.
+function douluo:gameplay/tangmen/stream/open
+execute unless score #tm_ready dl_tmp matches 1 run return 0
+execute if score #tm_slice dl_tmp matches 0 if block -48 -17 -64 minecraft:polished_blackstone if block -38 43 -49 minecraft:polished_blackstone if block -38 10 -49 minecraft:polished_blackstone if block -39 26 -64 minecraft:polished_blackstone_bricks run scoreboard players set #tm_slice dl_tmp 2
+execute if score #tm_slice dl_tmp matches 1 run function douluo:gameplay/tangmen/blocks/c005_1
+execute if score #tm_slice dl_tmp matches 0 run function douluo:gameplay/tangmen/blocks/c005_0
+execute unless score #tm_slice dl_tmp matches 2 run return 0
+execute if block -48 -17 -64 minecraft:grass_block run scoreboard players set #tm_slice dl_tmp 0
+execute if block -38 43 -49 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if block -38 10 -49 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if block -39 26 -64 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if score #tm_slice dl_tmp matches 0 run return 0
+execute positioned -35.3 -11.4 -56 unless entity @e[type=minecraft:text_display,tag=dl_tm_decor,distance=..0.6] run summon minecraft:text_display -35.3 -11.4 -56 {Tags:["dl_tm_decor"],text:'{"text":"唐 门 试 炼 场","color":"gold","bold":true}',billboard:"center",alignment:"center",background:0,shadow:1b,see_through:0b,view_range:64.0f}
+function douluo:gameplay/tangmen/stream/advance

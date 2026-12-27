@@ -58,16 +58,19 @@ final class AbyssFX {
         m.tri(core,PEARL,-.03,0,radius*.79,.039,height*.73,radius*.65,0,height,0);
         m.alpha=255;
     }
-    static void surfaces(FacetBatch m,Vec3d p,Vec3d f,int action,float t,Vec3d target){
+    static void surfaces(FacetBatch m,Vec3d p,BossStage.State state,float delta){
+        Vec3d f=state.shownAxis(delta);
+        int action=state.action;
+        float t=state.shownAge(delta);
         double lift=action==7?fade(9,19,t)*(1-fade(19,32,t))+.68*fade(35,44,t)*(1-fade(44,51,t)):0;
         shade(m,p,f,1.26,.82,1-lift*.72);
         for(int s:new int[]{1,-1})shade(m,local(p,f,.385*s,.001,.06),f,.265,.37,.87*(1-lift));
         if(action==5 || action==7){
             int n=action==5?5:2;
             for(int j=0;j<n;j++){
-                float a=t-(action==5?24+7*j:32+19*j);
+                float a=state.t(delta)-(action==5?24+7*j:32+19*j);
                 if(a<0 || a>15)continue;
-                Vec3d c=action==5?node(target,j):target.add(f.multiply(5*j));
+                Vec3d c=action==5?node(state.target,j):state.target.add(state.axis.multiply(5*j));
                 double size=(action==5?1.95:2.6)*fade(-.4,2,a)*(1-fade(6,15,a));
                 for(int i=0;i<(action==5?6:12);i++){
                     double dir=i*TAU/(action==5?6:12);
@@ -152,11 +155,16 @@ final class AbyssFX {
             b.ray(x,y,.128,tone,g*.46);b.ray(x,y,.036,PEARL,g*.77);
         }
     }
-    static void shine(LightBatch b,MartialRig rig,Vec3d p,Vec3d f,int action,float age,float duration,double size,float time,Vec3d target){
+    static void shine(LightBatch b,MartialRig rig,Vec3d p,BossStage.State state,float delta,float time){
+        int action=state.action;
+        float age=state.shownAge(delta),speed=state.shownSpeed(delta);
+        Vec3d f=state.shownAxis(delta);
+        double size=state.shownSize(delta);
+        float duration=state.duration;
         double range=p.squaredDistanceTo(b.camera);
         if(size<.1 || range>54*54)return;
-        Vec3d chest=rig.socket("core",p,f,action,age,duration,size,.035);
-        Vec3d eye=rig.socket("pupil",p,f,action,age,duration,size,.004);
+        Vec3d chest=rig.socket("core",p,f,action,age,duration,size,speed,.035);
+        Vec3d eye=rig.socket("pupil",p,f,action,age,duration,size,speed,.004);
         double k=action>=4?.68:.31;
         light(b,chest,.46,VIOLET,k+.08*sin(time*.17));
         Vec3d iris=eye;
@@ -164,7 +172,7 @@ final class AbyssFX {
         if(range<14*14)b.ray(local(iris,f,-.14,0,0),local(iris,f,.16,.006,0),.012,0xFFA345,.26);
         for(int s=-1;s<=1;s+=2){
             String socket=s==1?"socket1":"socket-1";
-            var a=rig.socket(socket,p,f,action,age,duration,size,.031);
+            var a=rig.socket(socket,p,f,action,age,duration,size,speed,.031);
             light(b,a,.47,ICE,.57*k);
             if(action>=4 || action==-1){
                 // Interpolating bind transforms keeps the trails attached under slow motion and high frame rates.
@@ -172,7 +180,7 @@ final class AbyssFX {
                 int n=range<20*20?20:10;
                 for(int i=1;i<=n;i++){
                     double j=i/(double)n;
-                    Vec3d v=rig.socket(socket,p,f,action,(float)max(0,age-4.2*j),duration,size,.031);
+                    Vec3d v=rig.socket(socket,p,f,action,(float)max(0,age-4.2*j),duration,size,speed,.031);
                     double vel=min(1,v.distanceTo(last)*n*.24);
                     double weight=(1-j)*(1-j)*vel;
                     if(weight>.011){
@@ -195,9 +203,12 @@ final class AbyssFX {
             double h=period(time*.021+i*.5);
             water(b,p,1.1+h*1.62,.073,time+i*31,i==0?COLD:VIOLET,(1-h)*.36,42);
         }
+        // Zone impacts stay on the encounter clock, including after a packet correction.
+        float hitAge=state.t(delta);
+        Vec3d target=state.target;
         if(action==4){
             for(int j=0;j<2;j++){
-                double a=age-(20+j*14);
+                double a=hitAge-(20+j*14);
                 if(a< -5 || a>9)continue;
                 for(int i=0;i<3;i++){
                     double q=fade(-5,3,a-i*.53),r=.32+.52*q;
@@ -214,7 +225,7 @@ final class AbyssFX {
         }else if(action==5){
             for(int j=0;j<5;j++){
                 Vec3d c=node(target,j);
-                double a=age-24-7*j;
+                double a=hitAge-24-7*j;
                 if(a> -23 && a<1){
                     double progress=fade(-23,-4,a),angle=j*TAU/5+1.15*progress;
                     Vec3d start=local(p,f,cos(angle)*2.47,4.2+sin(angle)*.93,.25);
@@ -226,8 +237,8 @@ final class AbyssFX {
                 shock(b,c,j,a,2.6,PLUM,1);
             }
         }else if(action==6){
-            if(age<42){
-                int pass=age>29?1:0;
+            if(hitAge<42){
+                int pass=hitAge>29?1:0;
                 for(int i=0;i<76;i++){
                     double a=i*2.4+tMod(time),d=period(hash(i+7)-time*.035);
                     double r=d*(pass==0?4:5.5);
@@ -235,11 +246,11 @@ final class AbyssFX {
                     b.ray(q,q.lerp(chest,.14),.066,VIOLET,(1-d)*.96);
                 }
             }
-            shock(b,p,1,age-24,4,ICE,1);shock(b,p,2,age-40,9,VIOLET,1);
+            shock(b,p,1,hitAge-24,4,ICE,1);shock(b,p,2,hitAge-40,9,VIOLET,1);
         }else if(action==7){
             for(int j=0;j<2;j++){
-                double a=age-32-j*19;
-                Vec3d goal=target.add(f.multiply(j*5));
+                double a=hitAge-32-j*19;
+                Vec3d goal=target.add(state.axis.multiply(j*5));
                 if(a> -15 && a<2){
                     double energy=fade(-15,-4,a)*(1-fade(0,2,a));
                     for(int i=0;i<7;i++){

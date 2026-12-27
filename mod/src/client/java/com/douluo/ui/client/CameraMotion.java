@@ -6,39 +6,97 @@ import static java.lang.Math.*;
 
 /** Cinematic impulses are visual only. No modification to aim, clock, movement, or hit processing. */
 public final class CameraMotion {
-    private static int trigger=-200, nextFlash, sign=1, start;
-    private static double power;
+    public static void track(float delta){CombatInput.track(MinecraftClient.getInstance(),delta);}
+    private static int trigger=-200,nextFlash;
+    private static double power,latest;
     private static boolean pulse;
-
+    // A replacement fades the previous envelope, never the player's base field of view.
+    // Equal-time triggers coalesce. Outgoing tails expire in at most three ticks.
+    private record Accent(double start,double hit,double strength,int side,double release) {
+        double sample(double now,boolean roll) {
+            double t=now-hit, lead=hit-start;
+            if(now<=start || t>=11 || now>=release+3)return 0;
+            double pull=min(1.37,lead*.45);
+            double pre=(roll?-.29:-2.65)*min(1,lead/3);
+            double peak=roll?.64:3.15,tail=roll?-.087:-.36;
+            double v;
+            if(t< -pull)v=pre*ramp(-lead,-pull,t);
+            else if(t<2.32)v=pre+(peak-pre)*ramp(-pull,2.32,t);
+            else if(t<6.45)v=peak+(tail-peak)*ramp(2.32,6.45,t);
+            else v=tail*(1-ramp(6.45,11,t));
+            return strength*v*(roll?side:1)*(1-ramp(release,release+(roll?3:2.45),now));
+        }
+    }
+    private static final Accent[] accents=new Accent[5];
+    private static double ramp(double a,double b,double x){
+        if(x<=a)return 0;
+        if(x>=b)return 1;
+        double u=(x-a)/(b-a);
+        return u*u*u*(10+u*(-15+6*u));
+    }
     private CameraMotion() {}
-    static void reset() { trigger=-200;power=0;nextFlash=0; }
+    static void reset() {
+        trigger=-200;power=0;nextFlash=0;pulse=false;
+        if(SceneDirector.time()==0){
+            // SceneDirector zeroes its clock before a disconnect or world change.
+            latest=0;
+            CinematicLens.clear();
+            java.util.Arrays.fill(accents,null);
+        }else{
+            // A skipped intro hands back control without dropping the current accent.
+            release(max(latest,SceneDirector.time()));
+        }
+    }
     static void kick(int wind, double strength,int side,boolean white) {
-        int now=SceneDirector.time();
-        if(now<trigger && strength<power)return;
-        start=now; trigger=now+wind; power=strength; sign=side>=0?1:-1;
+        int tick=SceneDirector.time();
+        if(tick<trigger && strength<power)return;
+        trigger=tick+max(0,wind);power=strength;
         pulse=white && trigger>=nextFlash;
         if(pulse)nextFlash=trigger+45;
+        if(!active())return;
+        // Packets may land between two renders of the same tick.
+        double now=max(tick,latest);
+        int free=release(now);
+        if(free>=0)accents[free]=new Accent(now,max(now,trigger),strength,side>=0?1:-1,Double.POSITIVE_INFINITY);
     }
-    private static double age(float fraction) { return SceneDirector.time()+fraction-trigger; }
+    private static int release(double now){
+        int free=-1;
+        for(int i=0;i<accents.length;i++){
+            Accent a=accents[i];
+            if(a==null || now>=a.release+3 || now>=a.hit+11 || now<=a.start){
+                accents[i]=null;free=i;
+            }
+            else if(a.release>now)accents[i]=new Accent(a.start,a.hit,a.strength,a.side,now);
+        }
+        return free;
+    }
+    private static double age(float fraction) { return SceneDirector.time()-trigger+(double)fraction; }
     private static boolean active() {
         MinecraftClient c=MinecraftClient.getInstance();
-        return SceneOptions.current.camera && c.player!=null && c.getCameraEntity()==c.player
+        return SceneOptions.current.camera && c.world!=null && c.player!=null && c.getCameraEntity()==c.player
+                && c.player.isAlive() && !c.player.isSpectator() && !c.player.isSleeping()
                 && !c.player.isUsingSpyglass() && c.currentScreen==null;
     }
+    private static double sample(float delta,boolean roll){
+        double now=CinematicLens.clock(delta);
+        latest=max(latest,now);
+        double sum=0;
+        for(Accent a:accents)if(a!=null)sum+=a.sample(latest,roll);
+        if(MinecraftClient.getInstance().options.getPerspective().isFirstPerson())sum*=roll?.38:.58;
+        return sum;
+    }
     public static double fov(double initial,float delta) {
-        if(!active())return initial;
-        double t=age(delta);
-        double wind=max(0,min(1,1+t/max(1,trigger-start)));
-        double k=t<0?-4.1*wind*wind : 4.6*exp(-.32*t)*cos(.48*t);
-        double offset=BossStage.fov(delta);
-        if(t<15 && t>=start-trigger)offset+=power*k;
+        if(!active()){
+            java.util.Arrays.fill(accents,null);
+            return initial;
+        }
+        double offset=BossStage.fov(delta)+sample(delta,false);
         return initial+max(-initial*.13,min(initial*.12,offset));
     }
     public static float bank(float delta) {
         if(!active())return 0;
-        double t=age(delta);
-        if(t>10 || t< -4)return 0;
-        return (float)(sign*power*(t<0?-.55*(1+t/4):1.10*cos(t*.78)*exp(-.37*t)));
+        double scale=MinecraftClient.getInstance().options.getDamageTiltStrength().getValue();
+        return (float)(scale*max(-.87,min(.87,sample(delta,true))));
     }
     static void overlay(DrawContext dc,float delta) {
         double t=age(delta);

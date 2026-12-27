@@ -94,12 +94,17 @@ public final class HonorTitleClient {
         return uuid != null && TRANSFORMED.contains(uuid);
     }
 
-    /** 返回指定玩家封号前缀（不含「斗罗」后缀）；无封号返回 null。 */
+    public static boolean hasTitle(UUID uuid) {
+        if (uuid==null) return false;
+        String prefix=TITLES.get(uuid);
+        return (prefix!=null && !prefix.isBlank()) || GODS.containsKey(uuid);
+    }
+
+    /** The plate already paints the god title. Keep an identical prefix in the editor only. */
     public static String getPrefix(UUID uuid) {
-        if (uuid == null) {
-            return null;
-        }
-        return TITLES.get(uuid);
+        if (uuid==null) return null;
+        String prefix=TITLES.get(uuid);
+        return prefix!=null && prefix.equals(GODS.get(uuid)) ? "" : prefix;
     }
 
     public static String getSelfPrefix(MinecraftClient client) {

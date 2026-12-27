@@ -11,4 +11,4 @@ playsound minecraft:ui.toast.challenge_complete master @a ~ ~ ~ 0.9 0.8
 tellraw @s [{"text":"【神位传承】","color":"gold","bold":true},{"text":"你继承了神位，全属性 +30% 已生效！金色「神赐魂环」（第十魂环）正在凝聚。","color":"yellow"}]
 tellraw @s [{"text":"【承接神赐魂环】","color":"gold","bold":true},{"text":"请找安全处停下——魂环将悬浮于你头顶，你需要盘膝入定 50 秒完成承接。","color":"white"}]
 tellraw @s [{"text":"注意：","color":"red"},{"text":"承接期间不可移动、不可攻击，受击会被打断并中断进度（5 秒后自动重新入定）；神赐魂环不会丢失。","color":"gray"}]
-tellraw @s [{"text":"承接完成后：第十魂环归位、第十魂技·神技解锁（数字键 0 / 长按 R 滚轮）。","color":"gray"}]
+tellraw @s [{"text":"承接完成后：第十魂环归位、第十魂技·神技解锁（","color":"gray","extra":[{"keybind":"key.douluoui.skill10"},{"text":" / 长按 "},{"keybind":"key.douluoui.wheel"},{"text":" 滚轮）。"}]}]

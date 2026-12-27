@@ -23,9 +23,13 @@ import java.util.*;
 import static com.douluo.ui.CombatEvents.*;
 import static net.minecraft.server.command.CommandManager.literal;
 
-/** One encounter per actual boss UUID. Engagement power and party are frozen on entry. */
+/** One encounter per actual boss UUID. Scaling is frozen on entry. Trial seats follow active participants. */
 public final class BossBattle {
-    public static final int IDLE=-4, INTRO=-3, DOMAIN=-2, BASIC_HIT=-1, DOWN=-5, DEATH=-6, SHIFT=-7;
+    public static final int IDLE=-4, INTRO=-3, DOMAIN=-2, BASIC_HIT=-1, DOWN=-5, DEATH=-6, SHIFT=-7, FINISH=-8;
+    public static final int CUT_TICK=12, CUT_LENGTH=24;
+    private UUID striker;
+    private Vec3d rupture;
+    private boolean committed;
     private static final Map<UUID,BossBattle> ACTIVE=new HashMap<>();
     private static final String MODE="dl_resonance";
     private final LivingEntity actor;
@@ -77,7 +81,7 @@ public final class BossBattle {
     }
     static boolean inCut(ServerPlayerEntity p){
         BossBattle b=encounter(p);
-        return b!=null && (b.active==INTRO || b.active==SHIFT);
+        return b!=null && (b.active==INTRO || b.active==SHIFT || b.active==FINISH && p.getUuid().equals(b.striker));
     }
     static boolean reduceEcho(ServerPlayerEntity p){
         BossBattle b=encounter(p); return b!=null && b.halfEcho.contains(p.getUuid());
@@ -100,7 +104,8 @@ public final class BossBattle {
         if(!managed(victim))return false;
         BossBattle b=ACTIVE.get(victim.getUuid());
         if(b==null || !b.appeared || b.active==INTRO || b.active==SHIFT || b.survival())return true;
-        return src.getAttacker() instanceof ServerPlayerEntity p && !b.members.contains(p.getUuid());
+        return src.getAttacker() instanceof ServerPlayerEntity p
+                && (!b.members.contains(p.getUuid()) || !b.eligible(p));
     }
     public static float adjust(LivingEntity target,float amount){
         BossBattle b=ACTIVE.get(target.getUuid());
@@ -150,6 +155,8 @@ public final class BossBattle {
         e.setHealth(e.getMaxHealth());e.setAbsorptionAmount(0);e.extinguish();e.setVelocity(Vec3d.ZERO);
         ElementSystem.forget(e.getUuid());
         for(int kind:new int[]{SLOW,ICE,POISON,BURN,MARK})fx(e,kind,0);
+        CombatGround.finishRound(b.world);
+        b.striker=null;b.executed=false;b.finisher=0;b.heroId=-1;
         b.active=SHIFT;b.age=0;b.wind=0;b.pass=0;b.serial++;b.from=e.getPos();
         b.stageCenter=e.getPos();b.duration=b.transition.ticks();b.posture=0;b.barrierUntil=0;
         b.postureLock=0;b.silentUntil=0;b.domainAt=b.now+b.duration+155;b.phase=2;
@@ -168,8 +175,30 @@ public final class BossBattle {
         if(b==null || !b.appeared || b.survival() || source.isOf(DamageTypes.OUT_OF_WORLD) || source.isOf(DamageTypes.GENERIC_KILL))return;
         var killer=source.getAttacker() instanceof ServerPlayerEntity p?p:e.getPrimeAdversary() instanceof ServerPlayerEntity a?a:null;
         if(killer==null || !b.members.contains(killer.getUuid()))return;
+        if(b.arenaRound==0 && e.getCommandTags().contains("dl_boss")){
+            var anchors=b.world.getOtherEntities(e,e.getBoundingBox().expand(160),
+                    a->a.getCommandTags().contains("dl_boss_anchor_"+b.spec.id()));
+            if(anchors.size()==1)anchors.get(0).addCommandTag("dl_local_defeat");
+        }
+        // A valid player can reconnect and win before the next periodic restore.
+        // Pay from the current floor, with the same roster as the datapack.
+        if(b.arenaRound!=0 && b.secondLife)b.restoreSeats();
         b.finisher=score(killer,"dl_wuhun");b.heroId=killer.getId();
-        b.from=e.getPos();b.target=killer.getPos();b.active=DEATH;b.age=0;b.duration=20;b.serial++;b.send();
+        boolean following=b.active==FINISH && b.committed && killer.getUuid().equals(b.striker);
+        b.from=e.getPos();b.target=killer.getPos();
+        b.active=DEATH;b.age=following?CUT_TICK:0;b.wind=CUT_TICK;b.duration=CUT_LENGTH;b.serial++;
+        b.executed=following;
+        if(!following)b.rupture=StrikeArea.contactPoint(killer,e,96,false);
+        b.send();
+        CombatGround.finishRound(b.world);
+        if(b.arenaRound!=0 && ArenaParty.active(b.world)==b.arenaRound){
+            var board=b.world.getScoreboard();
+            var round=board.getObjective("dl_arena_round");
+            if(round!=null && ArenaParty.current(killer,b.arenaRound) && killer.getWorld()==b.world)
+                board.getPlayerScore("#won",round).setScore(b.arenaRound);
+            var obj=board.getObjective("dl_tick");
+            if(obj!=null)board.getPlayerScore("#dl_final_pose",obj).setScore(CUT_LENGTH-b.age+2);
+        }
         for(ServerPlayerEntity member:b.nearby(80))SpiritHonors.victory(member,b.spec.id());
     }
     static void maintain(MinecraftServer s){
@@ -185,10 +214,36 @@ public final class BossBattle {
         b.tick();
         return true;
     }
+    static boolean trialParticipant(LivingEntity actor, ServerPlayerEntity player){
+        var b=ACTIVE.get(actor.getUuid());
+        return b!=null && b.actor==actor && b.members.contains(player.getUuid()) && b.eligible(player);
+    }
+    private boolean eligible(ServerPlayerEntity p){
+        if(arenaRound!=0)return ArenaParty.current(p,arenaRound);
+        if(actor.getCommandTags().contains("dl_boss_tangmen_trial"))return score(p,"dl_tm_fight")==1;
+        if(actor.getCommandTags().contains("dl_boss_garden_guardian"))return score(p,"dl_tm_fight")==2;
+        if(trial==null)return true;
+        return p.getCommandTags().contains(trial.scene().tag())
+                && (!trial.bridge() || actor.getCommandTags().contains("dl_hr_s"+score(p,"dl_hr_stage")));
+    }
+    private void refreshTrialSeats(){
+        members.removeIf(id->{
+            var p=world.getServer().getPlayerManager().getPlayer(id);
+            if(p!=null && p.getWorld()==world && p.isAlive() && !p.isSpectator() && eligible(p))return false;
+            halfEcho.remove(id);skipped.remove(id);
+            return true;
+        });
+        for(var p:world.getPlayers()){
+            if(members.size()>=ArenaParty.MAX)break;
+            if(!p.isAlive() || p.isSpectator() || !eligible(p) || p.getCommandTags().contains("dl_in_dialog")
+                    || actor.squaredDistanceTo(p)>=60*60 || !members.add(p.getUuid()))continue;
+            int wid=score(p,"dl_wuhun");
+            if(wid>=13 && wid<=15)halfEcho.add(p.getUuid());
+        }
+    }
     private List<ServerPlayerEntity> nearby(double r){
         return world.getPlayers(p->p.isAlive() && !p.isSpectator() && !p.getCommandTags().contains("dl_in_dialog")
-                && (arenaRound==0 || ArenaParty.current(p,arenaRound))
-                && (trial==null || p.getCommandTags().contains(trial.scene().tag()))
+                && eligible(p)
                 && actor.squaredDistanceTo(p)<r*r && (members.isEmpty() || members.contains(p.getUuid())))
                 .stream().sorted(Comparator.<ServerPlayerEntity>comparingDouble(p->p.squaredDistanceTo(actor))
                         .thenComparingInt(LivingEntity::getId)).limit(ArenaParty.MAX).toList();
@@ -229,7 +284,7 @@ public final class BossBattle {
     }
     static void poise(LivingEntity enemy,int amount){
         BossBattle b=ACTIVE.get(enemy.getUuid());
-        if(b==null || !b.appeared || b.survival() || b.active==INTRO || b.active==SHIFT || b.active==DOWN || b.now<b.postureLock || amount<=0)return;
+        if(b==null || !b.appeared || b.survival() || b.active==INTRO || b.active==SHIFT || b.active==DOWN || b.active==FINISH || b.now<b.postureLock || amount<=0)return;
         b.posture=Math.min(100,b.posture+amount);b.lastPoise=b.now;
         if(b.posture>=100){
             b.postureLock=b.now+200;b.barrierUntil=0;b.active=DOWN;b.duration=40;
@@ -242,7 +297,7 @@ public final class BossBattle {
     }
     static void silence(LivingEntity e,int ticks){
         var b=ACTIVE.get(e.getUuid());
-        if(b==null || b.survival() || b.active==INTRO || b.active==SHIFT || b.active==DOWN)return;
+        if(b==null || b.survival() || b.active==INTRO || b.active==SHIFT || b.active==DOWN || b.active==FINISH)return;
         b.silentUntil=Math.max(b.silentUntil,b.world.getServer().getTicks()+ticks);
         // Already committed strikes, red warnings and ordinary attacks retain their timing.
         if(b.active>=0 && b.age<b.wind && b.kind()!=GuardRules.RED)b.idle(4);
@@ -257,14 +312,46 @@ public final class BossBattle {
     }
     static boolean execute(Fighter f,LivingEntity e){
         BossBattle b=ACTIVE.get(e.getUuid());
-        if(b==null || b.active!=DOWN || b.executed || f.player.squaredDistanceTo(e)>4.8*4.8
-                || !b.members.contains(f.player.getUuid()))return false;
-        b.executed=true;
-        fx(e,THUNDER,9);
-        feedback(f,0xFFDE95,"破势追击  ·  回复魂力",7);
-        f.addMana(10);
-        hit(f.player,e,Math.min(e.getMaxHealth()*.055,CombatBook.dps(b.level)*3.1),1);
+        if(b==null || b.active!=DOWN || b.executed || !b.members.contains(f.player.getUuid()))return false;
+        var contact=StrikeArea.contactPoint(f.player,e,4.8,true);
+        if(contact==null)return false;
+        b.executed=true;b.committed=false;b.striker=f.player.getUuid();b.heroId=f.player.getId();b.finisher=f.wid;
+        b.rupture=contact;b.target=f.player.getPos();b.from=e.getPos();
+        b.active=FINISH;b.age=0;b.wind=CUT_TICK;b.duration=CUT_LENGTH;b.serial++;b.pass=0;
+        b.actor.setVelocity(Vec3d.ZERO);b.send();
+        f.guard.cancel();
+        // The actor is pinned in a broken pose. Players may still walk away to cancel the strike.
+        f.ready=Math.max(f.ready,f.now()+CUT_TICK);
         return true;
+    }
+    private void finishTick(){
+        age++;
+        if(age==CUT_TICK){
+            var p=world.getServer().getPlayerManager().getPlayer(striker);
+            if(p==null || p.getId()!=heroId || !p.isAlive() || p.isRemoved() || p.getWorld()!=world || p.isSpectator()
+                    || !members.contains(striker) || (arenaRound!=0 && !ArenaParty.current(p,arenaRound))
+                    || p.squaredDistanceTo(target)>3*3 || !BasicAttacks.equipped(p)
+                    || score(p,"dl_wuhun")!=finisher || fighter(p).dodging()
+                    || StrikeArea.contactPoint(p,actor,5.15,true)==null){
+                posture=0;idle(14);return;
+            }
+            Fighter f=fighter(p);
+            committed=true;
+            Vec3d at=rupture;
+            boolean landed=hit(p,actor,Math.min(actor.getMaxHealth()*.055,CombatBook.dps(level)*3.1),1);
+            // ALLOW_DEATH may already have advanced the boss or sent the final pose.
+            if(landed){
+                f.addMana(10);sendState(f);
+                feedback(f,0xFFDE95,"破势追击  ·  魂力 +10",7);
+                world.playSound(null,at.x,at.y,at.z,SoundEvents.ENTITY_PLAYER_ATTACK_CRIT,
+                        SoundCategory.PLAYERS,.86f,.68f);
+                world.playSound(null,at.x,at.y,at.z,SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK,
+                        SoundCategory.PLAYERS,.64f,1.13f);
+                if(active==FINISH)fx(actor,SHATTER,9);
+            }
+        }
+        if(active==FINISH && age>=duration){posture=0;idle(8);return;}
+        if(active==FINISH && now%5==0)send();
     }
     private void face(Vec3d dest){
         Vec3d d=StrikeArea.horizontal(dest.subtract(actor.getPos()));
@@ -319,27 +406,40 @@ public final class BossBattle {
     }
     // A disconnect can straddle the midpoint. Restore seats from this round only.
     // Never recompute the HP budget, replay loot or relocate someone already on the correct floor.
-    private void restoreSeats(){
-        if(arenaRound==0 || ArenaParty.active(world)!=arenaRound)return;
+    static void rejoin(ServerPlayerEntity p){
+        if(!ArenaParty.current(p))return;
+        for(BossBattle b:ACTIVE.values()){
+            if(!b.appeared || b.world!=p.getWorld() || !b.actor.isAlive()
+                    || b.arenaRound==0 || !ArenaParty.current(p,b.arenaRound))continue;
+            Vec3d center=b.currentDeck();
+            if(center!=null)b.restoreSeat(p,center);
+        }
+    }
+    private Vec3d currentDeck(){
+        if(arenaRound==0 || ArenaParty.active(world)!=arenaRound)return null;
         int site=ArenaParty.arenaScore(world,"dl_arena_boss");
-        if(site<1 || site>13 || Math.abs(ArenaAtlas.center(site)-spawn.x)>80)return;
-        Vec3d center=new Vec3d(ArenaAtlas.center(site)+.5,ArenaAtlas.HIGH,ArenaAtlas.ORIGIN+.5);
-        for(var p:world.getPlayers()){
-            if(!p.isAlive() || p.isSpectator() || !ArenaParty.current(p,arenaRound))continue;
-            if(!members.contains(p.getUuid())){
-                if(members.size()>=ArenaParty.MAX)continue;
-                members.add(p.getUuid());
-                int wid=score(p,"dl_wuhun");
-                if(wid>=13 && wid<=15)halfEcho.add(p.getUuid());
-            }
-            if(!secondLife || !ArenaParty.needsLift(p.getY(),spawn.y))continue;
-            for(int i=0;i<15;i++){
-                Vec3d pos=center.add((i%5-2)*2.25,0,-9-2*(i/5));
-                if(!clearLanding(pos) || world.getPlayers().stream().anyMatch(a->a!=p && a.squaredDistanceTo(pos)<1.44))continue;
-                placeMember(p,pos,center);
-                message(p,"§b已回到本场战斗的第二阶段");
-                break;
-            }
+        if(site<1 || site>13 || Math.abs(ArenaAtlas.center(site)-spawn.x)>80)return null;
+        return new Vec3d(ArenaAtlas.center(site)+.5,ArenaAtlas.HIGH,ArenaAtlas.ORIGIN+.5);
+    }
+    private void restoreSeats(){
+        Vec3d center=currentDeck();
+        if(center!=null)for(var p:world.getPlayers())restoreSeat(p,center);
+    }
+    private void restoreSeat(ServerPlayerEntity p,Vec3d center){
+        if(!p.isAlive() || p.isSpectator() || !ArenaParty.current(p,arenaRound))return;
+        if(!members.contains(p.getUuid())){
+            if(members.size()>=ArenaParty.MAX)return;
+            members.add(p.getUuid());
+            int wid=score(p,"dl_wuhun");
+            if(wid>=13 && wid<=15)halfEcho.add(p.getUuid());
+        }
+        if(!secondLife || !ArenaParty.needsLift(p.getY(),spawn.y))return;
+        for(int i=0;i<15;i++){
+            Vec3d pos=center.add((i%5-2)*2.25,0,-9-2*(i/5));
+            if(!clearLanding(pos) || world.getPlayers().stream().anyMatch(a->a!=p && a.squaredDistanceTo(pos)<1.44))continue;
+            placeMember(p,pos,center);
+            message(p,"§b已回到本场战斗的第二阶段");
+            break;
         }
     }
     private boolean clearLanding(Vec3d at){
@@ -350,11 +450,15 @@ public final class BossBattle {
     private void tick(){
         now=world.getServer().getTicks();
         if(arenaRound!=0 && (now%5==0 || !appeared))restoreSeats();
+        if(appeared && arenaRound==0 && now%5==0
+                && (actor.getCommandTags().contains("dl_tm_boss") || (trial!=null && (trial.arena() || trial.bridge() || trial.key().equals("trial_10")))))
+            refreshTrialSeats();
         if(!appeared){
             List<ServerPlayerEntity> p=nearby(60);
             if(!p.isEmpty())enter(p);
             return;
         }
+        if(active==FINISH){finishTick();return;}
         if(posture>0 && active!=DOWN && now-lastPoise>60 && now%10==0)posture--;
         int prev=phase;
         double hp=totalFraction();
@@ -363,7 +467,7 @@ public final class BossBattle {
                 :trial.key().equals("trial_10")?(hp<=1.0/3?3:hp<=2.0/3?2:1)
                 :hp<=.35?3:1;
         if(phase==3 && prev!=3 && trial!=null && trial.arena())fx(actor,BURN,18);
-        if(prev==1 && phase>=2)domainAt=now+60;
+        if(prev==1 && phase>=2 && (trial==null || !trial.orca()))domainAt=now+60;
         if(now%5==0)send();
         if(active==INTRO){
             if(++age>=duration || skipped.containsAll(members)){
@@ -402,7 +506,7 @@ public final class BossBattle {
         face(opponent.getPos());
         double distance=actor.distanceTo(opponent);
         if(now>=nextAction){
-            if(now>=silentUntil && spec.domainRadius()>0 && phase>=(trial==null?2:3) && now>=domainAt){domainAt=now+360;begin(DOMAIN,opponent);return;}
+            if(now>=silentUntil && spec.domainRadius()>0 && (trial!=null && trial.orca() || phase>=(trial==null?2:3)) && now>=domainAt){domainAt=now+360;begin(DOMAIN,opponent);return;}
             boolean close=distance<=spec.reach()+.12;
             if(close && now>=nextBasic && (serial%2==0 || serial==1)){begin(BASIC_HIT,opponent);return;}
             for(int i=0;now>=silentUntil && i<ready.length;i++){
@@ -424,6 +528,7 @@ public final class BossBattle {
         }
     }
     private void idle(int pause){
+        striker=null;rupture=null;committed=false;heroId=-1;finisher=0;executed=false;
         active=IDLE;nextAction=now+pause;duration=0;age=0;serial++;pass=0;
         from=actor.getPos();send();
     }
@@ -488,6 +593,7 @@ public final class BossBattle {
         if(k.equals("hu_lie_na_3") || k.equals("titan_ape_4")){
             move(target,Math.min(actor.getPos().distanceTo(target),skill().geom().reach()));
         }
+        CombatGround.boss(actor,spec,active,pass,zone);
         for(var p:nearby(58)){
             if(p.isCreative() || !zone.contains(p.getPos()) || !StrikeArea.visible(actor,zone.center().add(0,1,0),p.getEyePos()))continue;
             if(k.equals("hu_lie_na_1") && StrikeArea.flatFromYaw(p.getYaw()).dotProduct(axis)>.12)continue;
@@ -508,10 +614,14 @@ public final class BossBattle {
         if(fraction<=0)return;
         double pct=active==DOMAIN?spec.domainPct():active==BASIC_HIT?spec.basicPct():skill().pct()/Math.max(1,skill().hits());
         double armor=p.getAttributeValue(EntityAttributes.GENERIC_ARMOR)+.5*p.getAttributeValue(EntityAttributes.GENERIC_ARMOR_TOUGHNESS);
-        double res=f.bonus("resist");
         var potion=p.getStatusEffect(StatusEffects.RESISTANCE);
-        if(potion!=null)res=Math.max(res,(potion.getAmplifier()+1)*.2);
-        float raw=(float)(CombatBook.incoming(level,pct,damagePhase(),armor,res)*fraction*(1-ElementSystem.weakness(actor)));
+        double res=CombatBalance.incomingResistance(f.bonus("resist"),potion==null?0:potion.getAmplifier()+1,
+                f.bonus("dotRes"),CombatBalance.periodic(key,active==DOMAIN,pass));
+        int levels=0;
+        for(var part:p.getArmorItems())
+            levels+=net.minecraft.enchantment.EnchantmentHelper.getLevel(net.minecraft.enchantment.Enchantments.PROTECTION,part);
+        float raw=(float)(CombatBook.incoming(level,pct,damagePhase(),armor,res)*fraction
+                *(1-ElementSystem.weakness(actor))*(1-CombatBalance.protection(levels)));
         float capped=f.budget(raw);
         if(capped<.001f)return;
         float wardBefore=f.ward;
@@ -533,6 +643,7 @@ public final class BossBattle {
             write(b,from);write(b,axis);write(b,target);b.writeFloat((float)length);
             b.writeBoolean(secondLife);write(b,stageCenter);b.writeByte(spent);
             b.writeVarInt(finisher);b.writeVarInt(heroId);
+            if(active==FINISH || active==DEATH)write(b,rupture==null?from.add(0,1,0):rupture);
             ServerPlayNetworking.send(p,BOSS,b);
         }
     }

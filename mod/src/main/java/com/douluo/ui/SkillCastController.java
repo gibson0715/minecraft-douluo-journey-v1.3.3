@@ -22,6 +22,7 @@ final class SkillCastController {
     final boolean form;
     final Vec3d aim;
     private int next;
+    int shatterPoise;
     private boolean triggered;
     private UUID primary;
     private final Set<UUID> debuffed=new HashSet<>();
@@ -66,17 +67,29 @@ final class SkillCastController {
         if(elapsed<skill.startupTicks()+next*d.intervalTicks())return true;
         boolean initial=next==0;
         if(initial){
-            if(caster.squaredDistanceTo(path.origin())>64)return false;
+            if(caster.squaredDistanceTo(path.origin())>64){
+                if(f.lastCast==start && f.lastSlot==skill.slot()){
+                    f.addMana(skill.mp());
+                    score(caster,"dl_cd_skill"+skill.slot(),0);
+                    if(skill.slot()==7)score(caster,"dl_cd_true",0);
+                    f.ready=Math.min(f.ready,f.now());
+                    f.chain=0;f.lastCast=-200;f.lastSlot=0;
+                    message(caster,"§7前摇中断，已退还魂力和冷却");
+                }
+                return false;
+            }
             if(skill.slot()==7)transform(caster,f.wid);
-            if(path.area().shape().equals("突")){
+            // A transformation can project a strike but never moves its owner.
+            if(skill.slot()!=7 && path.area().shape().equals("突")){
                 Vec3d dest=path.end();
+                double reach=dest.subtract(path.origin()).horizontalLength();
                 if(code==1605){
                     var first=path.hits(caster,1);
-                    if(!first.isEmpty())dest=path.origin().add(path.forward().multiply(Math.min(dest.distanceTo(path.origin()),
+                    if(!first.isEmpty())dest=path.origin().add(path.forward().multiply(Math.min(reach,
                             first.get(0).getPos().distanceTo(path.origin())+1.5)));
                 }
-                Vec3d actual=SkillEffects.travel(caster,dest);
-                double along=MathHelper.clamp(actual.subtract(path.origin()).dotProduct(path.forward()),0,path.end().distanceTo(path.origin()));
+                Vec3d actual=SkillEffects.dash(caster,path.origin(),dest);
+                double along=MathHelper.clamp(actual.subtract(path.origin()).dotProduct(path.forward()),0,reach);
                 swept=new StrikeArea(path.area(),path.origin(),path.eye(),path.origin().add(path.forward().multiply(along)),path.forward(),null);
             }
             SkillEffects.activate(this);
@@ -123,17 +136,8 @@ final class SkillCastController {
             }
         }
         if(bolt!=null && hit(caster,bolt,echo,1))fx(bolt,THUNDER,6);
-        // V1.4.0：恢复并扩展魂技地形破坏——命中目标时以目标落点为中心；未命中时按技能形状取前方/落点/自身前方，
-        // 不再要求必须命中敌人或距离超过 3 格。斗罗城镇与副本由 isProtected 拦截，只有野外自然地形会被破坏。
-        if(initial && d.hits()>0 && !CombatBook.weapon(f.wid).support()){
-            Vec3d center=null;
-            if(!targets.isEmpty())center=targets.get(0).getPos();
-            else if(active.area().ground() || active.area().shape().equals("线") || active.area().shape().equals("突"))center=active.end();
-            else if(active.area().shape().equals("扇"))center=active.origin().add(active.forward().multiply(Math.max(1.8,active.area().radius()*.55)));
-            else if(active.area().shape().equals("身"))center=active.origin().add(active.forward().multiply(2.0));
-            else if(active.area().shape().equals("锁") || active.area().shape().equals("链"))center=active.end();
-            if(center!=null)DouluoUiMod.strikeTerrain(world,center,skill.slot());
-        }
+        if(initial && d.hits()>0 && !CombatBook.weapon(f.wid).support())
+            CombatGround.hero(caster,f.wid,skill.slot(),active,targets.isEmpty()?null:targets.get(0));
         next++;
         return next<d.hits();
     }

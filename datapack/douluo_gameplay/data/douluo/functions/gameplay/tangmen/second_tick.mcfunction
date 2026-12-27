@@ -1,4 +1,4 @@
-# v1.3.0 唐门秘境每秒逻辑：药园采集冷却 / 玩家进入时构建秘境 / NPC 保险自愈 / 战斗清理 / Boss 技能 / 讨伐结算
+# v1.3.0 唐门秘境每秒逻辑：药园采集冷却 / 玩家进入时构建秘境 / NPC 保险自愈 / 战斗清理 / 讨伐结算
 execute as @a[scores={dl_tm_harvest=1..}] run scoreboard players remove @s dl_tm_harvest 1
 execute as @a at @s if dimension douluo:tangmen_realm run function douluo:gameplay/tangmen/ensure_realm
 # v1.3.1 修复卡顿：仅在玩家位于唐门且靠近对应 NPC（≤48 格，确保区块已加载）时，每 5 秒兜底一次 ensure（内含去重 + 缺失补建）。
@@ -11,5 +11,10 @@ execute as @a[tag=dl_nofly] unless score @s dl_tm_fight matches 1..2 run tag @s 
 scoreboard players set #v50_tm_in dl_tick 0
 execute as @a at @s if dimension douluo:tangmen_realm run scoreboard players set #v50_tm_in dl_tick 1
 execute if score #v50_tm_in dl_tick matches 1 in douluo:tangmen_realm run function douluo:gameplay/tangmen/realm_tick
-execute as @a[scores={dl_tm_fight=1}] at @s if dimension douluo:tangmen_realm unless entity @e[type=!minecraft:player,tag=dl_boss_tangmen_trial] run function douluo:gameplay/tangmen/reward_trial
-execute as @a[scores={dl_tm_fight=2}] at @s if dimension douluo:tangmen_realm unless entity @e[type=!minecraft:player,tag=dl_boss_garden_guardian] run function douluo:gameplay/tangmen/reward_garden
+execute as @a[scores={dl_tm_fight=1}] at @s if dimension douluo:tangmen_realm if entity @s[tag=dl_tm_defeated] run function douluo:gameplay/tangmen/reward_trial
+execute as @a[scores={dl_tm_fight=2}] at @s if dimension douluo:tangmen_realm if entity @s[tag=dl_tm_defeated] run function douluo:gameplay/tangmen/reward_garden
+
+execute as @a[scores={dl_tm_fight=1}] at @s if dimension douluo:tangmen_realm unless entity @e[tag=dl_boss_tangmen_trial,distance=..160] run scoreboard players set @s dl_tm_fight 0
+
+execute as @a[scores={dl_tm_fight=2}] at @s if dimension douluo:tangmen_realm unless entity @e[tag=dl_boss_garden_guardian,distance=..160] run scoreboard players set @s dl_tm_fight 0
+tag @a[tag=dl_tm_defeated] remove dl_tm_defeated

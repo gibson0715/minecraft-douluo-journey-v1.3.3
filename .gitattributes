@@ -1,5 +1,6 @@
 # Keep baked motion, geometry, world blueprints and Photon projects byte-for-byte.
 *.dlm binary
+*.dln binary
 *.dlp binary
 *.dla binary
 *.dlb binary

@@ -1,6 +1,4 @@
 tag @e[type=!minecraft:player,tag=dl_story_boss] add dl_story_boss_p3
-effect give @e[type=!minecraft:player,tag=dl_story_boss] minecraft:strength 99999 1 true
-effect give @e[type=!minecraft:player,tag=dl_story_boss] minecraft:resistance 99999 0 true
 title @s title {"text":"夜溟 · 狂暴","color":"dark_red","bold":true,"italic":false}
 title @s subtitle {"text":"最后的疯狂！终结蚀魂计划！","color":"red","italic":false}
 title @s times 6 45 14

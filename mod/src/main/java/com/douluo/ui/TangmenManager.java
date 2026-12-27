@@ -1,11 +1,8 @@
 package com.douluo.ui;
 
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -97,11 +94,24 @@ public final class TangmenManager {
         if (next != null && now < next) {
             return true;
         }
-        TOKEN_CD.put(player.getUuid(), now + 1500L);
-        int result = server.getCommandManager().executeWithPrefix(player.getCommandSource().withLevel(2).withSilent(),
-                "execute in douluo:tangmen_realm run tp @s 0.5 -16.0 24.5 180 0");
-        boolean ok = result > 0;
-        if (ok) {
+        var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.WORLD,
+                new net.minecraft.util.Identifier("douluo", "tangmen_realm"));
+        var realm = server.getWorld(key);
+        if (player.getServerWorld() == realm) {
+            player.sendMessage(Text.literal("§7已在唐门秘境。"), true);
+            return true;
+        }
+        if (DialogBridge.inCombatZone(player)) {
+            player.sendMessage(Text.literal("§7战场与试炼期间无法使用唐门秘境令。请先退出当前挑战。"), true);
+            return true;
+        }
+        if (realm != null && player.isAlive() && !player.isSpectator()) {
+            TOKEN_CD.put(player.getUuid(), now + 1500L);
+            player.teleport(realm, 0.5, -16.0, 24.5, 180.0f, 0.0f);
+            // tangmen/second_tick also performs this check for players arriving by other means.
+            var manager = server.getCommandFunctionManager();
+            manager.getFunction(new net.minecraft.util.Identifier("douluo", "gameplay/tangmen/ensure_realm"))
+                    .ifPresent(f -> manager.execute(f, player.getCommandSource().withLevel(2).withSilent()));
             player.sendMessage(Text.literal("§6唐门秘境令泛起微光，你被传送至 §e唐门遗址§6。"), false);
             player.getServerWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.8f, 1.2f);
@@ -128,15 +138,14 @@ public final class TangmenManager {
         Vec3d eye = player.getEyePos();
         Vec3d dir = player.getRotationVec(1.0f).normalize();
         LivingEntity target = findRayTarget(player, 22.0, 1.6);
-        Vec3d hit = target != null ? target.getPos().add(0, target.getHeight() * 0.55, 0) : eye.add(dir.multiply(14.0));
+        Vec3d hit = target != null ? target.getPos().add(0, target.getHeight() * 0.55, 0) : StrikeArea.limit(player, eye, eye.add(dir.multiply(14.0)));
         double dist = hit.distanceTo(eye);
         for (double d = 1.0; d <= dist; d += 0.7) {
             Vec3d p = eye.add(dir.multiply(d));
             world.spawnParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0.0);
         }
         int power = SoulBoneManager.readScore(player, "dl_power");
-        if (target != null) {
-            target.damage(world.getDamageSources().playerAttack(player), (float) (8.0 + power * 0.25));
+        if (target != null && target.damage(world.getDamageSources().playerAttack(player), (float) (8.0 + power * 0.25))) {
             target.addVelocity(dir.x * 0.2, 0.05, dir.z * 0.2);
             target.velocityModified = true;
         }
@@ -150,14 +159,14 @@ public final class TangmenManager {
         ServerWorld world = player.getServerWorld();
         Vec3d eye = player.getEyePos();
         Vec3d dir = player.getRotationVec(1.0f).normalize();
-        Vec3d center = eye.add(dir.multiply(9.0));
+        Vec3d center = StrikeArea.limit(player, eye, eye.add(dir.multiply(9.0)));
         LivingEntity primary = findRayTarget(player, 20.0, 2.2);
         if (primary != null) {
             center = primary.getPos().add(0, primary.getHeight() * 0.5, 0);
         }
         int power = SoulBoneManager.readScore(player, "dl_power");
         for (LivingEntity e : targetsAround(world, player, center, 6.5)) {
-            e.damage(world.getDamageSources().playerAttack(player), (float) (14.0 + power * 0.4));
+            if (!e.damage(world.getDamageSources().playerAttack(player), (float) (14.0 + power * 0.4))) continue;
             e.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 1, false, true));
             e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0, false, true));
         }
@@ -179,10 +188,10 @@ public final class TangmenManager {
         Vec3d eye = player.getEyePos();
         Vec3d dir = player.getRotationVec(1.0f).normalize();
         LivingEntity primary = findRayTarget(player, 24.0, 2.6);
-        Vec3d center = primary != null ? primary.getPos().add(0, primary.getHeight() * 0.5, 0) : eye.add(dir.multiply(12.0));
+        Vec3d center = primary != null ? primary.getPos().add(0, primary.getHeight() * 0.5, 0) : StrikeArea.limit(player, eye, eye.add(dir.multiply(12.0)));
         int power = SoulBoneManager.readScore(player, "dl_power");
         for (LivingEntity e : targetsAround(world, player, center, 9.0)) {
-            e.damage(world.getDamageSources().playerAttack(player), (float) (30.0 + power * 0.9));
+            if (!e.damage(world.getDamageSources().playerAttack(player), (float) (30.0 + power * 0.9))) continue;
             e.setOnFireFor(5);
             Vec3d push = e.getPos().subtract(center);
             if (push.lengthSquared() < 0.01) push = dir;
@@ -205,12 +214,12 @@ public final class TangmenManager {
         Box box = player.getBoundingBox().expand(range, range, range);
         LivingEntity best = null;
         double bestT = Double.MAX_VALUE;
-        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, box, TangmenManager::validTarget)) {
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, box, entity -> StrikeArea.enemy(player, entity))) {
             Vec3d to = e.getPos().add(0, e.getHeight() * 0.5, 0).subtract(origin);
             double t = to.dotProduct(dir);
             if (t < 0.5 || t > range) continue;
             double perp = to.subtract(dir.multiply(t)).length();
-            if (perp <= tolerance + e.getWidth() * 0.5 && t < bestT) {
+            if (perp <= tolerance + e.getWidth() * 0.5 && t < bestT && StrikeArea.visible(player, origin, origin.add(to))) {
                 bestT = t;
                 best = e;
             }
@@ -222,21 +231,13 @@ public final class TangmenManager {
         List<LivingEntity> out = new ArrayList<>();
         Box box = new Box(center.x - radius, center.y - radius, center.z - radius,
                 center.x + radius, center.y + radius, center.z + radius);
-        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, box, TangmenManager::validTarget)) {
+        for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, box, entity -> StrikeArea.enemy(player, entity))) {
             Vec3d c = e.getPos().add(0, e.getHeight() * 0.5, 0);
-            if (c.squaredDistanceTo(center) <= radius * radius) {
+            if (c.squaredDistanceTo(center) <= radius * radius && StrikeArea.visible(player, center, c)) {
                 out.add(e);
             }
         }
         return out;
-    }
-
-    private static boolean validTarget(LivingEntity e) {
-        return e != null && e.isAlive() && !e.isSpectator()
-                && !(e instanceof PlayerEntity)
-                && !(e instanceof ArmorStandEntity)
-                && !(e instanceof VillagerEntity)
-                && !e.getCommandTags().contains("dl_npc");
     }
 
     public static void clear(UUID uuid) {

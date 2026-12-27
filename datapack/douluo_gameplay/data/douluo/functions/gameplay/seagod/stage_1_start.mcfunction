@@ -1,3 +1,5 @@
+tag @s add dl_sg_active
+tag @s add dl_sg_fresh
 tag @s add dl_sg_t1
 scoreboard players set @s dl_seagod_p 0
 execute as @s at @s in douluo:seagod_realm run tp @s -16.5 -20.0 -149.5 -90.0 0

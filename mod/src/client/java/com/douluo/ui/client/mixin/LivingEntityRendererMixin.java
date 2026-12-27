@@ -24,31 +24,14 @@ public abstract class LivingEntityRendererMixin {
     @Inject(method = "hasLabel(Lnet/minecraft/entity/LivingEntity;)Z", at = @At("RETURN"),
             cancellable = true, require = 1)
     private void douluoui$showOwnHonorLabel(LivingEntity entity, CallbackInfoReturnable<Boolean> cir) {
-        try {
-            if (cir.getReturnValueZ()) {
-                return;
-            }
-            if (!(entity instanceof AbstractClientPlayerEntity player)) {
-                return;
-            }
-            MinecraftClient mc = MinecraftClient.getInstance();
-            if (mc == null || mc.player == null || !MinecraftClient.isHudEnabled()) {
-                return;
-            }
-            String prefix = HonorTitleClient.getPrefix(player.getUuid());
-            if (prefix == null || prefix.isEmpty()) {
-                return;
-            }
-            boolean transformed = HonorTitleClient.isTransformed(player.getUuid());
-            // 变身躯体靠隐形隐藏原版人物、改画武魂模型；这种隐形不能吞掉头顶封号（真正的隐身药水仍照旧隐藏）。
-            if (player.isInvisibleTo(mc.player) && !transformed) {
-                return;
-            }
-            if (mc.player == player && mc.options.getPerspective() == Perspective.FIRST_PERSON) {
-                return;
-            }
-            cir.setReturnValue(true);
-        } catch (Throwable ignored) {
-        }
+        if (cir.getReturnValueZ() || !(entity instanceof AbstractClientPlayerEntity player)) return;
+        MinecraftClient mc=MinecraftClient.getInstance();
+        if (mc.player==null || !MinecraftClient.isHudEnabled() || player.isSpectator()) return;
+        boolean transformed=HonorTitleClient.isTransformed(player.getUuid());
+        // Respect vanilla's visibility, range and team rules for other players.
+        if (player!=mc.player || mc.options.getPerspective()==Perspective.FIRST_PERSON
+                || mc.getCameraEntity()!=player || !HonorTitleClient.hasTitle(player.getUuid())) return;
+        if (player.isInvisibleTo(mc.player) && !transformed) return;
+        cir.setReturnValue(true);
     }
 }

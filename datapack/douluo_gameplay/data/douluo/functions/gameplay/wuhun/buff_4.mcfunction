@@ -1,2 +1,1 @@
-effect give @s minecraft:regeneration 1000000 0 true
-effect give @s minecraft:absorption 1000000 0 true
+# 持续回复和护体由 Fighter 按实际时间结算，保留药水和金苹果。

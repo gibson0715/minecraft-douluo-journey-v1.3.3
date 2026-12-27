@@ -64,6 +64,11 @@ public final class SoulRingAbsorbManager {
         return p != null && (ACTIVE.containsKey(p.getUuid()) || p.getCommandTags().contains("dl_absorbing"));
     }
 
+    // Existing duration and packet code uses milliseconds. Derive them from world age.
+    private static long gameMs(ServerPlayerEntity player) {
+        return player.getWorld().getTime() * 50L;
+    }
+
     /** 右键背包中的魂环物品：开始入定吸收。 */
     public static boolean tryStart(ServerPlayerEntity p, ItemStack held) {
         return RingLead.useItem(p,held);
@@ -79,7 +84,7 @@ public final class SoulRingAbsorbManager {
         if(p.getCommandTags().contains("dl_in_dialog") || BossBattle.inCut(p))return "§e请等当前演出结束再吸收。";
         if(p.hasVehicle() || p.isFallFlying() || p.isSleeping())return "§e请先落地并离开载具。";
         Long last=START_AT.get(p.getUuid());
-        if(last!=null && System.currentTimeMillis()-last<400L)return "§e请稍候再牵引魂环。";
+        if(last!=null && gameMs(p)-last<400L)return "§e请稍候再牵引魂环。";
         if(CombatEvents.score(p,"dl_awakened")<1)return "§c你尚未觉醒武魂。";
         int rings=CombatEvents.score(p,"dl_rings");
         if(rings>=9)return "§e你已九环圆满。第十环需完成神位考验。";
@@ -96,20 +101,34 @@ public final class SoulRingAbsorbManager {
         NbtCompound nbt=held.getNbt();
         int year=nbt==null?0:nbt.getInt("dl_year");
         int sp=nbt==null?0:nbt.getInt("dl_sp");
-        if(!canDraw(p,year))return true;
+        if(year<0 || sp<0 || findRing(p,cmd,year,sp)<0)return false;
+        int effectiveYear=year>0?year:RingMeta.defaultYearForTier(cmd-2100);
+        if(!canDraw(p,effectiveYear))return true;
         int tier=MathHelper.clamp(year>0?RingMeta.tierOfYear(year):cmd-2100,1,5);
-        START_AT.put(p.getUuid(),System.currentTimeMillis());
+        START_AT.put(p.getUuid(),gameMs(p));
         begin(p,cmd,year,sp,tier,durationMsFor(year,tier),false,origin);
         return true;
     }
 
     /** 神赐魂环（第十魂环）：由 god/finalize 打上 dl_god_ring_pending 后自动开始 50 秒吸收。 */
     private static void startGod(ServerPlayerEntity p) {
-        try {
-            if (p == null || ACTIVE.containsKey(p.getUuid())) return;
-            begin(p, 0, 0, 0, 6, 50_000, true, null);
-        } catch (Throwable ignored) {
+        if (isAbsorbing(p) || !safeForGod(p)) return;
+        Fighter f = CombatEvents.fighter(p);
+        if (f.guarding() || f.dodging() || f.now() - Math.max(f.lastCast, f.lastBasic) < 30
+                || !p.getWorld().getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class,
+                        p.getBoundingBox().expand(12, 7, 12), mob -> mob.isAlive() && mob.getTarget() == p).isEmpty()) {
+            GOD_RETRY_AT.put(p.getUuid(), gameMs(p) + 1000L);
+            return;
         }
+        begin(p, 0, 0, 0, 6, 50_000, true, null);
+    }
+
+    private static boolean safeForGod(ServerPlayerEntity p) {
+        return p.isAlive() && !p.isRemoved() && !p.isSpectator() && p.isOnGround()
+                && !p.hasVehicle() && !p.isSleeping() && !p.isFallFlying() && !p.getAbilities().flying
+                && !p.isTouchingWater() && !p.isInLava() && !p.isOnFire() && p.hurtTime <= 0
+                && !p.getCommandTags().contains("dl_in_dialog") && !BossBattle.inCut(p) && !BossBattle.inArena(p)
+                && p.getCommandTags().contains("dl_god_ring_pending") && CombatEvents.score(p,"dl_god_done")==1;
     }
 
     private static void begin(ServerPlayerEntity p, int cmd, int year, int sp, int tier, int durationMs, boolean god, Vec3d origin) {
@@ -120,7 +139,7 @@ public final class SoulRingAbsorbManager {
         a.x = p.getX();
         a.y = p.getY();
         a.z = p.getZ();
-        a.startMs = System.currentTimeMillis();
+        a.startMs = gameMs(p);
         a.durationMs = durationMs;
         a.cmd = cmd;
         a.year = year;
@@ -155,10 +174,14 @@ public final class SoulRingAbsorbManager {
 
     public static void tick(MinecraftServer server) {
         if (server == null) return;
-        long now = System.currentTimeMillis();
         for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
+            long now = gameMs(p);
             try {
                 Absorb a = ACTIVE.get(p.getUuid());
+                if (a != null && a.player != p) {
+                    restorePlayer(p);
+                    continue;
+                }
                 if (a != null) {
                     tickAbsorb(server, p, a, now);
                     continue;
@@ -179,6 +202,11 @@ public final class SoulRingAbsorbManager {
             } catch (Throwable ignored) {
             }
         }
+        if (server.getTicks() % 200 == 0) {
+            long cutoff = server.getOverworld().getTime() * 50L;
+            GOD_RETRY_AT.values().removeIf(t -> t <= cutoff);
+            START_AT.values().removeIf(t -> t + 400L <= cutoff);
+        }
         // 离线/切维度清理
         for (Iterator<Map.Entry<UUID, Absorb>> it = ACTIVE.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<UUID, Absorb> en = it.next();
@@ -193,7 +221,7 @@ public final class SoulRingAbsorbManager {
             cancelInternal(p, a, false);
             return;
         }
-        if (p.getWorld() != a.world) {
+        if (p.getWorld() != a.world || p.isSpectator() || (a.god && !safeForGod(p))) {
             cancelInternal(p, a, false);
             return;
         }
@@ -248,7 +276,7 @@ public final class SoulRingAbsorbManager {
                 server.getCommandManager().executeWithPrefix(source,"function douluo:gameplay/god/ring_done");
             if (CombatEvents.score(p,"dl_god_ring")<1) {
                 CombatEvents.meditation(p,style(a),0,1);
-                GOD_RETRY_AT.put(a.uuid,System.currentTimeMillis()+5000L);
+                GOD_RETRY_AT.put(a.uuid,gameMs(p)+5000L);
                 actionbar(p,"§c神赐魂环未能归位，请检查神位考验与数据包。");
                 return;
             }
@@ -303,7 +331,7 @@ public final class SoulRingAbsorbManager {
     }
 
     private static void cancelInternal(ServerPlayerEntity p, Absorb a, boolean wasInterrupt) {
-        ACTIVE.remove(a.uuid);
+        if (!ACTIVE.remove(a.uuid, a)) return;
         CombatEvents.meditation(p,style(a),0,1);
         try {
             p.getCommandTags().remove("dl_absorbing");
@@ -316,7 +344,7 @@ public final class SoulRingAbsorbManager {
         sendSyncZero(p);
         if (a.god) {
             // 神赐魂环不可丢失：保留 pending 标签，稍后自动重来
-            GOD_RETRY_AT.put(a.uuid, System.currentTimeMillis() + 5000L);
+            GOD_RETRY_AT.put(a.uuid, gameMs(p) + 5000L);
         }
     }
 
@@ -336,13 +364,14 @@ public final class SoulRingAbsorbManager {
     public static void onDisconnect(ServerPlayerEntity p) {
         if (p == null) return;
         try {
-            Absorb a = ACTIVE.remove(p.getUuid());
-            if (a != null) {
+            Absorb a = ACTIVE.get(p.getUuid());
+            if (a != null && a.player != p) return;
+            if (a != null && ACTIVE.remove(a.uuid, a)) {
                 CombatEvents.meditation(p,style(a),0,1);
                 p.getCommandTags().remove("dl_absorbing");
                 p.setPose(EntityPose.STANDING);
                 sendSyncZero(p);
-                if (a.god) GOD_RETRY_AT.put(p.getUuid(), System.currentTimeMillis() + 5000L);
+                if (a.god) GOD_RETRY_AT.put(p.getUuid(), gameMs(p) + 5000L);
             }
             START_AT.remove(p.getUuid());
         } catch (Throwable ignored) {
@@ -359,7 +388,7 @@ public final class SoulRingAbsorbManager {
                         p.getCommandTags().remove("dl_absorbing");
                         p.setPose(EntityPose.STANDING);
                         sendSyncZero(p);
-                        if (a.god) GOD_RETRY_AT.put(p.getUuid(), System.currentTimeMillis() + 5000L);
+                        if (a.god) GOD_RETRY_AT.put(p.getUuid(), gameMs(p) + 5000L);
                     }
                 }
             }

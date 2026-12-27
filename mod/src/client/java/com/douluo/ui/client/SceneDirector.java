@@ -29,15 +29,11 @@ import java.util.*;
 
 /** All packet data is copied before hopping from Netty to the render thread. */
 public final class SceneDirector {
-    private record Cast(UUID player,int start,CombatBook.Skill skill,MotionClip clip,Vec3d origin,
-                        Vec3d end,float yaw,boolean form,boolean owner) {}
-    private record Form(int wid,int start,int refreshed,int until,SoulPoints points) {}
-    private static final List<Cast> CASTS = new ArrayList<>();
+    record Form(int wid,int start,int refreshed,int until) {}
     private static final Map<UUID, Form> FORMS = new LinkedHashMap<>();
     private static final Map<Integer,SoulPoints> MODELS = new HashMap<>();
     private static ClientWorld lastWorld;
     private static int ticks;
-    private static boolean dense;
 
     private SceneDirector() {}
     static boolean embodied(AbstractClientPlayerEntity p){return FORMS.containsKey(p.getUuid());}
@@ -45,8 +41,8 @@ public final class SceneDirector {
     static Vec3d vec(PacketByteBuf b) { return new Vec3d(b.readDouble(),b.readDouble(),b.readDouble()); }
     static void init() {
         SceneOptions.init();
-        FlightStage.init();
-        LightBatch.init();SpiritSurfaces.init(); FacetBatch.init();AvatarPlume.init();RingStage.init();MeditationStage.init();LeadStage.init();
+        FlightStage.init();MantleStage.init();GraceStage.init();
+        LightBatch.init();SpellLens.init();CelestialStage.init();CarvedStone.init();SpiritSurfaces.init();RuptureStage.init(); FacetBatch.init();RingStage.init();MeditationStage.init();LeadStage.init();
         ClientPlayNetworking.registerGlobalReceiver(DouluoUiMod.CAST_CHANNEL,(c,h,b,r) -> {
             int entity=b.readVarInt(),wid=b.readVarInt(),slot=b.readVarInt();
             if(wid<1 || wid>16 || slot<1 || slot>10) return;
@@ -85,11 +81,10 @@ public final class SceneDirector {
             new SimpleSynchronousResourceReloadListener() {
                 @Override public Identifier getFabricId(){return new Identifier("douluoui","motion");}
                 @Override public void reload(ResourceManager manager) {
-                    MotionClip.clear();PhotonLayer.afterReload();
-                    SkillAnimPlayer.clear();PlayerStage.reset();MeditationStage.clear();LooseRings.clear();LeadStage.clear();PhotonLayer.clear();SpiritSurfaces.clear();
-                    FlightStage.clear();
+                    PhotonLayer.afterReload();
+                    SkillAnimPlayer.reload();PlayerStage.reload();MeditationStage.clear();LooseRings.clear();LeadStage.clear();PhotonLayer.clear();SpellLens.reset();WorldProjection.clear();CelestialStage.reset();CarvedStone.reset();MantleStage.reset();GraceStage.clear();SpiritSurfaces.clear();RuptureStage.clear();
                     MartialRig.clear();
-                    MODELS.clear();AvatarPlume.reset();
+                    MODELS.clear();
                     FORMS.clear();
                 }
             });
@@ -99,9 +94,14 @@ public final class SceneDirector {
             PhotonLayer.prepare(c);
             if(c.world==null || c.isPaused())return;
             ticks++;
-            CASTS.removeIf(f -> ticks-f.start>=f.clip.length);
+            if(ticks%11==1 && c.player!=null){
+                int wid=ScoreUtil.get(c,"dl_wuhun");
+                CelestialStage.prepare(wid);
+                MartialRig.prefetchSpirit(wid);
+            }
             FORMS.entrySet().removeIf(e -> ticks>e.getValue().until || ticks-e.getValue().refreshed>43);
-            SkillAnimPlayer.tick();PlayerStage.tick();FlightStage.tick(c);MeditationStage.tick();LooseRings.tick();LeadStage.tick();PhotonLayer.tick();SpiritSurfaces.tick();
+            SkillAnimPlayer.tick();PlayerStage.tick();FlightStage.tick(c);MeditationStage.tick();LooseRings.tick();LeadStage.tick();PhotonLayer.tick();SpiritSurfaces.tick();RuptureStage.tick();
+            CarvedStone.tick(c);MantleStage.tick(c);GraceStage.tick();
             CombatInput.tick(c);
             StatusScene.tick(c);
             BossStage.tick(c);
@@ -120,8 +120,8 @@ public final class SceneDirector {
         StatusScene.init();
     }
     private static void reset() {
-        deferred=null; CASTS.clear(); FORMS.clear(); lastWorld=null; ticks=0;
-        AvatarPlume.reset();CameraMotion.reset(); FrameBudget.reset(); SkillAnimPlayer.clear();PlayerStage.reset();MeditationStage.clear();LooseRings.clear();LeadStage.clear();PhotonLayer.clear();SpiritSurfaces.clear();
+        deferred=null; FORMS.clear(); lastWorld=null; ticks=0;
+        CameraMotion.reset(); FrameBudget.reset(); SkillAnimPlayer.clear();PlayerStage.reset();MeditationStage.clear();LooseRings.clear();LeadStage.clear();PhotonLayer.clear();SpellLens.reset();WorldProjection.clear();CelestialStage.reset();CarvedStone.reset();MantleStage.reset();GraceStage.clear();SpiritSurfaces.clear();RuptureStage.clear();
         FlightStage.clear();
         StatusScene.reset(); BossStage.reset(); CombatInput.reset();
     }
@@ -130,25 +130,21 @@ public final class SceneDirector {
         if(mc.world==null || mc.player==null || !(mc.world.getEntityById(entity) instanceof AbstractClientPlayerEntity p)
                 || !p.getUuid().equals(uuid) || !Double.isFinite(from.lengthSquared()+to.lengthSquared()+yaw))return;
         boolean local=p==mc.player;
-        CombatInput.cast(p);RingStage.call(p,slot);
+        CombatInput.cast(p);RingStage.call(p,slot);MantleStage.cast(p,wid,slot);
         SkillAnimPlayer.play(p,wid,slot,local && SceneOptions.current.arms);
         CombatBook.Skill skill=CombatBook.skill(wid,slot);
-        MotionClip clip=MotionClip.load(skill);
-        if(clip==null)return;
-        if(CASTS.size()>=48)CASTS.remove(CASTS.size()-1);
         SpiritSurfaces.cast(wid,skill,from,to,yaw,local);
-        CASTS.add(local?0:CASTS.size(),new Cast(uuid,ticks,skill,clip,from,to,yaw,form,local));
         if(local && (slot>=7 || skill.damage().full()>=180)) {
-            CameraMotion.kick(clip.active,slot==10?1.22:slot==7?1.0:slot>=9?.92:.64,
+            CameraMotion.kick(skill.startupTicks(),slot==10?1.22:slot==7?1.0:slot>=9?.92:.64,
                     ((wid+slot)&1)*2-1,slot==7 || slot>=9 || skill.damage().full()>=280);
         }
     }
     private static void form(UUID id,int wid,int remaining) {
         if(wid<=0 || wid>16 || remaining<=0){FORMS.remove(id);return;}
-        var points=spirit(wid);
+        CelestialStage.prepare(wid);MartialRig.prefetchSpirit(wid);
         Form f=FORMS.get(id);
         int start=f==null||f.wid!=wid?ticks:f.start;
-        FORMS.put(id,new Form(wid,start,ticks,ticks+Math.min(remaining,300),points));
+        FORMS.put(id,new Form(wid,start,ticks,ticks+Math.min(remaining,300)));
     }
     static SoulPoints spirit(int wid){
         if(wid<1 || wid>16)return null;
@@ -210,70 +206,34 @@ public final class SceneDirector {
         if(ctx.world()==null || ctx.matrixStack()==null)return;
         var mc=MinecraftClient.getInstance();
         if(mc.player==null || ctx.world()!=mc.world)return;
+        WorldProjection.capture(ctx);
         int budget=FrameBudget.start(mc);
         float delta=ctx.tickDelta();
-        GroundImprint.draw(ctx);
+        CarvedStone.render(ctx);
+        GroundImprint.draw(ctx);RuptureStage.render(ctx);
         BossStage.mesh(ctx);
-        PlayerStage.mesh(ctx);
-        StatusScene.mesh(ctx);
+        MantleStage.open();PlayerStage.mesh(ctx);MantleStage.guests(ctx);
         RingStage.draw(ctx,null);MeditationStage.draw(ctx,null);LooseRings.draw(ctx,null);LeadStage.draw(ctx,null);
-        AvatarPlume.idle();
-        Form local=FORMS.get(mc.player.getUuid());
-        dense=local!=null && AvatarPlume.render(ctx,mc.player,local.points,ticks+delta-local.start,
-                Math.max(0,1-(local.until-ticks-delta)/12));
-        SpiritSurfaces.render(ctx);
+        FacetArchive.idle();
+        SpellLens.idle();
+        boolean statuses=StatusScene.present(ctx);
+        SpellLens.begin(ctx,SpiritSurfaces.events(),statuses || GraceStage.present() || !FORMS.isEmpty() || MantleStage.present() && FrameBudget.tier>0);
+        try{
+            CelestialStage.render(ctx,SpiritSurfaces.events(),FORMS,statuses);
+            SpiritSurfaces.render(ctx);
+        }finally{SpellLens.end();}
+        StatusScene.mesh(ctx);
         try (LightBatch fx=new LightBatch(ctx,budget)){
-            boolean self=false;
-            for(Cast cast:CASTS)if(cast.owner){self=true;break;}
             int layered=SpiritSurfaces.allowance(budget);
-            int keepLocal=layered+(self?budget/4:0)+(FORMS.containsKey(mc.player.getUuid())?budget/5:0);
-            fx.reserve(keepLocal);
+            fx.reserve(layered);
             BossStage.draw(fx,delta);
             CombatInput.draw(fx,delta);
             StatusScene.draw(fx,delta);
-            fx.reserve(layered+(FORMS.containsKey(mc.player.getUuid())?budget/5:0));
-            int visible=0;
-            for(int group=0;group<=1;group++)for(Cast c:CASTS) {
-                if(c.owner!=(group==0))continue;
-                if(!c.owner && ++visible>FrameBudget.extras())break;
-                if(fx.left()<=0)break;
-                double d=fx.camera.squaredDistanceTo(c.origin);
-                if(!c.owner && d>64*64)continue;
-                int count=Math.min(fx.left(),c.owner?budget/2:budget/(d>28*28?12:5));
-                double gain=(c.form?1.12:1)*(c.owner?1:d>24*24?.54:.78);
-                c.clip.draw(fx,c.origin,c.yaw,c.end,c.skill.geometry().travel()||c.skill.geometry().shape().equals("友"),
-                        ticks+delta-c.start,count,gain);
-            }
-            fx.reserve(layered);
-            drawForm(fx,mc.player,delta,budget/2);
             GroundImprint.sparks(fx,delta);
             fx.reserve(0);
             SpiritSurfaces.sparks(fx,delta);
             RingStage.draw(ctx,fx);MeditationStage.draw(ctx,fx);LooseRings.draw(ctx,fx);LeadStage.draw(ctx,fx);
-            int allies=0;
-            for(var p:mc.world.getPlayers()){
-                if(fx.left()<300)break;
-                if(p!=mc.player && !p.isInvisibleTo(mc.player) && fx.camera.squaredDistanceTo(p.getPos())<48*48 && FORMS.containsKey(p.getUuid()) && ++allies<=FrameBudget.extras())
-                    drawForm(fx,p,delta,budget/5);
-            }
             FrameBudget.finish(fx.left());
         }
-    }
-    private static void drawForm(LightBatch fx,AbstractClientPlayerEntity p,float delta,int limit) {
-        Form f=FORMS.get(p.getUuid());
-        if(f==null || f.points==null || fx.left()<256 || !p.isAlive() || p.isInvisible() || p.isSpectator())return;
-        double age=ticks+delta-f.start, fade=Math.max(0,1-(f.until-ticks-delta)/12);
-        Vec3d pos=p.getLerpedPos(delta);
-        double rot=Math.toRadians(MathHelper.lerpAngleDegrees(delta,p.prevBodyYaw,p.bodyYaw));
-        double s=Math.sin(rot),c=Math.cos(rot);
-        double baseY=pos.y+2.82+Math.sin(age*.09)*.065;
-        boolean accents=dense && p==MinecraftClient.getInstance().player;
-        int count=Math.min(fx.left(),accents?Math.min(1320,limit):limit);
-        double radius=accents?.046:Math.min(.12,.038*Math.sqrt(8192./count));
-        f.points.draw(age,Math.min(1,(age+.5)/11),fade,count,(x,y,z,r,g,b,light,size,bone)-> {
-            double depth=z-1.56;
-            int rgb=((int)(255*r)<<16)|((int)(255*g)<<8)|(int)(255*b);
-            fx.dot(pos.x-x*c-depth*s,baseY+y,pos.z-x*s+depth*c,radius*size,rgb,light*(accents?.37:.72));
-        });
     }
 }

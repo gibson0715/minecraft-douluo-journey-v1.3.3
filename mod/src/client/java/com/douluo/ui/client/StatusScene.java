@@ -18,25 +18,90 @@ final class StatusScene {
     private static final Map<Key,Fx> LIVE=new LinkedHashMap<>();
     private static final Vec3d NORTH=new Vec3d(0,0,1);
     private StatusScene(){}
-    static void reset(){LIVE.clear();}
+    private static final Set<Fx> surfaced=Collections.newSetFromMap(new IdentityHashMap<>());
+    static void reset(){LIVE.clear();surfaced.clear();}
+    static boolean present(SceneFrame frame){
+        surfaced.clear();
+        for(var f:LIVE.values()){
+            if(ConditionScore.part(f.kind)<0)continue;
+            var e=resolve(f);
+            var at=e==null?f.initial:e.getPos();
+            if(at.squaredDistanceTo(frame.camera().getPos())<36*36)return true;
+        }
+        return false;
+    }
+    static void lights(SceneFrame frame){
+        double now=SceneDirector.time()+(double)frame.tickDelta();
+        var player=MinecraftClient.getInstance().player;
+        for(var f:LIVE.values()){
+            if(f.kind!=BURN && f.kind!=ICE && f.kind!=SLOW && f.kind!=POISON &&
+                    f.kind!=THUNDER && f.kind!=HEAL && f.kind!=WARD)continue;
+            var e=resolve(f);
+            if(e==null || !e.isAlive() || e.isInvisibleTo(player) || e.squaredDistanceTo(frame.camera().getPos())>32*32)continue;
+            boolean burn=f.kind==BURN,icy=f.kind==ICE;
+            if(burn && e.isTouchingWater())continue;
+            int kind=switch(f.kind){
+                case BURN->SpiritSurfaces.FIRE;
+                case ICE,SLOW->SpiritSurfaces.FROST;
+                case THUNDER->SpiritSurfaces.STORM;
+                case POISON->SpiritSurfaces.VENOM;
+                default->SpiritSurfaces.SEAL;
+            };
+            int hue=switch(f.kind){
+                case BURN->0xFF6214;
+                case ICE,SLOW->0x59D5FF;
+                case THUNDER->0x506EFF;
+                case POISON->0x93E92A;
+                default->0x61ECBF;
+            };
+            double t=now-f.start;
+            // Vanilla fire refreshes on a 4 tick poll. Let the light coast for
+            // a few ticks on expiry so the poll itself cannot produce flashes.
+            double fade=CelestialStage.ramp(-1,3,t)*CelestialStage.ramp(0,5,f.end-now);
+            double y=f.kind==SLOW?.25:min(1.8,.52*e.getHeight())+(burn?.129*sin(t*.263):0);
+            var p=e.getLerpedPos(frame.tickDelta()).add(0,y,0);
+            double energy=burn?.93:icy?.83:f.kind==THUNDER?.92:f.kind==SLOW?.30:.35;
+            SurfaceLight.offer(e,p,kind,hue,burn?5.9:icy?5.35:3.95,energy*fade,t,
+                    min(1,t/Math.max(1,f.end-f.start)),3,e==player?1.22:1.04);
+        }
+    }
+    static void surfaces(SceneFrame frame,FacetArchive.Book book,boolean priority){
+        if(book==null)return;
+        double clock=SceneDirector.time()+frame.tickDelta();
+        for(var f:LIVE.values()){
+            int kind=f.kind;
+            if(ConditionScore.part(kind)<0 || priority!=ConditionScore.accent(kind))continue;
+            var e=resolve(f);
+            if(e==null && kind<GUARD || e!=null && e.isInvisibleTo(MinecraftClient.getInstance().player))continue;
+            var p=e==null?f.initial:e.getLerpedPos(frame.tickDelta());
+            if(ConditionScore.play(frame,book,e,p,kind,clock-f.start,f.end-clock))surfaced.add(f);
+        }
+    }
     static void init(){
         ClientPlayNetworking.registerGlobalReceiver(EFFECT,(c,h,b,r)->{
             int entity=b.readVarInt(),kind=b.readUnsignedByte(),life=b.readVarInt();
             UUID uuid=b.readUuid();Vec3d pos=SceneDirector.vec(b);
             int w=b.isReadable()?b.readUnsignedByte():0;
             c.execute(()->{
-                add(entity,uuid,kind,life,pos);
+                add(entity,uuid,kind==REBOUND?GUARD:kind,life,pos);
                 if(w>=1 && w<=16 && life>0 && c.world!=null &&
                         c.world.getEntityById(entity) instanceof net.minecraft.client.network.AbstractClientPlayerEntity p &&
                         p.getUuid().equals(uuid)){
                     if(kind==EVADE)PlayerStage.start(p,w,-9);
-                    if(kind==PARRY && p!=c.player)PlayerStage.start(p,w,-6);
+                    if(kind==PARRY)PlayerStage.perfectGuard(p,w);
+                    if(kind==REBOUND)PlayerStage.rebound(p,w);
                     if(kind==HIT || kind==STUN)PlayerStage.react(p,w);
                 }
             });
         });
     }
     private static void add(int entity,UUID uuid,int kind,int life,Vec3d pos){
+        if(kind==DOUSE){
+            Fx burn=LIVE.get(new Key(entity,BURN));
+            if(burn!=null && burn.uuid.equals(uuid))LIVE.remove(new Key(entity,BURN));
+            SpiritSurfaces.quench(entity,uuid,pos);
+            return;
+        }
         Key key=new Key(entity,kind);
         if(life<1){LIVE.remove(key);return;}
         if(LIVE.size()>280)LIVE.remove(LIVE.keySet().iterator().next());
@@ -44,7 +109,8 @@ final class StatusScene {
         Fx prev=LIVE.get(key);
         int start=prev!=null && prev.uuid.equals(uuid) && kind<=STUN?prev.start:now;
         boolean arriving=prev==null || prev.end<now || !prev.uuid.equals(uuid);
-        if(arriving)SpiritSurfaces.status(entity,uuid,kind,pos,life);
+        if(ConditionScore.part(kind)>=0)CelestialStage.prepare(19);
+        if(arriving || ConditionScore.accent(kind))SpiritSurfaces.status(entity,uuid,kind,pos,life);
         int end=now+life;
         if(!arriving && (kind==BURN || kind==POISON))end=Math.max(end,prev.end);
         LIVE.put(key,new Fx(entity,uuid,kind,start,end,pos));
@@ -54,13 +120,13 @@ final class StatusScene {
         LIVE.values().removeIf(f->f.end<=t);
         if(t%4!=0 || c.player==null)return;
         var p=c.player;
-        if(p.isFrozen())add(p.getId(),p.getUuid(),ICE,6,p.getPos());
+        if(p.isFrozen())add(p.getId(),p.getUuid(),ICE,10,p.getPos());
         // The short, hidden amplifier-255 lock used by meditation and cutscenes is not frost.
         var slow=p.getStatusEffect(StatusEffects.SLOWNESS);
         if(slow!=null && (slow.getAmplifier()<128 || slow.shouldShowParticles()))
-            add(p.getId(),p.getUuid(),SLOW,6,p.getPos());
-        if(p.hasStatusEffect(StatusEffects.POISON))add(p.getId(),p.getUuid(),POISON,6,p.getPos());
-        if(p.isOnFire())add(p.getId(),p.getUuid(),BURN,6,p.getPos());
+            add(p.getId(),p.getUuid(),SLOW,10,p.getPos());
+        if(p.hasStatusEffect(StatusEffects.POISON))add(p.getId(),p.getUuid(),POISON,10,p.getPos());
+        if(p.isOnFire())add(p.getId(),p.getUuid(),BURN,10,p.getPos());
     }
     private static LivingEntity resolve(Fx f){
         var c=MinecraftClient.getInstance();
@@ -74,8 +140,10 @@ final class StatusScene {
             int total=0;
             for(Fx f:LIVE.values()){
                 int kind=f.kind;
+                if(surfaced.contains(f))continue;
                 if(kind!=ICE && kind!=SHATTER && kind!=SLOW && kind!=AFTERIMAGE)continue;
                 LivingEntity e=resolve(f);
+                if(e!=null && e.isInvisibleTo(MinecraftClient.getInstance().player))continue;
                 Vec3d p=e==null || kind==AFTERIMAGE?f.initial:e.getLerpedPos(ctx.tickDelta());
                 if(ctx.camera().getPos().squaredDistanceTo(p)>40*40 || ++total>28)continue;
                 double t=clock-f.start,life=min(1,min((t+1)/3,(f.end-clock)/2.));
@@ -146,15 +214,16 @@ final class StatusScene {
         double now=SceneDirector.time()+delta;
         for(Fx f:LIVE.values()){
             if(b.left()<=floor)break;
+            if(surfaced.contains(f))continue;
             var e=resolve(f);
-            if(e==null && f.kind<GUARD)continue;
+            if(e==null && f.kind<GUARD || e!=null && e.isInvisibleTo(MinecraftClient.getInstance().player))continue;
             double t=now-f.start,span=max(1,f.end-f.start),k=max(0,min(1,t/span));
             double gain=max(0,min(1,(f.end-now)/min(5,span*.33)));
             Vec3d p=e==null||f.kind==MIST||f.kind==AFTERIMAGE?f.initial:e.getLerpedPos(delta);
             if(b.camera.squaredDistanceTo(p)>48*48)continue;
             double h=e==null?1.8:min(5,e.getHeight()),r=e==null?.6:min(2.6,.28+e.getWidth()*.58);
             Vec3d body=p.add(0,h*.55,0);
-            int n=SceneOptions.current.quality==0?7:15;
+            int n=SceneOptions.current.quality==0?3:6;
             switch(f.kind){
                 case AFTERIMAGE -> {
                     for(int i=0;i<3;i++)

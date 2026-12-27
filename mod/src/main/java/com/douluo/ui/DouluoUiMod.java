@@ -27,7 +27,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardPlayerScore;
@@ -182,6 +181,9 @@ public class DouluoUiMod implements ModInitializer {
                         entityId, entity.getType(), tags);
                 return;
             }
+            // The packet, empty-hand fallback and block click all use the same
+            // interaction columns. A tall model may have a visible head above a wall.
+            if(!npcReachable(player,entity,story?storyClickSuffix(tags):null))return;
             LAST_NPC_MS.put(player.getUuid(), now);
 
             String suffix = null;
@@ -239,7 +241,7 @@ public class DouluoUiMod implements ModInitializer {
                 LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=guide", player.getName().getString(), entityId, tags);
                 int awakened = GrowthManager.readScore(server.getScoreboard(), player, "dl_awakened");
                 if (awakened >= 1) {
-                    player.sendMessageToClient(Text.literal("§e你已经觉醒武魂了，按 C 可打开魂师面板查看。"), true);
+                    player.sendMessageToClient(Text.literal("§e你已经觉醒武魂了，按 ").append(Text.keybind("key.douluoui.panel")).append(" 可打开魂师面板查看。"), true);
                     return;
                 }
                 DialogBridge.markDialogOpen(player);
@@ -261,7 +263,7 @@ public class DouluoUiMod implements ModInitializer {
                 LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=trident", player.getName().getString(), entityId, tags);
                 try {
                     server.getCommandManager().executeWithPrefix(
-                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(),
+                            server.getCommandSource().withWorld(player.getServerWorld()).withEntity(player).withPosition(player.getPos()).withRotation(new net.minecraft.util.math.Vec2f(player.getPitch(),player.getYaw())).withSilent(),
                             "function douluo:gameplay/seagod/trial7_pull");
                 } catch (Throwable ignored) {
                 }
@@ -271,7 +273,7 @@ public class DouluoUiMod implements ModInitializer {
                 LOGGER.info("[douluo-npc] player={} entity={} tags={} -> branch=clue", player.getName().getString(), entityId, tags);
                 try {
                     server.getCommandManager().executeWithPrefix(
-                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(),
+                            server.getCommandSource().withWorld(player.getServerWorld()).withEntity(player).withPosition(player.getPos()).withRotation(new net.minecraft.util.math.Vec2f(player.getPitch(),player.getYaw())).withSilent(),
                             "function douluo:gameplay/storyline/clue_interact");
                 } catch (Throwable ignored) {
                 }
@@ -285,14 +287,14 @@ public class DouluoUiMod implements ModInitializer {
                     player.addCommandTag(clickTag);
                     try {
                         server.getCommandManager().executeWithPrefix(
-                                server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(),
+                                server.getCommandSource().withWorld(player.getServerWorld()).withEntity(player).withPosition(player.getPos()).withRotation(new net.minecraft.util.math.Vec2f(player.getPitch(),player.getYaw())).withSilent(),
                                 "function douluo:gameplay/interact/use_story_clicked");
                     } finally {
                         player.getCommandTags().remove(clickTag);
                     }
                 } else {
                     server.getCommandManager().executeWithPrefix(
-                            server.getCommandSource().withEntity(player).withPosition(player.getPos()).withWorld(player.getServerWorld()).withSilent(),
+                            server.getCommandSource().withWorld(player.getServerWorld()).withEntity(player).withPosition(player.getPos()).withRotation(new net.minecraft.util.math.Vec2f(player.getPitch(),player.getYaw())).withSilent(),
                             "function douluo:gameplay/interact/use_story");
                 }
             }
@@ -501,7 +503,20 @@ public class DouluoUiMod implements ModInitializer {
     }
 
     /** 给一个命中盒做“宽松吸附”判定：返回 0..1 的吻合度（越小越准），不命中返回 -1。 */
-    private static double serverAimAssistScore(Vec3d eye, Vec3d look, NpcHit h) {
+    private static boolean npcReachable(ServerPlayerEntity p,Entity entity,String suffix){
+        var eye=p.getEyePos();
+        var look=p.getRotationVec(1).normalize();
+        for(var h:collectNpcHits(p)){
+            if(h.entity!=entity && (suffix==null || !h.entity.getCommandTags().contains("dl_story_"+suffix)))continue;
+            double t=serverRayBoxDistance(eye,look,h.box);
+            if(t>=0 && t<=h.maxReach)
+                return StrikeArea.visible(p,eye,eye.add(look.multiply(t)));
+            if(serverAimAssistScore(p,eye,look,h)>=0)return true;
+        }
+        return false;
+    }
+
+    private static double serverAimAssistScore(ServerPlayerEntity player,Vec3d eye, Vec3d look, NpcHit h) {
         double slack;
         switch (h.kind) {
             case 3: slack = 2.4; break;   // 巨型 Boss
@@ -522,7 +537,7 @@ public class DouluoUiMod implements ModInitializer {
             double t = to.dotProduct(look);
             if (t <= 0.15 || t > h.maxReach) continue;
             double perp = to.subtract(look.multiply(t)).length();
-            if (perp <= slack) {
+            if (perp <= slack && StrikeArea.visible(player,eye,eye.add(to))) {
                 double sc = perp + t * 0.02;
                 if (best < 0 || sc < best) best = sc;
             }
@@ -550,7 +565,7 @@ public class DouluoUiMod implements ModInitializer {
             // 1) 精确命中：准星射线直接穿过碰撞盒，取最近的
             for (NpcHit h : hits) {
                 double t = serverRayBoxDistance(eye, look, h.box);
-                if (t < 0.0 || t > h.maxReach) {
+                if (t < 0.0 || t > h.maxReach || !StrikeArea.visible(player,eye,eye.add(look.multiply(t)))) {
                     continue;
                 }
                 if (t < bestT) {
@@ -563,7 +578,7 @@ public class DouluoUiMod implements ModInitializer {
                 double bestScore = Double.MAX_VALUE;
                 double bestT2 = 0.0;
                 for (NpcHit h : hits) {
-                    double sc = serverAimAssistScore(eye, look, h);
+                    double sc = serverAimAssistScore(player,eye,look,h);
                     if (sc >= 0.0 && sc < bestScore) {
                         bestScore = sc;
                         best = h.entity;
@@ -710,7 +725,7 @@ public class DouluoUiMod implements ModInitializer {
 
         // v13 Boss 战场维度：禁止放置/改动方块（破坏判定已由 isProtected 拦截）
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
-            if (world.isClient || hand != Hand.MAIN_HAND || !(world instanceof ServerWorld sw)) {
+            if (world.isClient || !(world instanceof ServerWorld sw)) {
                 return ActionResult.PASS;
             }
             if (player instanceof ServerPlayerEntity sp && SoulRingAbsorbManager.isAbsorbing(sp)) {
@@ -718,13 +733,15 @@ public class DouluoUiMod implements ModInitializer {
             }
             // V1.4.1 双模式：战斗态屏蔽全部右键方块交互（开关门/箱子/按钮/NPC 等仅探索态可用）
             if (player instanceof ServerPlayerEntity sp && CombatEvents.combat(sp)) {
-                warnCombatLock(sp, "§e战斗状态中无法与方块交互（按 G 收回武魂恢复探索态）");
+                warnCombatLock(sp, "§e战斗状态中无法与方块交互");
                 return ActionResult.FAIL;
             }
             // v47：右键方块时若准星其实落在 NPC/线索碰撞盒上，交给 NPC 交互并取消方块操作
-            if (player instanceof ServerPlayerEntity sp && tryServerNpcInteract(sp)) {
+            if (hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity sp && tryServerNpcInteract(sp)) {
                 return ActionResult.FAIL;
             }
+            if (CombatGround.locked(sw,hitResult.getBlockPos()) ||
+                    CombatGround.locked(sw,hitResult.getBlockPos().offset(hitResult.getSide()))) return ActionResult.FAIL;
             if ("douluo:boss_arena".equals(sw.getRegistryKey().getValue().toString())) {
                 if (player instanceof ServerPlayerEntity sp) {
                     sp.sendMessageToClient(Text.literal("§cBoss 战场受法则保护：挑战期间不可破坏或放置方块"), true);
@@ -740,7 +757,7 @@ public class DouluoUiMod implements ModInitializer {
             ItemStack held = player.getStackInHand(hand);
             // V1.4.1 双模式：战斗态屏蔽全部物品使用（食物/药水/魂骨匣/仙草/魂环吸收/魂导器等仅探索态可用）
             if (!world.isClient && player instanceof ServerPlayerEntity combatPlayer && CombatEvents.combat(combatPlayer)) {
-                warnCombatLock(combatPlayer, "§e战斗状态中无法使用物品（按 G 收回武魂恢复探索态）");
+                warnCombatLock(combatPlayer, "§e战斗状态中无法使用物品");
                 return TypedActionResult.fail(held);
             }
             // v47：右键空气/物品时同样做服务端 NPC 兜底（即使客户端没发 npc_interact，也不会漏交互）
@@ -751,42 +768,46 @@ public class DouluoUiMod implements ModInitializer {
             if (WuhunManager.isWuhunWeapon(held)) {
                 return TypedActionResult.fail(held);
             }
-            if (hand == Hand.MAIN_HAND) {
-                // v1.3.4：魂环吸收期间禁止使用任何物品（除聊天框外）
-                if (player instanceof ServerPlayerEntity sp && SoulRingAbsorbManager.isAbsorbing(sp)) {
-                    return TypedActionResult.fail(held);
-                }
-                int cmd = CustomItems.cmdOf(held);
-                // v1.3.4：背包魂环（CMD 2101..2105）右键 → 进入盘膝入定吸收流程
-                if (cmd >= 2101 && cmd <= 2106) {
-                    if (world.isClient) {
-                        return TypedActionResult.success(held);
-                    }
-                    if (player instanceof ServerPlayerEntity sp && sp.getServer() != null) {
-                        sp.getServer().execute(() -> {
-                            try {
-                                SoulRingAbsorbManager.tryStart(sp, held);
-                            } catch (Throwable ignored) {
-                            }
-                        });
-                    }
-                    return TypedActionResult.success(held);
-                }
-                if (CustomItems.isModHandled(cmd)) {
-                    if (world.isClient) {
-                        return TypedActionResult.success(held);
-                    }
-                    if (player instanceof ServerPlayerEntity sp) {
-                        try {
-                            TangmenManager.handleUse(sp, held);
-                        } catch (Throwable t) {
-                            sp.sendMessage(Text.literal("§c物品使用失败：" + t.getClass().getSimpleName()), true);
-                        }
-                    }
-                    return TypedActionResult.success(held);
-                }
+            if (player instanceof ServerPlayerEntity sp && SoulRingAbsorbManager.isAbsorbing(sp)) {
+                return TypedActionResult.fail(held);
             }
-            return TypedActionResult.pass(held);
+            int cmd = CustomItems.cmdOf(held);
+            if (!HandItems.owns(held, cmd)) return TypedActionResult.pass(held);
+            if (hand != Hand.MAIN_HAND) {
+                if (world.isClient) player.sendMessage(Text.literal("§7请将斗罗道具切至主手使用。"), true);
+                return TypedActionResult.fail(held);
+            }
+            if (player.isSpectator()) return TypedActionResult.fail(held);
+            // v1.3.4：背包魂环（CMD 2101..2105）右键 → 进入盘膝入定吸收流程
+            if (cmd >= 2101 && cmd <= 2106) {
+                if (world.isClient) {
+                    return TypedActionResult.success(held);
+                }
+                if (player instanceof ServerPlayerEntity sp && sp.getServer() != null) {
+                    sp.getServer().execute(() -> {
+                        try {
+                            SoulRingAbsorbManager.tryStart(sp, held);
+                        } catch (Throwable ignored) {
+                        }
+                    });
+                }
+                return TypedActionResult.success(held);
+            }
+            if (CustomItems.isModHandled(cmd)) {
+                if (world.isClient) {
+                    return TypedActionResult.success(held);
+                }
+                if (player instanceof ServerPlayerEntity sp) {
+                    try {
+                        TangmenManager.handleUse(sp, held);
+                    } catch (Throwable t) {
+                        sp.sendMessage(Text.literal("§c物品使用失败：" + t.getClass().getSimpleName()), true);
+                    }
+                }
+                return TypedActionResult.success(held);
+            }
+            if (player instanceof ServerPlayerEntity sp) HandItems.use(sp, held, cmd);
+            return TypedActionResult.success(held);
         });
 
         // v1.3.0 唐门工坊制作请求
@@ -831,12 +852,9 @@ public class DouluoUiMod implements ModInitializer {
 
         // v1.3.0 背包界面魂导器槽位点击
         ServerPlayNetworking.registerGlobalReceiver(TOOL_SLOT_CHANNEL, (server, player, handler, buf, responseSender) -> {
-            int action = 0;
-            try {
-                if (buf.isReadable()) action = buf.readInt();
-            } catch (Throwable ignored) {
-            }
-            final int act = action;
+            if (buf.readableBytes() != Integer.BYTES) return;
+            final int act = buf.readInt();
+            if (act < SoulToolManager.SLOT_INSTALL || act > SoulToolManager.SLOT_UNINSTALL) return;
             if (player != null) {
                 server.execute(() -> {
                     try {
@@ -849,18 +867,14 @@ public class DouluoUiMod implements ModInitializer {
 
         // v1.3.0 魂导器存储界面操作
         ServerPlayNetworking.registerGlobalReceiver(TOOL_ACTION_CHANNEL, (server, player, handler, buf, responseSender) -> {
-            int action = -1;
-            int index = -1;
-            boolean half = false;
-            try {
-                if (buf.isReadable()) action = buf.readInt();
-                if (buf.isReadable()) index = buf.readInt();
-                if (buf.isReadable()) half = buf.readBoolean();
-            } catch (Throwable ignored) {
-            }
-            final int a = action;
-            final int idx = index;
-            final boolean h = half;
+            if (buf.readableBytes() != 2 * Integer.BYTES + 1) return;
+            final int a = buf.readInt();
+            final int idx = buf.readInt();
+            final int flag = buf.readUnsignedByte();
+            if (flag > 1 || idx < 0 || a < SoulToolManager.ACTION_DEPOSIT
+                    || a > SoulToolManager.ACTION_WITHDRAW_ALL
+                    || (a == SoulToolManager.ACTION_WITHDRAW_ALL && (flag != 0 || idx != 0))) return;
+            final boolean h = flag == 1;
             if (player != null) {
                 server.execute(() -> {
                     try {
@@ -873,15 +887,10 @@ public class DouluoUiMod implements ModInitializer {
 
         // v1.3.0 商城购买
         ServerPlayNetworking.registerGlobalReceiver(SHOP_BUY_CHANNEL, (server, player, handler, buf, responseSender) -> {
-            int goodsId = -1;
-            int qty = 1;
-            try {
-                if (buf.isReadable()) goodsId = buf.readInt();
-                if (buf.isReadable()) qty = buf.readInt();
-            } catch (Throwable ignored) {
-            }
-            final int gid = goodsId;
-            final int q = qty;
+            if (buf.readableBytes() != 2 * Integer.BYTES) return;
+            final int gid = buf.readInt();
+            final int q = buf.readInt();
+            if (q <= 0) return;
             if (player != null && gid > 0) {
                 server.execute(() -> {
                     try {
@@ -1062,11 +1071,19 @@ public class DouluoUiMod implements ModInitializer {
             final int eid = entityId;
             if (player != null && eid >= 0) {
                 // V1.4.1 双模式：战斗态禁止 NPC / 剧情模型交互（仅探索态可用）
-                if (CombatEvents.combat(player)) {
-                    server.execute(() -> warnCombatLock(player, "§e战斗状态中无法与 NPC 交互（按 G 收回武魂恢复探索态）"));
-                } else {
-                    server.execute(() -> handleNpcInteract(server, player, eid));
-                }
+                server.execute(() -> {
+                    // Check combat and the live altar on the server thread. The
+                    // seventh trial ends at an interaction, not a vendor.
+                    if (CombatEvents.combat(player)) {
+                        var goal=player.getServerWorld().getEntityById(eid);
+                        if (goal==null || !goal.getCommandTags().contains("dl_sg_trident_click")
+                                || !player.getServerWorld().getRegistryKey().getValue().toString().equals("douluo:seagod_realm")) {
+                            warnCombatLock(player,"§e战斗状态中无法与 NPC 交互");
+                            return;
+                        }
+                    }
+                    handleNpcInteract(server,player,eid);
+                });
             }
         });
 
@@ -1136,9 +1153,10 @@ public class DouluoUiMod implements ModInitializer {
             }
             // V1.4.1 双模式：战斗态禁止挖掘/破坏方块（只走武魂招式，仅探索态可用）
             if (player instanceof ServerPlayerEntity combatPlayer && CombatEvents.combat(combatPlayer)) {
-                warnCombatLock(combatPlayer, "§e战斗状态中无法挖掘方块（按 G 收回武魂恢复探索态）");
+                warnCombatLock(combatPlayer, "§e战斗状态中无法挖掘方块");
                 return false;
             }
+            if (CombatGround.locked(serverWorld,pos)) return false;
             if (!isProtected(serverWorld, pos)) {
                 return true;
             }
@@ -1567,7 +1585,8 @@ public class DouluoUiMod implements ModInitializer {
         Long last = LAST_WARN_MS.get(player.getUuid());
         if (last == null || now - last > 1500L) {
             LAST_WARN_MS.put(player.getUuid(), now);
-            player.sendMessageToClient(Text.literal(text), true);
+            player.sendMessageToClient(Text.literal(text+"（按 ").append(Text.keybind("key.douluoui.wuhun"))
+                    .append(" 收回武魂恢复探索态）"),true);
         }
     }
 
@@ -1586,150 +1605,5 @@ public class DouluoUiMod implements ModInitializer {
             return true;
         }
         return PROTECTED_NAMESPACE.equals(biomeKey.get().getValue().getNamespace());
-    }
-
-    static void strikeTerrain(ServerWorld world, net.minecraft.util.math.Vec3d impact, int slot) {
-        if (!world.getRegistryKey().equals(World.OVERWORLD) || !world.getGameRules().getBoolean(CombatEvents.TERRAIN)) return;
-        BlockPos center = BlockPos.ofFloored(impact);
-        if (isProtected(world, center)) return;
-
-        // Skill tier -> crater radius / depth (higher tier = stronger destruction)
-        float radius;
-        int depth;
-        switch (slot) {
-            case 1 -> {
-                radius = 2.0f;
-                depth = 1;
-            }
-            case 2 -> {
-                radius = 2.8f;
-                depth = 2;
-            }
-            case 3 -> {
-                radius = 3.6f;
-                depth = 2;
-            }
-            case 4 -> {
-                radius = 5.0f;
-                depth = 3;
-            }
-            // v29：第 5~10 槽扩展魂技，威力与破坏范围逐级提升
-            case 5 -> {
-                radius = 5.6f;
-                depth = 3;
-            }
-            case 6 -> {
-                radius = 6.2f;
-                depth = 3;
-            }
-            case 7 -> {
-                radius = 6.8f;
-                depth = 4;
-            }
-            case 8 -> {
-                radius = 7.4f;
-                depth = 4;
-            }
-            case 9 -> {
-                radius = 8.0f;
-                depth = 5;
-            }
-            default -> {
-                radius = 8.8f;
-                depth = 5;
-            }
-        }
-
-        int topY = (int) Math.floor(impact.y - 0.05);
-        int baseX = center.getX();
-        int baseZ = center.getZ();
-        int r = (int) Math.ceil(radius);
-        double radiusSq = radius * radius;
-        // Only consider the visible surface immediately beneath the strike.
-        int scanLimit = 3;
-
-        BlockPos.Mutable cursor = new BlockPos.Mutable();
-        for (int dx = -r; dx <= r; dx++) {
-            for (int dz = -r; dz <= r; dz++) {
-                if(!world.isChunkLoaded((baseX+dx)>>4,(baseZ+dz)>>4))continue;
-                double distSq = (double) dx * dx + (double) dz * dz;
-                if (distSq > radiusSq) {
-                    continue;
-                }
-                double falloff = Math.sqrt(Math.max(0.0, 1.0 - distSq / radiusSq));
-                int steps = (int) Math.floor(depth * falloff + 0.35);
-                if (steps <= 0) {
-                    continue;
-                }
-                // Do not load distant chunks or mine through buildings.
-                int surfaceY = topY;
-                boolean foundSurface = false;
-                for (int scan = 0; scan < scanLimit; scan++) {
-                    cursor.set(baseX + dx, surfaceY, baseZ + dz);
-                    if (isProtected(world, cursor)) {
-                        break;
-                    }
-                    BlockState scanState = world.getBlockState(cursor);
-                    if (isNaturalTerrain(scanState)) {
-                        foundSurface = true;
-                        break;
-                    }
-                    if (!scanState.isAir() && scanState.getFluidState().isEmpty()) {
-                        // Hit a man-made or non-terrain block first: leave this column untouched.
-                        break;
-                    }
-                    surfaceY--;
-                }
-                if (!foundSurface) {
-                    continue;
-                }
-                for (int s = 0; s < steps; s++) {
-                    cursor.set(baseX + dx, surfaceY - s, baseZ + dz);
-                    if (isProtected(world, cursor)) {
-                        continue;
-                    }
-                    BlockState state = world.getBlockState(cursor);
-                    if (!isNaturalTerrain(state)) {
-                        continue;
-                    }
-                    // No drops: skills reshape wilderness terrain without becoming an ore/item farm.
-                    world.breakBlock(cursor, false);
-                }
-            }
-        }
-    }
-
-    private static boolean isNaturalTerrain(BlockState state) {
-        Block block = state.getBlock();
-        if (block == Blocks.AIR || block == Blocks.CAVE_AIR || block == Blocks.VOID_AIR
-                || block == Blocks.WATER || block == Blocks.LAVA) {
-            return false;
-        }
-        return state.isIn(BlockTags.DIRT)
-                || state.isIn(BlockTags.BASE_STONE_OVERWORLD)
-                || state.isIn(BlockTags.STONE_ORE_REPLACEABLES)
-                || state.isIn(BlockTags.DEEPSLATE_ORE_REPLACEABLES)
-                || state.isIn(BlockTags.SAND)
-                || state.isIn(BlockTags.ICE)
-                || state.isIn(BlockTags.SNOW)
-                || state.isIn(BlockTags.SMALL_FLOWERS)
-                || state.isIn(BlockTags.TALL_FLOWERS)
-                || block == Blocks.GRAVEL
-                || block == Blocks.CLAY
-                || block == Blocks.TERRACOTTA
-                || block == Blocks.MUD
-                || block == Blocks.SOUL_SAND
-                || block == Blocks.SOUL_SOIL
-                || block == Blocks.MOSS_BLOCK
-                || block == Blocks.DRIPSTONE_BLOCK
-                || block == Blocks.POINTED_DRIPSTONE
-                || block == Blocks.CALCITE
-                || block == Blocks.SNOW_BLOCK
-                || block == Blocks.POWDER_SNOW
-                || block == Blocks.PACKED_ICE
-                || block == Blocks.BLUE_ICE
-                || block == Blocks.MYCELIUM
-                || block == Blocks.BROWN_MUSHROOM_BLOCK
-                || block == Blocks.RED_MUSHROOM_BLOCK;
     }
 }

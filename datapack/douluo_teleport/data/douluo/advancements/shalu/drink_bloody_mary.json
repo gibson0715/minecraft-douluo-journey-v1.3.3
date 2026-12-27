@@ -1,10 +1,13 @@
 {
  "criteria": {
   "drank": {
-   "trigger": "minecraft:effects_changed",
+   "trigger": "minecraft:consume_item",
    "conditions": {
-    "effects": {
-     "minecraft:glowing": {}
+    "item": {
+     "items": [
+      "minecraft:potion"
+     ],
+     "nbt": "{Potion:\"minecraft:water\",CustomPotionColor:7274520}"
     }
    }
   }

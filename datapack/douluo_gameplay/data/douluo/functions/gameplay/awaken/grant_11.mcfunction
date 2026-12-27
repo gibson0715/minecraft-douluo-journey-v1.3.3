@@ -9,7 +9,7 @@ particle minecraft:totem_of_undying ~ ~1 ~ 1.5 1.5 1.5 0.2 80
 particle minecraft:end_rod ~ ~1 ~ 1 1.5 1 0.1 30
 tellraw @s {"text":"◈ 本命武魂：死亡蛛皇（控制系）","italic":false,"color":"gold","bold":true}
 tellraw @s {"text":"教皇比比东的第一武魂，蛛网、毒刺与死亡领域。","italic":false,"color":"white"}
-tellraw @s {"text":"已发放：魂师徽章、魂力药剂×2。按 G 一键召唤武魂/开启魂环，按 C 打开魂师面板点击「修炼」即可开始修炼！","italic":false,"color":"aqua"}
+tellraw @s {"text":"已发放：魂师徽章、魂力药剂×2。按 ","italic":false,"color":"aqua","extra":[{"keybind":"key.douluoui.wuhun"},{"text":" 一键召唤武魂/开启魂环，按 "},{"keybind":"key.douluoui.panel"},{"text":" 打开魂师面板点击「修炼」即可开始修炼！"}]}
 tellraw @s {"text":"【如何开启魂环】前往星斗大森林/猎魂森林/落日森林/极北之地或主世界野外猎杀魂兽，击杀后拾取魂环并右键吸收；每 10 级需吸收一枚新魂环才能继续突破等级上限。","italic":false,"color":"yellow"}
 title @s title {"text":"死亡蛛皇","italic":false,"color":"gold","bold":true}
 title @s subtitle {"text":"武魂觉醒 · 控制系","italic":false,"color":"green"}

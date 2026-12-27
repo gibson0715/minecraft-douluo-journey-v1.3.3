@@ -1,0 +1,64 @@
+﻿suite,case,result,observation
+SCAR,1,PASS,"vanilla biome, grass pad, empty ledger Optional[ResourceKey[minecraft:worldgen/biome / minecraft:plains]]"
+SCAR,2,PASS,terrain rule disabled changed=0 receipts=0 locked=0
+SCAR,3,PASS,invalid parameters changed=0 receipts=0 locked=0
+SCAR,4,PASS,w1_s8 raised=12 cut=26
+SCAR,5,PASS,grass support receipts 50
+SCAR,6,PASS,"rim and support protected class_2338{x=-3, y=64, z=-1}"
+SCAR,7,PASS,piston hook blocks temporary pair only
+SCAR,8,PASS,break callbacks with control
+SCAR,9,PASS,use and placement callbacks with control
+SCAR,10,PASS,real server mining refused
+SCAR,11,PASS,blast destroys control and spares temporary pair
+SCAR,12,PASS,"pit stays open around occupant, receipts=1"
+SCAR,13,PASS,builder override survived
+SCAR,14,PASS,released pit changed=0 receipts=0 locked=0
+SCAR,15,PASS,hammer no drops count=0
+SCAR,16,PASS,w3 scorches natural ice
+SCAR,17,PASS,"fire chest, contents, brickwork and neighbours"
+SCAR,18,PASS,elemental frost cancels char on natural ice
+SCAR,19,PASS,"frost chest, contents, brickwork and neighbours"
+SCAR,20,PASS,"after decay chest, contents, brickwork and neighbours"
+SCAR,21,PASS,fire and ice changed=0 receipts=0 locked=0
+SCAR,22,PASS,fire and ice no drops count=0
+SCAR,23,PASS,w2 lightning burns stone
+SCAR,24,PASS,w7 roots replace char
+SCAR,25,PASS,"caster gains footing at (0.5, 64.0, 0.5)"
+SCAR,26,PASS,stronger speed retained
+SCAR,27,PASS,root over char changed=0 receipts=0 locked=0
+SCAR,28,PASS,root over char no drops count=0
+SCAR,29,PASS,speed expired
+SCAR,30,PASS,skip duplicate boss pass
+SCAR,31,PASS,ice_scorpion_3 bridge cells=22 outside/unlocked=0
+SCAR,32,PASS,keep water around swimmer
+SCAR,33,PASS,packed ice cannot be harvested or pushed
+SCAR,34,PASS,"walked 1.96 blocks on real bridge (0.4600000000000005, 64.0, 0.5)"
+SCAR,35,PASS,fire cannot replace water bridge
+SCAR,36,PASS,"bridge supports player (-1.5, 64.0, 0.5)"
+SCAR,37,PASS,boss bridge changed=0 receipts=0 locked=0
+SCAR,38,PASS,boss bridge no drops count=0
+SCAR,39,PASS,original source water restored
+SCAR,40,PASS,direct frost on still water
+SCAR,41,PASS,refreshed frost outlives first deadline
+SCAR,42,PASS,refreshed ice while terrain rule disabled changed=0 receipts=0 locked=0
+SCAR,43,PASS,refreshed ice no drops count=0
+SCAR,44,PASS,straight dash
+SCAR,45,PASS,"step onto slab (0.5, 64.5, 0.5)"
+SCAR,46,PASS,"step along and off slab (0.5, 64.0, 2.5)"
+SCAR,47,PASS,"low ceiling stops step (0.5, 64.0, -0.33999999999999986)"
+SCAR,48,PASS,"no unsupported dash across drop (0.5, 64.0, 0.020000000000000018)"
+SCAR,49,PASS,"forecast -1.5 (0.5, 62.5, 2.5)"
+SCAR,50,PASS,vertical teleport limit kept
+SCAR,51,PASS,"land -1.5 at impact (0.5, 62.5, 2.5)"
+SCAR,52,PASS,"solid wall stops dash (0.5, 64.0, -0.33999999999999986)"
+SCAR,53,PASS,"new wall after forecast (0.5, 64.0, -0.33999999999999986)"
+SCAR,54,PASS,missed fan hits only near side near=37 far=0
+DARK,1,PASS,visible target on axis
+DARK,2,PASS,roofed 110 columns sky=0 block=0 night=false
+DARK,3,PASS,burn tick 1020.0
+DARK,4,PASS,roofed 110 columns sky=0 block=0 night=false
+DARK,5,PASS,roofed 110 columns sky=0 block=0 night=false
+DARK,6,PASS,"wet target at (3.780000000000001, 63.0, 0.5)"
+DARK,7,PASS,"water stopped burn damage, HP=1008.0"
+DARK,8,PASS,roofed 110 columns sky=0 block=0 night=false
+DARK,9,PASS,no persistent changes left 0

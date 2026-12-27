@@ -99,6 +99,7 @@ final class SculptedLight {
         var center=c.point(dt);
         double depth=center.squaredDistanceTo(b.camera);
         if(depth>34*34 || depth<.09)return;
+        energy*=.45+.55*ramp(.52,4.4,depth);
         double roll=switch(c.score.charAt(2)){
             case 'G','X'->0;case 'V','T'->.044;case 'S'->-.59;
             case 'B'->.02;case 'H'->.59;case 'R'->age*.076;default->.095*sin(age*.41);

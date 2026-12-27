@@ -390,7 +390,7 @@ public final class QuestGuideManager {
                         "杀戮之都 · 黑市", DIM_SHALU, "碎片已毁 · 待开启祭坛", -244, 40, 257, true, ACCENT_MAIN);
             case 13:
                 if (inScarlet) {
-                    return guide("主线 · 终章 腥红之核", "击败三阶段蚀魂化身·夜溟（2400 血：人形 → 触手 → 狂暴）",
+                    return guide("主线 · 终章 腥红之核", "击败三阶段蚀魂化身·夜溟（人形 → 触手 → 狂暴）",
                             "腥红祭坛 · 中央祭坛", DIM_SCARLET, "终章决战 · 三阶段 Boss",
                             0, -20, -7, true, ACCENT_MAIN);
                 }
@@ -566,7 +566,7 @@ public final class QuestGuideManager {
                         "海神领域 · 第三岛 沉银台", dim, "潮汐炼体 " + clamp(sgP, 0, 60) + " / 60 秒",
                         143, -19, -45, true, ACCENT_SEAGOD);
             case 4:
-                return guide("海神九考 · 第4考 巅峰鲨鲸之战", "协助魔魂大白鲨，击败三阶段邪魔虎鲸王幻影（6000 血）",
+                return guide("海神九考 · 第4考 巅峰鲨鲸之战", "协助魔魂大白鲨，击败三阶段邪魔虎鲸王幻影",
                         "海神领域 · 第四岛 鲨鲸战场", dim, "海神亲和力 " + affinity + "%",
                         143, -19, 40, true, ACCENT_SEAGOD);
             case 5: {
@@ -592,7 +592,7 @@ public final class QuestGuideManager {
                 int[] lx = {-142, -129, -155, -142};
                 int[] lz = {31, 54, 54, 46};
                 int i = clamp(sgP, 0, 3);
-                String[] lamps = {"第一盏魂灯（西南）", "第二盏魂灯（东岸）", "第三盏魂灯（西岸）", "决战：深海魔鲸王·神考幻影（8000 血）"};
+                String[] lamps = {"第一盏魂灯（西南）", "第二盏魂灯（东岸）", "第三盏魂灯（西岸）", "决战：深海魔鲸王·神考幻影"};
                 return guide("海神九考 · 第8考 九环·全魂骨·复活陪伴者", "依次点亮三盏海神魂灯，再击败深海魔鲸王·神考幻影 · " + lamps[i],
                         "海神领域 · 第八岛 魂灯水池", dim, "魂灯 " + clamp(sgP, 0, 3) + " / 3 · 海神亲和力 " + affinity + "%",
                         lx[i], -19, lz[i], true, ACCENT_SEAGOD);

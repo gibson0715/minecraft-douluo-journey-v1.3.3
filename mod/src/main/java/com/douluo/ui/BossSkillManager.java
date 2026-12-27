@@ -496,9 +496,20 @@ public final class BossSkillManager {
         return best;
     }
 
+    private static void refreshModel(ServerWorld w, LivingEntity boss, Actor a, BossDef def) {
+        if (a.scanCd > 0) {
+            a.scanCd--;
+        }
+        if ((a.model == null || a.model.isRemoved() || a.model.getWorld() != w) && a.scanCd <= 0) {
+            a.model = findModel(w, boss, def.key);
+            a.scanCd = 40; // v21 性能：模型缺失时每 40 tick 才重新搜索一次，避免每 tick 一次 64 格 ItemDisplay 扫描
+        }
+    }
+
     /** V1.3.1：唐门双 Boss 的方案甲叠加（血量随人数、领域、60% 二阶段、35% 狂暴）。不接管其数据包技能/模型动作。 */
     private static void tickAuxBoss(ServerWorld w, LivingEntity boss, Actor a, BossDef def) {
-        if(BossBattle.drive(boss,def.key,null))return;
+        refreshModel(w, boss, a, def);
+        if(BossBattle.drive(boss,def.key,a.model))return;
         tickMultiScale(w, boss, a);
         if (a.target != null && (!a.target.isAlive() || a.target.getWorld() != w || a.target.distanceTo(boss) > 72.0)) {
             a.target = null;
@@ -542,13 +553,7 @@ public final class BossSkillManager {
     }
 
     private static void tickBoss(ServerWorld w, LivingEntity boss, Actor a, BossDef def) {
-        if (a.scanCd > 0) {
-            a.scanCd--;
-        }
-        if ((a.model == null || a.model.isRemoved() || a.model.getWorld() != w) && a.scanCd <= 0) {
-            a.model = findModel(w, boss, def.key);
-            a.scanCd = 40; // v21 性能：模型缺失时每 40 tick 才重新搜索一次，避免每 tick 一次 64 格 ItemDisplay 扫描
-        }
+        refreshModel(w, boss, a, def);
         for (int i = 0; i < a.cds.length; i++) {
             if (a.cds[i] > 0) {
                 a.cds[i]--;

@@ -1,121 +1,13 @@
-# 唐门秘境分帧构建 105/117（每段约 120 条命令）
-execute in douluo:tangmen_realm run setblock -52 -10 87 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -10 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -10 89 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -10 90 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -51 -10 86 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -51 -10 87 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -51 -10 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -51 -10 89 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -51 -10 90 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -50 -10 87 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -50 -10 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -50 -10 89 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -50 -10 90 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -53 -9 87 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -53 -9 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -53 -9 89 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -9 87 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -9 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -9 89 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -51 -9 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -51 -9 89 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -53 -8 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -53 -8 89 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -8 87 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -8 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -8 89 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -51 -8 87 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -51 -8 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock -52 -7 88 minecraft:spruce_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -16 85 minecraft:oak_log
-execute in douluo:tangmen_realm run setblock 53 -15 85 minecraft:oak_log
-execute in douluo:tangmen_realm run setblock 53 -14 85 minecraft:oak_log
-execute in douluo:tangmen_realm run setblock 53 -13 85 minecraft:oak_log
-execute in douluo:tangmen_realm run setblock 53 -12 85 minecraft:oak_log
-execute in douluo:tangmen_realm run setblock 53 -11 85 minecraft:oak_log
-execute in douluo:tangmen_realm run setblock 53 -10 85 minecraft:oak_log
-execute in douluo:tangmen_realm run setblock 51 -11 83 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 51 -11 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 51 -11 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 51 -11 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -11 83 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -11 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -11 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -11 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -11 87 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -11 83 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -11 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -11 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -11 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -11 87 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -11 83 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -11 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -11 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -11 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -11 87 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 55 -11 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 55 -11 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 55 -11 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 51 -10 83 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 51 -10 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 51 -10 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 51 -10 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -10 83 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -10 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -10 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -10 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -10 87 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -10 83 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -10 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -10 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -10 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -10 87 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -10 83 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -10 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -10 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -10 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -10 87 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 55 -10 83 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 55 -10 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 55 -10 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 55 -10 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 55 -10 87 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -9 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -9 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -9 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -9 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -9 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -9 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -8 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -8 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 52 -8 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -8 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -8 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -8 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -8 84 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -8 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 54 -8 86 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 53 -7 85 minecraft:oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 80 -16 -77 minecraft:dark_oak_log
-execute in douluo:tangmen_realm run setblock 80 -15 -77 minecraft:dark_oak_log
-execute in douluo:tangmen_realm run setblock 80 -14 -77 minecraft:dark_oak_log
-execute in douluo:tangmen_realm run setblock 80 -13 -77 minecraft:dark_oak_log
-execute in douluo:tangmen_realm run setblock 80 -12 -77 minecraft:dark_oak_log
-execute in douluo:tangmen_realm run setblock 80 -11 -77 minecraft:dark_oak_log
-execute in douluo:tangmen_realm run setblock 80 -10 -77 minecraft:dark_oak_log
-execute in douluo:tangmen_realm run setblock 78 -11 -79 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 78 -11 -78 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 78 -11 -77 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 78 -11 -76 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 78 -11 -75 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 79 -11 -79 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 79 -11 -78 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 79 -11 -77 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 79 -11 -76 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 79 -11 -75 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 80 -11 -79 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 80 -11 -78 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 80 -11 -77 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 80 -11 -76 minecraft:dark_oak_leaves[persistent=true]
-execute in douluo:tangmen_realm run setblock 80 -11 -75 minecraft:dark_oak_leaves[persistent=true]
+# Chunk -3, -5 · 105/119. Check the live chunk before every slice.
+function douluo:gameplay/tangmen/stream/open
+execute unless score #tm_ready dl_tmp matches 1 run return 0
+execute if score #tm_slice dl_tmp matches 0 if block -48 -17 -72 minecraft:polished_blackstone_bricks if block -39 43 -65 minecraft:chiseled_polished_blackstone if block -47 14 -73 minecraft:polished_blackstone_bricks if block -39 -2 -65 minecraft:polished_blackstone_bricks run scoreboard players set #tm_slice dl_tmp 2
+execute if score #tm_slice dl_tmp matches 1 run function douluo:gameplay/tangmen/blocks/c105_1
+execute if score #tm_slice dl_tmp matches 0 run function douluo:gameplay/tangmen/blocks/c105_0
+execute unless score #tm_slice dl_tmp matches 2 run return 0
+execute if block -48 -17 -72 minecraft:grass_block run scoreboard players set #tm_slice dl_tmp 0
+execute if block -39 43 -65 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if block -47 14 -73 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if block -39 -2 -65 minecraft:air run scoreboard players set #tm_slice dl_tmp 0
+execute if score #tm_slice dl_tmp matches 0 run return 0
+function douluo:gameplay/tangmen/stream/advance

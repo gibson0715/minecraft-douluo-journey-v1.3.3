@@ -19,12 +19,16 @@ final class PlayerBones {
     static final int HIP=0,CHEST=1,HEAD=2,RARM=3,RELBOW=4,RHAND=5,LARM=6,LELBOW=7,LHAND=8,
             RLEG=9,RKNEE=10,RFOOT=11,LLEG=12,LKNEE=13,LFOOT=14,WEAPON=15,OFF=16;
     static final float UNIT=1f/16, DEG=(float)(Math.PI/180);
+    int ornaments;
+    float wingSpread,wingBeat,bank;
     final Matrix4f[] bind=new Matrix4f[17];
     private final Matrix3f normal=new Matrix3f();
-    private static final Set<Direction> ALL=EnumSet.allOf(Direction.class);
     private record Part(int joint,ModelPart.Cuboid box,PlayerModelPart toggle){}
-    private static final List<Part> BROAD=skin(false),SLIM=skin(true);
-    private static final Map<EquipmentSlot,List<Part>> ARMOR=armor();
+    private static final class Mesh {
+        static final Set<Direction> ALL=EnumSet.allOf(Direction.class);
+        static final List<Part> BROAD=skin(false),SLIM=skin(true);
+        static final Map<EquipmentSlot,List<Part>> ARMOR=armor();
+    }
     private static final Map<String,Identifier> ARMOR_TEX=new HashMap<>();
     private static final Map<String,Integer> SOCKET=Map.ofEntries(
             Map.entry("chest",CHEST),Map.entry("belly",HIP),Map.entry("crest",HEAD),
@@ -34,7 +38,7 @@ final class PlayerBones {
     static int socket(String name){return SOCKET.getOrDefault(name,-1);}
     PlayerBones(){Arrays.setAll(bind,i->new Matrix4f());}
     private static Part box(int n,int u,int v,int width,int height,int depth,float y,float pad,boolean mirror,PlayerModelPart part,int h) {
-        return new Part(n,new ModelPart.Cuboid(u,v,-width*.5f,y,-depth*.5f,width,height,depth,pad,pad,pad,mirror,64,h,ALL),part);
+        return new Part(n,new ModelPart.Cuboid(u,v,-width*.5f,y,-depth*.5f,width,height,depth,pad,pad,pad,mirror,64,h,Mesh.ALL),part);
     }
     private static List<Part> skin(boolean slim){
         var all=new ArrayList<Part>();
@@ -92,7 +96,7 @@ final class PlayerBones {
         bind[HIP].translation(v[21]*.01f,.756f+v[22]*.01f-dip*.18f,v[23]*.01f)
                 .rotateYXZ(v[19]*DEG,v[18]*DEG,v[20]*DEG);
         joint(CHEST,HIP,0,0,0,v[3]+dip*21+pitch*.23f,v[4],v[5]);
-        joint(HEAD,CHEST,0,12,0,v[0]+pitch*.77f-dip*16,v[1]+look,v[2]);
+        joint(HEAD,CHEST,0,12,0,v[0]+pitch*.77f-dip*16,v[1]-look,v[2]);
         for(int side=0;side<2;side++){
             int a=side==0?RARM:LARM,leg=side==0?RLEG:LLEG,k=6+side*3;
             int sign=side==0?-1:1;
@@ -106,6 +110,27 @@ final class PlayerBones {
             k=30+side*3;
             joint(side==0?WEAPON:OFF,a+2,0,-1,0,v[k]+90,v[k+1],v[k+2]);
         }
+    }
+    // Grounding is evaluated after all animation layers, using the bottom of the
+    // rotated boot box. Only positive authored jumps are allowed to leave the floor.
+    private float sole(int foot){
+        var m=bind[foot];
+        return m.m31()-UNIT*2*(Math.max(0,m.m11())+Math.abs(m.m01())+Math.abs(m.m21()));
+    }
+    void plant(float height,float weight){
+        float adjust=MathHelper.clamp(height-Math.min(sole(RFOOT),sole(LFOOT)),-.42f,.42f)*weight;
+        for(var m:bind)m.m31(m.m31()+adjust);
+    }
+    /** A tucked roll rotates about the pelvis. Lift the entire chain together
+     * if the crown, glove or elbow would cross the floor during inversion. */
+    void clearRoll(){
+        Matrix4f head=bind[HEAD];
+        float min=head.m31()+.5f*Math.min(0,head.m11())-.25f*(Math.abs(head.m01())+Math.abs(head.m21()));
+        for(int i=RARM;i<=LHAND;i++){
+            Matrix4f m=bind[i];
+            min=Math.min(min,m.m31()-.125f);
+        }
+        if(min<0)for(var m:bind)m.m31(m.m31()-min);
     }
     private void link(int part,float size,float x,float y,float z,float a,float b,float c){
         float dx=a-x,dy=b-y,dz=c-z;
@@ -154,20 +179,37 @@ final class PlayerBones {
             matrices.pop();
         }
     }
-    private static final Set<String> VANILLA_ARMOR=Set.of("leather","chainmail","gold","iron","diamond","netherite","turtle");
+    private static net.minecraft.client.render.entity.model.ElytraEntityModel<AbstractClientPlayerEntity> elytra;
+    private static final Identifier GLIDER=new Identifier("minecraft","textures/entity/elytra.png");
+    static void reload(){elytra=null;ARMOR_TEX.clear();}
+    private void glider(AbstractClientPlayerEntity p,MatrixStack stack,VertexConsumerProvider buffers,int light){
+        if(elytra==null)elytra=new net.minecraft.client.render.entity.model.ElytraEntityModel<>(
+                net.minecraft.client.MinecraftClient.getInstance().getEntityModelLoader().getModelPart(
+                        net.minecraft.client.render.entity.model.EntityModelLayers.ELYTRA));
+        var texture=p.getElytraTexture();
+        if(texture==null && p.isPartVisible(PlayerModelPart.CAPE))texture=p.getCapeTexture();
+        if(texture==null)texture=GLIDER;
+        stack.push();
+        var en=stack.peek();
+        en.getPositionMatrix().mul(bind[CHEST]).translate(0,.75f,-.13f).rotateX((float)Math.PI);
+        en.getNormalMatrix().mul(normal.set(bind[CHEST])).rotateX((float)Math.PI);
+        elytra.setAngles(p,0,0,p.age,0,0);
+        elytra.render(stack,ItemRenderer.getArmorGlintConsumer(buffers,RenderLayer.getArmorCutoutNoCull(texture),
+                false,p.getEquippedStack(EquipmentSlot.CHEST).hasGlint()),light,OverlayTexture.DEFAULT_UV,1,1,1,1);
+        stack.pop();
+    }
+    private static final Set<String> VANILLA_ARMOR=Set.of("leather","chainmail","gold","iron","diamond","netherite","turtle","seagod");
     void paint(AbstractClientPlayerEntity p,MatrixStack stack,VertexConsumerProvider buffers,int light,boolean first){
         paint(p,stack,buffers,light,first,false);
     }
-    /**
-     * V1.4.0：开启武魂/战斗姿态时由外层传入 hideGear=true——不再把原版盔甲壳画在武魂装备模型之上，
-     * 同时 PlayerStage 也不会再渲染主/副手物品，彻底避免兽武魂、翼饰、爪饰被装备与手持物挡住。
-     */
     void paint(AbstractClientPlayerEntity p,MatrixStack stack,VertexConsumerProvider buffers,int light,boolean first,boolean hideGear){
         int overlay=LivingEntityRenderer.getOverlay(p,0);
         var out=buffers.getBuffer(RenderLayer.getEntityCutoutNoCull(p.getSkinTexture()));
-        drawSkin(slim(p)?SLIM:BROAD,p,stack,out,light,overlay,1,1,1,first);
+        drawSkin(slim(p)?Mesh.SLIM:Mesh.BROAD,p,stack,out,light,overlay,1,1,1,first);
+        if(!first && p.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA) && (p.isFallFlying() || !hideGear))
+            glider(p,stack,buffers,light);
         if(hideGear)return;
-        for(var e:ARMOR.entrySet()){
+        for(var e:Mesh.ARMOR.entrySet()){
             if(first && e.getKey()!=EquipmentSlot.CHEST)continue;
             ItemStack item=p.getEquippedStack(e.getKey());
             if(!(item.getItem() instanceof ArmorItem piece))continue;
