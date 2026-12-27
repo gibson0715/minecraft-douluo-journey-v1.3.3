@@ -52,8 +52,8 @@ def upload(path, name=None):
 
 
 KINDS = {
-    "mrpack": ("D:\\Users\\32088\\桌面\\mc\\渐渐的斗罗之旅V1.4.0.mrpack", "渐渐的斗罗之旅V1.4.0.mrpack"),
-    "pcl": ("D:\\Users\\32088\\桌面\\mc\\渐渐的斗罗之旅V1.4.0-PCL.zip", "渐渐的斗罗之旅V1.4.0-PCL.zip"),
+    "mrpack": ("D:\\Users\\32088\\桌面\\mc\\渐渐的斗罗之旅V1.4.1.mrpack", "douluo-journey-1.4.1.mrpack"),
+    "pcl": ("D:\\Users\\32088\\桌面\\mc\\渐渐的斗罗之旅V1.4.1-PCL.zip", "douluo-journey-1.4.1-PCL.zip"),
 }
 
 
