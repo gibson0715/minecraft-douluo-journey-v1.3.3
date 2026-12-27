@@ -188,6 +188,7 @@ difficulty normal
 function douluo:gameplay/story/migrate_v14_giants
 # 只处理已经载入的巨兽。v17 的整图去重已退出启动流程，保留手动修复入口。
 function douluo:gameplay/story/dedupe_giants_load
+function douluo:gameplay/story/cleanup_legacy_boss_models
 # v35_story_begin
 scoreboard objectives add dl_story dummy
 scoreboard objectives add dl_story_choice1 dummy

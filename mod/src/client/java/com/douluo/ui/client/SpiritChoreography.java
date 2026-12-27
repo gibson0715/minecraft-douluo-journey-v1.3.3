@@ -31,7 +31,7 @@ final class SpiritChoreography {
     static void stance(float[] v,int w,float age,float move){
         Form f=FORMS[w];
         float m=clamp(move,0,1);
-        float calm=1f-m*(beast(w)?.88f:.80f);
+        float calm=1f-m*(beast(w)?.92f:.80f);
         float sway=sin(age*(.16f-.017f*f.release));
         v[3]+=f.lean*.64f*calm;v[4]+=f.twist*.56f*calm;v[19]-=f.twist*.24f*calm;
         v[1]-=f.twist*.32f*calm;v[0]-=f.lean*.52f*calm;
@@ -62,7 +62,7 @@ final class SpiritChoreography {
             v[8]-=spread*drive;v[11]+=spread*plant;
             v[25]+=f.knee*drive*.38f*(.6f+.4f*c);v[28]+=f.twist*plant*.45f*c;
         }
-        v[4]+=f.twist*plant*.39f*c;
+        v[4]+=f.twist*plant*.39f*c*(beast(w)?.18f:1f);
     }
     static void air(float[] v,int w,float g,float y,float wave,float amount){
         Form f=FORMS[w];

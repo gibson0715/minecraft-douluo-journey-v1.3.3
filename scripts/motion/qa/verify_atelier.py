@@ -12,8 +12,8 @@ AUTHOR = ROOT / "preview" / "作者资料"
 DATA = ROOT / "docs" / "atelier" / "验收数据"
 COMBAT = ROOT / "mod/src/main/resources/data/douluoui/combat.json"
 WORLD = "overrides/saves/斗罗大陆/"
-PACK = "f8ed0a20935cbc9ddbf7c332a033f11df60aad2db1f895059a3f27d1c3dc9833"
-JAR = "445bc93c0b79dfcc126ba705faf8453b35851a3cd722cf82e99e431a90be2943"
+PACK = "683dd9e0b6c42ccc4667128f308719a7c407dd7dda2ce17a1816df78614e983b"
+JAR = "e887866c9029c909154b6d7f38f5a2069bbd779cdf4c2d45280ce9472f106b98"
 GAMEPLAY = "9c53e4899805be225595ed15aa857a1d193fbf79918f4b1a67bb835e780271de"
 
 

@@ -34,7 +34,7 @@ public final class CombatEvents {
             net.minecraft.world.GameRules.Category.MISC, net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory.createBooleanRule(true));
     public static final Identifier FORM=id("form_state"), BONE=id("bone_action"), POSE=id("guard_pose"), INPUT=id("martial_input"), STATE=id("martial_state"),
             OUTFIT=id("spirit_rig"), MEDITATION=id("meditation"), EFFECT=id("status_scene"), BASIC=id("basic_scene"), BOSS=id("encounter"), FEEDBACK=id("combat_notice"), RECEIPT=id("dealt"), UNSEAL=id("seventh_trial"), BLESS=id("received_art"),
-            NOTICE=id("light_notice"), IMPACT=id("hit_impact");
+            NOTICE=id("light_notice"), IMPACT=id("hit_impact"), STORY=id("story_rigs");
     public static final int SLOW=1, ICE=2, POISON=3, BURN=4, THUNDER=5, HEAL=6, WARD=7, STUN=8,
             PARRY=9, GUARD=10, EVADE=11, MARK=12, HIT=13, SHATTER=14, TETHER=15, EXECUTE=16, MIST=17, AFTERIMAGE=18, REBOUND=19, DOUSE=20;
     public static final RegistryKey<DamageType> SPIRIT=RegistryKey.of(RegistryKeys.DAMAGE_TYPE,id("spirit")),
@@ -424,7 +424,7 @@ public final class CombatEvents {
     }
     public static void tick(MinecraftServer server){
         CombatGround.tick(server);RingLead.tick(server);
-        BasicAttacks.tick();BoneActions.tick();SkillCastController.tick();ElementSystem.tick(server);BossBattle.maintain(server);
+        BasicAttacks.tick();BoneActions.tick();SkillCastController.tick();ElementSystem.tick(server);BossBattle.maintain(server);StoryRigs.tick(server);
         for(ServerPlayerEntity p:server.getPlayerManager().getPlayerList()){
             // V1.4.1 双模式：死亡 / 上床睡觉自动收回武魂、退出战斗态（只有 G、死亡、睡觉三种退出方式）
             if(combat(p) && (!p.isAlive() || p.isSleeping()))exitCombat(p);

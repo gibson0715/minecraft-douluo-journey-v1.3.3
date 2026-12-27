@@ -104,6 +104,7 @@ public final class SceneDirector {
             CarvedStone.tick(c);MantleStage.tick(c);GraceStage.tick();
             CombatInput.tick(c);
             StatusScene.tick(c);
+            StoryRigStage.tick(c);
             BossStage.tick(c);
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(SceneDirector::worldPass);
@@ -117,6 +118,7 @@ public final class SceneDirector {
         PlayerStage.init();
         CombatInput.init();
         BossStage.init();
+        StoryRigStage.init();
         StatusScene.init();
     }
     private static void reset() {
@@ -124,7 +126,7 @@ public final class SceneDirector {
         CameraMotion.reset(); FrameBudget.reset(); SkillAnimPlayer.clear();PlayerStage.reset();MeditationStage.clear();LooseRings.clear();LeadStage.clear();PhotonLayer.clear();SpellLens.reset();WorldProjection.clear();CelestialStage.reset();CarvedStone.reset();MantleStage.reset();GraceStage.clear();SpiritSurfaces.clear();RuptureStage.clear();
         FlightStage.clear();
         MartialRig.clear(); FacetArchive.reset(); MotionClip.clear();
-        StatusScene.reset(); BossStage.reset(); CombatInput.reset();
+        StatusScene.reset(); BossStage.reset(); StoryRigStage.reset(); CombatInput.reset();
     }
     private static void cast(MinecraftClient mc,int entity,UUID uuid,int wid,int slot,
                              Vec3d from,Vec3d to,float yaw,boolean form) {
@@ -213,6 +215,7 @@ public final class SceneDirector {
         CarvedStone.render(ctx);
         GroundImprint.draw(ctx);RuptureStage.render(ctx);
         BossStage.mesh(ctx);
+        StoryRigStage.mesh(ctx);
         MantleStage.open();PlayerStage.mesh(ctx);MantleStage.guests(ctx);
         RingStage.draw(ctx,null);MeditationStage.draw(ctx,null);LooseRings.draw(ctx,null);LeadStage.draw(ctx,null);
         FacetArchive.idle();

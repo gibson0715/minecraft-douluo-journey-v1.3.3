@@ -7,7 +7,7 @@ SRV = WP / "server_test"
 JAVA = r"D:\Program Files (x86)\mcAppData\meta\java_versions\mojang-java-runtime-gamma-windows-x64-5d9c7ff216ad\bin\java.exe"
 OUT = WP / "_probe_v141_atelier_fixes_out.txt"
 lines, failures = [], []
-NAME = "MP7"; P = "@a[tag=probe_q]"
+NAME = "mpv143"; P = "@a[tag=probe_q]"
 def check(name, cond, detail=""):
     print(("PASS " if cond else "FAIL ") + name + ((" | " + str(detail)[:240]) if detail else ""), flush=True)
     if not cond: failures.append(name)
@@ -38,8 +38,10 @@ def cmd_count(blob, cmd):
     return n
 send("gamerule sendCommandFeedback true", 0.2)
 send("kill MP6", 0.3)
+send("fill -4 -61 -4 4 -61 4 minecraft:stone", 0.4)
+send("fill -4 -60 -4 4 -60 4 minecraft:air", 0.3)
 send(f"player {NAME} spawn", 2.5); time.sleep(0.6)
-send("tag MP7 add probe_q", 0.3)
+send(f"tag {NAME} add probe_q", 0.3)
 send(f"gamemode survival {P}", 0.2)
 send(f"clear {P}", 0.3)
 check("fake_player_ready", "Test passed" in out(f"execute if entity {P}", 0.4))
@@ -101,6 +103,21 @@ for fp in (SRV / "world/datapacks/douluo_gameplay/data/douluo/functions").rglob(
     for ln in fp.read_text(encoding="utf-8").splitlines():
         if "summon minecraft:item_display" in ln and "dl_boss_model" in ln: hits += 1
 check("3A_old_boss_model_summon_removed", hits == 0, hits)
+# 3A-story：13 个剧情 Boss 旧 item_display 模型不再被任何函数重建，且 ensure 会清掉残留
+STORY_KEYS = ("bi_dong","tang_san","tang_hao","bo_sai_xi","hu_lie_na","xie_yue","yan",
+              "gu_rong","tang_chen","titan_ape","azure_bull_python","ice_scorpion","deep_sea_whale")
+story_hits = 0
+for fp in (SRV / "world/datapacks/douluo_gameplay/data/douluo/functions").rglob("*.mcfunction"):
+    for ln in fp.read_text(encoding="utf-8").splitlines():
+        if "summon minecraft:item_display" in ln and any(f"dl_story_model_{k}" in ln for k in STORY_KEYS):
+            story_hits += 1
+check("3A_story_old_model_summon_removed", story_hits == 0, story_hits)
+send('execute in minecraft:overworld run summon minecraft:item_display 1984 83 422 {Tags:["dl_story_model","dl_story_model_titan_ape","dl_v15"],item:{id:"minecraft:amethyst_shard",Count:1b,tag:{CustomModelData:4001}}}', 0.5)
+send('execute in minecraft:overworld run summon minecraft:marker 1984 75 422 {Tags:["dl_story_npc","dl_story_titan_ape","dl_v15"]}', 0.4)
+send("function douluo:gameplay/story/ensure_titan_ape", 0.8)
+old_left = out('execute if entity @e[type=minecraft:item_display,tag=dl_story_model_titan_ape]', 0.4)
+mark_left = out('execute if entity @e[type=minecraft:marker,tag=dl_story_titan_ape,tag=dl_story_npc]', 0.4)
+check("3A_story_ensure_kills_legacy_display", "Test passed" not in old_left and "Test passed" in mark_left, (old_left[-80:], mark_left[-80:]))
 send(f"player {NAME} kill", 0.4)
 send("stop", 2.0)
 try: p.wait(timeout=30)

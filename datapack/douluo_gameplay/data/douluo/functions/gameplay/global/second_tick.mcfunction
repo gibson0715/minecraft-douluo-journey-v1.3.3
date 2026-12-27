@@ -5,6 +5,9 @@ execute if score #v1304_slow dl_tick matches 6.. run scoreboard players set #v13
 # v132_perf：二级节流计数（每 2 秒一次，用于地点检测等非实时逻辑）
 scoreboard players add #v132_p2 dl_tick 1
 execute if score #v132_p2 dl_tick matches 3.. run scoreboard players set #v132_p2 dl_tick 1
+# V1.4.2：首次有玩家在线时，立即清掉其周围已加载区块里的旧剧情 Boss 模型，再进入常规 5 秒维护
+execute if score #dl_story_cleanup dl_tick matches 0 if entity @a as @a at @s run function douluo:gameplay/story/cleanup_story_models_near
+execute if score #dl_story_cleanup dl_tick matches 0 if entity @a run scoreboard players set #dl_story_cleanup dl_tick 1
 function douluo:gameplay/ring/passive_tick
 function douluo:gameplay/skills/cloud_3a
 # v1.3.4 修订：自然杂物定时清理已迁到模组端 LagGuardManager（每 5 秒按玩家周围 64 格一次实体类查询），
