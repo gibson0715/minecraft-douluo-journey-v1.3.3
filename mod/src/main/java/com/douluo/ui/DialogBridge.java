@@ -365,13 +365,24 @@ public final class DialogBridge {
         }
     }
 
-    /** 原版指令回执（/tp、/give 等 commands.* 翻译文本）必须留在聊天栏，不能被数据包对话捕获成单行弹窗。 */
+    /** 原版指令回执（/tp、/give、函数执行回执等 commands.* 或 chat.type.* 包装文本）必须留在聊天栏，不能被数据包对话捕获成单行弹窗。 */
     public static boolean isCommandFeedback(Text message) {
         if (message == null) return false;
         try {
             if (message.getContent() instanceof net.minecraft.text.TranslatableTextContent tc) {
                 String key = tc.getKey();
-                return key != null && key.startsWith("commands.");
+                if (key != null && (key.startsWith("commands.") || key.startsWith("chat.type."))) {
+                    return true;
+                }
+                Object[] args = tc.getArgs();
+                if (args != null) {
+                    for (Object arg : args) {
+                        if (arg instanceof Text nested && isCommandFeedback(nested)) return true;
+                    }
+                }
+            }
+            for (Text sibling : message.getSiblings()) {
+                if (isCommandFeedback(sibling)) return true;
             }
         } catch (Throwable ignored) {
         }

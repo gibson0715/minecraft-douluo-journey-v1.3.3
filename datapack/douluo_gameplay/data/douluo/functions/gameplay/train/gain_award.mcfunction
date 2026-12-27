@@ -2,4 +2,4 @@
 function douluo:gameplay/train/refresh
 execute if score #gain_award dl_tmp matches 1.. run scoreboard players operation @s dl_exp += #gain_award dl_tmp
 function douluo:gameplay/train/resolve
-tellraw @s [{"text":"修为 +","color":"aqua","italic":false},{"score":{"name":"#gain_award","objective":"dl_tmp"},"color":"yellow"},{"text":"  →  魂力 Lv.","color":"aqua","italic":false},{"score":{"name":"@s","objective":"dl_power"},"color":"gold"},{"text":"（","color":"gray"},{"score":{"name":"@s","objective":"dl_exp"},"color":"gray"},{"text":" / ","color":"gray"},{"score":{"name":"@s","objective":"dl_exp_need"},"color":"gray"},{"text":"）","color":"gray"}]
+tellraw @s [{"text":"[[DLN]]修为 +","color":"aqua","italic":false},{"score":{"name":"#gain_award","objective":"dl_tmp"},"color":"yellow"},{"text":"  →  魂力 Lv.","color":"aqua","italic":false},{"score":{"name":"@s","objective":"dl_power"},"color":"gold"},{"text":"（","color":"gray"},{"score":{"name":"@s","objective":"dl_exp"},"color":"gray"},{"text":" / ","color":"gray"},{"score":{"name":"@s","objective":"dl_exp_need"},"color":"gray"},{"text":"）","color":"gray"}]

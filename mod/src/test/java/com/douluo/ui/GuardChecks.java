@@ -41,6 +41,7 @@ public final class GuardChecks {
         check(fraction(HIT,RED)==1 && fraction(BLOCK,YELLOW)==.12 && fraction(BLOCK,BLUE)==.20,"no extra fail damage");
         check(preciseEvade(0,RED) && preciseEvade(2,RED) && !preciseEvade(3,RED) && !preciseEvade(0,BLUE),"red window");
         check(DialogBridge.isCommandFeedback(Text.translatable("commands.tp.success", "jianjian000", "-1526.5 70.5 626.5")), "tp feedback must stay in chat");
+        check(DialogBridge.isCommandFeedback(Text.translatable("chat.type.admin", "jianjian000", Text.translatable("commands.function.success.single", 65, "douluo:gameplay/train/gain_award"))), "wrapped function feedback must stay in chat");
         check(!DialogBridge.isCommandFeedback(Text.literal("[[DLN]]★ 境界突破 · 魂师！")), "data-pack notice must stay capturable");
         System.out.println("PASS "+checks+" guard cases");
     }
