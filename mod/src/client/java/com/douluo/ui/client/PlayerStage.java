@@ -138,6 +138,12 @@ public final class PlayerStage {
         boolean update(AbstractClientPlayerEntity p,float dt,boolean first){
             var flight=FlightStage.state(p);
             if(!allowed || !SceneOptions.current.skeleton || !p.isAlive() || p.isSpectator() || p.isInvisible())return false;
+            // V1.4.2 修复：本地玩家已退出战斗（dl_combat=0）时强制清掉残留的武魂外观与动作。
+            // 尤其是防御抬架使用 seq=-5 的保持姿态；若在 Boss 胜利/退出战斗时未收到收架广播，
+            // seq 会一直停在 -5，即使服务端已收回武魂，PlayerStage 仍会把锤子/附体模型画在身上。
+            if(p==MinecraftClient.getInstance().player && flight==null && !CombatHud.combat() && !MantleStage.eating(p)){
+                outfit=0;seq=0;using=0;until=0;
+            }
             if(flight==null && (outfit==0 || until<=SceneDirector.time()) && seq==0 && !MantleStage.eating(p))return false;
             if(!setup(flight!=null?flight.wid:w))return false;
             float age=SceneDirector.time()+dt,t=elapsed(dt);
@@ -217,10 +223,14 @@ public final class PlayerStage {
             mc.execute(()->{
                 if(mc.world==null || !(mc.world.getEntityById(id) instanceof AbstractClientPlayerEntity p) || !user.equals(p.getUuid()))return;
                 RingStage.bind(p,palette,years,god,whaleSlots);
-                if(w==0 && !BODIES.containsKey(p))return;
-                Body layer=body(p);
+                Body layer=BODIES.get(p);
+                if(w==0){
+                    if(layer!=null){ layer.outfit=0; layer.seq=0; layer.using=0; layer.until=0; }
+                    return;
+                }
+                layer=body(p);
                 layer.outfit=w;layer.until=SceneDirector.time()+48;
-                if(w!=0)layer.setup(w);
+                layer.setup(w);
             });
         });
     }

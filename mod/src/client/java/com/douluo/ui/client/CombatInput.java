@@ -202,6 +202,7 @@ final class CombatInput {
     static void tick(MinecraftClient mc){
         BasicTrails.tick();
         if(mc.player==null)return;
+        if(!CombatHud.combat()){ guarding=false; dodging=false; holding=false; GUARDS.remove(mc.player); }
         if(dodge==null)for(var k:mc.options.allKeys)if(k.getTranslationKey().equals("keybinds.combatroll.roll")){dodge=k;break;}
         int now=SceneDirector.time();
         // Sample even while a menu is open. Closing the journal with its own
