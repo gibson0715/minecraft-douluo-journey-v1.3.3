@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>魂环归属 · 组队战报试算</title>
+<style>
+:root{--paper:#eaf3f4;--muted:#a3b9c1;--line:#28434f;--surface:#0c202c;--dark:#071520;--aqua:#72ded1;--gold:#eccc8e;--rose:#f8aa96;--serif:"STZhongsong","Songti SC","SimSun",serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% -12%,#123444 0%,#081824 48%,#06121d 88%);background-color:#06121d;color:var(--paper);font:15px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+button,input,select{font:inherit;font-size:14px;color:inherit}
+button,select{cursor:pointer}button{background:transparent;border:1px solid var(--line);border-radius:4px;min-height:40px;padding:7px 14px}
+button:hover:not(:disabled){background-color:#183746;border-color:#518593}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+input,select{border:1px solid #375460;background-color:#0a1a24;border-radius:4px;min-height:38px;padding:6px 8px;min-width:0}
+select{padding-right:10px;width:100%}input[type=number]{width:78px;text-align:right;color:#fff}
+input[type=range]{margin:0;min-height:30px;width:100%;accent-color:var(--aqua);padding:0;background:transparent;border:0;cursor:pointer}
+input[type=checkbox]{margin:0;width:17px;min-height:17px;accent-color:var(--aqua)}
+h1,h2,p,h3{margin:0}h1,h2,h3,strong,b{font-weight:600}
+h1{font-family:var(--serif);font-size:clamp(27px,3.15vw,42px);letter-spacing:.05em;line-height:1.28}
+h2{font-size:18px;letter-spacing:.04em}h3{font-size:16px}small,.small{color:var(--muted);font-size:13px;line-height:1.55}
+.wrap{width:min(1196px,94%);margin:auto;padding:24px 0 44px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.mast{font-family:var(--serif);font-size:18px;display:flex;align-items:center;gap:12px;color:var(--gold);letter-spacing:.16em}
+.seal{width:30px;height:30px;flex-shrink:0}
+.hero{position:relative;isolation:isolate;padding:27px 0 24px;overflow:hidden}
+.hero small{margin-top:9px;display:block;color:#bed1d6;font-size:14px}
+.scene{position:absolute;right:0;top:1px;width:50%;height:calc(100% - 2px);z-index:-1;pointer-events:none}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px;margin-bottom:18px}
+.samples{display:flex;flex-wrap:wrap;gap:7px}
+.samples button[aria-pressed=true]{background:#153b42;border-color:#578f90;color:#aaf5e9}
+.restart{color:var(--muted);display:flex;align-items:center;gap:6px}
+.main{display:grid;grid-template-columns:minmax(0,1.83fr) minmax(320px,1fr);gap:18px;align-items:start}
+.panel{border:1px solid #2c4753;background:linear-gradient(155deg,#102836,#0b1d29 68%);box-shadow:0 9px 52px #01090f36;border-radius:6px;min-width:0}
+.left{padding:22px 24px 19px}.right{padding:22px 23px 16px;border-top:2px solid var(--gold)}
+.between,.timer,.tag,.line,.pair,.topstat{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.timer{font-size:13px;color:var(--muted);gap:7px}.timer input{width:78px}
+.topstat{margin:5px 0 15px}.num{font:600 34px/1.2 Georgia,serif;color:var(--gold);letter-spacing:.015em}
+.meter{display:flex;gap:3px;overflow:hidden;border-radius:3px;background:#0a1821;min-height:11px;margin-top:9px}
+.meter span{display:flex;align-items:center;justify-content:center;min-width:1px}
+.statlegend{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:13px}
+.statlegend span{color:var(--paper);font-size:15px}
+.colset{display:grid;grid-template-columns:minmax(130px,1.4fr) minmax(84px,1fr) minmax(62px,.7fr) minmax(60px,.65fr) minmax(78px,.86fr);align-items:center;gap:8px;text-align:right}
+.colhead{color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding:16px 12px 9px 10px}
+.colhead span:first-child{text-align:left}
+.member{width:100%;margin-top:5px;padding:13px 11px 13px 9px;min-height:75px;border:1px solid transparent;background:#0a1d28;border-left:2px solid transparent;position:relative}
+.member[aria-pressed=true]{background:linear-gradient(100deg,#1c3e4b,#142f3e);border-color:#466872;border-left-color:var(--ink)}
+.member b.name{font-size:16px;white-space:nowrap;letter-spacing:.02em}
+.who{text-align:left;display:flex;align-items:center;gap:10px}
+.who svg{width:33px;height:38px;flex-shrink:0;color:var(--ink)}
+.member small{display:block;font-size:12px;white-space:normal}
+.member .prob{font-family:Georgia,serif;font-weight:600;font-size:22px;color:var(--ink)}
+.nqual .prob{font-size:17px;line-height:1.3;color:#a3b9c1}
+.score{color:var(--aqua)}.warn{color:var(--rose)}.gold{color:var(--gold)}
+.outcome{margin-top:17px;display:flex;align-items:center;gap:13px;padding-top:15px;border-top:1px solid var(--line)}
+.primary{border:1px solid var(--gold);background:var(--gold);color:#1d2a2d;min-height:43px;padding:9px 19px;font-weight:600;white-space:nowrap}
+.primary:hover:not(:disabled){background:#ffdf9f;border-color:#ffdf9f}
+#result{font-size:14px;color:#c1d8df}.footnote{color:var(--muted);font-size:13px;margin:13px 0 0}
+#pick{width:160px;color:var(--gold);font-weight:600}
+#roleNote{display:block;padding:12px 0 14px;min-height:59px}
+label{cursor:pointer;font-size:14px}
+.adjust{margin:8px 0 12px}.line{margin-bottom:5px}
+.pair{gap:8px}.pair>div{flex:1}.pair input[type=number]{width:100%;margin-top:3px;text-align:left}
+#checks{display:flex;gap:12px 16px;margin:14px 0 11px;flex-wrap:wrap}
+#checks label{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+#why{padding:12px 13px;font-size:14px;background:#071922;border-left:2px solid var(--aqua);line-height:1.75;min-height:74px}
+#why.no{border-color:var(--rose)}
+label span.sub{font-size:12px;color:var(--muted)}
+details{border-top:1px solid var(--line);margin:20px 0 0;padding-top:14px}
+details summary{cursor:pointer;color:var(--gold);font-size:14px;min-height:34px}
+details p{max-width:88ch;color:#bad0d7;font-size:14px;line-height:1.8;padding:3px 0 9px}
+[hidden]{display:none!important}
+@media(max-width:1010px){.main{grid-template-columns:1.6fr 1fr}.left,.right{padding:16px}.colset{grid-template-columns:1.5fr 1fr .72fr .7fr .84fr;gap:5px}.who{gap:6px}.who svg{width:25px}.member b.name{font-size:14px}.member .prob{font-size:19px}.hero small{max-width:58%}}
+@media(max-width:875px){.wrap{width:min(93%,730px);padding-top:15px}.main{grid-template-columns:1fr}.scene{opacity:.7}.left,.right{padding:18px}.member b.name{font-size:16px}.member .prob{font-size:22px}.who svg{width:32px}.right{scroll-margin:12px}.hero small{max-width:80%}}
+@media(max-width:560px){.wrap{width:94%}header{font-size:12px;padding-bottom:10px}.mast{font-size:16px;letter-spacing:.06em;gap:6px}.seal{width:24px;height:24px}header small{font-size:11px}.hero{padding:21px 0 13px}.hero small{max-width:85%;font-size:13px}.scene{opacity:.34;width:64%}.samples{gap:5px}.samples button,button.restart{font-size:13px;padding:6px 9px;min-height:39px}.topline{gap:6px;margin-bottom:11px}.left,.right{padding:12px}.between{gap:5px}.timer input{width:62px;padding:6px 3px}.timer{gap:4px}.colset{grid-template-columns:1.45fr 1fr .8fr .95fr;gap:4px}.colset>:nth-child(4){display:none}.member{padding:9px 5px;min-height:66px}.colhead{padding:11px 5px 7px;font-size:12px}.who svg{display:none}.member b.name{font-size:14px}.member .prob{font-size:19px}.member small{font-size:11px}.member{font-size:13px}.num{font-size:28px}.statlegend{font-size:12px;gap:5px}.statlegend span{font-size:13px}.outcome{margin-top:13px}.primary{padding:7px 10px}#result{font-size:13px}.footnote{font-size:12px}h2{font-size:16px}.topstat{margin:8px 0}.restart svg{display:none}}
+@media(max-width:375px){.member b.name{font-size:13px}.member .prob{font-size:16px}.member small{font-size:10.5px}.left{padding:9px}.statlegend{display:block;text-align:right}.mast{font-size:14px}.colset{grid-template-columns:1.45fr .95fr .74fr .95fr;gap:2px}.statlegend span{display:block}header small{max-width:120px;text-align:right}}
+@media (min-width:876px){
+.wrap{padding:14px 0 26px}header{padding-bottom:9px}.hero{padding:15px 0 16px}.hero small{margin-top:4px}.topline{margin-bottom:12px}.left{padding:15px 18px 14px}.right{padding:16px 20px 14px}.topstat{margin:4px 0 7px}.num{font-size:30px}.meter{margin-top:4px;min-height:8px}.colhead{padding:10px 12px 6px 10px}.member{padding:6px 11px 6px 9px;margin-top:4px;min-height:62px}.member .prob{font-size:21px;line-height:1.08}.outcome{margin-top:11px;padding-top:10px}.footnote{margin-top:9px}.scheme{margin-top:4px!important}details{margin-top:14px;padding-top:9px}.main{align-items:stretch}.right{display:flex;flex-direction:column}.right #why{margin-top:auto}.right #checks{margin-bottom:16px}.adjust{margin:7px 0 3px}
+}
+@media (min-width:876px) and (max-height:799px){.wrap{padding-top:9px}header{padding-bottom:6px}.hero{padding:10px 0}.hero h1{font-size:32px}.topline{margin-bottom:8px}.member{min-height:56px}.left{padding-top:9px}.topstat{margin:0 0 6px}.outcome{margin-top:8px;padding-top:8px}}
+@media (max-width:560px){.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1}.samples button,.restart{min-height:42px!important}.topline{align-items:stretch}.restart{min-width:58px;justify-content:center}.scene{opacity:.26;right:-8%}.hero h1{font-size:clamp(22px,7.5vw,29px)}}
+#checks{margin-top:6px}#rescue{width:65px}#checks input:disabled{opacity:.5}.right #why{font-size:13px}#why strong{color:var(--gold)}.score small{max-width:90px;margin-left:auto}.right #roleNote{min-height:46px}
+.scheme{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:10px 0;color:var(--muted);font-size:13px}.scheme b{color:#b6e8e4;font-weight:500}.scheme b+b::before{content:"/";color:#5b8291;margin-right:12px}@media(max-width:450px){.scheme span{display:none}.scheme{gap:8px;font-size:12px}.scheme b+b::before{margin-right:8px}}</style></head><body>
+<div class="wrap">
+<header><div class="mast"><svg class="seal" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 1L37 12V28L20 39L3 28V12Z M20 6L31 14L20 34L9 14Z M20 6V26M9 14L20 20L31 14M3 22L19 33L37 22"/></svg>斗罗之旅 · 战报</div><small>离线试算　/　示例数据</small></header>
+<section class="hero"><h1>这枚魂环，谁能拿到？</h1><small>深海魔鲸王　·　四人队　·　一枚共享魂环</small>
+<svg class="scene" viewBox="0 0 580 130" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+<defs>
+<radialGradient id="shine"><stop stop-color="#56bdb7" stop-opacity=".20"/><stop offset="1" stop-color="#56bdb7" stop-opacity="0"/></radialGradient>
+<linearGradient id="gleam"><stop stop-color="#7dbecc" stop-opacity="0"/><stop offset=".5" stop-color="#83dad8"/><stop offset="1" stop-color="#88d5d8" stop-opacity=".12"/></linearGradient>
+<linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#234453"/><stop offset="1" stop-color="#0d202c"/></linearGradient></defs>
+<ellipse cx="338" cy="79" rx="210" ry="79" fill="url(#shine)"/>
+<g fill="none" stroke="#dac291">
+<path d="M281 95a70 70 0 0 1 140 0M292 95a59 59 0 0 1 118 0" opacity=".35"/>
+<circle cx="351" cy="76" r="52" stroke-dasharray="1 6" opacity=".6"/>
+<path d="M351 4v31m-9-16h18M351 7l7 12-7 12-7-12zM240 58h33m150 0h49m28-18v12m-6-6h12m-300-7v10m-6-5h12" opacity=".9"/>
+</g>
+<g stroke="url(#gleam)" fill="none">
+<path d="M8 94 Q90 58 132 89T260 91T411 90T580 93 M30 101 Q81 77 138 98T296 101T469 105T589 95" opacity=".43"/>
+<path d="M161 91Q195 105 244 79C307 45 358 53 399 66Q441 81 463 48Q475 27 516 23Q508 48 472 58Q499 61 512 74Q481 85 453 66Q433 93 386 86Q344 100 312 91L287 107L274 92Q238 103 205 100Z" fill="url(#ocean)" stroke-width="1.25"/>
+<path d="M216 91Q294 53 371 72T457 52M217 95Q295 68 357 77T442 71M318 71Q297 77 278 105L300 96M277 81Q284 90 297 90M236 89Q257 91 270 84"/>
+<path d="M35 111Q123 94 202 109T339 109T484 112T589 106M96 118T279 118T435 118T544 116M212 124H448" stroke-width="1.4"/>
+</g><circle cx="258" cy="82" r="2.2" fill="#efcf86"/>
+</svg></section>
+<div class="topline"><div class="samples" role="group" aria-label="测试情境">
+<button data-preset="0">四人协作</button><button data-preset="1">临场救援</button><button data-preset="2">压线达标</button><button data-preset="3">全员让出</button></div>
+<button class="restart" id="reset">↺　重置本例</button></div>
+<main class="main">
+<section class="panel left"><div class="between"><h2>队伍贡献</h2><label class="timer" for="duration">实际交战 <input type="number" id="duration" min="1" max="3600" step="1" value="180"> 秒</label></div>
+<div class="scheme"><span>本职达成　</span><b>30%　×1</b><b>60%　×1.5</b><b>90%　×2</b></div><div class="topstat"><div><b id="size" class="num">–</b>　<small>参与抽取</small></div><div class="statlegend">本场时间门槛 <span id="needed"></span></div></div>
+<div class="meter" id="meter" aria-hidden="true"></div>
+<div class="colset colhead"><span>武魂 / 定位</span><span>参战时间</span><span>计分</span><span>权重</span><span>概率</span></div>
+<div id="members"></div>
+<div class="outcome"><button id="draw" class="primary">试抽一次</button><div id="result" role="status">试算不改变存档或奖励。</div></div>
+<p class="footnote">选中队员可调整条件。试抽可重复体验，正式战斗同一枚魂环只分配一次。</p></section>
+<section class="panel right" id="controls"><div class="between"><h2 id="editTitle">调整队员</h2><select id="pick" aria-label="选择武魂"></select></div>
+<small id="roleNote"></small>
+<div class="pair"><div><label for="active">有效作战 <span class="sub">秒</span></label><input type="number" id="active" min="0" step="1"></div>
+<div><label for="down">倒地可救 <span class="sub">秒</span></label><input type="number" id="down" min="0" step="1"></div></div>
+<div class="adjust" id="lane0"><div class="line"><label for="rate0" id="name0">本职达成</label><input type="number" aria-label="第一定位达成百分比" id="num0" min="0" max="100" step="1"></div><input type="range" id="rate0" min="0" max="100"></div>
+<div class="adjust" id="lane1"><div class="line"><label for="rate1" id="name1">第二定位</label><input type="number" aria-label="第二定位达成百分比" id="num1" min="0" max="100" step="1"></div><input type="range" id="rate1" min="0" max="100"></div>
+<div id="checks"><label>救场波数 <input type="number" min="0" max="99" step="1" id="rescue"></label><label><input type="checkbox" id="want">参与争取</label></div>
+<div id="why" role="status"></div>
+</section></main>
+<details><summary>查看计分口径与试算边界</summary>
+<p>示例仅使用游戏中已有的 16 个武魂与定位名称，作战秒数和分数均为演示输入。实际交战时间应排除不可操作的入场、强制过场与处决。时间栏按整秒演示，正式版本应按游戏刻判断。</p>
+<p>有效作战输入已经扣除掉线、退场和挂机空档。连续 15 秒无有效行为才停计。倒地可救期间单独计时，两段时间不能重叠。缩短时长时，试算优先保留作战秒数，再截短倒地秒数。</p>
+<p>本职百分比是本场该路线的目标达成度，已考虑治疗机会和预判准备，双定位取较高值。副本 DPS 只是战报的一部分。没有把治疗、破韧或救援换算成虚构的伤害。</p>
+<p id="rules"></p><p id="boundary"></p>
+<p>试算中可以换武魂比较不同路线，切换时保留第一项百分比。概率按未取整的权重计算，显示到一位小数，合计可能略有偏差。试抽结果只在当前页面显示。浏览器关闭后重置，数据不会上传。</p>
+</details></div>
+<script>
+const spirits={"昊天锤": {"routes": ["强攻"], "note": "锤头命中、连锤与震地后的有效伤害。伤害与破韧分别记录。", "id": 1, "role": "强攻"}, "蓝电霸王龙": {"routes": ["强攻"], "note": "龙爪、雷击和连锁的实际伤害。同一次导电不能重复记给本体目标。", "id": 2, "role": "强攻"}, "邪火凤凰": {"routes": ["强攻"], "note": "火线和持续灼烧的实际扣血。灼烧刷新只计真实发生的伤害。", "id": 3, "role": "强攻"}, "白虎": {"routes": ["防御", "强攻"], "note": "有实际效果的承压、挡招、转移威胁，或有效伤害。故意吃伤不加分。", "id": 4, "role": "防御强攻"}, "七杀剑": {"routes": ["强攻"], "note": "刃线、直刺与剑阵的有效扣血。最后一击只计剩余生命。", "id": 5, "role": "强攻"}, "六翼天使": {"routes": ["强攻", "辅助"], "note": "圣光斩等输出，或队友获得的有效治疗、净化与防护。", "id": 6, "role": "强攻辅助"}, "蓝银皇": {"routes": ["控制"], "note": "实际限制、破韧与打断。免疫控制的首领要看可完成的机制。", "id": 7, "role": "控制"}, "碧磷蛇皇": {"routes": ["控制"], "note": "敌人实际受到的限制和削弱。免疫、重复覆盖和单纯挂标识不算有效控制。", "id": 8, "role": "控制"}, "幽冥灵猫": {"routes": ["敏攻"], "note": "刺击、背击和追击实际造成的伤害。多段分别核对目标。", "id": 9, "role": "敏攻"}, "奇茸通天菊": {"routes": ["远程强攻"], "note": "有效的远程命中和范围伤害。场外目标不能抬高战报。", "id": 10, "role": "远程强攻"}, "死亡蛛皇": {"routes": ["控制", "强攻"], "note": "有效束缚与破韧，或直伤与持续伤害。两条路线各自评估。", "id": 11, "role": "控制强攻"}, "鬼魅": {"routes": ["敏攻", "控制"], "note": "切入追击造成的伤害，或失锁、打断、破韧的实际效果。", "id": 12, "role": "敏攻控制"}, "七宝琉璃塔": {"routes": ["增幅辅助"], "note": "增幅期间真正多打出的伤害、实际减免和护盾消耗。多个同类效果避免重复归功。", "id": 13, "role": "增幅辅助"}, "九心海棠": {"routes": ["治疗辅助"], "note": "实际治疗、净化、护盾和保命。缺乏治疗机会时考虑机制配合与有效输出。", "id": 14, "role": "治疗辅助"}, "香肠": {"routes": ["补给辅助"], "note": "实际补回的魂力、生命与解除的异常。仅制作、满蓝空吃不计有效补给。", "id": 15, "role": "补给辅助"}, "柔骨兔": {"routes": ["敏攻"], "note": "切入、连踢与收招的有效扣血。抓取免疫不能当作成功摔投。", "id": 16, "role": "敏攻"}};
+'use strict';
+const rules='资格按时间达到一半、本职达到 30% 两项共同判断。关键救场允许破例。所有参与者的中奖概率等于自己的权重除以参与者权重之和。同一场最高权重不超过最低的两倍。';
+const boundary='本职达到 30%、60%、90% 时，权重依次为 1、1.5、2。显示到一位小数的概率不参与随机数计算。每次真实救场加 20 个百分点，每人同一波只加一次。两名缺一不可的施救者都可各记一次。这里输入经过去重的救场波数，零秒作战不能模拟救场。';
+const scale=2;
+const formatPct=x=>(100*x).toFixed(1).replace(/\.0$/,'')+'%';
+const shortWeight=t=>t?(t/scale).toFixed(2).replace(/\.?0+$/,''):'—';
+function toTickets(rate){return rate>=90?4:rate>=60?3:2}
+function evaluateTeam(deck,seconds){
+ const out=deck.map(r=>{
+  const paths=spirits[r.name].routes;
+  const best=paths.length===2&&r.lanes[1]>r.lanes[0]?1:0;
+  const base=r.lanes[best],time=r.active+r.down;
+  const saves=r.active>0?r.rescue:0;
+  const rate=base+20*saves;
+  const reasons=[];
+  if(2*time<seconds)reasons.push('参战还差 '+(seconds/2-time)+' 秒');
+  if(rate<30)reasons.push('本职还差 '+(30-rate)+' 个百分点');
+  if(r.active===0)reasons.push('需有实际参战记录');
+  const exception=(base<30||2*time<seconds)&&saves>0;
+  const eligible=exception||!reasons.length;
+  const tickets=r.want&&eligible?toTickets(rate):0;
+  const reason=!r.want?'已让出':exception?'救场入围':eligible?'已达标':reasons.length===1?(rate<30?'本职不足':'时长不足'):'未达标';
+  return {best:paths[best],base,saves,rate,time,eligible,tickets,reasons,reason,exception};
+ });
+ const total=out.reduce((s,o)=>s+o.tickets,0);
+ return out.map(v=>({...v,share:total?v.tickets/total:0}))
+}
+function choose(out,pos){
+ if(!Number.isInteger(pos)||pos<0)return -1;
+ for(let i=0;i<out.length;i++){if(pos<out[i].tickets)return i;pos-=out[i].tickets}
+ return -1;
+}
+
+const $=s=>document.getElementById(s);
+const colors=['#8ed9fc','#f6c198','#74dbc0','#dbb7f4'];
+const presetRows=[
+ [['七杀剑',170,0,100],['九心海棠',150,0,87],['白虎',85,30,72,19],['蓝银皇',130,0,65]],
+ [['六翼天使',160,0,72,95],['九心海棠',5,0,20,0,true],['鬼魅',5,0,6,20],['白虎',145,0,85,18]],
+ [['七杀剑',90,0,30],['七宝琉璃塔',89,0,100],['蓝银皇',90,0,29],['死亡蛛皇',90,0,84,100]],
+ [['昊天锤',160,0,77,0,false,false],['香肠',153,0,70,0,false,false],['白虎',140,0,88,45,false,false],['幽冥灵猫',124,0,73,0,false,false]]
+];
+function emblem(role){
+ const paths=role.includes('辅助')?'M18 6 Q7 16 18 30 Q29 16 18 6 M18 29 Q4 27 5 13 Q19 14 18 29 M18 29 Q32 27 31 13 Q17 14 18 29 M9 31 Q18 24 27 31':role.includes('防御')?'M18 5L30 11L28 24L18 33L8 24L6 11Z M18 7V32 M9 16L18 21L27 16':role.includes('控制')?'M18 5L30 15L18 25L6 15Z M18 13L30 23L18 33L6 23Z M18 5V33 M5 19H31':'M18 4L22 12L19 26H17L14 12Z M9 23L18 26L27 23M18 26V34M14 33H22 M6 13L11 18M30 13L25 18';
+ return '<svg viewBox="0 0 36 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="19" r="17" opacity=".22" stroke-dasharray="2 3"/><path d="'+paths+'"/></svg>'
+}
+let deck=[],selected=0,scenario=0,seconds=180,computed=[],dirty=false;
+const picker=$('pick');
+Object.keys(spirits).forEach(name=>picker.add(new Option(name,name)));
+const buttons=Array.from(document.querySelectorAll('button[data-preset]'));
+const rows=Array.from({length:4},(_,i)=>{
+ const row=document.createElement('button');
+ row.type='button'; row.className='member colset';row.style.setProperty('--ink',colors[i]);
+ row.addEventListener('click',()=>{
+   selected=i; syncForm(); refresh(false);
+   if(window.innerWidth<=875) $('controls').scrollIntoView({block:'nearest'});
+ });
+ $('members').appendChild(row);return row
+});
+function resetDeck(j){
+ scenario=j;selected=j===1?1:j===2?2:0;seconds=180;dirty=false;
+ deck=presetRows[j].map(([name,active,down,r0,r1=0,rescue=false,want=true])=>({name,active,down,lanes:[r0,r1],rescue:rescue?1:0,want}));
+ syncForm();refresh(true)
+}
+function syncForm(){
+ const r=deck[selected],w=spirits[r.name];
+ $('duration').value=seconds;
+ $('editTitle').textContent='队员 '+String(selected+1).padStart(2,'0');
+ $('rescue').disabled=!r.active;picker.value=r.name;$('roleNote').textContent=w.note;
+ for(const id of ['active','down']){
+  $(id).max=seconds;$(id).value=r[id];
+ }
+ $('lane1').hidden=w.routes.length<2;
+ w.routes.forEach((route,k)=>{
+  $('rate'+k).value=r.lanes[k];$('num'+k).value=r.lanes[k];
+  $('name'+k).textContent=route+'达成 (%)';
+ });
+ $('rescue').value=r.rescue;$('want').checked=r.want;
+}
+function refresh(clear=true){
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(!dirty&&scenario===j)));
+ computed=evaluateTeam(deck,seconds);
+ const sized=computed.filter(a=>a.tickets>0);
+ $('size').textContent=sized.length+' / 4';
+ $('needed').textContent=(seconds/2)+' 秒 · 本职 30%';
+ $('meter').innerHTML=computed.map((r,i)=>r.tickets>0?'<span style="flex:'+r.tickets+';background:'+colors[i]+'"></span>':'').join('');
+ $('draw').disabled=!sized.length;
+ computed.forEach((v,i)=>{
+  const r=deck[i],w=spirits[r.name],row=rows[i];
+  const pc=v.tickets>0?formatPct(v.share):'—';
+  const action=v.reason;
+  row.setAttribute('aria-pressed',String(i===selected));
+  row.setAttribute('aria-label','调整队员 '+(i+1)+' '+r.name+'，参战 '+v.time+' 秒，计分 '+v.rate+'%，'+action+'，权重 '+shortWeight(v.tickets)+'，概率 '+pc);
+  row.classList.toggle('nqual',v.tickets<1);
+  row.innerHTML='<span class="who">'+emblem(w.role)+'<span><b class="name">'+r.name+'</b><small>'+w.role+'</small></span></span>'+
+    '<span>'+v.time+' 秒<small>'+formatPct(v.time/seconds)+'</small></span>'+
+    '<span class="'+(v.rate<30?'warn':'score')+'">'+v.rate+'%<small>'+v.best+'</small></span>'+
+    '<span>'+shortWeight(v.tickets)+'</span><span><b class="prob">'+pc+'</b><small class="'+(!v.eligible&&r.want?'warn':'')+'">'+action+'</small></span>';
+ });
+ const v=computed[selected],r=deck[selected];
+ let note='参战 '+v.time+' 秒，'+v.best+' '+v.base+'%'+(v.saves?' ＋ 救场 '+v.saves+' 次 × 20% ＝ '+v.rate+'%':'')+'。';
+ if(!v.eligible)note+=v.reasons.join('，')+'。';
+ else if(v.exception)note+='关键救场破例取得资格。';
+ else note+='已满足正常参战要求。';
+ if(!r.want)note+='本次主动让出，不占权重。';
+ else if(v.tickets>0)note+='权重 '+shortWeight(v.tickets)+'，抽中概率 '+formatPct(v.share)+'。';
+ $('why').classList.toggle('no',!v.tickets);$('why').textContent=note;
+ if(clear)$('result').textContent=sized.length?(sized.length===1?'只有一人参与，抽中概率为 100%。':'试算只改变当前页面，不发放游戏物品。'):'当前无人参与，不消耗魂环。';
+}
+function act(){dirty=true;syncForm();refresh()}
+function asInt(el,min,max,fallback){
+ if(el.value===''||!Number.isFinite(el.valueAsNumber))return fallback;
+ return Math.max(min,Math.min(max,Math.round(el.valueAsNumber)))
+}
+function fit(r){r.active=Math.min(seconds,r.active);r.down=Math.min(seconds-r.active,r.down);if(!r.active)r.rescue=0}
+$('duration').onchange=()=>{seconds=asInt($('duration'),1,3600,seconds);deck.forEach(fit);act()};
+for(const id of ['active','down'])$(id).onchange=()=>{
+ let r=deck[selected];r[id]=asInt($(id),0,seconds,r[id]);fit(r);act()
+};
+for(let k=0;k<2;k++){
+ const set=el=>{let r=deck[selected];r.lanes[k]=asInt(el,0,100,r.lanes[k]);act()};
+ $('rate'+k).oninput=()=>set($('rate'+k));
+ $('num'+k).onchange=()=>set($('num'+k));
+}
+$('rescue').onchange=()=>{const r=deck[selected];r.rescue=r.active?asInt($('rescue'),0,99,r.rescue):0;act()};
+$('want').onchange=()=>{deck[selected].want=$('want').checked;act()};
+picker.onchange=()=>{let r=deck[selected];r.name=picker.value;if(spirits[r.name].routes.length===1)r.lanes[1]=0;act()};
+buttons.forEach(b=>b.onclick=()=>resetDeck(Number(b.dataset.preset)));
+$('reset').onclick=()=>resetDeck(scenario);
+$('draw').onclick=()=>{
+ const total=computed.reduce((s,v)=>s+v.tickets,0);
+ if(!total)return;
+ const pos=Math.floor(Math.random()*total);
+ const winner=choose(computed,pos);
+ $('result').textContent='试抽结果　'+String(winner+1).padStart(2,'0')+' · '+deck[winner].name+'　'+formatPct(computed[winner].share);
+};
+$('rules').textContent=rules;$('boundary').textContent=boundary;
+resetDeck(0);
+
+</script>
+</body></html>

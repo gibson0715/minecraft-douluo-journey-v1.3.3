@@ -1,0 +1,10 @@
+*.md text eol=lf
+*.py text eol=lf
+*.tsv text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.jpg -text
+*.zip -text
+*.mp4 binary
+SHA256SUMS.txt text eol=lf
+.gitattributes text eol=lf
