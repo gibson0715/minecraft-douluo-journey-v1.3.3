@@ -1,0 +1,84 @@
+{
+  "frames": 398,
+  "width": 1280,
+  "height": 720,
+  "span_seconds": 9.94293,
+  "video_seconds": 9.96783,
+  "fps_observed": 39.928,
+  "p50_ms": 24.9,
+  "p95_ms": 29.233,
+  "p99_ms": 31.256,
+  "worst_ms": 37.656,
+  "gte50ms": 0,
+  "gte100ms": 0,
+  "longest_gaps": [
+    {
+      "after_frame": 114,
+      "at_ms": 2847.24,
+      "gap_ms": 37.66
+    },
+    {
+      "after_frame": 363,
+      "at_ms": 9087.92,
+      "gap_ms": 32.62
+    },
+    {
+      "after_frame": 140,
+      "at_ms": 3500.33,
+      "gap_ms": 31.5
+    },
+    {
+      "after_frame": 190,
+      "at_ms": 4754.04,
+      "gap_ms": 31.26
+    },
+    {
+      "after_frame": 76,
+      "at_ms": 1895.0,
+      "gap_ms": 31.17
+    }
+  ],
+  "queue_skipped": 0,
+  "stop_reason": "manual",
+  "readback_p95_ms": 6.109,
+  "max_pts_error_ms": 0,
+  "mux_insertions": 0,
+  "marks": [
+    {
+      "frame": 0,
+      "ms": 0.0,
+      "name": "start"
+    },
+    {
+      "frame": 55,
+      "ms": 1369.53,
+      "name": "request_s1"
+    },
+    {
+      "frame": 63,
+      "ms": 1571.5,
+      "name": "hp_loss_s1"
+    },
+    {
+      "frame": 167,
+      "ms": 4178.56,
+      "name": "request_s2"
+    },
+    {
+      "frame": 177,
+      "ms": 4428.2,
+      "name": "hp_loss_s2"
+    },
+    {
+      "frame": 291,
+      "ms": 7287.09,
+      "name": "request_s4"
+    },
+    {
+      "frame": 307,
+      "ms": 7686.75,
+      "name": "hp_loss_s4"
+    }
+  ],
+  "warnings": []
+}

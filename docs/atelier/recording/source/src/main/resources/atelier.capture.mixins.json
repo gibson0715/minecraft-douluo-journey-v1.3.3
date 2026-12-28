@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "atelier.capture.mix",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "atelier.capture.refmap.json",
+  "client": [
+    "RenderHook",
+    "ExitHook",
+    "KeyHook",
+    "CameraHook"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
