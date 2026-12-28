@@ -1,0 +1,4 @@
+# Preserve archive checksums on Windows and Unix checkouts.
+* -text
+*.docx binary
+*.zip binary

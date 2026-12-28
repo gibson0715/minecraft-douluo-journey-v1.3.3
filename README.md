@@ -1,5 +1,7 @@
 # 我的世界整合包：渐渐的斗罗之旅 V1.4.1
 
+> **开发交接 v0.3**　[60 项实施手册、8 份任务单与制作素材](docs/atelier/rpg-v0.3/) · [给 DeepSeek 的首批提示词](docs/atelier/rpg-v0.3/00_先读我.md)。下方保留作者原版游戏说明。
+
 ## Atelier 测试版 2
 
 本分支在 V1.4.1 上更新战斗、动作、场景、装备提示和技能光影。[下载完整测试包](https://github.com/gibson0715/minecraft-douluo-journey-v1.3.3/releases/tag/v1.4.2) 后，导入新实例并进入随包地图「斗罗大陆」。保留旧实例，两个版本的世界请分开使用。
