@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浮光 · 环影随身</title>
+<style>
+:root{color-scheme:dark;--bg:#08121c;--fg:#edf3f4;--muted:#9aafbd;--line:#273948;--a:#95e1d3;--g:#efbe76}
+*{box-sizing:border-box}body{background:var(--bg);margin:0;font:14px/1.58 "Microsoft YaHei UI","Noto Sans SC",sans-serif;color:var(--fg)}
+main{max-width:1480px;margin:auto;padding:clamp(14px,2.9vw,43px) clamp(12px,3.45vw,52px) 18px}
+header,.bar,.tools,.grid,.action,.caps,.row,.brand,nav,.place,.states{display:flex;align-items:center;gap:9px}
+header,.bar,.row,.place{justify-content:space-between}header{margin-bottom:17px;flex-wrap:wrap}.brand{gap:16px}.brand svg{width:48px;color:var(--g)}
+h1{font:600 29px/1.3 STSong,SimSun,serif;letter-spacing:.09em;margin:0 0 4px}.caption,.kicker,.tip,footer{font-size:12px;color:var(--muted)}.kicker{letter-spacing:.1em}
+button,select{font:inherit;background:#0f2130;color:inherit;cursor:pointer;border:1px solid var(--line);padding:8px 13px;border-radius:4px;white-space:nowrap;appearance:auto}
+button:hover,select:hover{background:#183246}button:focus-visible,select:focus-visible{outline:2px solid var(--g);outline-offset:2px}button[aria-pressed=true]{border-color:#67a69f;color:var(--a);background:#103237}button:disabled{cursor:default;opacity:.5}
+nav{gap:5px;flex-wrap:wrap}nav button{padding:6px 12px;font-size:13px}nav button[aria-pressed=true]{background:var(--a);color:#061d24;border-color:var(--a)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(258px,23%);gap:24px;align-items:start}.bar{border-top:1px solid var(--line);height:43px;color:var(--a);font-size:13px}
+.world{position:relative}canvas{background:#0a1b29;display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+#reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border:1px solid white;border-radius:50%;box-shadow:0 0 4px #112d41;pointer-events:none}
+.tools{gap:6px;flex-wrap:wrap}.action{justify-content:space-between;margin:13px 0;flex-wrap:wrap}
+#wear{display:flex;gap:15px;align-items:center;justify-content:center;min-width:176px;background:var(--g);border-color:var(--g);color:#18212b;font-weight:650;padding:9px 15px;font-size:16px}
+#wear:hover{background:#ffd69b}#wear[aria-pressed=true]{background:var(--a);border-color:var(--a)}
+kbd{font:600 15px/1.15 Consolas,monospace;border:1px solid #15252a8a;border-bottom-width:2px;border-radius:4px;min-width:26px;padding:3px 6px}
+#bind{font-size:13px;background:transparent;color:var(--muted);padding:8px 10px}#bind[aria-pressed=true]{color:var(--g)}
+#note{color:#bbced5;font-size:13px}aside{border-left:1px solid var(--line);padding-left:21px}.place{margin:7px 0 12px;align-items:baseline}.place strong{font:600 24px/1.5 STSong,SimSun,serif;color:var(--g)}.place span{font-size:12px;color:var(--a)}
+.row{font-size:13px;margin:10px 0;color:#a2b6c1}.row select{max-width:68%;color:#e2edef;font-size:13px}.row b{color:#eaf1ed;font-weight:500}
+.states{gap:7px;margin:12px 0} .states button{flex:1;font-size:13px;padding:8px}aside .bar:not(:first-child){margin-top:15px}
+#route{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;color:var(--a)}#route span:last-child{font-size:17px}
+#chain{margin:10px 0 7px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#chain span{padding-top:6px;border-top:2px solid #29404e;color:#8da5b3;font-size:12px;text-align:center}#chain span.on{color:var(--g);border-color:var(--g)}.tip{margin:9px 0;line-height:1.7}
+footer{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}.caps{font-size:13px;gap:6px}#error{background:#311d1c;color:#ffdfbc;padding:12px}main [hidden]{display:none!important}
+@media(max-width:1100px){.grid{gap:15px;grid-template-columns:minmax(0,1fr) 244px}aside{padding-left:13px}.brand svg{width:38px}nav button{padding:6px 9px}.bar{height:37px}.tip{margin:6px 0}aside .bar:not(:first-child){margin-top:8px}.action{margin:10px 0}.place strong{font-size:21px}}
+@media(max-width:850px){main{padding:13px}.grid{display:block}aside{padding:0;border:0}.brand{gap:10px}header{margin-bottom:9px}h1{font-size:23px}nav{gap:4px}nav button{font-size:12px;padding:5px 8px}.states button{flex:1}.action{justify-content:flex-start}.row{margin:7px 0}.place{margin:0 0 3px}#note{min-height:31px;display:block}.tip{margin:6px 0}footer{margin-top:10px}.action button{padding:7px 10px}#wear{min-width:161px;font-size:15px}#route{max-width:480px}}
+#swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:2px 0 10px}
+#swatches button{position:relative;display:flex;justify-content:center;padding:6px 0;min-width:25px;background:transparent;border:1px solid transparent}
+#swatches i{display:block;width:19px;height:19px;border-radius:50%;box-shadow:inset 0 0 3px #ffffff75;border:1px solid #8ca5b333}
+#swatches button:hover{background:#263341}
+#swatches button[aria-pressed=true]{border-color:#b8d4dd;background:#254253}
+#swatches button:focus-visible{outline-offset:1px}
+.photo{display:flex;gap:7px;align-items:center;margin-top:11px;margin-bottom:6px;flex-wrap:wrap}.photo button{padding:5px 11px;font-size:13px;display:flex;align-items:center;gap:7px}.photo button:before{content:"";width:6px;height:6px;border-radius:50%;background:#667787}.photo button[aria-pressed=true]:before{background:var(--a);box-shadow:0 0 8px #81d9cc77}main{padding-top:min(2vw,28px)}
+@media(min-width:1026px){.photo{margin:3px 0 10px}.action{margin:11px 0}.photo button{padding:4px 10px}}
+.pair{display:flex;gap:5px;align-items:center}.states{flex-wrap:wrap}.states button{padding:7px 5px}@media(max-width:530px){.pair .caption{display:none}}.pair button{padding:5px 14px;min-height:33px}#looks{height:auto;min-height:48px;gap:8px;flex-wrap:wrap;padding-block:5px}
+.pair button[aria-pressed=true]{border-color:#daa262;color:#f5c67f;background:#332b20}
+@media(max-width:1080px){#projection{display:none}.photo{flex-wrap:wrap}}
+@media(max-width:520px){#looks{font-size:12px}.pair button{padding:5px 8px}.caps{flex-wrap:wrap}.photo button{font-size:12px}.action{gap:5px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg aria-hidden="true" viewBox="-30 -30 60 60" fill="none" stroke="currentColor" stroke-width="1.35"><circle r="24"/><circle r="20"/><path d="M0 -29 8 -8 29 0 8 8 0 29 -8 8 -29 0 -8 -8Z"/><circle r="5"/></svg><div><h1>浮光 · 环影随身</h1><div class="kicker">跟随与佩戴　 / 　离线光影试样</div></div></div>
+<nav id="cams" aria-label="观察角度"></nav></header>
+<div id="error" role="alert" hidden>浏览器未能启用 WebGL 2，请改用支持 WebGL 2 的浏览器查看。</div>
+<div class="grid">
+<section><div class="bar" id="looks"><span id="chapter">训练场</span><div class="pair" role="group" aria-label="跟随外观设置"><span class="caption">外观</span><button id="vertical" aria-pressed="true">背后竖环</button><button id="overhead" aria-pressed="false">头顶横环</button></div><span id="projection" class="caption">横拖画面旋转</span></div>
+<div class="world"><canvas id="arena" width="1280" height="720" aria-label="佩戴演示，拖动可旋转。"></canvas><div id="reticle" hidden></div></div>
+<div class="action"><div class="tools"><button id="wear" aria-pressed="false"><kbd id="key">H</kbd><span id="toggleText">戴到手腕</span></button><button id="bind" aria-pressed="false">改键</button></div>
+<div class="caps"><button id="turn">转身 90°</button><button id="inspect">抬手翻腕</button><button id="combo">七杀剑三连</button></div></div>
+<div class="photo" aria-label="光影对照"><button id="sparks" aria-pressed="true">流光粒子</button><button id="halos" aria-pressed="true">小环缠绕</button><button id="light" aria-pressed="true">局部映光</button><button id="night" aria-pressed="false">暗场</button><button id="freeze" aria-pressed="false">定格对照</button></div><span id="note" role="status">点一下佩戴，再点一下切回。</span></section>
+<aside><div class="bar">魂环状态<span class="caption">同一枚跟随环</span></div>
+<div aria-live="polite" class="place"><strong id="place">身后竖环</strong><span id="task">已到身边</span></div>
+<div class="row"><label for="tone">试戴颜色</label><select id="tone"></select></div><div id="swatches" role="group" aria-label="直接试色"></div>
+<div class="bar">跟随条件<span class="caption">可叠加</span></div>
+<div class="states"><button id="combat" aria-pressed="false">战斗中</button><button id="ceiling" aria-pressed="false">低屋顶</button><button id="narrow" aria-pressed="false">窄道</button></div>
+<p class="tip" id="poseHint">进战时缩至脚后。</p>
+<div class="bar">连招中预约<span id="cue" class="caption">可重试</span></div>
+<button id="route"><span>绕墙追赶 ＋ 三连</span><span aria-hidden="true">↻</span></button>
+<div id="chain"><span>平刺</span><span>返撩</span><span>截月</span><span>收势</span></div>
+<p class="tip" id="help"></p>
+</aside></div>
+<footer>试样的局部映光由 WebGL 计算，未加载 MC 光影包。12 种颜色来自本地魂环试色表，试色不改变年份。条件按钮模拟战斗与空间限制，不负责攻击判定。切换时不会吸收、消耗或复制魂环。试样改键只在此页面生效。</footer>
+</main><script>const DATA=/*DATA*/;
+/*JS*/
+</script></body></html>

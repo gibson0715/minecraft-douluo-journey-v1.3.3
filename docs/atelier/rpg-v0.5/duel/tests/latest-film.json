@@ -1,0 +1,415 @@
+{
+  "samples": 1351,
+  "duration": 22.516666666666666,
+  "fps": 60,
+  "size": 19040472,
+  "scenes": [
+    {
+      "name": "早按",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        32
+      ],
+      "hold": 0.05
+    },
+    {
+      "name": "正面回刺",
+      "start": 1.6666666666666667,
+      "rate": 1,
+      "ticks": [
+        0,
+        35
+      ],
+      "hold": 0.05
+    },
+    {
+      "name": "第二拍",
+      "start": 3.4833333333333334,
+      "rate": 0.25,
+      "ticks": [
+        7,
+        24
+      ],
+      "hold": 0.08
+    },
+    {
+      "name": "左绕回切",
+      "start": 6.983333333333333,
+      "rate": 1,
+      "ticks": [
+        0,
+        36
+      ],
+      "hold": 0.07
+    },
+    {
+      "name": "上版短线",
+      "start": 8.866666666666667,
+      "rate": 0.25,
+      "ticks": [
+        22,
+        31.5
+      ],
+      "hold": 0.06
+    },
+    {
+      "name": "普通切入",
+      "start": 10.85,
+      "rate": 0.25,
+      "ticks": [
+        22,
+        31.5
+      ],
+      "hold": 0.06
+    },
+    {
+      "name": "暴击",
+      "start": 12.833333333333334,
+      "rate": 0.25,
+      "ticks": [
+        22,
+        32
+      ],
+      "hold": 0.06
+    },
+    {
+      "name": "破韧",
+      "start": 14.916666666666666,
+      "rate": 0.25,
+      "ticks": [
+        22,
+        32
+      ],
+      "hold": 0.06
+    },
+    {
+      "name": "第一人称",
+      "start": 17.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        36
+      ],
+      "hold": 0.07
+    },
+    {
+      "name": "对手闪开",
+      "start": 18.883333333333333,
+      "rate": 1,
+      "ticks": [
+        0,
+        34
+      ],
+      "hold": 0.07
+    },
+    {
+      "name": "不追击",
+      "start": 20.666666666666668,
+      "rate": 1,
+      "ticks": [
+        0,
+        35
+      ],
+      "hold": 0.09
+    }
+  ],
+  "preview": "bff1087e3cc7ab9dcb90915444691467a5c17d577ede7fb1680081ae8b89aa74",
+  "sha": "271cae7fc9d6187dfff5ee1010676de73f23853812303e9de428ae9b73100f18",
+  "scope": "Offline WebGL and simulated inputs. Real-time SFX rescheduled on slow replay.",
+  "events": [
+    {
+      "shot": 1,
+      "tag": "早按",
+      "sample": "attack3",
+      "time": 0.372,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 1,
+      "tag": "早按",
+      "sample": "parry3",
+      "time": 0.55,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 1,
+      "tag": "早按",
+      "sample": "wind_groundHeel",
+      "time": 0.657,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 2,
+      "tag": "正面回刺",
+      "sample": "attack3",
+      "time": 2.038667,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 2,
+      "tag": "正面回刺",
+      "sample": "parry3",
+      "time": 2.216667,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 2,
+      "tag": "正面回刺",
+      "sample": "wind_groundHeel",
+      "time": 2.323667,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 2,
+      "tag": "正面回刺",
+      "sample": "wind1",
+      "time": 2.476021,
+      "deltaFrame": -0.4388
+    },
+    {
+      "shot": 2,
+      "tag": "正面回刺",
+      "sample": "flesh1",
+      "time": 2.610021,
+      "deltaFrame": -0.3988,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 3,
+      "tag": "第二拍",
+      "sample": "attack3",
+      "time": 3.571333,
+      "deltaFrame": 0.28
+    },
+    {
+      "shot": 3,
+      "tag": "第二拍",
+      "sample": "parry3",
+      "time": 4.283333,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 3,
+      "tag": "第二拍",
+      "sample": "wind_groundHeel",
+      "time": 4.711333,
+      "deltaFrame": -0.32
+    },
+    {
+      "shot": 3,
+      "tag": "第二拍",
+      "sample": "wind1",
+      "time": 5.320749,
+      "deltaFrame": 0.245
+    },
+    {
+      "shot": 3,
+      "tag": "第二拍",
+      "sample": "flesh1",
+      "time": 5.856749,
+      "deltaFrame": 0.405,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 4,
+      "tag": "左绕回切",
+      "sample": "attack1",
+      "time": 7.388333,
+      "deltaFrame": 0.3
+    },
+    {
+      "shot": 4,
+      "tag": "左绕回切",
+      "sample": "parry1",
+      "time": 7.533333,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 4,
+      "tag": "左绕回切",
+      "sample": "wind_clothL",
+      "time": 7.725333,
+      "deltaFrame": -0.48
+    },
+    {
+      "shot": 4,
+      "tag": "左绕回切",
+      "sample": "wind2",
+      "time": 8.090506,
+      "deltaFrame": 0.4303
+    },
+    {
+      "shot": 4,
+      "tag": "左绕回切",
+      "sample": "flesh2",
+      "time": 8.203506,
+      "deltaFrame": 0.2103,
+      "arrival_ms": 0.167
+    },
+    {
+      "shot": 5,
+      "tag": "上版短线",
+      "sample": "wind2",
+      "time": 9.183356,
+      "deltaFrame": 0.0014
+    },
+    {
+      "shot": 5,
+      "tag": "上版短线",
+      "sample": "flesh2",
+      "time": 9.635356,
+      "deltaFrame": 0.1214,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 6,
+      "tag": "普通切入",
+      "sample": "wind2",
+      "time": 11.166689,
+      "deltaFrame": 0.0014
+    },
+    {
+      "shot": 6,
+      "tag": "普通切入",
+      "sample": "flesh2",
+      "time": 11.618689,
+      "deltaFrame": 0.1214,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 7,
+      "tag": "暴击",
+      "sample": "wind2",
+      "time": 13.150023,
+      "deltaFrame": 0.0014
+    },
+    {
+      "shot": 7,
+      "tag": "暴击",
+      "sample": "flesh2",
+      "time": 13.602023,
+      "deltaFrame": 0.1214,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 8,
+      "tag": "破韧",
+      "sample": "wind2",
+      "time": 15.233356,
+      "deltaFrame": 0.0014
+    },
+    {
+      "shot": 8,
+      "tag": "破韧",
+      "sample": "flesh2",
+      "time": 15.685356,
+      "deltaFrame": 0.1214,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 9,
+      "tag": "第一人称",
+      "sample": "attack3",
+      "time": 17.372,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 9,
+      "tag": "第一人称",
+      "sample": "parry3",
+      "time": 17.55,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 9,
+      "tag": "第一人称",
+      "sample": "wind_groundHeel",
+      "time": 17.657,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 9,
+      "tag": "第一人称",
+      "sample": "wind_clothR",
+      "time": 17.792,
+      "deltaFrame": -0.48
+    },
+    {
+      "shot": 9,
+      "tag": "第一人称",
+      "sample": "wind3",
+      "time": 18.165908,
+      "deltaFrame": -0.0455
+    },
+    {
+      "shot": 9,
+      "tag": "第一人称",
+      "sample": "flesh3",
+      "time": 18.291908,
+      "deltaFrame": -0.4855,
+      "arrival_ms": 0.0
+    },
+    {
+      "shot": 10,
+      "tag": "对手闪开",
+      "sample": "attack3",
+      "time": 19.255333,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 10,
+      "tag": "对手闪开",
+      "sample": "parry3",
+      "time": 19.433333,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 10,
+      "tag": "对手闪开",
+      "sample": "wind_groundHeel",
+      "time": 19.540333,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 10,
+      "tag": "对手闪开",
+      "sample": "wind1",
+      "time": 19.729833,
+      "deltaFrame": -0.21
+    },
+    {
+      "shot": 11,
+      "tag": "不追击",
+      "sample": "attack3",
+      "time": 21.038667,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 11,
+      "tag": "不追击",
+      "sample": "parry3",
+      "time": 21.216667,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 11,
+      "tag": "不追击",
+      "sample": "wind_groundHeel",
+      "time": 21.323667,
+      "deltaFrame": 0.42
+    }
+  ],
+  "sameDecodedVideo": "SHA256=f569c2afdc293e5edfc1baf9f061c2127e26e8b6e2d49c3a896251b65a7ea198",
+  "peak": 0.9042885303497314,
+  "onsetMs": 0.1875,
+  "aacSamples": 1081344
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>入刃与回雷</title>
+<style>
+*{box-sizing:border-box}body{background:#08131e;color:#e0ebee;margin:0;font:15px/1.6 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}main{max-width:1540px;width:96%;margin:0 auto;padding:22px 0}button,select{background:#112334;color:#c5d5df;border:1px solid #304859;border-radius:5px;padding:8px 12px;cursor:pointer;font:inherit;font-size:14px}button:hover,select:hover{border-color:#79c9cf}button[aria-pressed="true"],button.blue{background:#a2e5de;color:#071d27;border-color:#a2e5de;font-weight:650}button:disabled{opacity:.4;cursor:default}input{accent-color:#9de6e0}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f9cc86;outline-offset:3px}
+h1,h2,p{margin:0}header,.row,nav,.line,.tools,.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}header{justify-content:space-between;border-bottom:1px solid #263746;padding-bottom:13px}h1{font:600 clamp(24px,2.2vw,36px) "STSong","SimSun",serif;letter-spacing:.07em}h1 span{font:400 14px 'Microsoft YaHei';margin-left:12px;color:#8fc8cb;letter-spacing:.09em}.tag{color:#e9c08b;font-size:13px}nav{margin:15px 0 13px}nav button{flex:1 1 14%;padding:8px 3px;letter-spacing:.01em;white-space:nowrap}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(264px,24%);gap:17px}canvas{display:block;width:100%;aspect-ratio:16/9;background:#142533}.visual{background:#0c1c2a;border:1px solid #2e414e;overflow:hidden;border-radius:7px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:13px 17px}#desc{color:#bfd1db}#action{font-size:19px;color:#ffda9c;min-width:128px;margin-right:12px}#stageClock{font:14px ui-monospace,Consolas,monospace;color:#a0dadd}
+.controls{padding:11px 0 0}.row input{flex:1;min-width:90px}.tools,.tabs{justify-content:space-between;gap:7px}.tools button,.tabs button{padding:6px 9px}.tools{margin-top:9px}label{color:#9db6c5}.tabs{gap:4px}aside{margin:0;background:#0e1c2a;padding:14px 17px;border-radius:7px;border:1px solid #2a3c4b}aside h2{font-size:17px;letter-spacing:.12em;margin:0 0 6px;font-weight:650}aside .line{padding:6px 0;justify-content:space-between}aside select{min-width:103px;width:65%;font-size:14px;padding:6px 4px}hr{height:1px;border:0;background:#243c4c;margin:14px 0}
+#note,.foot{color:#9db2c1;font-size:13px}#note{min-height:44px;margin-top:9px}.foot{margin-top:16px;line-height:1.8;max-width:1020px}
+#damage{display:block;color:#eec585;text-align:center;padding:7px 0;gap:5px}#damage b{display:block;font:600 25px Consolas,monospace;color:#ffca83}#damage div:nth-child(2) b{color:#87e1d2}#damage div:last-child b{color:#c6c0f7}small{font-size:12px;color:#92aab9}.event{border-bottom:1px solid #223a49;padding:5px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#92aab9}.done{color:#d8f2ee}.event em{font:13px Consolas}.comp{color:#a4d6db;font-size:13px}#error{padding:12px;background:#562e2e}
+@media(min-width:991px) and (max-height:930px){main{max-width:min(1540px,calc((100vh - 264px)*2.37));padding:10px 0}header{padding:0 0 7px}nav{margin:8px 0}nav button{padding:4px 4px}aside{padding:10px 14px}aside .line{padding:3px 0}aside select{font-size:13px;padding:4px}hr{margin:7px 0}.event{padding:2px 0}.bar{padding:7px 14px}.tools{margin-top:6px}#damage{padding:3px 0}#note{margin:5px 0 0}}
+@media(max-width:990px){section{display:block}aside{margin:18px 0}aside .line{display:inline-flex;width:48%}aside .line:nth-of-type(odd){margin-right:2%}nav button{flex:1 1 31%}main{padding:11px 0}#damage{max-width:500px}#desc{font-size:13px}.bar{padding:9px}.tools{justify-content:flex-start}}
+@media(max-width:580px){nav button{font-size:12px;flex:1 1 30%}header{gap:6px}h1 span{display:block;margin:3px 0 0;font-size:12px}.tag{font-size:11px}.row button,.tools button,.tabs button,.row select{font-size:12px;padding:6px}.bar #action{font-size:16px}aside .line{display:flex;width:100%}.foot{font-size:12px}}
+</style></head>
+<body><main>
+<header><h1>入刃与回雷<span>单刀　交错剑芒　独立雷击</span></h1><span class="tag">R236–238　/　离线动作试样　·　无声</span></header>
+<nav id="presets"></nav>
+<div id="error" hidden></div>
+<section>
+<div><div class="visual">
+<canvas id="arena" width="1280" height="720" aria-label="单刀与多剑芒的切面、放电与焦痕对比"></canvas>
+<div class="bar"><div><strong id="action"></strong><span id="desc"></span></div><span id="stageClock"></span></div></div>
+<div class="controls">
+<div class="row"><button id="play" class="blue">播放</button><button id="restart">重播</button><input aria-label="时间轴" id="time" type="range" min="0" max="40" step=".025" value="0"><select id="speed" aria-label="播放速度"><option value=".125">1/8 速</option><option selected value=".25">1/4 速</option><option value=".5">1/2 速</option><option value="1">原速</option></select></div>
+<div class="tools"><div class="tabs" id="marks"></div><div class="tabs"><button id="prior" aria-label="前 0.25 刻">− ¼ 刻</button><button id="next" aria-label="后 0.25 刻">＋ ¼ 刻</button></div></div>
+<div class="tools"><div class="tabs" id="cams"></div><label><input type="checkbox" id="blood" checked> 身体碎裂</label></div>
+</div></div>
+<aside>
+<h2>对练条件</h2>
+<div id="opts"></div>
+<hr><h2>动作节点</h2><div id="events"></div><hr>
+<h2>接触反馈</h2><div id="damage"></div><p id="note"></p>
+</aside></section>
+<p class="foot">空格播放或暂停，左右方向键逐步检查。第三剑的接招窗口从返撩命中开始算。点预设从关键动作开始，重播可看完整三连。甲穿红衣，乙穿青衣，丙穿紫衣。动作来自本地七杀剑骨骼采样，叠加试验性的肩臂调整、受力和碰撞演示。场上甲的受击部位、暴击和破韧由上方条件指定，碰撞按两只轻敌的试验体积计算。致命结果为独立试验条件。剑芒的实中数是可控的示例输入，未命中轨迹不切割。此处仅演示接触与收尾，未在游戏里结算生命、掉落或技能。</p>
+</main><script>'use strict';
+const DATA=/*DATA*/;
+/*JS*/
+</script></body></html>

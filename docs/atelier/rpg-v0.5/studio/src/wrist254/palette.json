@@ -1,0 +1,147 @@
+[
+  null,
+  {
+    "id": 1,
+    "tag": "white",
+    "label": "十年白",
+    "edge": "b7e8ff",
+    "swatch": [
+      "506784",
+      "e5f4ff",
+      "9fc6dc",
+      "f8feff"
+    ]
+  },
+  {
+    "id": 2,
+    "tag": "yellow",
+    "label": "百年黄",
+    "edge": "ffe13d",
+    "swatch": [
+      "a45f02",
+      "f2ca08",
+      "ffe93d",
+      "ffffab"
+    ]
+  },
+  {
+    "id": 3,
+    "tag": "purple",
+    "label": "千年紫",
+    "edge": "d550ff",
+    "swatch": [
+      "3a085b",
+      "9b24ef",
+      "ce6bff",
+      "f2c1ff"
+    ]
+  },
+  {
+    "id": 4,
+    "tag": "black",
+    "label": "万年黑",
+    "edge": "9675e9",
+    "swatch": [
+      "02030b",
+      "100f20",
+      "413b60",
+      "aa9aff"
+    ]
+  },
+  {
+    "id": 5,
+    "tag": "red",
+    "label": "十万年红",
+    "edge": "ff2523",
+    "swatch": [
+      "4e010d",
+      "c90724",
+      "ff3049",
+      "ffb1af"
+    ]
+  },
+  {
+    "id": 6,
+    "tag": "divine",
+    "label": "神赐金",
+    "edge": "ffdb66",
+    "swatch": [
+      "85430b",
+      "ee940a",
+      "ffd15c",
+      "fff2c3"
+    ]
+  },
+  {
+    "id": 7,
+    "tag": "platinum",
+    "label": "百万年白金",
+    "edge": "fff1b7",
+    "swatch": [
+      "9a8e79",
+      "f8eaca",
+      "f7ce88",
+      "fffff4"
+    ]
+  },
+  {
+    "id": 8,
+    "tag": "rose",
+    "label": "玫瑰",
+    "edge": "ffac89",
+    "swatch": [
+      "721635",
+      "f277a1",
+      "ffafbe",
+      "ffe2d6"
+    ]
+  },
+  {
+    "id": 9,
+    "tag": "nature",
+    "label": "生命",
+    "edge": "daff54",
+    "swatch": [
+      "104722",
+      "61c62d",
+      "b3f02e",
+      "deff9b"
+    ]
+  },
+  {
+    "id": 10,
+    "tag": "orange",
+    "label": "橙焰",
+    "edge": "ff9206",
+    "swatch": [
+      "742000",
+      "f86603",
+      "ff9e25",
+      "ffec9b"
+    ]
+  },
+  {
+    "id": 11,
+    "tag": "abyss",
+    "label": "深渊",
+    "edge": "b671ff",
+    "swatch": [
+      "120727",
+      "431378",
+      "9855ee",
+      "e3bfff"
+    ]
+  },
+  {
+    "id": 12,
+    "tag": "scarlet",
+    "label": "猩红",
+    "edge": "ff6517",
+    "swatch": [
+      "4e0203",
+      "b71408",
+      "fc531e",
+      "ffac78"
+    ]
+  }
+]

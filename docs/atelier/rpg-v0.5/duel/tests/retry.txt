@@ -1,0 +1,17 @@
+crack 返撩 130 截月 40 4 contacts peak step 0.05401 max root 0.01349
+coat 返撩 40 平刺 40 4 contacts peak step 0.05401 max root 0.01349
+again 返撩 10 3 contacts peak step 0.04972 max root 0.01349
+wrong 返撩 40 平刺 40 4 contacts peak step 0.05445 max root 0.01349
+rest 平刺 10 3 contacts peak step 0.04972 max root 0.01349
+stop 返撩 130 3 contacts peak step 0.05401 max root 0.01349
+hold  2 contacts peak step 0.04972 max root 0.01349
+guard  2 contacts peak step 0.05472 max root 0.01349
+crack 返撩 130 截月 40 4 contacts peak step 0.05401 max root 0.01349
+coat 返撩 40 平刺 40 4 contacts peak step 0.05401 max root 0.01349
+again 返撩 10 3 contacts peak step 0.04972 max root 0.01349
+wrong 返撩 40 平刺 40 4 contacts peak step 0.05445 max root 0.01349
+rest 平刺 10 3 contacts peak step 0.04972 max root 0.01349
+stop 返撩 130 3 contacts peak step 0.05401 max root 0.01349
+hold  2 contacts peak step 0.04972 max root 0.01349
+guard  2 contacts peak step 0.05472 max root 0.01349
+PASS R287 R288 both dodge directions, rebound limit, actual seam, ordinary restart, no auto attack

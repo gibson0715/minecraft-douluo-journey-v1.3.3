@@ -1,0 +1,17 @@
+heavy left 回刺/10% 返撩/40% contacts 2 
+heavy right 回刺/10% 返撩/40% contacts 2 
+heavy stay 回刺/10% 平刺/10% contacts 2 
+heavy wall 回刺/10% 平刺/10% contacts 2 wall max 0.999
+heavy evade 回刺/10% 返撩/0% contacts 1 
+heavy bare 回刺/10% contacts 1 
+heavy hold 回刺/10% contacts 1 
+heavy defend 回刺/10% contacts 1 
+light left 回刺/10% 返撩/40% contacts 2 
+light right 回刺/10% 返撩/40% contacts 2 
+light stay 回刺/10% 平刺/10% contacts 2 
+light wall 回刺/10% 平刺/10% contacts 2 wall max 0.999
+light evade 回刺/10% 返撩/0% contacts 1 
+light bare 回刺/10% contacts 1 
+light hold 回刺/10% contacts 1 
+light defend 回刺/10% contacts 1 
+PASS R283 and R284, actual position, buffered press, wall, stop, surface and audio

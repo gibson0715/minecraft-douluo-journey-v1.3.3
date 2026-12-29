@@ -1,0 +1,31 @@
+{
+  "samples": 485,
+  "duration": 12.125,
+  "fps": 40,
+  "size": 21464449,
+  "scenes": [
+    {
+      "name": "升环至落印",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        93,
+        206
+      ],
+      "hold": 0.48
+    },
+    {
+      "name": "半速慢放",
+      "start": 6.15,
+      "rate": 0.5,
+      "ticks": [
+        126,
+        179
+      ],
+      "hold": 0.65
+    }
+  ],
+  "preview": "8eed4432c5cc4dd6fe9deb194f47a922069bf73ea9fa034d88f157bb00738ea6",
+  "sha": "a12848e9de016b21c05cbf00579970e2721f7b7a36790cb2cbc17b4916c89dad",
+  "scope": "Offline WebGL study only, no sound"
+}

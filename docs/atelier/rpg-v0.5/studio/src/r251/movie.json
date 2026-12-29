@@ -1,0 +1,50 @@
+{
+  "samples": 649,
+  "duration": 16.225,
+  "fps": 40,
+  "size": 3247902,
+  "scenes": [
+    {
+      "name": "柔光过弯",
+      "sec": 0.0,
+      "rate": 1.0,
+      "from": 1,
+      "to": 86,
+      "hold_frames": 5
+    },
+    {
+      "name": "环纹内卷",
+      "sec": 4.4,
+      "rate": 0.5,
+      "from": 5,
+      "to": 27,
+      "hold_frames": 3
+    },
+    {
+      "name": "短光重展",
+      "sec": 6.7,
+      "rate": 0.5,
+      "from": 27,
+      "to": 56,
+      "hold_frames": 7
+    },
+    {
+      "name": "低悬旋纹",
+      "sec": 9.8,
+      "rate": 0.5,
+      "from": 30,
+      "to": 62,
+      "hold_frames": 4
+    },
+    {
+      "name": "出洞复原",
+      "sec": 13.125,
+      "rate": 1.0,
+      "from": 59,
+      "to": 117,
+      "hold_frames": 7
+    }
+  ],
+  "preview": "0c55ec57442f4cb462f06de1e883cecce3281c1a580e9ecbee999aca8e3468ed",
+  "sha": "736f5c810f81232a2c35a444c23b585ecb831fd3d826abfdd55de1889079b95b"
+}

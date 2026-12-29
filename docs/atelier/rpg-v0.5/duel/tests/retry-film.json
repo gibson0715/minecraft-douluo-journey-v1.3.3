@@ -1,0 +1,393 @@
+{
+  "samples": 1315,
+  "duration": 21.916666666666668,
+  "fps": 60,
+  "size": 16831910,
+  "scenes": [
+    {
+      "name": "裂痕接截月",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        69
+      ],
+      "hold": 0.17
+    },
+    {
+      "name": "普通甲重起",
+      "start": 3.6333333333333333,
+      "rate": 0.5,
+      "ticks": [
+        31,
+        67
+      ],
+      "hold": 0.2
+    },
+    {
+      "name": "同剑不同甲",
+      "start": 7.45,
+      "rate": 0.25,
+      "ticks": [
+        35,
+        64
+      ],
+      "hold": 0.28
+    },
+    {
+      "name": "三弹断连",
+      "start": 13.55,
+      "rate": 0.5,
+      "ticks": [
+        29,
+        58
+      ],
+      "hold": 0.19
+    },
+    {
+      "name": "第一人称",
+      "start": 16.65,
+      "rate": 0.5,
+      "ticks": [
+        37,
+        63
+      ],
+      "hold": 0.17
+    },
+    {
+      "name": "留手",
+      "start": 19.433333333333334,
+      "rate": 0.5,
+      "ticks": [
+        33,
+        56
+      ],
+      "hold": 0.16
+    }
+  ],
+  "preview": "90023a03ec00739e1463e07fcae000d5deb700be8f30cb1efdae93875c32704a",
+  "sha": "5c8d5ac5972d4bcd37fb688bd6d43eaf5c5074155ab98cd5c227b9f02825506a",
+  "scope": "Offline WebGL and simulated inputs. Real-time SFX rescheduled on slow replay.",
+  "events": [
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "attack3",
+      "time": 0.372,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "parry3",
+      "time": 0.55,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "wind_groundHeel",
+      "time": 0.657,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "wind1",
+      "time": 0.82065,
+      "deltaFrame": 0.239
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "iron3",
+      "time": 0.95465,
+      "deltaFrame": 0.279,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "wind_clothL",
+      "time": 1.0375,
+      "deltaFrame": 0.25
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "wind_groundHeel",
+      "time": 1.38635,
+      "deltaFrame": 0.181
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "wind2",
+      "time": 1.530265,
+      "deltaFrame": -0.1841
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "iron1",
+      "time": 1.643265,
+      "deltaFrame": -0.4041,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "wind_clothR",
+      "time": 1.785265,
+      "deltaFrame": 0.1159
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "wind_groundHeel",
+      "time": 2.134115,
+      "deltaFrame": 0.0469
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "wind2",
+      "time": 2.278608,
+      "deltaFrame": -0.2835
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "flesh2",
+      "time": 2.391608,
+      "deltaFrame": 0.4965,
+      "arrival_ms": 0.167
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "wind3",
+      "time": 2.772008,
+      "deltaFrame": 0.3205
+    },
+    {
+      "shot": 1,
+      "tag": "裂痕接截月",
+      "sample": "iron2",
+      "time": 2.897508,
+      "deltaFrame": -0.1495,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 2,
+      "tag": "普通甲重起",
+      "sample": "iron1",
+      "time": 3.819863,
+      "deltaFrame": 0.1918,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 2,
+      "tag": "普通甲重起",
+      "sample": "wind_clothR",
+      "time": 4.103863,
+      "deltaFrame": 0.2318
+    },
+    {
+      "shot": 2,
+      "tag": "普通甲重起",
+      "sample": "wind_groundHeel",
+      "time": 4.801563,
+      "deltaFrame": 0.0938
+    },
+    {
+      "shot": 2,
+      "tag": "普通甲重起",
+      "sample": "wind2",
+      "time": 5.090548,
+      "deltaFrame": 0.4329
+    },
+    {
+      "shot": 2,
+      "tag": "普通甲重起",
+      "sample": "iron2",
+      "time": 5.316548,
+      "deltaFrame": -0.0071,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 2,
+      "tag": "普通甲重起",
+      "sample": "wind1",
+      "time": 6.005775,
+      "deltaFrame": 0.3465
+    },
+    {
+      "shot": 2,
+      "tag": "普通甲重起",
+      "sample": "iron2",
+      "time": 6.256775,
+      "deltaFrame": 0.4065,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 3,
+      "tag": "同剑不同甲",
+      "sample": "wind_clothR",
+      "time": 7.59106,
+      "deltaFrame": 0.4636
+    },
+    {
+      "shot": 3,
+      "tag": "同剑不同甲",
+      "sample": "wind_groundHeel",
+      "time": 8.98646,
+      "deltaFrame": 0.1876
+    },
+    {
+      "shot": 3,
+      "tag": "同剑不同甲",
+      "sample": "wind2",
+      "time": 9.56443,
+      "deltaFrame": -0.1342
+    },
+    {
+      "shot": 3,
+      "tag": "同剑不同甲",
+      "sample": "flesh2",
+      "time": 10.01643,
+      "deltaFrame": -0.0142,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 3,
+      "tag": "同剑不同甲",
+      "sample": "wind3",
+      "time": 11.538033,
+      "deltaFrame": 0.282
+    },
+    {
+      "shot": 3,
+      "tag": "同剑不同甲",
+      "sample": "iron2",
+      "time": 12.040033,
+      "deltaFrame": 0.402,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 4,
+      "tag": "三弹断连",
+      "sample": "wind2",
+      "time": 13.71053,
+      "deltaFrame": -0.3682
+    },
+    {
+      "shot": 4,
+      "tag": "三弹断连",
+      "sample": "iron1",
+      "time": 13.93653,
+      "deltaFrame": 0.1918,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 4,
+      "tag": "三弹断连",
+      "sample": "wind_clothR",
+      "time": 14.22053,
+      "deltaFrame": 0.2318
+    },
+    {
+      "shot": 4,
+      "tag": "三弹断连",
+      "sample": "wind_groundHeel",
+      "time": 14.91823,
+      "deltaFrame": 0.0938
+    },
+    {
+      "shot": 4,
+      "tag": "三弹断连",
+      "sample": "wind2",
+      "time": 15.206059,
+      "deltaFrame": 0.3636
+    },
+    {
+      "shot": 4,
+      "tag": "三弹断连",
+      "sample": "iron1",
+      "time": 15.432059,
+      "deltaFrame": -0.0764,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind_groundHeel",
+      "time": 17.21823,
+      "deltaFrame": 0.0938
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind2",
+      "time": 17.507215,
+      "deltaFrame": 0.4329
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "flesh2",
+      "time": 17.733215,
+      "deltaFrame": -0.0071,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind3",
+      "time": 18.494016,
+      "deltaFrame": -0.359
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "iron2",
+      "time": 18.745016,
+      "deltaFrame": -0.299,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 6,
+      "tag": "留手",
+      "sample": "wind_clothR",
+      "time": 19.703863,
+      "deltaFrame": 0.2318
+    },
+    {
+      "shot": 6,
+      "tag": "留手",
+      "sample": "wind_groundHeel",
+      "time": 20.401563,
+      "deltaFrame": 0.0938
+    },
+    {
+      "shot": 6,
+      "tag": "留手",
+      "sample": "wind2",
+      "time": 20.690548,
+      "deltaFrame": 0.4329
+    },
+    {
+      "shot": 6,
+      "tag": "留手",
+      "sample": "flesh2",
+      "time": 20.916548,
+      "deltaFrame": -0.0071,
+      "arrival_ms": 0.188
+    }
+  ],
+  "sameDecodedVideo": "SHA256=23d0edeb39b938ecda98229b3bc17c17f26dca6ae72e5660ef370a0eaeb6063f",
+  "peak": 0.8216609954833984,
+  "onsetMs": 0.1875,
+  "aacSamples": 1052672
+}

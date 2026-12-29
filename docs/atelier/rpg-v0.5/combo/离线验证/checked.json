@@ -1,0 +1,21 @@
+{
+  "cases": 3456,
+  "airCount": 1728,
+  "fastCount": 1152,
+  "collisionCount": 288,
+  "tests": [
+    "R214 sides and tilt",
+    "R216 one lift even on crit + break",
+    "R218-220 pre input / 5 / 6 / no / repeated",
+    "R221 ground posture override",
+    "R222 real cylinder contact vs nearby",
+    "R224 earliest by contact time, reverse listing and ties",
+    "R225 three example sets",
+    "finite joint matrices, target within blade span"
+  ],
+  "bladeRange": [
+    0.9966549012278227,
+    1.4359718063542448
+  ],
+  "poseSamples": 49320
+}

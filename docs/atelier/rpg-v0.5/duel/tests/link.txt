@@ -1,0 +1,11 @@
+heavy through hits 3 audio 3 entries 18.87/27.73/37.45
+heavy missed hits 3 audio 3 entries 27.73/37.97/47.65
+heavy stop hits 1 audio 1 entries 18.87
+heavy two hits 2 audio 2 entries 18.87/27.73
+heavy escape hits 1 audio 1 entries 18.87
+light through hits 3 audio 3 entries 17.86/26.72/36.42
+light missed hits 3 audio 3 entries 26.73/36.97/46.65
+light stop hits 1 audio 1 entries 17.86
+light two hits 2 audio 2 entries 17.86/26.72
+light escape hits 1 audio 1 entries 17.86
+PASS R281/R282 contact paths, click boundaries and audio

@@ -1,0 +1,31 @@
+{
+  "samples": 556,
+  "duration": 13.9,
+  "fps": 40,
+  "size": 21116047,
+  "scenes": [
+    {
+      "name": "正式吸收",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        168
+      ],
+      "hold": 0.75
+    },
+    {
+      "name": "原细束与加强对照",
+      "start": 9.175,
+      "rate": 0.5,
+      "ticks": [
+        48,
+        90
+      ],
+      "hold": 0.5
+    }
+  ],
+  "preview": "12b371a904ea1c76294770158b4d4850dab3ebba78dde23f673e3a8fcc9e7fc1",
+  "sha": "b88cd66b1ff26cb5e806825fc4b1783c44cabb3016422c5592c597a2af60333c",
+  "scope": "Offline WebGL study only, no sound"
+}

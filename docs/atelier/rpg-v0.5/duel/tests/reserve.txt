@@ -1,0 +1,15 @@
+crack 返撩 130 截月 40 4 contacts peak step 0.05401 max root 0.01349
+coat 返撩 40 平刺 40 4 contacts peak step 0.05401 max root 0.01349
+again 返撩 10 3 contacts peak step 0.04972 max root 0.01349
+miss 返撩 0 2 contacts peak step 0.04972 max root 0.01349
+fresh 返撩 0 平刺 0 2 contacts peak step 0.04972 max root 0.01349
+stop 返撩 130 3 contacts peak step 0.05401 max root 0.01349
+wrong 返撩 40 平刺 40 4 contacts peak step 0.05445 max root 0.01349
+crack 返撩 130 截月 40 4 contacts peak step 0.05401 max root 0.01349
+coat 返撩 40 平刺 40 4 contacts peak step 0.05401 max root 0.01349
+again 返撩 10 3 contacts peak step 0.04972 max root 0.01349
+miss 返撩 0 2 contacts peak step 0.04972 max root 0.01349
+fresh 返撩 0 平刺 0 2 contacts peak step 0.04972 max root 0.01349
+stop 返撩 130 3 contacts peak step 0.05401 max root 0.01349
+wrong 返撩 40 平刺 40 4 contacts peak step 0.05445 max root 0.01349
+PASS R289 R290 measured blade contacts, distinct inputs, identical timings, precontact and end boundary, no stale stab on whiff, no impact sound on misses

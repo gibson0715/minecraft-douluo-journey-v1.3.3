@@ -1,0 +1,23 @@
+--- a/mod/src/client/java/com/douluo/ui/client/GripSolver.java
++++ b/mod/src/client/java/com/douluo/ui/client/GripSolver.java
+@@ -388,9 +388,19 @@
+             if(w==1)axis.set(shaft);
+             else{
+                 float line=socket.m31()-1.701f+.17f*depth+reach*(axis.y+.17f*axis.z);
+                 float limit=(-socket.m30()-.17f*depth-.065f)/reach-.17f*axis.z;
+-                axis.x=MathHelper.lerp(fade((line+.25f)/.165f),axis.x,min(axis.x,min(0,limit)));
++                float follow=fade((line+.25f)/.165f);
++                if(cast.crossWind()){
++                    // Crosswind's three changes of direction are keyed in animation ticks.
++                    // No last-rendered state: seeking, low FPS and repeated passes give the same pose.
++                    float t=cast.frame;
++                    float draw=fade((t-.37f)/1.34f)*(1f-fade((t-1.80f)/1.48f));
++                    float send=fade((t-6.39f)/1.56f)*(1f-fade((t-9.18f)/1.62f));
++                    // Restrict a raised blade if an additive hit reaction lifts it into the sightline.
++                    follow=max(1f-max(draw,send),fade((line-.32f)/.34f));
++                }
++                axis.x=MathHelper.lerp(follow,axis.x,min(axis.x,min(0,limit)));
+             }
+             axis.normalize();
+             float yaw=(float)atan2(axis.x,axis.z);
+             float elevation=(float)asin(MathHelper.clamp(axis.y,-1,1));

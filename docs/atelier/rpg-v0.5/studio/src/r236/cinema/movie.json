@@ -1,0 +1,21 @@
+{
+  "frames": 466,
+  "duration": 11.65,
+  "fps": 40,
+  "scenes": [
+    [
+      "blade",
+      0.0
+    ],
+    [
+      "maul",
+      6.65
+    ],
+    [
+      "thunder",
+      9.0
+    ]
+  ],
+  "filmSha": "b98d4cb2dbb0505934276747ad27023ea9b054e8e0ececf58f456e6d455c792a",
+  "html": "693589ab9cfaea207bc2791c50c50817068d581b0b6293834907df2f01e10272"
+}

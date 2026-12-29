@@ -1,0 +1,22 @@
+from pathlib import Path
+import json,hashlib
+e=Path(__file__).resolve().parent;m=e.parent/'shared'
+def read(f):return f.read_text('utf-8-sig')
+def block(s,begin,end):return s[s.index(begin):s.index(end,s.index(begin))]
+s=read(m/'stage.js')
+q={'rig':json.loads(read(m/'rig.json'))}
+model={'rig':q['rig'],'acts':json.loads(read(e/'acts.json'))}
+del q
+engine=s[:s.index('const tr=')]+block(s,'const mesh=',' function setCamera(c,frame)').replace('const playAtlas=celestial(g,canvas);','')
+engine=engine.replace('vec2(0,3.8)','vec2(0,2.1)').replace('float r=length(p*.97)','float r=length((p-vec2(0.,1.08))*.615)').replace('abs(p.x)-1.8','abs(p.x)-2.85')
+ground=block(s,' function ground','  for(let k=0;k<targets.length;k++){')+' }\n'
+hero=block(s,' function hero',' return (version,cam,frame,fx)=>{')
+st=engine.index('function make(canvas) {')
+engine=engine.replace('function draw(ar,m,tint=0xffffff,kind=0) {','let gather=null; function draw(ar,m,tint=0xffffff,kind=0){if(gather){gather(ar,m,tint,kind);return}')
+out=engine[:st]+read(e/'fight.js')+'\n'+engine[st:]+ground+hero+read(e/'render.js')+'\n'+read(e/'ui.js')
+raw=read(e/'sheet.html').replace('/*DATA*/',json.dumps(model,separators=(',',':'))).replace('/*JS*/',out)
+assert '/*DATA*/' not in raw and '/*JS*/' not in raw
+(e/'index.html').write_text(raw,encoding='utf8',newline='\n')
+print(len(raw),hashlib.sha256(raw.encode('utf8')).hexdigest())
+
+(e/'headtest.cjs').write_text(read(e/'headtest.template').replace('/*CURRENT_FIGHT_JS*/',read(e/'fight.js').strip()),encoding='utf-8',newline='\n')

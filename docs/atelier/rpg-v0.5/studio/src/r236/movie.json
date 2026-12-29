@@ -1,0 +1,98 @@
+{
+  "samples": 932,
+  "duration": 23.3,
+  "fps": 40,
+  "size": 15981716,
+  "scenes": [
+    {
+      "name": "先看原速 · 雷流内爆",
+      "sec": 0.0,
+      "rate": 1.0,
+      "from": 4,
+      "to": 39,
+      "hold_frames": 4
+    },
+    {
+      "name": "返撩命中 · 从刃带到飞沫",
+      "sec": 1.875,
+      "rate": 0.25,
+      "from": 10,
+      "to": 19.5,
+      "hold_frames": 4
+    },
+    {
+      "name": "斜劈 · 普通两段",
+      "sec": 3.9,
+      "rate": 0.3333333333333333,
+      "from": 19,
+      "to": 29.5,
+      "hold_frames": 5
+    },
+    {
+      "name": "暴击 · 只细分切口",
+      "sec": 5.625,
+      "rate": 0.25,
+      "from": 20,
+      "to": 29,
+      "hold_frames": 4
+    },
+    {
+      "name": "破韧 · 先绷紧再崩开",
+      "sec": 7.55,
+      "rate": 0.25,
+      "from": 20,
+      "to": 29,
+      "hold_frames": 4
+    },
+    {
+      "name": "同一批剑芒 · 只中一道",
+      "sec": 9.475,
+      "rate": 0.25,
+      "from": 21,
+      "to": 31,
+      "hold_frames": 4
+    },
+    {
+      "name": "同一批剑芒 · 实中六道",
+      "sec": 11.6,
+      "rate": 0.2,
+      "from": 21,
+      "to": 31,
+      "hold_frames": 6
+    },
+    {
+      "name": "附雷剑直接收尾 · 切口留电",
+      "sec": 14.275,
+      "rate": 0.25,
+      "from": 20,
+      "to": 29,
+      "hold_frames": 6
+    },
+    {
+      "name": "后续雷爆 · 触点导入与绷紧",
+      "sec": 16.25,
+      "rate": 0.2,
+      "from": 21,
+      "to": 31,
+      "hold_frames": 1
+    },
+    {
+      "name": "雷爆俯看 · 余电爬过地面",
+      "sec": 18.8,
+      "rate": 0.25,
+      "from": 28,
+      "to": 38,
+      "hold_frames": 8
+    },
+    {
+      "name": "关闭血迹和碎裂 · 保留放电",
+      "sec": 21.025,
+      "rate": 0.3333333333333333,
+      "from": 23.5,
+      "to": 37.5,
+      "hold_frames": 6
+    }
+  ],
+  "preview": "e330934ac4cf62bd2a2d0f7bc0841d5c468bfd1fc47268cd418d8d0b1d31d615",
+  "sha": "80b51b48b2cb8ff7ee7dc5773e6d40019b7bc2ec8a9d94972748cd73275b2c6a"
+}

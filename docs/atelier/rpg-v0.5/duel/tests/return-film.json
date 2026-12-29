@@ -1,0 +1,225 @@
+{
+  "samples": 942,
+  "duration": 15.7,
+  "fps": 60,
+  "size": 12088159,
+  "scenes": [
+    {
+      "name": "正面回刺",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        35
+      ],
+      "hold": 0.13
+    },
+    {
+      "name": "刺入与拔剑",
+      "start": 1.9,
+      "rate": 0.25,
+      "ticks": [
+        13,
+        27
+      ],
+      "hold": 0.13
+    },
+    {
+      "name": "贴身慢放",
+      "start": 4.85,
+      "rate": 0.125,
+      "ticks": [
+        17.5,
+        26.5
+      ],
+      "hold": 0.14
+    },
+    {
+      "name": "第一人称",
+      "start": 8.6,
+      "rate": 1,
+      "ticks": [
+        0,
+        35
+      ],
+      "hold": 0.06
+    },
+    {
+      "name": "第一人称",
+      "start": 10.433333333333334,
+      "rate": 0.25,
+      "ticks": [
+        12,
+        28
+      ],
+      "hold": 0.17
+    },
+    {
+      "name": "对手闪开",
+      "start": 13.816666666666666,
+      "rate": 1,
+      "ticks": [
+        0,
+        35
+      ],
+      "hold": 0.12
+    }
+  ],
+  "preview": "cd83b60abea7abb302128ed351f94ad141b05a29ae4e07418ba276437b9605fe",
+  "sha": "5dc1cb79729f2174b910931033f72058e7764d2d4494e036d3208a55028fd6b5",
+  "scope": "Offline WebGL and simulated inputs. Real-time SFX rescheduled on slow replay.",
+  "events": [
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "attack3",
+      "time": 0.372,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "parry3",
+      "time": 0.55,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "wind_groundHeel",
+      "time": 0.657,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "wind1",
+      "time": 0.809354,
+      "deltaFrame": -0.4388
+    },
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "flesh1",
+      "time": 0.943354,
+      "deltaFrame": -0.3988,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 2,
+      "tag": "刺入与拔剑",
+      "sample": "wind_groundHeel",
+      "time": 1.928,
+      "deltaFrame": -0.32
+    },
+    {
+      "shot": 2,
+      "tag": "刺入与拔剑",
+      "sample": "wind1",
+      "time": 2.537416,
+      "deltaFrame": 0.245
+    },
+    {
+      "shot": 2,
+      "tag": "刺入与拔剑",
+      "sample": "flesh1",
+      "time": 3.073416,
+      "deltaFrame": 0.405,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 3,
+      "tag": "贴身慢放",
+      "sample": "flesh1",
+      "time": 5.396832,
+      "deltaFrame": -0.1901,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 4,
+      "tag": "第一人称",
+      "sample": "attack3",
+      "time": 8.972,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 4,
+      "tag": "第一人称",
+      "sample": "parry3",
+      "time": 9.15,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 4,
+      "tag": "第一人称",
+      "sample": "wind_groundHeel",
+      "time": 9.257,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 4,
+      "tag": "第一人称",
+      "sample": "wind1",
+      "time": 9.409354,
+      "deltaFrame": -0.4388
+    },
+    {
+      "shot": 4,
+      "tag": "第一人称",
+      "sample": "flesh1",
+      "time": 9.543354,
+      "deltaFrame": -0.3988,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind1",
+      "time": 11.069594,
+      "deltaFrame": 0.1756
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "flesh1",
+      "time": 11.605594,
+      "deltaFrame": 0.3356,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "attack3",
+      "time": 14.188667,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "parry3",
+      "time": 14.366667,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "wind_groundHeel",
+      "time": 14.473667,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "wind1",
+      "time": 14.663167,
+      "deltaFrame": -0.21
+    }
+  ],
+  "sameDecodedVideo": "SHA256=d7408b200f560ba48dd2859cbf0ad96bde196fb52c4ac1bbe416ef45ebe4182d",
+  "peak": 0.8998335003852844,
+  "onsetMs": 0.10416666666666667,
+  "aacSamples": 753664
+}

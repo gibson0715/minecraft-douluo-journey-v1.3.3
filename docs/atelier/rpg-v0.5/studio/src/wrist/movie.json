@@ -1,0 +1,42 @@
+{
+  "samples": 535,
+  "duration": 13.375,
+  "fps": 40,
+  "size": 7654033,
+  "scenes": [
+    {
+      "name": "整环收上左腕",
+      "sec": 0.0,
+      "rate": 1.0,
+      "from": 0,
+      "to": 41,
+      "hold_frames": 5
+    },
+    {
+      "name": "贴腕转动 · 侧面近景",
+      "sec": 2.2,
+      "rate": 0.6666666666666666,
+      "from": 33,
+      "to": 77,
+      "hold_frames": 6
+    },
+    {
+      "name": "第一人称 · 抬手与平刺",
+      "sec": 5.675,
+      "rate": 1.0,
+      "from": 26,
+      "to": 105,
+      "hold_frames": 6
+    },
+    {
+      "name": "第三人称 · 平刺与回收",
+      "sec": 9.8,
+      "rate": 1.0,
+      "from": 70,
+      "to": 137,
+      "hold_frames": 8
+    }
+  ],
+  "preview": "42bd139a24ff547d69d492e00beb69c46356d5b53a74d27de95eb8f71e7658eb",
+  "sha": "8d20e8020143263913881c7eaa8720f8c633db51fde119f55ce4fb2e62206428"
+}

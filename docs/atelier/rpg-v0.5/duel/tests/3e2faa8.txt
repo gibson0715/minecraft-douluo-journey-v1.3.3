@@ -1,0 +1,227 @@
+GuardRules.java sha256 7eece62dbb63ae7a38fd520f59874e259c6988e07985111ed07d4f9e58dd851c
+PASS held four ticks before contact gives a normal block
+PASS early press keeps original 12 tick rearm
+PASS three ticks lead and a tap can parry
+PASS successful parry re-arms after two ticks
+PASS one press cannot parry two contacts
+PASS rearm is sufficient for second strike
+PASS held key does not chain parries
+PASS three independent taps in the sample
+PASS red cannot be parried
+PASS no automatic parry from behind
+PASS dodge takes priority
+PASS existing ordinary block fractions
+PASS existing parry and hit fractions
+PASS crossing segments anchor at contact
+PASS crossing infinite lines outside blade range
+PASS zero length socket safely falls back
+PASS parallel blades at tolerance
+PASS parallel blades outside tolerance
+PASS overlap during dodge stays silent
+PASS no real contact no impact sound
+PASS no metal clash on an unrelated element
+PASS thrust into flesh
+PASS chop on solid plate
+PASS guard does not ring like parry
+PASS perfect at intersection
+PASS missing pose uses trusted event point
+PASS packet replay is silent
+PASS independent pulse remains visible
+PASS stale packet suppressed after dedup expiry
+PASS new connection starts clean
+PASS pose clock never reverses and rejoins before next swing
+TOTAL 31
+
+PASS contact press is discarded
+PASS held through separation
+PASS release is not attack
+PASS new press selects current side
+PASS no second riposte
+PASS contact replay cannot reopen
+PASS new parry while attack held
+PASS held before contact
+PASS reject sequence replay
+PASS reject wrong epoch
+PASS valid side press
+PASS light marker
+PASS heavy marker
+PASS flank original end
+PASS front original end
+PASS obstruction fallback
+PASS opposing sides cancel
+PASS busy does not buffer
+PASS becoming free does not reissue
+PASS world change clears window
+PASS ordinary guard and red slip are separate
+PASS no new yellow flank
+PASS no blood on bind
+PASS armour has no wound
+PASS blood disabled
+PASS keep critical and break paths
+PASS other contacts use their own profiles
+PASS single accepted entry
+PASS replayed contact ignored
+PASS foreign receipt and continued overlap
+PASS first leave only
+PASS glancing recross has no second release
+PASS cancel clears without a detached arc
+TOTAL 33
+
+PASS no click never chains
+PASS a new press may buffer after hit
+PASS duplicate sequence ignored
+PASS hold not another click
+PASS release not attack
+PASS only one reserved action
+PASS recovery respected
+PASS hit goes to rising cut
+PASS cannot consume twice
+PASS late duplicate result ignored
+PASS a fresh press after a miss
+PASS miss starts fresh thrust
+PASS hit resolved
+PASS original counter key still held
+PASS no implicit rising cut
+PASS old swing input dropped
+PASS old swing cannot consume new slot
+PASS invalid state cancels entry
+PASS expiry is exclusive
+PASS no stale reset on expiry
+PASS abort is not a whiff
+PASS cancelled attack does not start a thrust
+PASS unconfirmed hit not used for a decision
+PASS press cannot carry across confirmation
+PASS release then fresh press works
+PASS flank counter excluded
+PASS different spirit excluded
+PASS newer front attack supersedes old
+PASS ignore old verdict
+PASS invalid window closed
+TOTAL 30
+
+PASS hard hit does not auto attack
+PASS one tenth damage alone grants only thrust
+PASS slot already spent
+PASS tap accepted at move start
+PASS duplicate input rejected
+PASS second tap not queued
+PASS no attack while still moving even after lockout
+PASS wrong movement ignored
+PASS wrong counter ignored
+PASS repeated move never renews counter
+PASS confirmed left landing
+PASS late duplicate cannot rewrite landing
+PASS one buffered press, rising cut
+PASS single consumption
+PASS wall settled in front
+PASS same input now selects first step
+PASS no third sword on wall
+PASS right flank mirrored
+PASS no click no followup
+PASS tap after landing in same tick
+PASS early landing respects normal lockout
+PASS consume at actual unlock
+PASS lost target is cancellation not a wall
+PASS no time extension from flight
+PASS cancelled by cutscene
+PASS guard cancellation clears queued press
+PASS new counter supersedes old dash
+PASS stale landing does not revive queued tap
+PASS no leaked input
+PASS soft hit keeps old branch
+PASS whiff cannot unlock angle
+PASS no movement
+PASS opposite displacement alone insufficient
+PASS test travel boundary
+PASS moved but still in front
+PASS invalid coordinates cancelled
+PASS undefined face cancelled
+PASS different target
+PASS rotated translated anchor
+TOTAL 39
+
+PASS same endpoint, no turn
+PASS turned by landing
+PASS mirrored landing, normalize forward
+PASS translated center evaluated now
+PASS translated flank
+PASS passive rotation is not a sidestep
+PASS wall
+PASS strict travel bound in example only
+PASS opposite displacement
+PASS zero separation
+PASS missing forward
+PASS bad player position
+PASS different live part
+PASS cancelled movement
+PASS single input in air
+PASS front at landing
+PASS earlier turn starts plain
+PASS plain uses 80 before plate
+PASS side at landing
+PASS return selected once
+PASS no reselection
+PASS old event ignored
+PASS return vs hard uses 140
+PASS no second surface
+PASS same return vs coat
+PASS crack independent
+PASS miss keeps animation only
+PASS no input no attack
+TOTAL 28
+
+PASS only initial counter bounced so far
+PASS old counter cannot count twice
+PASS two distinct rebounds
+PASS duplicate contact ignored
+PASS prior tap not reused
+PASS only one queued, never during air
+PASS one actual landing
+PASS one retry only
+PASS old crack receipt ignored
+PASS third rebound
+PASS chain ended
+PASS cannot self-renew
+PASS no forced next attack
+PASS retry directly hit crack
+PASS no delayed downgrade or input replay
+PASS no automatic moon
+PASS fresh tap follows crack
+PASS single finisher
+PASS plate damage kept
+PASS crack elsewhere cannot upgrade
+PASS blocked sidestep resets
+PASS stationary next is plain
+PASS move by itself does nothing
+PASS tap after landing
+PASS whiff never earns moon
+PASS interrupted link cannot revive
+PASS invalid movement clears queue
+PASS unrelated attacks stay on original path
+TOTAL 28
+
+PASS stale receipt carrying live wrapper id is not a second bounce
+PASS previous contact cannot masquerade as active retry
+PASS new tap required after landing
+PASS same or extra edge cannot stack a second request
+PASS unresolved blade path cannot start an attack
+PASS stale and absent receipts cannot choose a branch
+PASS crack chooses finisher
+PASS no double reserve or reused action id
+PASS finisher exactly once
+PASS same input, different contact
+PASS no upgrade from a late crack
+PASS plain only once
+PASS queued tap before third bounce
+PASS hard clears reservation
+PASS hard cannot be downgraded
+PASS no hit so far does not mean a final miss
+PASS final empty sweep ends retry
+PASS no third bounce and no stale stab on miss
+PASS ended branch cannot spend old or new input
+PASS reserve before interrupted context
+PASS no leaking tap after cancel
+PASS no automatic follow-up on hit
+PASS late press still works when no reserve present
+TOTAL 23
+

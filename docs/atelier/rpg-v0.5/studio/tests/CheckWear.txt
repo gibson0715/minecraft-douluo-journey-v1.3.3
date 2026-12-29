@@ -1,0 +1,26 @@
+PASS  default follows
+PASS  tap
+PASS  hold produces no more changes
+PASS  release ignored
+PASS  duplicate request
+PASS  wait along route
+PASS  combat mini until arrival
+PASS  arrived while stabbing
+PASS  next clip accepted while hand briefly idle
+PASS  second slash
+PASS  second transition
+PASS  final slash
+PASS  ready after recovery
+PASS  new attack leaves worn ring alone
+PASS  already worn in tunnel
+PASS  switch off in tunnel
+PASS  room for full ring
+PASS  closing chat while held
+PASS  wrong sender rejected
+PASS  out of order cancel wins
+PASS  cancel while chasing
+PASS  cancel while waiting for recovery
+PASS  closed session
+PASS  stale request after reconnect
+PASS  other ring
+TOTAL 25

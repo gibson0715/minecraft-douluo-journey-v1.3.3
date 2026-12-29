@@ -1,0 +1,98 @@
+{
+  "samples": 1082,
+  "duration": 27.05,
+  "fps": 40,
+  "size": 16142226,
+  "scenes": [
+    {
+      "name": "破韧前翻 · 原速",
+      "sec": 0.0,
+      "rate": 1.0,
+      "from": 0,
+      "to": 35,
+      "hold_frames": 7
+    },
+    {
+      "name": "暴击返撩 · 腾身跳劈",
+      "sec": 1.95,
+      "rate": 0.3333333333333333,
+      "from": 6,
+      "to": 27,
+      "hold_frames": 6
+    },
+    {
+      "name": "破韧返撩 · 整圈前翻",
+      "sec": 5.275,
+      "rate": 0.25,
+      "from": 8,
+      "to": 25,
+      "hold_frames": 7
+    },
+    {
+      "name": "最后一刻接剑 · 侧翻",
+      "sec": 8.875,
+      "rate": 0.25,
+      "from": 12.5,
+      "to": 25,
+      "hold_frames": 5
+    },
+    {
+      "name": "普通致命 · 斜切两段",
+      "sec": 11.525,
+      "rate": 0.25,
+      "from": 19,
+      "to": 30,
+      "hold_frames": 4
+    },
+    {
+      "name": "暴击斩杀 · 短蓄细碎",
+      "sec": 13.85,
+      "rate": 0.25,
+      "from": 19,
+      "to": 30,
+      "hold_frames": 4
+    },
+    {
+      "name": "破韧斩杀 · 收紧崩开",
+      "sec": 16.175,
+      "rate": 0.25,
+      "from": 19,
+      "to": 30,
+      "hold_frames": 4
+    },
+    {
+      "name": "双触发 · 压落后一次爆开",
+      "sec": 18.5,
+      "rate": 0.25,
+      "from": 19.5,
+      "to": 30,
+      "hold_frames": 6
+    },
+    {
+      "name": "附雷斩杀 · 切面留电",
+      "sec": 20.775,
+      "rate": 0.3333333333333333,
+      "from": 20,
+      "to": 32,
+      "hold_frames": 5
+    },
+    {
+      "name": "后续雷爆 · 由内向外",
+      "sec": 22.725,
+      "rate": 0.3333333333333333,
+      "from": 21,
+      "to": 35,
+      "hold_frames": 7
+    },
+    {
+      "name": "关掉血迹 · 保留碎裂",
+      "sec": 25.025,
+      "rate": 0.3333333333333333,
+      "from": 19,
+      "to": 31,
+      "hold_frames": 8
+    }
+  ],
+  "preview": "523e1c7d795142c0183752ce3e32c2326a2db1f55b019631bc0dfe57615010aa",
+  "sha": "0a2ff92faa71254bed86c79dbb2cd38fd65591a74a565043551fbc3e601f8519"
+}

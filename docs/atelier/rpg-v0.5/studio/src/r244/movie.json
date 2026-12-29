@@ -1,0 +1,50 @@
+{
+  "samples": 1077,
+  "duration": 26.925,
+  "fps": 40,
+  "size": 14896057,
+  "scenes": [
+    {
+      "name": "十万年 · 从末击到升起",
+      "sec": 0.0,
+      "rate": 1.0,
+      "from": 0,
+      "to": 148,
+      "hold_frames": 5
+    },
+    {
+      "name": "固定俯视 · 从内圈织到外沿",
+      "sec": 7.55,
+      "rate": 0.5,
+      "from": 45,
+      "to": 87,
+      "hold_frames": 1
+    },
+    {
+      "name": "余电入地 · 雷爆后结环",
+      "sec": 11.8,
+      "rate": 1.0,
+      "from": 22,
+      "to": 111,
+      "hold_frames": 0
+    },
+    {
+      "name": "重锤 · 先落定再结环",
+      "sec": 16.275,
+      "rate": 1.0,
+      "from": 18,
+      "to": 99,
+      "hold_frames": 1
+    },
+    {
+      "name": "固定侧视 · 关闭血迹和碎裂",
+      "sec": 20.375,
+      "rate": 1.0,
+      "from": 18,
+      "to": 147,
+      "hold_frames": 3
+    }
+  ],
+  "preview": "70031dc1f74d7c5d6a70ae3a9682a5d991c87b165f6356761164dbf84c8cdac1",
+  "sha": "c49a318c44ffadd7ab2b0a03194d1d5ec6ee0cafbe69e2901a17f74a51aaea02"
+}

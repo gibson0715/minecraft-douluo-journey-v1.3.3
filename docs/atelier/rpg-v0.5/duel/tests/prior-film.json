@@ -1,0 +1,476 @@
+{
+ "samples": 1288,
+ "duration": 21.466666666666665,
+ "fps": 60,
+ "size": 17831412,
+ "scenes": [
+  {
+   "name": "顺势直刺",
+   "start": 0.0,
+   "rate": 1,
+   "ticks": [
+    0,
+    34
+   ],
+   "hold": 0.08
+  },
+  {
+   "name": "左绕回切",
+   "start": 1.8,
+   "rate": 1,
+   "ticks": [
+    0,
+    35
+   ],
+   "hold": 0.08
+  },
+  {
+   "name": "右绕反撩",
+   "start": 3.65,
+   "rate": 1,
+   "ticks": [
+    0,
+    35
+   ],
+   "hold": 0.08
+  },
+  {
+   "name": "重劈接刺",
+   "start": 5.5,
+   "rate": 0.3333333333333333,
+   "ticks": [
+    6.9,
+    24.9
+   ],
+   "hold": 0.09
+  },
+  {
+   "name": "第一人称",
+   "start": 8.3,
+   "rate": 1,
+   "ticks": [
+    0,
+    35
+   ],
+   "hold": 0.11
+  },
+  {
+   "name": "绕侧路线",
+   "start": 10.183333333333334,
+   "rate": 0.5,
+   "ticks": [
+    6,
+    34
+   ],
+   "hold": 0.085
+  },
+  {
+   "name": "越肩跟拍",
+   "start": 13.083333333333334,
+   "rate": 0.5,
+   "ticks": [
+    6,
+    34
+   ],
+   "hold": 0.08
+  },
+  {
+   "name": "左侧有墙",
+   "start": 15.983333333333333,
+   "rate": 1,
+   "ticks": [
+    0,
+    34
+   ],
+   "hold": 0.06
+  },
+  {
+   "name": "对手闪开",
+   "start": 17.766666666666666,
+   "rate": 1,
+   "ticks": [
+    0,
+    35
+   ],
+   "hold": 0.05
+  },
+  {
+   "name": "不追击",
+   "start": 19.583333333333332,
+   "rate": 1,
+   "ticks": [
+    0,
+    35
+   ],
+   "hold": 0.11
+  }
+ ],
+ "preview": "ef933169bd671c88d52d7b31b665a5284379dd021003d7bc12cf5b62f859fac6",
+ "sha": "239cce2f96f31277d4217aab05264374ed233ce30ebf99f68c1e52ce07aa7c2a",
+ "scope": "Local original offline action preview with supplied samples. No game capture.",
+ "sound": "48 kHz mono AAC; transients and wind only",
+ "hashSilent": "06c49aa39419a69699a998d8393bea7678b974cd404bd915a266fdc7463ac39c",
+ "bytesReady": 18098140,
+ "cues": [
+  {
+   "ch": 1,
+   "scene": "顺势直刺",
+   "time": 0.405,
+   "sample": "attack1",
+   "deltaFrame": -0.3000000000000007
+  },
+  {
+   "ch": 1,
+   "scene": "顺势直刺",
+   "time": 0.55,
+   "sample": "parry1",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 1,
+   "scene": "顺势直刺",
+   "time": 0.674565,
+   "sample": "wind1",
+   "deltaFrame": -0.47390000000000043
+  },
+  {
+   "ch": 1,
+   "scene": "顺势直刺",
+   "time": 0.808565,
+   "sample": "flesh1",
+   "deltaFrame": 0.4861000000000004,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 2,
+   "scene": "左绕回切",
+   "time": 2.205,
+   "sample": "attack1",
+   "deltaFrame": -0.30000000000001137
+  },
+  {
+   "ch": 2,
+   "scene": "左绕回切",
+   "time": 2.35,
+   "sample": "parry1",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 2,
+   "scene": "左绕回切",
+   "time": 2.4575,
+   "sample": "wind_clothL",
+   "deltaFrame": -0.44999999999998863
+  },
+  {
+   "ch": 2,
+   "scene": "左绕回切",
+   "time": 2.822672,
+   "sample": "wind2",
+   "deltaFrame": -0.3602999999999952
+  },
+  {
+   "ch": 2,
+   "scene": "左绕回切",
+   "time": 2.935672,
+   "sample": "flesh2",
+   "deltaFrame": -0.14029999999999632,
+   "arrival_ms": 0.19
+  },
+  {
+   "ch": 3,
+   "scene": "右绕反撩",
+   "time": 4.022,
+   "sample": "attack3",
+   "deltaFrame": -0.3199999999999932
+  },
+  {
+   "ch": 3,
+   "scene": "右绕反撩",
+   "time": 4.2,
+   "sample": "parry3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.1
+  },
+  {
+   "ch": 3,
+   "scene": "右绕反撩",
+   "time": 4.307,
+   "sample": "wind_groundHeel",
+   "deltaFrame": -0.4200000000000159
+  },
+  {
+   "ch": 3,
+   "scene": "右绕反撩",
+   "time": 4.36,
+   "sample": "wind_clothR",
+   "deltaFrame": 0.39999999999997726
+  },
+  {
+   "ch": 3,
+   "scene": "右绕反撩",
+   "time": 4.733908,
+   "sample": "wind3",
+   "deltaFrame": -0.03449999999997999
+  },
+  {
+   "ch": 3,
+   "scene": "右绕反撩",
+   "time": 4.859908,
+   "sample": "flesh3",
+   "deltaFrame": 0.40550000000001774,
+   "arrival_ms": 0.0
+  },
+  {
+   "ch": 4,
+   "scene": "重劈接刺",
+   "time": 5.581,
+   "sample": "attack3",
+   "deltaFrame": 0.13999999999998636
+  },
+  {
+   "ch": 4,
+   "scene": "重劈接刺",
+   "time": 6.115,
+   "sample": "parry3",
+   "deltaFrame": 0.10000000000002274,
+   "arrival_ms": 0.1
+  },
+  {
+   "ch": 4,
+   "scene": "重劈接刺",
+   "time": 6.436,
+   "sample": "wind_groundHeel",
+   "deltaFrame": -0.160000000000025
+  },
+  {
+   "ch": 4,
+   "scene": "重劈接刺",
+   "time": 6.647062,
+   "sample": "wind1",
+   "deltaFrame": 0.1763000000000261
+  },
+  {
+   "ch": 4,
+   "scene": "重劈接刺",
+   "time": 7.049062,
+   "sample": "flesh1",
+   "deltaFrame": 0.056300000000021555,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 5,
+   "scene": "第一人称",
+   "time": 8.672,
+   "sample": "attack3",
+   "deltaFrame": -0.32000000000005
+  },
+  {
+   "ch": 5,
+   "scene": "第一人称",
+   "time": 8.85,
+   "sample": "parry3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.1
+  },
+  {
+   "ch": 5,
+   "scene": "第一人称",
+   "time": 8.957,
+   "sample": "wind_groundHeel",
+   "deltaFrame": -0.4199999999999591
+  },
+  {
+   "ch": 5,
+   "scene": "第一人称",
+   "time": 9.027354,
+   "sample": "wind1",
+   "deltaFrame": 0.3587999999999738
+  },
+  {
+   "ch": 5,
+   "scene": "第一人称",
+   "time": 9.161354,
+   "sample": "flesh1",
+   "deltaFrame": 0.3188000000000102,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 6,
+   "scene": "绕侧路线",
+   "time": 10.327333,
+   "sample": "attack3",
+   "deltaFrame": 0.36000000000001364
+  },
+  {
+   "ch": 6,
+   "scene": "绕侧路线",
+   "time": 10.683333,
+   "sample": "parry3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.08
+  },
+  {
+   "ch": 6,
+   "scene": "绕侧路线",
+   "time": 10.897333,
+   "sample": "wind_groundHeel",
+   "deltaFrame": 0.15999999999996817
+  },
+  {
+   "ch": 6,
+   "scene": "绕侧路线",
+   "time": 11.003333,
+   "sample": "wind_clothL",
+   "deltaFrame": -0.20000000000004547
+  },
+  {
+   "ch": 6,
+   "scene": "绕侧路线",
+   "time": 11.777678,
+   "sample": "wind2",
+   "deltaFrame": 0.3392999999999802
+  },
+  {
+   "ch": 6,
+   "scene": "绕侧路线",
+   "time": 12.003678,
+   "sample": "flesh2",
+   "deltaFrame": -0.22069999999996526,
+   "arrival_ms": 0.19
+  },
+  {
+   "ch": 7,
+   "scene": "越肩跟拍",
+   "time": 13.227333,
+   "sample": "attack3",
+   "deltaFrame": 0.36000000000001364
+  },
+  {
+   "ch": 7,
+   "scene": "越肩跟拍",
+   "time": 13.583333,
+   "sample": "parry3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.1
+  },
+  {
+   "ch": 7,
+   "scene": "越肩跟拍",
+   "time": 13.797333,
+   "sample": "wind_groundHeel",
+   "deltaFrame": 0.15999999999996817
+  },
+  {
+   "ch": 7,
+   "scene": "越肩跟拍",
+   "time": 13.903333,
+   "sample": "wind_clothR",
+   "deltaFrame": -0.20000000000004547
+  },
+  {
+   "ch": 7,
+   "scene": "越肩跟拍",
+   "time": 14.651149,
+   "sample": "wind3",
+   "deltaFrame": -0.06889999999998508
+  },
+  {
+   "ch": 7,
+   "scene": "越肩跟拍",
+   "time": 14.903149,
+   "sample": "flesh3",
+   "deltaFrame": -0.18889999999998963,
+   "arrival_ms": 0.65
+  },
+  {
+   "ch": 8,
+   "scene": "左侧有墙",
+   "time": 16.388333,
+   "sample": "attack1",
+   "deltaFrame": -0.2999999999999545
+  },
+  {
+   "ch": 8,
+   "scene": "左侧有墙",
+   "time": 16.533333,
+   "sample": "parry1",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 8,
+   "scene": "左侧有墙",
+   "time": 16.657898,
+   "sample": "wind1",
+   "deltaFrame": -0.4738999999999578
+  },
+  {
+   "ch": 8,
+   "scene": "左侧有墙",
+   "time": 16.791898,
+   "sample": "flesh1",
+   "deltaFrame": 0.4860999999999649,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 9,
+   "scene": "对手闪开",
+   "time": 18.138667,
+   "sample": "attack3",
+   "deltaFrame": -0.31999999999993634
+  },
+  {
+   "ch": 9,
+   "scene": "对手闪开",
+   "time": 18.316667,
+   "sample": "parry3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.08
+  },
+  {
+   "ch": 9,
+   "scene": "对手闪开",
+   "time": 18.423667,
+   "sample": "wind_groundHeel",
+   "deltaFrame": -0.42000000000007276
+  },
+  {
+   "ch": 9,
+   "scene": "对手闪开",
+   "time": 18.531167,
+   "sample": "wind1",
+   "deltaFrame": 0.13000000000010914
+  },
+  {
+   "ch": 10,
+   "scene": "不追击",
+   "time": 19.955333,
+   "sample": "attack3",
+   "deltaFrame": -0.31999999999993634
+  },
+  {
+   "ch": 10,
+   "scene": "不追击",
+   "time": 20.133333,
+   "sample": "parry3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.1
+  },
+  {
+   "ch": 10,
+   "scene": "不追击",
+   "time": 20.240333,
+   "sample": "wind_groundHeel",
+   "deltaFrame": -0.42000000000007276
+  }
+ ],
+ "peak": 0.8702523708343506,
+ "onsetMs": 0.6458333333333334,
+ "durationCheck": [
+  1288,
+  21.46
+ ]
+}

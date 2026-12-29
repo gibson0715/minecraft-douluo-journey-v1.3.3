@@ -1,0 +1,66 @@
+{
+  "samples": 1074,
+  "duration": 26.85,
+  "fps": 40,
+  "size": 14084846,
+  "scenes": [
+    {
+      "name": "平刺 · 返撩 · 截月",
+      "sec": 0.0,
+      "rate": 1.0,
+      "from": 0,
+      "to": 33,
+      "hold_frames": 9
+    },
+    {
+      "name": "刺肩扭身 · 返撩挑空",
+      "sec": 1.9,
+      "rate": 0.25,
+      "from": 1,
+      "to": 30,
+      "hold_frames": 6
+    },
+    {
+      "name": "地面变招 · 侧身横斩",
+      "sec": 7.875,
+      "rate": 0.25,
+      "from": 10,
+      "to": 28,
+      "hold_frames": 5
+    },
+    {
+      "name": "地面变招 · 正面斜劈",
+      "sec": 11.625,
+      "rate": 0.25,
+      "from": 2.5,
+      "to": 28,
+      "hold_frames": 5
+    },
+    {
+      "name": "预按命中 · 压落相撞",
+      "sec": 16.875,
+      "rate": 0.125,
+      "from": 18,
+      "to": 26.5,
+      "hold_frames": 18
+    },
+    {
+      "name": "没有撞到 · 裂痕无伤",
+      "sec": 20.75,
+      "rate": 0.16666666666666666,
+      "from": 19.5,
+      "to": 26,
+      "hold_frames": 14
+    },
+    {
+      "name": "慢一刻 · 常速截月",
+      "sec": 23.075,
+      "rate": 0.25,
+      "from": 12,
+      "to": 29,
+      "hold_frames": 14
+    }
+  ],
+  "preview": "ea1466938e7fef953eab8b563a0d7337ff7f19559b08c465fd7ec82ea00a4f92",
+  "sha": "0a48be858a6f7079a321b653dcbfc8c3235102866cb4d0e8dee7e288e9001b78"
+}

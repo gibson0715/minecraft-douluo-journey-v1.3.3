@@ -1,0 +1,56 @@
+{
+  "html": "693589ab9cfaea207bc2791c50c50817068d581b0b6293834907df2f01e10272",
+  "outcomes": [
+    {
+      "variant": "blade",
+      "actual": {
+        "first": true,
+        "difference": 3.805849942667031e-10,
+        "ward": 1248,
+        "arcs": 0,
+        "knee": 1,
+        "ground": true,
+        "detail": 0,
+        "dialogue": true,
+        "same": true,
+        "err": 0
+      },
+      "miss": "PASS",
+      "skip": "PASS"
+    },
+    {
+      "variant": "maul",
+      "actual": {
+        "first": true,
+        "difference": 3.805849942667031e-10,
+        "ward": 1166,
+        "arcs": 0,
+        "knee": 1,
+        "ground": true,
+        "detail": 0,
+        "dialogue": true,
+        "same": true,
+        "err": 0
+      },
+      "miss": "PASS",
+      "skip": "PASS"
+    },
+    {
+      "variant": "thunder",
+      "actual": {
+        "first": true,
+        "difference": 3.805849942667031e-10,
+        "ward": 1166,
+        "arcs": 25,
+        "knee": 1,
+        "ground": true,
+        "detail": 0,
+        "dialogue": true,
+        "same": true,
+        "err": 0
+      },
+      "miss": "PASS",
+      "skip": "PASS"
+    }
+  ]
+}

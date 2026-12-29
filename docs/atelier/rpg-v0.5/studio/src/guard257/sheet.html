@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>入定与护法 · 魂环吸收试算</title>
+<style>
+:root{color-scheme:dark;--bg:#08121c;--paper:#0d1d2a;--line:#263d50;--jade:#91e0d0;--ink:#edf3f4;--gold:#efc281;--danger:#ff9e88;--muted:#a5b9c8;--cool:#92c7fc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.56 "Microsoft YaHei UI","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:auto;padding:clamp(14px,2.4vw,32px) clamp(13px,3vw,42px)}
+h1,h2,h3,p,ol{margin:0}h1,.number{font:600 30px/1.26 "STSong","SimSun",serif;letter-spacing:.06em}
+h2{font-size:18px;font-weight:600;letter-spacing:.07em}h3{font-size:14px}small,.soft,footer{color:var(--muted);font-size:13px}
+header,.row,.teams,.btns,.m,nav,.barTitle,footer{display:flex;align-items:center;gap:9px}
+header,.row,.teams,.barTitle,footer{justify-content:space-between}
+header{margin-bottom:20px;gap:15px;flex-wrap:wrap}
+em{font-style:normal;color:var(--jade)}strong{font-weight:600}button,input,select{font:inherit;color:var(--ink);border:1px solid #38566a;background:#122738;border-radius:4px;padding:8px 13px;min-height:40px}
+button,select,summary{cursor:pointer}button{white-space:nowrap}button:not(:disabled):hover,select:enabled:hover{background:#20445d;border-color:#71bfae}
+button[aria-pressed=true]{border-color:#69b2a8;color:var(--jade);background:#163636}
+button:disabled,input:disabled,select:disabled{opacity:.47;cursor:default}button.primary,button.primary:not(:disabled):hover{background:var(--jade);color:#0a2427;font-weight:700;border-color:transparent}
+button.primary:enabled:hover{background:#b6f6e1}button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.split{display:grid;grid-template-columns: .97fr 1.03fr;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
+section{padding:clamp(16px,2.0vw,28px);min-width:0}
+section+section{border-left:1px solid var(--line);background:#0a1926}
+.eyebrow{color:var(--gold);margin-bottom:5px;font-size:12px;letter-spacing:.16em}
+.seal{display:flex;align-items:center;gap:23px;padding:13px 0}
+.seal svg{width:clamp(110px,12vw,161px);flex-shrink:0;display:block}
+#spin{transform-origin:100px 100px;animation:float 48s linear infinite}
+@keyframes float{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#spin{animation:none}}
+#sigil[data-state=lost]{opacity:.33;filter:grayscale(1)}
+.number{color:#ffb397;font-size:clamp(23px,2.3vw,34px);margin:3px 0 8px}
+br{line-height:1}#slot,#eligibility{display:block;margin-top:4px}
+#eligibility[data-bad=true],.risk strong,#outcome[data-tone=lost],.bad{color:var(--danger)}
+#eligibility,#outcome[data-tone=ok]{color:var(--jade)}
+details{border-block:1px solid var(--line);padding:10px 0}summary{color:var(--cool);user-select:none}#skill{margin:9px 0 6px}#riskMore{color:var(--muted)}
+.risk{border-left:3px solid #d8836b;background:#281e20;margin:14px 0;padding:12px 15px;font-size:14px}
+.risk span{display:block;color:#ddc2bd;font-size:13px;margin-top:4px}
+#confirm,#finish{flex-grow:1}
+#testcase{margin-top:16px}.meter{border-radius:3px;height:8px;background:#1c3548;overflow:hidden;margin:8px 0 10px}
+.meter div{height:100%;background:var(--jade);width:0}.meter #progressFill{background:var(--gold)}
+.barTitle{margin-top:16px}#capacity{font-size:20px;color:var(--jade)}.shield{color:var(--cool)}
+.teams{padding:13px 0;border-bottom:1px solid var(--line);gap:10px}
+.teams label{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.teams select{min-height:32px;padding:4px 8px;font-size:13px}
+.teams .soft{display:block;margin-top:3px}.teams .btns{gap:6px}
+.teams button{padding:7px 10px;font-size:13px}
+#party{margin-top:9px;border-top:1px solid var(--line)}
+#hitrow{margin-top:17px;gap:8px;flex-wrap:wrap}
+#hitrow label{flex:1 1 auto;white-space:nowrap}#attack{border-color:#a56b52;background:#3d2926;color:#ffb991}
+#attack:enabled:hover{background:#624032}input{width:75px;padding:6px 8px}
+#outcome{margin-top:14px;border-top:1px solid var(--line);padding:13px 0 0;color:var(--gold);min-height:46px}
+#funds{font-size:12px;color:var(--muted);margin:6px 0 0}
+footer{align-items:start;margin:16px 0;flex-wrap:wrap}.journal{padding:13px 0}.journal summary{color:var(--muted)}ol{padding-left:2em}li{margin:7px 0}#hint{margin-top:7px}
+#entry{flex-wrap:wrap}
+#lostNotice{max-width:100%;color:var(--danger)}
+[hidden]{display:none!important}
+@media(max-width:1040px){.split{grid-template-columns:1fr 1.04fr}.teams{flex-wrap:wrap}.teams div:first-child{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.teams .btns{width:100%}.teams button{flex:1}.seal{gap:11px}section{padding:17px}.row,footer{flex-wrap:wrap}}
+@media(max-width:805px){main{max-width:680px}.split{display:block}section+section{border-left:none;border-top:1px solid var(--line)}.seal svg{width:128px}section{padding:16px}.teams div:first-child{width:100%}.seal{gap:18px}h1{font-size:26px}button,select{min-height:44px}.teams select{min-height:38px}}
+@media(max-width:460px){main{padding:15px 11px}section{padding:13px}.seal{gap:10px}.seal svg{width:28vw}#entry{gap:6px}.btns{flex-wrap:wrap}button{padding:8px 11px}.teams button{padding:5px 7px}.number{font-size:22px}#slot{font-size:13px}.teams div:first-child{gap:5px}.soft{font-size:12px}}
+</style></head>
+<body>
+<main>
+<header>
+<div><div class="eyebrow">斗罗之旅　 /　魂环修炼</div><h1>入定与护法</h1></div>
+<div class="m"><small>离线试算　·　不接入存档</small><button id="reset">新建试例</button></div>
+</header>
+<div class="split">
+<section>
+<div class="row"><h2>魂环吸收</h2><nav id="entry" aria-label="吸收地点"><button id="field" aria-pressed="true">野外就地</button><button id="shrine" aria-pressed="false">修炼点</button></nav></div>
+<div class="seal">
+<svg id="sigil" viewBox="0 0 200 200" aria-hidden="true">
+<defs>
+<radialGradient id="glow"><stop offset="0" stop-color="#441925" stop-opacity=".06"/><stop offset=".55" stop-color="#902833" stop-opacity=".35"/><stop offset=".75" stop-color="#fd361b" stop-opacity=".32"/><stop offset="1" stop-color="#db222b" stop-opacity="0"/></radialGradient>
+<linearGradient id="hair" x2=".6" y2="1"><stop stop-color="#ffbe79"/><stop offset=".52" stop-color="#ff5540"/><stop offset="1" stop-color="#ffc991"/></linearGradient>
+<g id="rune" fill="none" stroke-linejoin="round"><path d="M76 24Q96 31 100 5Q104 31 124 24L106 35L100 26L94 35Z" fill="#dd432c" stroke="#ff6545" fill-opacity=".38"/><path d="M80 28L100 45L120 28 M94 21L100 13L106 21L100 30Z" stroke="#ffb875" stroke-width="1.3"/></g>
+</defs><circle cx="100" cy="100" r="100" fill="url(#glow)"/>
+<g id="spin"><circle cx="100" cy="100" r="80" stroke="#ff543b" fill="none" stroke-width="3"/><circle cx="100" cy="100" r="83" stroke="#ffac6b" fill="none"/><circle cx="100" cy="100" r="64" stroke="url(#hair)" fill="none" stroke-width="1.5"/><circle cx="100" cy="100" r="60" stroke="#ff8974" stroke-dasharray="2 5" fill="none"/><g id="teeth"></g></g>
+<g fill="none" stroke="url(#hair)" stroke-width="1.4"><path d="M100 54L91 89L100 116L109 89Z M100 65V110 M75 97Q100 125 125 97L108 120L100 143L92 120Z"/><circle cx="100" cy="100" r="46" stroke-dasharray="52 10 2 8" opacity=".75"/></g>
+</svg>
+<div><small>魂兽　·　泰坦巨猿</small><div class="number">100,000 年</div><span id="slot">七杀剑　·　第八环</span><strong id="eligibility"></strong></div>
+</div>
+<div class="row"><label for="safe">现场状态</label><select id="safe"><option value="safe">脱战且站稳，无追击</option><option value="aggro">仍被魂兽追击</option><option value="combat">正在交战</option><option value="moving">尚未站稳</option><option value="unknown">等待同步</option><option value="full">环位已满</option><option value="level">等级不足</option></select></div>
+<details id="more" style="margin-top:14px"><summary>查看魂技变化与风险</summary><p id="skill"></p><p id="riskMore">以本地配置 3e2faa8 的第八魂技为例，只展示基础值。确认前不会消耗魂环。临时生命一旦受损也会中断。</p></details>
+<div class="risk" id="risk"><strong>吸收中受击打断，会永久失去这枚 100,000 年魂环，必须重新猎取。</strong><span>入定时自身的 20 点盾暂停。只有队友护法盾全额挡住这一击，才能保住魂环。</span></div>
+<div class="btns"><button id="back">返回</button><button id="confirm" class="primary">确认吸收</button><button id="finish" class="primary" hidden>完成吸收演示</button></div>
+<div id="testcase"><div class="row"><strong id="caption">就地入定</strong><span id="pct">0%</span></div><div class="meter"><div id="progressFill"></div></div>
+<div class="soft" id="phase">确认后快进至 80% 并停住，便于重复比较。</div></div>
+</section>
+<section>
+<div class="row"><h2>队友护法</h2><span class="soft" id="count">尚未护法</span></div>
+<div class="barTitle"><span>护法盾　<small>当前 / 上限</small></span><strong id="capacity">0 / 0</strong></div>
+<div class="meter"><div id="bar"></div></div>
+<p class="soft">先点「护法」，再补盾或开启持续撑盾。单次补盾最多用 10 点魂力。</p>
+<div id="party"></div>
+<p id="funds">普通补 8 点，辅助补 16 点。按实际补量扣费。</p>
+<div class="m" id="hitrow"><label for="damage">来袭伤害　<input type="number" min="1" max="100" step="1" value="20" id="damage" inputmode="numeric"></label><label for="temp"><select id="temp"><option value="0">无临时生命</option><option value="10">临时生命 10</option></select></label><button id="attack" disabled>模拟受击</button></div>
+<div id="outcome" role="status" aria-live="polite">可以先让队友备盾，再确认吸收。</div>
+<p class="soft" id="hint"></p>
+</section>
+</div>
+<footer><span id="me">80 级七杀剑　/　七环　/　无魂骨</span><span id="stock">当前环 A 待吸收　·　同源环 B 保留</span></footer>
+<details class="journal"><summary>查看本次试算记录</summary><ol id="log"></ol></details>
+</main><script>
+"use strict";
+const skill=/*SKILL*/;
+/*JS*/
+</script></body></html>

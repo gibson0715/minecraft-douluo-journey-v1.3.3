@@ -1,0 +1,474 @@
+{
+  "samples": 1328,
+  "duration": 22.133333333333333,
+  "fps": 60,
+  "size": 17004108,
+  "scenes": [
+    {
+      "name": "绕到侧面",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        43
+      ],
+      "hold": 0.12
+    },
+    {
+      "name": "原地再刺",
+      "start": 2.283333333333333,
+      "rate": 1,
+      "ticks": [
+        0,
+        38
+      ],
+      "hold": 0.12
+    },
+    {
+      "name": "剑尖折回",
+      "start": 4.316666666666666,
+      "rate": 0.25,
+      "ticks": [
+        15.5,
+        22
+      ],
+      "hold": 0.12
+    },
+    {
+      "name": "同一组按键",
+      "start": 5.75,
+      "rate": 0.25,
+      "ticks": [
+        16,
+        39
+      ],
+      "hold": 0.21
+    },
+    {
+      "name": "要看落点",
+      "start": 10.583333333333334,
+      "rate": 0.5,
+      "ticks": [
+        16,
+        39
+      ],
+      "hold": 0.12
+    },
+    {
+      "name": "第一人称",
+      "start": 13.016666666666667,
+      "rate": 1,
+      "ticks": [
+        0,
+        44
+      ],
+      "hold": 0.15
+    },
+    {
+      "name": "留手",
+      "start": 15.383333333333333,
+      "rate": 0.5,
+      "ticks": [
+        16,
+        38
+      ],
+      "hold": 0.11
+    },
+    {
+      "name": "对手让开",
+      "start": 17.716666666666665,
+      "rate": 0.5,
+      "ticks": [
+        15,
+        43
+      ],
+      "hold": 0.16
+    },
+    {
+      "name": "架剑",
+      "start": 20.7,
+      "rate": 0.5,
+      "ticks": [
+        16,
+        29
+      ],
+      "hold": 0.11
+    }
+  ],
+  "preview": "8857d312fcb0bf7c70a875ae8c6623552deec1ec821d7ff4fc8556e456d3e309",
+  "sha": "d18fc5ba98b49c07284d2ebaf22cae6ce109e497c252d0630e9479469b9ead4f",
+  "scope": "Offline WebGL and simulated inputs. Real-time SFX rescheduled on slow replay.",
+  "events": [
+    {
+      "shot": 1,
+      "tag": "绕到侧面",
+      "sample": "attack3",
+      "time": 0.372,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 1,
+      "tag": "绕到侧面",
+      "sample": "parry3",
+      "time": 0.55,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 1,
+      "tag": "绕到侧面",
+      "sample": "wind_groundHeel",
+      "time": 0.657,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 1,
+      "tag": "绕到侧面",
+      "sample": "wind1",
+      "time": 0.82065,
+      "deltaFrame": 0.239
+    },
+    {
+      "shot": 1,
+      "tag": "绕到侧面",
+      "sample": "iron3",
+      "time": 0.95465,
+      "deltaFrame": 0.279,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 1,
+      "tag": "绕到侧面",
+      "sample": "wind_clothL",
+      "time": 1.0375,
+      "deltaFrame": 0.25
+    },
+    {
+      "shot": 1,
+      "tag": "绕到侧面",
+      "sample": "wind_groundHeel",
+      "time": 1.38635,
+      "deltaFrame": 0.181
+    },
+    {
+      "shot": 1,
+      "tag": "绕到侧面",
+      "sample": "wind2",
+      "time": 1.525532,
+      "deltaFrame": -0.4681
+    },
+    {
+      "shot": 1,
+      "tag": "绕到侧面",
+      "sample": "iron2",
+      "time": 1.638532,
+      "deltaFrame": 0.3119,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 2,
+      "tag": "原地再刺",
+      "sample": "attack3",
+      "time": 2.655333,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 2,
+      "tag": "原地再刺",
+      "sample": "parry3",
+      "time": 2.833333,
+      "deltaFrame": -0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 2,
+      "tag": "原地再刺",
+      "sample": "wind_groundHeel",
+      "time": 2.940333,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 2,
+      "tag": "原地再刺",
+      "sample": "wind1",
+      "time": 3.103984,
+      "deltaFrame": 0.239
+    },
+    {
+      "shot": 2,
+      "tag": "原地再刺",
+      "sample": "iron3",
+      "time": 3.237984,
+      "deltaFrame": 0.279,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 2,
+      "tag": "原地再刺",
+      "sample": "wind1",
+      "time": 3.544808,
+      "deltaFrame": -0.3115
+    },
+    {
+      "shot": 2,
+      "tag": "原地再刺",
+      "sample": "iron1",
+      "time": 3.670308,
+      "deltaFrame": 0.2185,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 3,
+      "tag": "剑尖折回",
+      "sample": "wind1",
+      "time": 4.499268,
+      "deltaFrame": -0.0439
+    },
+    {
+      "shot": 3,
+      "tag": "剑尖折回",
+      "sample": "iron3",
+      "time": 5.035268,
+      "deltaFrame": 0.1161,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 4,
+      "tag": "同一组按键",
+      "sample": "wind1",
+      "time": 5.832601,
+      "deltaFrame": -0.0439
+    },
+    {
+      "shot": 4,
+      "tag": "同一组按键",
+      "sample": "iron3",
+      "time": 6.368601,
+      "deltaFrame": 0.1161,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 4,
+      "tag": "同一组按键",
+      "sample": "wind_clothL",
+      "time": 6.700001,
+      "deltaFrame": 0.0001
+    },
+    {
+      "shot": 4,
+      "tag": "同一组按键",
+      "sample": "wind_groundHeel",
+      "time": 8.095401,
+      "deltaFrame": -0.2759
+    },
+    {
+      "shot": 4,
+      "tag": "同一组按键",
+      "sample": "wind2",
+      "time": 8.652127,
+      "deltaFrame": 0.1276
+    },
+    {
+      "shot": 4,
+      "tag": "同一组按键",
+      "sample": "iron2",
+      "time": 9.104127,
+      "deltaFrame": 0.2476,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 5,
+      "tag": "要看落点",
+      "sample": "wind1",
+      "time": 10.624634,
+      "deltaFrame": 0.478
+    },
+    {
+      "shot": 5,
+      "tag": "要看落点",
+      "sample": "iron3",
+      "time": 10.892634,
+      "deltaFrame": -0.442,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 5,
+      "tag": "要看落点",
+      "sample": "wind_clothL",
+      "time": 11.058334,
+      "deltaFrame": -0.5
+    },
+    {
+      "shot": 5,
+      "tag": "要看落点",
+      "sample": "wind_groundHeel",
+      "time": 11.756034,
+      "deltaFrame": 0.362
+    },
+    {
+      "shot": 5,
+      "tag": "要看落点",
+      "sample": "wind1",
+      "time": 11.956982,
+      "deltaFrame": 0.4189
+    },
+    {
+      "shot": 5,
+      "tag": "要看落点",
+      "sample": "iron1",
+      "time": 12.207982,
+      "deltaFrame": 0.4789,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 6,
+      "tag": "第一人称",
+      "sample": "attack1",
+      "time": 13.421667,
+      "deltaFrame": 0.3
+    },
+    {
+      "shot": 6,
+      "tag": "第一人称",
+      "sample": "parry1",
+      "time": 13.566667,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 6,
+      "tag": "第一人称",
+      "sample": "wind1",
+      "time": 13.787317,
+      "deltaFrame": 0.239
+    },
+    {
+      "shot": 6,
+      "tag": "第一人称",
+      "sample": "iron3",
+      "time": 13.921317,
+      "deltaFrame": 0.279,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 6,
+      "tag": "第一人称",
+      "sample": "wind_clothR",
+      "time": 14.004167,
+      "deltaFrame": 0.25
+    },
+    {
+      "shot": 6,
+      "tag": "第一人称",
+      "sample": "wind_groundHeel",
+      "time": 14.353017,
+      "deltaFrame": 0.181
+    },
+    {
+      "shot": 6,
+      "tag": "第一人称",
+      "sample": "wind2",
+      "time": 14.564909,
+      "deltaFrame": -0.1054
+    },
+    {
+      "shot": 6,
+      "tag": "第一人称",
+      "sample": "iron2",
+      "time": 14.677909,
+      "deltaFrame": -0.3254,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 7,
+      "tag": "留手",
+      "sample": "wind1",
+      "time": 15.424634,
+      "deltaFrame": 0.478
+    },
+    {
+      "shot": 7,
+      "tag": "留手",
+      "sample": "iron3",
+      "time": 15.692634,
+      "deltaFrame": -0.442,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 7,
+      "tag": "留手",
+      "sample": "wind_clothL",
+      "time": 15.858334,
+      "deltaFrame": -0.5
+    },
+    {
+      "shot": 7,
+      "tag": "留手",
+      "sample": "wind_groundHeel",
+      "time": 16.556034,
+      "deltaFrame": 0.362
+    },
+    {
+      "shot": 8,
+      "tag": "对手让开",
+      "sample": "wind1",
+      "time": 17.857967,
+      "deltaFrame": 0.478
+    },
+    {
+      "shot": 8,
+      "tag": "对手让开",
+      "sample": "iron3",
+      "time": 18.125967,
+      "deltaFrame": -0.442,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 8,
+      "tag": "对手让开",
+      "sample": "wind_clothL",
+      "time": 18.291667,
+      "deltaFrame": -0.5
+    },
+    {
+      "shot": 8,
+      "tag": "对手让开",
+      "sample": "wind_groundHeel",
+      "time": 18.989367,
+      "deltaFrame": 0.362
+    },
+    {
+      "shot": 8,
+      "tag": "对手让开",
+      "sample": "wind2",
+      "time": 19.314667,
+      "deltaFrame": -0.12
+    },
+    {
+      "shot": 9,
+      "tag": "架剑",
+      "sample": "wind1",
+      "time": 20.741301,
+      "deltaFrame": 0.478
+    },
+    {
+      "shot": 9,
+      "tag": "架剑",
+      "sample": "iron3",
+      "time": 21.009301,
+      "deltaFrame": -0.442,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 9,
+      "tag": "架剑",
+      "sample": "wind_clothR",
+      "time": 21.015301,
+      "deltaFrame": -0.082
+    }
+  ],
+  "sameDecodedVideo": "SHA256=0d2a88b8ef8ea353e391f7c36da8b67c7c8fecc8f34e7fd2a6f046e33f2833a5",
+  "peak": 0.834784209728241,
+  "onsetMs": 0.10416666666666667,
+  "aacSamples": 1062912
+}

@@ -1,0 +1,33 @@
+PASS  100000 years, 57.6 ticks, no tint input
+PASS  monotone past tier and beyond one million
+PASS  no ordinary drop
+PASS  body still present
+PASS  final ash before inner band
+PASS  sample three successive glyph states before lifting
+PASS  do not follow until fully raised
+PASS  start following at completion if assigned
+PASS  pending roll
+PASS  not mine
+PASS  not cleared yet
+PASS  resume the same slot
+PASS  do not evict older ring
+PASS  offline owner
+PASS  no replay ABSORBED
+PASS  no replay IN_STORAGE
+PASS  12 direct, walked via 5.995, used 0.0, fold false
+PASS  12 direct, walked via 6.0, used 0.0, fold false
+PASS  12 direct, walked via 6.005, used 0.0, fold true
+PASS  12 direct, walked via 7.0, used 0.0, fold true
+PASS  12 direct, walked via 7.0, used 2.0, fold false
+PASS  12 direct, walked via 7.0, used 3.0, fold false
+PASS  reference distance uses 3D segments
+PASS  dimension mismatch never forces teleport
+PASS  invalid progress must not fake a path
+PASS  empty trail
+PASS  do not guess infinity
+PASS  stable right when both still safe
+PASS  left free
+PASS  right free
+PASS  reacquire back when path opens
+PASS  distant fold into one-block corridor
+TOTAL 32

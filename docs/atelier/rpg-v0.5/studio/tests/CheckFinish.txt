@@ -1,0 +1,32 @@
+PASS  one real pass out of six
+PASS  same cast, second life, six actual passes
+PASS  network repeat
+PASS  no extra pass after death
+PASS  new incarnation
+PASS  critical or break, one plume case 1
+PASS  critical or break, one plume case 2
+PASS  critical or break, one plume case 3
+PASS  no split
+PASS  no blood, keep chips
+PASS  preserve non-red ash
+PASS  no blood on stone
+PASS  no ordinary split on player
+PASS  hammer after landing
+PASS  independent electricity drops old crit, break and blade counts
+PASS  enchanted slash remains a slash
+PASS  fatal downstroke waits for ground
+PASS  reject unrelated landing
+PASS  one landing, use current options
+PASS  discard after scene unload
+PASS  not a body pass MISS
+PASS  not a body pass SHIELD_ONLY
+PASS  not a body pass ARMOR_ONLY
+PASS  do not count two marks from the same blade pass
+PASS  per caster
+PASS  state priority RETREAT
+PASS  state priority BOSS_END
+PASS  state priority PHASE
+PASS  state priority SAVED
+PASS  state priority DOWN
+PASS  two distinct visible, includes closest, invisible excluded
+TOTAL 31

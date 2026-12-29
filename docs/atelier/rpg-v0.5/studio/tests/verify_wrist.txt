@@ -1,0 +1,18 @@
+PASS catalog (435 distinct keys and files reproduced)
+PASS CheckFinish TOTAL 31
+PASS CheckRing TOTAL 32
+PASS CheckCombatRing 23 combat-follow checks passed
+PASS CheckWear TOTAL 25
+PASS rebuild r226 56768a77d532c904
+PASS r226 motion samples
+PASS rebuild r236 e330934ac4cf62bd
+PASS rebuild r236/cinema 693589ab9cfaea20
+PASS rebuild r242 39498699daeead90
+PASS rebuild r244 70031dc1f74d7c5d
+PASS rebuild r246 4dba0bde0a69546f
+PASS r246 13834 deterministic samples
+PASS rebuild r251 0c55ec57442f4cb4
+PASS r251 13834 deterministic samples
+PASS rebuild wrist 42bd139a24ff547d
+PASS rebuild wrist254 13f194a8a6190e2c
+DONE offline study only. Minecraft and networking were not tested.

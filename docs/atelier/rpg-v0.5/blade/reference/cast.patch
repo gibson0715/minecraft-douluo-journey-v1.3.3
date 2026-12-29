@@ -1,0 +1,1582 @@
+--- /dev/null
++++ b/mod/src/client/java/com/douluo/ui/client/BladeWind.java
+@@ -0,0 +1,454 @@
++package com.douluo.ui.client;
++
++import net.minecraft.util.math.Vec3d;
++import org.joml.Matrix4f;
++import static java.lang.Math.*;
++
++/** Skill 502. Geometry only. Collision probes run on the two existing footprint bakes. */
++final class BladeWind {
++    // The two outside lanes are faint air, the inner lanes are the actual skill width.
++    private static final int HALF=8, SECTIONS=2*HALF+2;
++    private final double[] reach=new double[SECTIONS+1], floor=new double[22];
++    private final Matrix4f m=new Matrix4f();
++    private double len,radius,fx,fy,fz,xx,xz,yx,yy,yz,cx,cy,cz;
++    private int ground;
++    private int passed;
++    private double stopAt=Double.POSITIVE_INFINITY;
++    void narrow(int confirmed,double cap){passed=min(5,confirmed);stopAt=min(stopAt,cap);}
++    void bake(Vec3d eye,Vec3d cap,double width,ImpactFootprintShape.Sight trace,int tier){
++        Vec3d ray=cap.subtract(eye);
++        ground=0;len=ray.length();radius=width;
++        if(!Double.isFinite(len+radius) || len<.5 || radius<=0){len=0;return;}
++        Vec3d f=ray.multiply(1/len);
++        double horizontal=f.horizontalLength();
++        Vec3d side=horizontal<.0001?new Vec3d(1,0,0):new Vec3d(f.z/horizontal,0,-f.x/horizontal);
++        Vec3d up=f.crossProduct(side).normalize();
++        cx=eye.x;cy=eye.y;cz=eye.z;
++        fx=f.x;fy=f.y;fz=f.z;xx=side.x;xz=side.z;
++        yx=up.x;yy=up.y;yz=up.z;
++        // Check the sight line from the true cast point as well as each offset lane.
++        for(int i=0;i<=SECTIONS;i++){
++            double x=lateral(i);
++            Vec3d p=eye.add(side.multiply(x)).add(up.multiply(height(x)));
++            Vec3d q=p.add(ray);
++            reach[i]=trace.limit(eye,p)<.998?0:len*min(trace.limit(p,q),trace.limit(eye,q));
++        }
++        if(horizontal<.9)return;
++        double l=min(len,reach[HALF+1]);
++        if(l<1.05)return;
++        ground=min(21,min(8+5*tier,1+(int)ceil(l/1.27)));
++        for(int i=0;i<ground;i++){
++            double z=.57+(l-.61)*i/(ground-1);
++            Vec3d p=eye.add(f.multiply(z));
++            double down=trace.limit(p,p.add(0,-2.76,0));
++            floor[i]=down>=1 || down<.055?Double.NaN:p.y-2.76*down+.012;
++        }
++    }
++    private double lateral(int i){
++        int j=i-(HALF+1);
++        return abs(j)<=HALF?radius*j/HALF:copySign(radius*1.27,j);
++    }
++    private double height(double x){
++        // The server uses a round beam. Pull the fold to the centre at both extremities.
++        return (-.372+1.004*(x/radius)+.28*x*x/(radius*radius))*sqrt(max(0,1-(x*x)/(radius*radius)));
++    }
++    private static double smooth(double t){t=max(0,min(1,t));return t*t*(3-2*t);}
++    private void strip(FacetBatch batch,int rgb,int a,double x0,double y0,double z0,double x1,double y1,double z1,
++                       double bx,double by,double bz,double dx,double dy,double dz){
++        if(a<=1)return;
++        batch.alpha=min(224,a);
++        batch.tri(m,rgb,x0,y0,z0,x1,y1,z1,bx,by,bz);
++        batch.tri(m,rgb,x1,y1,z1,dx,dy,dz,bx,by,bz);
++    }
++    // A cue is client-local and dies with this attack. Only accepted contacts set the pivot.
++    private double struckAt=-100., pivot, rise, cutAt;
++    void respond(Vec3d contact,double post){
++        if(contact==null || !Double.isFinite(post) || radius<=.001)return;
++        double ax=contact.x-cx,ay=contact.y-cy,az=contact.z-cz;
++        double forward=ax*fx+ay*fy+az*fz;
++        if(!Double.isFinite(forward) || forward<-.1 || forward>len+.1 || post<struckAt)return;
++        if(post==struckAt && forward<cutAt)return; // lead the wake with the foremost contact
++        pivot=max(-radius,min(radius,ax*xx+az*xz));
++        rise=max(-.87,min(.87,ax*yx+ay*yy+az*yz));
++        cutAt=max(0.,min(len,forward));
++        struckAt=post;
++    }
++
++    // A moving bevel glint, two tapering slivers aligned to its tangent, and one cross-stroke.
++    // Keep the whole highlight behind the leading plane so it cannot leak past a wall.
++    private void light(FacetBatch b,double t,double front,double bow,double width,double twist,
++                       double begin,double power,double contact,int lod,boolean first) {
++        if(lod==0 || power<.02 || width<.46 || front-begin<1.02)return;
++        double progress=smooth((t+.81)/1.84);
++        double hit=smooth((contact+.17)/.36)*(1.-smooth((contact-.34)/1.11));
++        double pull=max(hit,1.-smooth((contact-.08)/.84));
++        double u=(-.82+1.58*progress)*(1.-pull)+
++                pull*(.48*pivot/radius-.61+.98*smooth((contact+.13)/1.03));
++        u=max(-.73,min(.71,u));
++        double gain=power*(.14+.82*sin(progress*PI)+.81*hit)*(first?.64:1.);
++        if(gain<.1)return;
++        double x=radius*u*width;
++        double y=sqrt(1-u*u)*width*(-.372+1.024*u*twist+.28*u*u);
++        int lane=1+(int)((1.+u)*HALF);
++        double tip=min(front-bow*u*u*(1.-.26*u),min(reach[HALF+1],min(reach[lane],reach[lane+1])));
++        if(tip<begin+.65)return;
++        // Four pointed halves share a small specular core, never a whole-screen flash.
++        double room=max(.02,radius-hypot(x,y)-.024);
++        double a1=.59+.25*sin(3.6*t+.36);
++        for(int axis=0;axis<2;axis++){
++            double co=cos(a1+axis*1.54),si=sin(a1+axis*1.54);
++            for(int sign=-1;sign<=1;sign+=2){
++                double span=min(room*.85,(axis==0?.78:.35)*min(1.,gain)*(.92+.12*sign));
++                double lastZ=max(begin,tip-(axis==0?.48:.21)*span);
++                for(int band=lod==2?0:1;band<3;band++){
++                    double w=min(.28*room,(band==0?.129:band==1?.055:.019)*(axis==0?1.:.72));
++                    b.alpha=(int)min(235,(band==0?41:band==1?112:227)*gain);
++                    b.tri(m,band==0?0x638aff:band==1?0xffd88d:0xfffef6,
++                        x+si*w,y-co*w,tip-.012,x-si*w,y+co*w,tip-.012,
++                        x+co*sign*span,y+si*sign*span,lastZ);
++                }
++            }
++        }
++    }
++
++    void draw(FacetBatch batch,Vec3d eye,double t,boolean first,boolean own,int lod,boolean glow){
++        if(!(len>.49) || t< -1.99 || t>=5.78)return;
++        double open=smooth((t+2.0)*.66),fade=1-smooth((t-.03)/5.63);
++        double amp=(own?1:.57)*(glow?1:.77)*fade;
++        if(amp<.019 || open<.001)return;
++        m.set((float)xx,0,(float)xz,0,(float)yx,(float)yy,(float)yz,0,
++            (float)fx,(float)fy,(float)fz,0,(float)(cx-eye.x),(float)(cy-eye.y),(float)(cz-eye.z),1);
++// A high-contrast calligraphic edge and seven tapered pressure cuts. No device in flight.
++        double front=min(stopAt,min(len,com.douluo.ui.SwordFlight.front(t)));
++        double begin=first?.59:.22;
++        if(front<=begin+.08)return;
++        double width=.065+.935*smooth((t+.928)/.875);
++        double thin=max(.44,1.-.098*passed), fired=1.-smooth((t+.02)/1.08);
++        double at=com.douluo.ui.SwordFlight.stepAt(min(20.,min(stopAt,len)));
++        double vanish=1.-smooth((t-at)/(passed==5?.97:1.54));
++        double power=(own?1.:.64)*(glow?1.:.82)*vanish*open;
++        double bow=min(1.975,.65*(front-begin))*width;
++        double size=min(1.,max(0.,(front-begin)*.341))*thin;
++        double elapsed=t-struckAt;
++        double press=elapsed>=0?1.-smooth(elapsed/.69):0.;
++        double flare=elapsed>=0?smooth((elapsed-.064)/.635)*(1.-smooth((elapsed-.70)/1.08)):0.;
++        double charge=glow?1.:.67;
++        double ignite=(1.-smooth((t+.21)/.94))*smooth((t+.81)/.48);
++        double ring=min(1.,ignite+.92*flare);
++        // Keep the logical front and width intact. Only the pressure ridges breathe.
++        bow*=1.-.14*press+.073*flare;
++        size*=1.-.124*press+.081*flare;
++        double twist=.98+.084*sin(1.28*t+.38);
++        int subdivisions=lod==0?1:lod==1?2:3;
++        int N=HALF*2*subdivisions;
++        // Back to front. Thin edge accents slide in local coordinates, never in camera space.
++        for(int layer=lod>0?0:1;layer<5 && power>.006;layer++)
++        for(int i=0;i<N;i++){
++            int lane=1+i/subdivisions;
++            double permitted=min(reach[HALF+1],min(reach[lane],reach[lane+1]));
++            double u=2.*i/N-1.,v=2.*(i+1)/N-1.;
++            double fu=max(0.,1-u*u),fv=max(0.,1-v*v);
++            double au=sqrt(fu),av=sqrt(fv);
++            double x=radius*width*u,X=radius*width*v;
++            double y=width*au*(-.372+1.024*u*twist+.28*u*u);
++            double Y=width*av*(-.372+1.024*v*twist+.28*v*v);
++            double z=min(permitted,front-bow*u*u*(1.-.26*u));
++            double Z=min(permitted,front-bow*v*v*(1.-.26*v));
++            if(min(z,Z)<begin+.015)continue;
++            double d=min(z-begin,size*au*(.677+.166*u)),D=min(Z-begin,size*av*(.677+.166*v));
++            double h=.184*thin*au*width,H=.184*thin*av*width;
++            double spec=.36+.64*pow(max(0.,cos(8.51*u-2.63*t+.28)),6.);
++            double a=power*(first && abs(u+v)<.52?.66:1.);
++            double sweep=-.84+1.70*smooth((t+.81)/1.84);
++            if(elapsed>=0 && elapsed<1.34)sweep=.46*pivot/radius-.73+1.57*smooth((elapsed+.184)/1.58);
++            double edge=exp(-22.*(u-sweep)*(u-sweep))*(.16+.82*ring+.64*press)*charge;
++            double brush=.82+.19*sin(8.6*u-1.07*t)+.115*sin(22.6*u+3.2*t);
++            double Brush=.82+.19*sin(8.6*v-1.07*t)+.115*sin(22.6*v+3.2*t);
++            double b=max(begin,z-d*brush),B=max(begin,Z-D*Brush);
++            if(layer==0){
++                strip(batch,0x718cff,(int)(48*a),x,y+.91*h,z,X,Y+.91*H,Z,x,y-.90*h,z-.46*d,X,Y-.90*H,Z-.46*D);
++                strip(batch,0x8fc5ff,(int)(56*a),x,y+.52*h,z,X,Y+.52*H,Z,x,y-.48*h,z-.36*d,X,Y-.48*H,Z-.36*D);
++                // Use a narrow cobalt shoulder and a white inner core. Leave air around both.
++                double g1=(.87+ring*.52)*h,g2=(.87+ring*.52)*H;
++                strip(batch,0x5987ff,(int)(a*(23+64*edge)),x,y+g1,z,X,Y+g2,Z,x,y-g1,z-.28*d,X,Y-g2,Z-.28*D);
++                strip(batch,0xbbe1ff,(int)(a*(30+72*edge)),x,y+g1*.48,z,X,Y+g2*.48,Z,x,y-g1*.48,z-.23*d,X,Y-g2*.48,Z-.23*D);
++                // A thin indigo after-image, broken up into long gaps.
++                double l0=max(begin,z-d*(2.18+.43*sin(u*10.4+1.72*t)));
++                double l1=max(begin,Z-D*(2.18+.43*sin(v*10.4+1.72*t)));
++                strip(batch,0x539eea,(int)(a*(17+9*spec)),x,y+h*1.51,z,X,Y+H*1.51,Z,x*.97,y-h*1.14,l0,X*.97,Y-H*1.14,l1);
++                strip(batch,0x3949c2,(int)(a*(33+38*spec)),x,y+h*.62,z,X,Y+H*.62,Z,x*.98,y-h*.50,b,X*.98,Y-H*.50,B);
++                // A second slice separates at launch before being reeled back through the spine.
++                double gap=.74+.83*fired+.38*sin(4.47*u+t);
++                double Gap=.74+.83*fired+.38*sin(4.47*v+t);
++                double rz=max(begin,z-d*(1.04+gap*.70)),RZ=max(begin,Z-D*(1.04+Gap*.70));
++                double weight=pow(max(0.,sin(6.3*u-1.41*t+.78)),.53);
++                strip(batch,0xd8edff,(int)(a*(27+124*weight)),x*.98,y+.87*h*gap,rz,X*.98,Y+.87*H*Gap,RZ,
++                      x*.98,y+.78*h*gap,max(begin,rz-.036*d),X*.98,Y+.78*H*Gap,max(begin,RZ-.036*D));
++            }
++            if(layer==1){
++                // Almost black notch just behind the bright edge.
++                strip(batch,0x080c1e,(int)(231*a),x,y-.39*h,z-.055*d,X,Y-.39*H,Z-.055*D,
++                      x,y+.42*h,b,X,Y+.42*H,B);
++                strip(batch,0x0b1434,(int)(191*a),x,y-.39*h,z-.055*d,X,Y-.39*H,Z-.055*D,
++                      x,y-.72*h,b,X,Y-.72*H,B);
++            }
++            if(layer==2){
++                strip(batch,0x314c97,(int)((103+90*spec)*a),x,y-.364*h,z-.147*d,X,Y-.364*H,Z-.147*D,
++                      x,y+.29*h,b,X,Y+.29*H,B);
++                strip(batch,0x497aff,(int)((92+75*spec)*a),x,y+.26*h,z-.127*d,X,Y+.26*H,Z-.127*D,
++                      x,y+.095*h,z-.45*d,X,Y+.095*H,Z-.45*D);
++                // Calligraphic split along the back. Its edge changes length, not the damage width.
++                if(lod>0){
++                    strip(batch,0x9cbaff,(int)(a*178*spec),x,y+.43*h,b,X,Y+.43*H,B,
++                          x,y+.35*h,b+.07*(z-b),X,Y+.35*H,B+.07*(Z-B));
++                    double q0=.56+.058*sin(8.4*u+2.1*t),q1=.56+.058*sin(8.4*v+2.1*t);
++                    strip(batch,0xb4caff,(int)(a*(54+93*spec)),x,y+.032*h,z-q0*d,X,Y+.032*H,Z-q1*D,
++                          x,y-.012*h,z-(q0-.028)*d,X,Y-.012*H,Z-(q1-.028)*D);
++                }
++            }
++            if(layer==3){
++                // Steel lip. A visibly dark underside makes the arc readable even in snow.
++                strip(batch,0x689eff,(int)(211*a),x,y,z,X,Y,Z,
++                      x,y-.39*h,z-.27*d,X,Y-.39*H,Z-.27*D);
++                strip(batch,0xa9caff,(int)(213*a),x,y+.18*h,z,X,Y+.18*H,Z,
++                      x,y-.06*h,z-.203*d,X,Y-.06*H,Z-.203*D);
++                strip(batch,0xfaffff,(int)(258*a),x,y+.182*h,z,X,Y+.182*H,Z,
++                      x,y-.091*h,z-.114*d,X,Y-.091*H,Z-.114*D);
++            }
++            if(layer==4 && lod>0){
++                // Two off-axis narrow highlights lift the steel, no transparent full disc.
++                double f0=.306+.147*sin(7.08*u+1.87*t),f1=.306+.147*sin(7.08*v+1.87*t);
++                strip(batch,0xd9eeff,(int)(a*(71+124*spec)),x,y+.14*h,z-f0*d,X,Y+.14*H,Z-f1*D,
++                       x,y+.074*h,z-(f0-.038)*d,X,Y+.074*H,Z-(f1-.038)*D);
++
++                strip(batch,0xffdb89,(int)(a*(23+194*edge)),x,y+.035*h,z-.34*d,X,Y+.035*H,Z-.34*D,
++                    x,y-.052*h,z-.425*d,X,Y-.052*H,Z-.425*D);
++                // Specular hot spot runs *along* the blade. Sparse amber echoes the guard.
++                double hot=pow(max(0.,cos(5.16*u-2.17*t-.53)),13.);
++                strip(batch,0xffe9ad,(int)(a*hot*219),x,y+.27*h,z,X,Y+.27*H,Z,
++                    x,y-.18*h,z-.095*d,X,Y-.18*H,Z-.095*D);
++                strip(batch,0xffffff,(int)(a*(132+108*spec)),x,y+.11*h,z,X,Y+.11*H,Z,
++                     x,y+.01*h,z-.037*d,X,Y+.01*H,Z-.037*D);
++            }
++        }
++        if(lod>0 && power>.01){
++            // Thin sweep-scratches. A second line offsets just a few sections to leave gaps.
++            for(int r=0;r<(lod==2?9:5);r++){
++                double seed=4.173*r;
++                double theta=-.97+.96*(r%2)+.078*sin(1.14*t+seed);
++                double span=.62+.376*cos(seed+.92*t);
++                double zlag=(.46+.175*r+.20*sin(1.91*t+seed))*size;
++                double x=0,y=0,z=0,w=0;
++                for(int p=0;p<=12;p++){
++                    double f=p/12.,a=theta+span*f;
++                    a=max(-.987,min(.987,a));
++                    double s=sqrt(1.-a*a);
++                    double X=radius*a*width*(.912+.06*sin(2.38*f+seed));
++                    double Y=width*s*(-.372+1.024*a*twist+.28*a*a+.23*sin(4.9*f+seed)+.10*cos(t+seed));
++                    int lane=max(1,min(SECTIONS-2,1+(int)((1.+a)*HALF)));
++                    double lim=min(reach[HALF+1],min(reach[lane],reach[lane+1]));
++                    double Z=min(lim,front-bow*a*a*(1.-.26*a)-zlag*(1.+.72*f));
++                    double W=(.018+.011*cos(seed))*sin(PI*f)*size;
++                    if(p>0 && min(z,Z)>begin+.02){
++                        int color=r==3||r==4?0xffdb9b:r%2==0?0x87b3ff:0xe1f8ff;
++                        double light=power*(first?.60:1.)*(1.-r*.061);
++                        strip(batch,color,(int)(197*light),x,y,z,X,Y,Z,x,y-w,z-w,X,Y-W,Z-W);
++                    }
++                    x=X;y=Y;z=Z;w=W;
++                }
++            }
++        }
++        if(power>.01){
++            // Seven gashed strokes, trailing backwards under tension. Each has a different
++            // taper, twist and length. Endpoints follow the same cap and stay inside the beam.
++            int steps=lod==2?11:lod==1?8:5;
++            for(int j=-3;j<=3;j++){
++                if(lod==0 && abs(j)%2==0)continue;
++                double u=j*.298+.026*sin(j*5.3);
++                double a=sqrt(1-u*u),angle=j*3.57;
++                double start=front-bow*u*u*(1.-.26*u);
++                int ii=max(1,min(SECTIONS-2,1+(int)((1+u)*HALF)));
++                start=min(start,min(reach[HALF+1],min(reach[ii],reach[ii+1])));
++                double rd=min(start-begin,size*a*(.677+.166*u));
++                start-=.61*rd;
++                if(start<begin+.14)continue;
++                double length=min(start-begin,(1.56+.29*abs(j)+.55*cos(angle)+.35*sin(2.46*t+angle))*size*(1.02+.19*fired));
++                double p0=u*radius*width,h0=width*a*(-.372+1.024*u*twist+.28*u*u);
++                double side=j==0?.0:signum(j);
++                double phi=1.56*t+.79*j;
++                double lift=.29*sin(angle+1.11)+.105*sin(phi);
++                double g=power*(first && j==0?.28:.98);
++                double px=p0,py=h0,pz=start,th=.003;
++                for(int z=1;z<=steps;z++){
++                    double v=(double)z/steps,arc=sin(PI*v);
++                    double x=p0*(1.-.426*v*v)-side*.107*arc+.275*arc-.395*v;
++                    double y=h0+v*lift+.17*arc*sin(3.18*v+phi);
++                    double taper=smooth((v-.012)/.85);
++                    double squeeze=press*.91*taper;
++                    double dx=((j&1)==0?.24:-.14)*arc*flare;
++                    double dy=.326*arc*flare*sin(j*1.81+.56);
++                    x+=dx+squeeze*(pivot-x);
++                    y+=dy+squeeze*(rise-y);
++                    double dist=hypot(x,y);
++                    double limit=radius-.176*size;
++                    if(dist>limit){x*=limit/dist;y*=limit/dist;}
++                    double tip=start-length*v;
++                    double toward=max(begin,min(start-.007,cutAt));
++                    tip+=(toward-tip)*squeeze;
++                    tip=max(begin,tip-(.39+.25*abs(j))*(ignite+flare)*v);
++                    double w=(.065+.031*flare+.012*ignite)*(.75+.28*cos(angle))*pow(max(0.,arc),.59)*(1.-v*.84)*size;
++                    double str=g*(1.-.67*v)*(.92+.45*flare+.21*ignite);
++                    strip(batch,0x182579,(int)(145*str),px+th*.73,py+1.2*th,pz,x+w*.73,y+1.2*w,tip,
++                          px-th*.81,py-1.61*th,pz,x-w*.81,y-1.61*w,tip);
++                    strip(batch,0x6395f2,(int)(174*str),px+th*.64,py+1.1*th,pz,x+w*.64,y+1.1*w,tip,
++                          px,py,pz,x,y,tip);
++                    strip(batch,abs(j)==2?0xffdb87:0xeafaff,(int)(221*str),px+th*.64,py+1.1*th,pz,x+w*.64,y+1.1*w,tip,
++                          px+.17*th,py+.25*th,pz,x+.17*w,y+.25*w,tip);
++                    if(lod==2)strip(batch,0x97c6ff,(int)(188*str),px-th*.81,py-1.61*th,pz,x-w*.81,y-1.61*w,tip,
++                          px-th*.65,py-1.41*th,pz,x-w*.65,y-1.41*w,tip);
++                    px=x;py=y;pz=tip;th=w;
++                }
++            }
++        }
++        if(elapsed>=0 || struckAt< -1.5)light(batch,t,front,bow,width,twist,begin,power*charge,elapsed,lod,first);
++        for(int sign=-1;sign<=1 && power>.01;sign+=2){
++            double bound=min(reach[HALF+1],reach[HALF+1+sign*HALF]);
++            double tip=min(front-bow*(1.-.13*sign),bound);
++            if(tip<begin+.18)continue;
++            int steps=lod==0?6:12;
++            for(int j=0;j<steps;j++){
++                double u=(double)j/steps,v=(j+1.)/steps;
++                double l=min(tip-begin,3.21+.43*sign);
++                double z0=tip-u*l,z1=tip-v*l;
++                for(int line=0;line<=(lod==2?2:0);line++){
++                    double x0=sign*radius*width*(1.-(.49+.127*line)*u*u);
++                    double x1=sign*radius*width*(1.-(.49+.127*line)*v*v);
++                    double y0=(.19*sign-.21+.098*line)*sin(PI*u)-.154*u;
++                    double y1=(.19*sign-.21+.098*line)*sin(PI*v)-.154*v;
++                    double edge0=(.064+.043*line)*sin(PI*u),edge1=(.064+.043*line)*sin(PI*v);
++                    double light=power*(1.-u)*(line==0?1.:.63);
++                    strip(batch,0x365dcd,(int)(98*light),x0,y0,z0,x1,y1,z1,
++                          x0*.97,y0-edge0,z0,x1*.97,y1-edge1,z1);
++                    strip(batch,0xb6d0ff,(int)(153*light),x0,y0,z0,x1,y1,z1,
++                          x0*.993,y0+edge0*.29,z0,x1*.993,y1+edge1*.29,z1);
++                }
++                if(lod>0){
++                    double r=radius*width*sign;
++                    double p0=sin(PI*u)*.247,p1=sin(PI*v)*.247;
++                    double a0=sin(PI*u)*sign*.23,a1=sin(PI*v)*sign*.23;
++                    strip(batch,0x8adfff,(int)(30*power*(1.-u)),r*(1+p0),a0,z0,r*(1+p1),a1,z1,
++                        r*(1+.36*p0),a0-.116*p0,z0,r*(1+.36*p1),a1-.116*p1,z1);
++                }
++            }
++        }
++
++        // A short, interrupted mark on actual solid support. Never place blocks or spawn entities.
++        if(t<-.43 || ground<2)return;
++        double maxZ=min(len,reach[HALF+1]);
++        for(int i=1;i<ground;i++){
++            double a=.57+(maxZ-.61)*(i-1)/(ground-1),b=.57+(maxZ-.61)*i/(ground-1);
++            if(!Double.isFinite(floor[i-1]+floor[i]) || abs(floor[i]-floor[i-1])>.29 || b>front+.01)continue;
++            double y0=(floor[i-1]-cy-fy*a)/yy,y1=(floor[i]-cy-fy*b)/yy;
++            double x0=.087*sin(i*5.77),x1=.087*sin((i+1)*5.77);
++            int dark=(int)(amp*178);
++            strip(batch,0x071935,dark,x0-.07,y0,a,x1-.05,y1,b,x0+.117,y0,a,x1+.09,y1,b);
++            strip(batch,0x84deff,(int)(dark*.9*fade),x0,y0+.007,a,x1,y1+.007,b,
++                    x0+.044,y0+.007,a,x1+.023,y1+.007,b);
++        }
++    }
++    // Invoked only after an actual server contact. Pose is in the local surface plane.
++    static void impact(FacetBatch batch,Matrix4f contact,double age,double alpha,int lod){
++        if(age<0 || age>4.2)return;
++        // A sharp diagonal cut, then an offset counter stroke and short shards in the slice plane.
++        double k=alpha*(1.-smooth((age-1.04)/2.62));
++        if(k<.01)return;
++        for(int arc=0;arc<(lod==0?1:3);arc++){
++            double t=age-.215*arc;
++            if(t<-.01 || t>3.5)continue;
++            double q=smooth((t+.16)/.88),r=1.-smooth((t-.69)/2.43);
++            double size=(.79+1.03*q)*(.29+.71*r)*(1-.16*arc);
++            double angle=arc==0?.48:arc==1?.57:-.94;
++            double off=arc==0?0:arc==1?.127:-.081,co=cos(angle),si=sin(angle);
++            double intensity=k*(arc==0?1.:arc==1?.66:.73);
++            double x=0,y=0,z=0,l=0;
++            int n=lod==2?20:10;
++            for(int i=0;i<=n;i++){
++                double u=2.*i/n-1.;
++                double a=size*u,b=off-.234*(1.-u*u)*q+.086*u*u*u;
++                double X=co*a-si*b,Y=si*a+co*b;
++                double Z=.22-.56*u*u+.43*q;
++                double w=(.099-.024*arc)*(1.-u*u)*r;
++                if(i>0){
++                    batch.alpha=(int)(185*intensity);
++                    batch.tri(contact,0x06091f,x,y-l*1.76,z,X,Y-w*1.76,Z,x,y+l*1.64,z);
++                    batch.tri(contact,0x172853,x,y+l*1.64,z,X,Y-w*1.76,Z,X,Y+w*1.64,Z);
++                    batch.alpha=(int)(224*intensity);
++                    batch.tri(contact,0x517aff,x,y-l,z,X,Y-w,Z,x,y+l,z);
++                    batch.tri(contact,0x91bbff,x,y+l,z,X,Y-w,Z,X,Y+w,Z);
++                    int color=arc==2?0xffe7b0:0xffffff;
++                    batch.alpha=(int)(min(250,284*intensity));
++                    batch.tri(contact,color,x,y-l*.30,z+.011,X,Y-w*.30,Z+.011,x,y+l*.49,z+.011);
++                    batch.tri(contact,color,x,y+l*.49,z+.011,X,Y-w*.30,Z+.011,X,Y+w*.49,Z+.011);
++                }
++                x=X;y=Y;z=Z;l=w;
++            }
++        }
++        // The cleave opens in two different planes. The ribbons grow *from* contact,
++        // then the roots catch up to the tips. There is no independent travelling second blade.
++        if(lod>0 && age<3.11){
++            for(int layer=0;layer<(lod==2?5:3);layer++){
++                double dt=age-.115*layer;
++                if(dt<-.001)continue;
++                double in=smooth((dt+.068)/.991);
++                double root=smooth((dt-.58)/1.24);
++                double decay=1.-smooth((dt-.74)/1.59);
++                double gain=alpha*decay;
++                if(gain<.009)continue;
++                double side=(layer&1)==0?1.:-1.;
++                double ex=layer==0?.51:layer==1?.42:layer==2?-.57:layer==3?.87:-.72;
++                double co=cos(ex),si=sin(ex);
++                double ax=0,ay=0,az=0,w0=0;
++                for(int p=0;p<=12;p++){
++                    double v=p/12., s=root*.86+(1.-root*.86)*v;
++                    double sweep=(1.89-.147*layer)*(.29+.71*in)*s;
++                    double kx=side*(sweep-.083),ky=(.25+.05*layer)*sin(PI*s)-.09;
++                    double bx=co*kx-si*ky,by=si*kx+co*ky;
++                    double bz=.21+.39*dt-(.61+.035*layer)*sweep*sweep;
++                    double w=(.136-.019*layer)*sin(PI*v)*(.66+.34*in)*decay;
++                    if(p>0){
++                        for(int h=0;h<3;h++){
++                            double thickness=h==0?1.72:h==1?.86:.215;
++                            double a=w0*thickness,b=w*thickness;
++                            int color=h==0?0x3f66f5:h==1?(layer==2?0xffc976:0x90bfff):0xfffef7;
++                            batch.alpha=(int)min(245,gain*(h==0?56:h==1?166:259));
++                            batch.tri(contact,color,ax,ay+a,az+a,bx,by+b,bz+b,ax,ay-a,az-a);
++                            batch.tri(contact,color,ax,ay-a,az-a,bx,by+b,bz+b,bx,by-b,bz-b);
++                        }
++                    }
++                    ax=bx;ay=by;az=bz;w0=w;
++                }
++            }
++        }
++
++        if(age>2.9)return;
++        // Project a sheaf of chipped strokes along the cut instead of an evenly spaced flower.
++        int rays=lod>0?13:5;
++        double progress=smooth((age+.14)/1.64),gain=k*(1.-smooth((age-.52)/2.31));
++        for(int i=0;i<rays;i++){
++            double angle=.49+.45*sin(i*5.71)+PI*(i&1);
++            if(i%5==3)angle-=1.16;
++            double c=cos(angle),s=sin(angle),height=.91+.48*sin(i*2.12);
++            double inner=.042+.63*progress*height;
++            double outer=inner+(.68+.47*progress)*height;
++            double x=c*inner,y=s*inner-.11,z=.41*sin(1.47*i)+.54;
++            double tipX=outer*c,tipY=outer*s-.084;
++            double w=(.021+.031*height)*(1-.66*progress);
++            batch.alpha=(int)(179*gain);
++            batch.tri(contact,0x121935,x-s*w*2,y+c*w*2,z,x+s*w*2.5,y-c*w*2.5,z,tipX,tipY,.13);
++            batch.alpha=(int)(235*gain);
++            batch.tri(contact,i%4==0?0xffd283:0x7ba3ff,x-s*w,y+c*w,z,x+s*w,y-c*w,z,tipX,tipY,.13);
++            batch.alpha=(int)(240*gain);
++            batch.tri(contact,0xffffff,x-s*w*.41,y+c*w*.41,z,x+s*w*.31,y-c*w*.31,z,tipX,tipY,.14);
++        }
++    }
++}
+--- /dev/null
++++ b/mod/src/client/java/com/douluo/ui/client/CastBody.java
+@@ -0,0 +1,188 @@
++package com.douluo.ui.client;
++
++import org.joml.Matrix4f;
++import org.joml.Quaternionf;
++import org.joml.Vector3f;
++import static com.douluo.ui.client.PlayerBones.*;
++import static java.lang.Math.*;
++
++/** Per-body variation of authored local attacks. No world positions or network state. */
++final class CastBody {
++    private static float sat(float x){return max(0f,min(1f,x));}
++    static float smooth(float x){x=sat(x);return x*x*(3-2*x);}
++    static float bump(float t,float a,float b,float c){
++        return smooth((t-a)/max(.01f,b-a))*smooth((c-t)/max(.01f,c-b));
++    }
++    // width, step, settle, upper-body follow, arm lead. Each weapon retains its own authored track.
++    private static final float[][] WEIGHT={
++        {},
++        {.295f,.245f,.126f,13f,1.13f}, // hammer
++        {.255f,.265f,.081f,15f,1.00f}, // lightning
++        {.220f,.182f,.032f, 9f,.68f},  // wings
++        {.310f,.221f,.114f,16f,1.03f}, // tiger
++        {.242f,.295f,.074f,14f,1.20f}, // sword
++        {.219f,.205f,.039f,10f,.75f},
++        {.223f,.158f,.059f, 9f,.85f},
++        {.205f,.225f,.080f,17f,.95f},
++        {.201f,.274f,.107f,18f,1.21f},
++        {.231f,.125f,.044f,10f,.65f},
++        {.276f,.154f,.094f,16f,.78f},
++        {.192f,.205f,.063f,15f,.93f},
++        {.178f,.116f,.035f, 6f,.54f},
++        {.183f,.136f,.040f, 8f,.59f},
++        {.213f,.109f,.032f, 8f,.66f},
++        {.194f,.227f,.073f,12f,1.04f}
++    };
++    int w,seq;
++    float frame,load,drive,pass,end,gain,support,side,angle,coil,opening,signal;
++    boolean enabled,locked;
++    float gather,send,trail,step,liftFoot;
++    boolean crossWind(){return enabled && w==5 && seq==2;}
++    private final Vector3f start=new Vector3f(),target=new Vector3f(),knee=new Vector3f(),bend=new Vector3f();
++    private final Quaternionf orient=new Quaternionf(),original=new Quaternionf();
++    void sample(int weapon,int action,float t,boolean active,float stride){
++        gather=send=trail=step=liftFoot=0;
++        locked=false;enabled=false;gain=load=drive=pass=end=support=opening=signal=angle=coil=0;
++        if(!active||weapon<1||weapon>16||action==0||action< -4||action>10)return;
++        var score=MartialScore.get(weapon,action);
++        if(score==null||t<0||t>=score.duration)return;
++        w=weapon;seq=action;frame=t;
++        float first=score.contact;
++        int i=score.interval<=0?0:min(score.hits-1,max(0,(int)floor((t-first+score.interval*.54f)/score.interval)));
++        float hit=first+score.interval*i;
++        float start=i==0?0:hit-score.interval*.54f;
++        float last=first+score.interval*(score.hits-1);
++        float span=hit-start,rest=min(8f,score.duration-last);
++        float next=i+1==score.hits?rest:score.interval*.46f;
++        float a=start+span*(w==1?.68f:w==5&&seq==4?.53f:.59f);
++        gain=smooth(t/min(first*.57f,2f))*smooth((score.duration-t)/min(rest*.7f,3.4f));
++        load=bump(t,start,a,hit);
++        drive=bump(t,a,hit,hit+max(.3f,next*.84f));
++        pass=bump(t,hit,hit+next*.45f,hit+next);
++        end=bump(t,last+rest*.31f,last+rest*.65f,score.duration);
++        // A stable plant for the whole sequence. Its timing does not restart for a multi-hit cast.
++        support=gain*smooth((.245f-stride)/.205f)*smooth(t/min(3f,first*.83f))*
++                smooth((score.duration-t)/min(3.4f,rest*.86f));
++        side=score.keys[2][10]<score.keys[2][15]?-1:1;
++        if(w==5&&seq==2)side=-1;
++        if(w==5&&seq==4)side=1;
++        angle=WEIGHT[w][3]*side*gain;
++        coil=bump(t,start+span*.09f,start+span*.71f,hit+next*.26f);
++        signal=(w==5?switch(seq){
++            case 1,-2 -> .18f*load+.88f*drive;
++            case 2,-1 -> min(1,load+drive+.32f*pass);
++            case 4 -> min(1,load+.72f*coil);
++            default -> min(1,coil+.44f*drive);
++        }:min(1,load+.45f*drive))*gain;
++        opening=(w==5&&seq==4?min(1,drive+.65f*pass):w==5&&seq==1?load:pass*.66f)*gain;
++        enabled=gain>.0001f;
++        if(crossWind()){
++            // Frame 5: the blade is by the right ear. The lead boot lands
++            // just before frame 8. Its movement is local to the skeleton.
++            float u=t/max(1f,first), out=(t-first)/max(1f,score.duration-first);
++            gather=bump(u,.16f,.63f,1.0f);
++            send=bump(u,.63f,1.0f,1.29f);
++            trail=bump(out,-.11f,.35f,.87f);
++            float take=smooth((u-.42f)/.50f);
++            float retract=smooth((out-.43f)/.56f);
++            step=take*(1-retract);
++            liftFoot=.156f*(4*take*(1-take))+.088f*(4*retract*(1-retract));
++            signal=gain*min(1,gather*1.36f+.42f*send);
++            opening=gain*min(1,send+.78f*trail);
++            angle=16*side*gain;
++        }
++    }
++    void torso(float[] v){
++        if(!enabled)return;
++        float a=angle*(.66f*load-.58f*drive-.22f*pass);
++        // Keep torso and eyes in counterrotation until the feet take the load.
++        float lean=gain*(drive*(w==1?12:w==5&&seq==2?10:6)-load*4+pass*2);
++        if(crossWind()){
++            a=gain*(-11*gather+12*send+8*trail);
++            lean=gain*(10*send-4*gather+5*trail);
++        }
++        v[4]+=a; v[19]+=.35f*angle*(coil-load); v[1]-=.82f*a;
++        v[3]+=lean; v[0]-=.74f*lean;
++        v[5]+=angle*(load*.22f-drive*.29f);
++        v[2]-=angle*(load*.16f-drive*.22f);
++    }
++    void collar(Matrix4f[] b,boolean first){
++        if(!enabled)return;
++        // Separate clavicle lift and protraction. IK uses the new pivots, the entity never moves.
++        float lead=WEIGHT[w][4]*gain*(first?.66f:1);
++        float travel=lead*(.061f*drive-.040f*load+.016f*pass);
++        for(int i=0;i<2;i++){
++            float sign=i==0?1:-1;
++            float height=lead*(i==0?.041f*load-.019f*drive:.028f*coil-.012f*pass);
++            for(int j=0;j<4;j++){
++                Matrix4f m=b[j==3?(i==0?WEAPON:OFF):(i==0?RARM:LARM)+j];
++                m.m32(m.m32()+sign*travel).m31(m.m31()+height);
++            }
++        }
++    }
++    private void align(Matrix4f m,Vector3f delta,float weight){
++        m.getUnnormalizedRotation(original);
++        orient.rotationTo(0,-1,0,delta.x,delta.y,delta.z);
++        original.slerp(orient,weight);
++        float x=m.m30(),y=m.m31(),z=m.m32();
++        m.rotation(original).setTranslation(x,y,z);
++    }
++    void stance(Matrix4f[] b,float[] v,boolean ground){
++        if(!ground||!enabled||support<=.002f||w==16||v[22]>.01f||abs(v[18])>37f||
++                abs(v[19])>75f||abs(v[20])>29f||abs(v[12])>92||abs(v[15])>92)return;
++        // Never plant an authored flying, kicking or spinning track.
++        var clip=MartialScore.get(w,seq);
++        for(float[] key:clip.keys)if(key[9]>.01f||abs(key[10])>88||abs(key[15])>88)return;
++        if(clip.pivot(clip.duration)!=0)return;
++        locked=support>=.999999f;
++        float width=WEIGHT[w][0],stride=WEIGHT[w][1];
++        if(w==5&&seq==4){width=.31f;stride=.137f;}
++        boolean cut=crossWind();
++        if(cut){
++            width=.242f;
++            stride=.046f+.413f*step;
++            // Only the advancing sole can lift. A moving foot cannot be
++            // called planted, even when its support weight is one.
++            if(liftFoot>0)locked=false;
++        }
++        float back=cut?.223f:stride*.64f;
++        final float thigh=.375f,shin=.25f,ankle=.125f;
++        float level=.712f-WEIGHT[w][2]*(.4f+.6f*max(.85f*load,drive));
++        if(w==5&&seq==4)level-=.073f*drive;
++        if(cut)level-=.054f*gather+.092f*send+.041f*trail;
++        // Respect the shorter reachable leg. No scale, no horizontal pelvis correction.
++        for(int i=0;i<2;i++){
++            var h=b[i==0?RLEG:LLEG]; float sign=i==0?-1:1;
++            float x=sign*width-h.m30(),z=(side==sign?stride:-back)-h.m32();
++            float cap=(float)sqrt(max(.01f,.615f*.615f-x*x-z*z));
++            level=min(level,ankle+(cut && side==sign?liftFoot:0)+cap-(h.m31()-b[HIP].m31()));
++        }
++        float lift=(level-b[HIP].m31())*support;
++        for(Matrix4f m:b)m.m31(m.m31()+lift);
++        for(int i=0;i<2;i++){
++            int j=i==0?RLEG:LLEG;
++            float sign=i==0?-1:1;
++            var hip=b[j];var shinM=b[j+1];var shoe=b[j+2];
++            hip.getTranslation(start);
++            target.set(sign*width,ankle+(cut && side==sign?liftFoot:0),sign==side?stride:-back).sub(start);
++            float d=max(.01f,target.length());target.div(d);
++            // Project the pole into the bend plane; the knee stays ahead of the heel.
++            bend.set(sign*.34f,0,1);bend.fma(-bend.dot(target),target).normalize();
++            float along=min(thigh,(thigh*thigh-shin*shin+d*d)/(2*d));
++            knee.set(target).mul(along).fma((float)sqrt(max(0f,thigh*thigh-along*along)),bend);
++            align(hip,knee,support);
++            hip.transformPosition(start.set(0,-thigh,0));
++            shinM.setTranslation(start);
++            knee.negate().fma(d,target);
++            align(shinM,knee,support);
++            shinM.transformPosition(start.set(0,-shin,0));
++            shoe.getUnnormalizedRotation(original);
++            shoe.rotation(original.slerp(orient.rotationY(sign*(sign==side?.10f:.31f)),support)).setTranslation(start);
++        }
++        float lowest=min(sole(b[RFOOT]),sole(b[LFOOT]));
++        if(lowest<0||support<.999f)for(Matrix4f m:b)m.m31(m.m31()-lowest);
++    }
++    static float sole(Matrix4f m){
++        return m.m31()-.125f*(max(0,m.m11())+abs(m.m01())+abs(m.m21()));
++    }
++}
+--- a/mod/src/client/java/com/douluo/ui/client/CastFraming.java
++++ b/mod/src/client/java/com/douluo/ui/client/CastFraming.java
+@@ -42,6 +42,12 @@
+         double cap=distance*fraction/(max(y,x*1.54)*span);
+         double minimum=(first?.23:.36)*min(1.0,2.24/span);
+         cap=max(minimum,cap);
++        // Preserve first-person line of sight. Higher reach only appears where the
++        // camera can hold it. No extra meshes on a frame that is already full.
++        if(hero && !(weapon==5 && slot==1) && !FrameBudget.critical()){
++            double room=CelestialStage.ramp(first?2.25:1.5,first?6.1:4.4,distance);
++            raw*=1+room*(weapon==5 && slot==2?.23:slot==7?.055:.116);
++        }
+         if(raw<.88*cap)return raw;
+         // A smooth minimum avoids visible changes of speed during a lunge.
+         double mix=max(0,.24*cap-abs(raw-cap));
+--- /dev/null
++++ b/mod/src/client/java/com/douluo/ui/client/CastHands.java
+@@ -0,0 +1,175 @@
++package com.douluo.ui.client;
++
++import org.joml.Matrix4f;
++import org.joml.Vector3f;
++import static java.lang.Math.*;
++import static com.douluo.ui.client.PlayerBones.*;
++
++/** Camera-space accents. Target hand travel is in blocks. No changes to the view or the attack ray. */
++final class CastHands {
++
++    static void palm(CastBody body, Vector3f dst,int hand){
++        if(!body.enabled)return;
++        int w=body.w,s=body.seq;
++        float a=body.load,b=body.drive,c=body.pass,r=body.end,l=body.coil;
++        float x=0,y=0,z=0,sign=hand==0?-1:1;
++        // A positive local X moves a hand outward. Avoid treating the back hand as a mirror.
++        switch(w){
++            case 1 -> { // whole lever, second hand is solved against the haft outside this method
++                if(hand!=0)return;
++                x=.07f*a-.078f*b;y=.115f*a-.113f*b-.04f*c;z=-.089f*a+.082f*b;
++            }
++            case 2 -> { // catch lightning in the off claw, drive the lead claw
++                x=hand==0?.07f*a-.155f*b:.075f*c-.11f*l;
++                y=hand==0?.074f*a-.054f*b:.138f*a-.097f*c;
++                z=hand==0?.17f*b-.12f*a:.09f*a-.125f*b;
++            }
++            case 3 -> { // asymmetric wing tuck
++                x=-.12f*l+.09f*b;y=(hand==0?.116f:.065f)*a-.085f*c;
++                z=(hand==0?.086f:.03f)*b-.055f*a;
++            }
++            case 4 -> { // short double beat
++                x=hand==0?.04f*a-.12f*b:.074f*l-.085f*c;
++                y=.096f*a-.094f*(hand==0?b:c);z=hand==0?.163f*b-.096f*a:.134f*c-.105f*b;
++            }
++            case 5 -> {
++                if(s==1||s==-2||s==-3){
++                    if(hand==0){x=-.36f*a+.09f*c;y=-.065f*a+.085f*b;z=-.041f*a+.15f*b;}
++                    else{x=-.085f*a+.135f*b;y=.171f*a-.131f*b;z=.123f*a-.138f*b;}
++                }else if(s==2||s==-1){
++                    if(hand==0){x=.089f*a-.185f*b-.07f*c;y=.134f*a+.035f*b;z=-.126f*a+.203f*b;}
++                    else{x=-.214f*a+.156f*b;y=.181f*a-.14f*b;z=.083f*a-.112f*b;}
++                }else if(s==4||s==-4){
++                    if(hand==0){x=.058f*a-.072f*b;y=.175f*a-.102f*b;z=-.13f*a+.11f*b;}
++                    else{x=-.24f*a+.09f*l-.083f*b+.1f*c;y=.17f*a+.054f*l-.07f*b-.079f*c;z=.123f*l+.18f*b;}
++                }else{
++                    x=hand==0?.035f*l-.126f*b:-.118f*a+.085f*b;
++                    y=hand==0?.071f*l-.06f*c:.17f*a-.068f*c;z=hand==0?.10f*b:.093f*a-.095f*b;
++                }
++            }
++            case 6 -> {x=hand==0?.061f*a-.072f*b:-.139f*a+.107f*c;y=.148f*(hand==0?l:a)-.069f*b;z=hand==0?.11f*b:-.07f*c;}
++            case 7 -> {x=hand==0?-.202f*a+.11f*b:.089f*a-.144f*c;y=hand==0?.141f*l-.13f*c:-.05f*a+.13f*b;z=hand==0?.123f*b-.075f*a:.091f*c;}
++            case 8 -> {x=.083f*(hand==0?l:c)-.114f*(hand==0?b:a);y=sign*.1f*(a-c);z=.11f*(hand==1?l:b);}
++            case 9 -> {x=hand==0?-.115f*a+.05f*c:.057f*a-.11f*b;y=(hand==0?.093f:-.067f)*(a-b);z=hand==0?.092f*b:.132f*c;}
++            case 10 -> {x=hand==0?-.126f*l+.072f*c:.049f*b;y=hand==0?.124f*a-.07f*b:.058f*l;z=hand==0?.093f*b:.041f*a;}
++            case 11 -> {x=-.144f*a+.101f*(hand==0?b:c);y=.092f*l-.075f*c;z=hand==0?.139f*b:.084f*l;}
++            case 12 -> {x=hand==0?.067f*l-.141f*c:-.071f*a+.115f*b;y=.066f*(hand==0?a:b)-.096f*c;z=.129f*(hand==0?b:l);}
++            case 13 -> {x=hand==0?-.172f*a+.08f*c:.027f*b;y=hand==0?.153f*l-.046f*c:.033f*a;z=hand==0?.132f*b:.059f*l;}
++            case 14 -> {x=hand==0?-.127f*l+.087f*b:.041f*b;y=hand==0?.117f*b-.083f*a:.036f*l;z=hand==0?.13f*c:.067f*b;}
++            case 15 -> {x=hand==0?-.089f*a+.064f*c:.031f*a;y=hand==0?.111f*l-.065f*b:.049f*b;z=hand==0?.102f*b:.041f*c;}
++            case 16 -> {x=hand==0?.07f*a-.098f*c:-.077f*a+.117f*c;y=sign*(.085f*a-.114f*b);z=hand==0?.134f*b:-.11f*b;}
++            default -> {return;}
++        }
++        if(body.crossWind()){
++            // A low cross-draw opens the diagonal without placing a wrist at the reticle.
++            float f=body.frame,draw=CastBody.bump(f,0,1.65f,4.2f);
++            float set=body.gather,out=body.send,after=body.trail;
++            float far=hand==0?.408f-.424f*draw+.105f*set-.154f*out-.305f*after:
++                                    .353f+.132f*draw-.050f*set+.13f*out+.043f*after;
++            float h=hand==0?1.342f-.123f*draw+.282f*set-.005f*out-.155f*after:
++                                  1.279f+.095f*draw+.164f*set-.017f*out-.061f*after;
++            float ahead=hand==0?.452f+.116f*draw-.117f*set+.337f*out+.068f*after:
++                                      .496f-.061f*draw+.218f*set-.106f*out+.051f*after;
++            float influence=body.gain;
++            if(hand==0)far=max(far,-.045f+.395f*CastBody.smooth((h-1.23f)/.161f));
++            else h+=.076f*body.signal+.042f*body.opening;
++            dst.x+=(sign*far-dst.x)*influence;
++            dst.y+=(h-dst.y)*influence;
++            dst.z+=(ahead-dst.z)*influence;
++            return;
++        }
++        float g=body.gain;
++        float high=w==5?1.65f:1.62f;
++        float minX=w==5?.09f:w==1?.27f:.194f;
++        float xx=sign*dst.x+(x+.024f*r)*g;
++        float yy=min(high,max(1.17f,dst.y+(y-.034f*r)*g));
++        // Low draw can cross to the other side. Lift the wrist only when the target reappears.
++        if(w==5&&hand==0&&(s==1||s==-2||s==-3))minX-=.178f*a;
++        xx=max(minX+(w==5?.157f:.095f)*CastBody.smooth((yy-1.28f)/.184f),xx);
++        if(w==5&&hand==0)xx=max(xx,.361f*CastBody.smooth((yy-1.16f)/.18f));
++        if(w==5&&hand==1){
++            // Show the palm above the cuff even at the high point of the sign.
++            xx=max(.29f,xx);
++            yy+=.069f*body.signal+.065f*body.opening;
++        }
++        if(xx<.205f)yy=min(yy,1.39f);
++        dst.set(sign*min(.62f,xx),yy,max(.25f,min(.77f,dst.z+g*z)));
++    }
++    static void line(CastBody body,Vector3f axis){
++        if(!body.enabled||body.w!=5)return;
++        float a=body.load,b=body.drive,c=body.pass;
++        if(body.crossWind()){
++            float f=body.frame,draw=CastBody.bump(f,0,1.65f,4.2f);
++            float set=body.gather,out=body.send,after=body.trail;
++            // Keep the broad side of the blade readable on release and the low return.
++            float x=-.13f+.893f*draw+.02f*set+.712f*out+.988f*after;
++            float y=.381f-.71f*draw+.293f*set-.776f*out-.78f*after;
++            float z=1-.385f*draw-.139f*set-.177f*out-.48f*after;
++            float g=body.gain;
++            axis.x+=(x-axis.x)*g;
++            axis.y+=(y-axis.y)*g;
++            axis.z+=(z-axis.z)*g;
++            return;
++        }
++        switch(body.seq){
++            case 1,-2,-3 -> {
++                axis.x+=.48f*a-.134f*b;
++                axis.y-=.684f*a+.108f*c;
++            }
++            case 2,-1 -> {
++                axis.x+=.16f*b-.21f*a;
++                axis.y+=.292f*a-.29f*b;
++                axis.z+=.8f*b;
++            }
++            case 4,-4 -> {
++                axis.x-=.31f*a;
++                axis.y+=1.39f*a-.335f*b;
++                axis.z+=.18f*b;
++            }
++        }
++    }
++    // Hand-built articulated glove. Orient the hand relative to the solved wrist so that
++    // changing FOV or shoulder width cannot detach the fingers. Hand never drives a collider.
++    private final Matrix4f palm=new Matrix4f(),phalange=new Matrix4f();
++    private static final int BLUE=0x244165, MID=0x45769a, BONE=0x9ec2d8, GOLD=0xe1af56, LIGHT=0xaef2ff;
++    static boolean active(int w,boolean first,int using,boolean equipped){
++        return first&&using==0&&equipped&&w==5;
++    }
++    void show(FacetBatch f,Matrix4f[] bind,CastBody body){
++        var m=bind[LHAND];
++        float sig=body.signal,fan=body.opening,push=body.drive;
++        float lift=body.load,fold=.74f*(1-fan);
++        float pitch=.93f-1.04f*sig-.41f*fan+.43f*push;
++        if(body.enabled&&body.seq==4)pitch+=.32f*push;
++        palm.translation(m.m30(),m.m31(),m.m32())
++                .rotateYXZ(-.07f-.12f*push,pitch,.08f+.079f*sig-.22f*fan).scale(1.13f,1.19f,1.07f);
++        f.block(palm,BLUE,0,.054,0,.188,.139,.104);
++        f.block(palm,MID,0,.07,-.043,.158,.094,.04);
++        f.block(palm,GOLD,0,.01,0,.209,.027,.118);
++        f.block(palm,BONE,0,.104,-.058,.142,.015,.026);
++        f.gem(palm,GOLD,0,.061,-.063,.037,.046,.016);
++        f.gem(palm,LIGHT,0,.062,-.075,.019,.027,.011);
++        for(int i=0;i<4;i++){
++            float s=(i-1.5f),l=i==3?.83f:i==2?.96f:i==1?1:.95f;
++            float lock=i<2?sig:0;
++            float bend=.087f+fold*(1-lock)*(i<2?.94f:1.19f);
++            float spread=fan*(.149f+.015f*lift)+.018f;
++            phalange.set(palm).translate(s*.045f,.117f,0)
++                    .rotateZ(-s*spread).rotateX(bend*.72f+.046f*i);
++            segment(f,.057f*l,.040f,MID,true);
++            phalange.rotateX(bend*.94f);
++            segment(f,.049f*l,.037f,BLUE,true);
++            phalange.rotateX(bend*.64f);
++            segment(f,.036f*l,.032f,lock>.64f?LIGHT:BONE,false);
++        }
++        phalange.set(palm).translate(-.079f,.027f,.01f).rotateZ(.83f+.21f*fan).rotateX(fold*.94f);
++        segment(f,.063f,.05f,MID,true);
++        phalange.rotateZ(-.52f).rotateX(.62f*fold);
++        segment(f,.048f,.043f,BONE,false);
++    }
++    private void segment(FacetBatch f,float h,float w,int color,boolean band){
++        f.block(phalange,color,0,h*.5f,0,w,h+.005f,w);
++        if(band)f.block(phalange,GOLD,0,h*.81f,-.003f,w+.002f,.009f,w);
++        phalange.translate(0,h,0);
++    }
++}
+--- a/mod/src/client/java/com/douluo/ui/client/CelestialStage.java
++++ b/mod/src/client/java/com/douluo/ui/client/CelestialStage.java
+@@ -74,6 +74,7 @@
+         final int wave;
+         final boolean basic,self,first;
+         double opacity,facing;
++        void tilt(double angle){root.rotateX((float)angle);}
+         int tint;
+         private int emitted;
+         boolean drew(){return emitted>0;}
+@@ -166,6 +167,7 @@
+     }
+     private static void cast(SceneFrame ctx,Cue c){
+         if(c.boss!=null){EncounterScore.play(ctx,c);return;}
++        if(c.cut()){c.modeled=true;return;}
+         int w=c.weapon;
+         boolean sample=c.key.equals("status/water");
+         if(w==0 && (sample || c.kind==SpiritSurfaces.SEA))w=18;
+@@ -260,6 +262,7 @@
+             var effects=statuses?atlas(19):null;
+             StatusScene.surfaces(ctx,effects,true);
+             for(var c:cues)if(c.hero && c.weapon>0)cast(ctx,c);
++            ContactAccent.bladePetals(ctx);
+             project(ctx,mc.player,forms.get(mc.player.getUuid()),true);
+             for(var c:cues)if(c.hero && c.weapon==0)cast(ctx,c);
+             if(GraceStage.present() && !FrameBudget.critical() && calls>0 && budget>2000){
+--- a/mod/src/client/java/com/douluo/ui/client/ContactAccent.java
++++ b/mod/src/client/java/com/douluo/ui/client/ContactAccent.java
+@@ -22,7 +22,7 @@
+     }
+ 
+     static void receive(int actorId,int victimId,Vec3d point,Vec3d axis,int family,int reaction,
+-                        int element,int tint,float strength){
++                        int element,int tint,float strength,int spell){
+         var mc=MinecraftClient.getInstance();
+         if(mc.world==null || mc.player==null || mc.isPaused() || point==null || axis==null)return;
+         if(world.get()!=mc.world){
+@@ -39,8 +39,32 @@
+             if(actor instanceof net.minecraft.entity.player.PlayerEntity && actor.isInvisibleTo(mc.player)
+                     || target instanceof net.minecraft.entity.player.PlayerEntity && target.isInvisibleTo(mc.player))return;
+         }
++        if(spell==502 && reaction==0 && victimId>=0)SpiritSurfaces.bladeContact(actorId,victimId,point);
+         pool.offer(SceneDirector.time(),actorId,victimId,point.x,point.y,point.z,axis.x,axis.y,axis.z,
+-                family,reaction,element,tint,strength,local,sqrt(mc.player.squaredDistanceTo(point)));
++                family,reaction,element,tint,strength,local,sqrt(mc.player.squaredDistanceTo(point)),spell);
++    }
++
++    /** Only the confirmed point blossoms. Runs inside the existing atlas render pass. */
++    static void bladePetals(SceneFrame ctx){
++        if(ctx.world()==null || world.get()!=ctx.world())return;
++        Vec3d eye=ctx.camera().getPos();
++        boolean critical=FrameBudget.critical();
++        int count=pool.choose(CinematicLens.clock(ctx.tickDelta()),eye.x,eye.y,eye.z,critical?2:6);
++        var player=MinecraftClient.getInstance().player;
++        for(int i=0;i<count;i++){
++            var m=pool.visible[i];
++            if(m.spell!=502 || m.reaction!=0 || m.victim<0 || m.age<0 || m.age>=3.4)continue;
++            boolean mine=player!=null && player.getId()==m.actor;
++            if(critical && !mine)continue;
++            var book=CelestialStage.atlas(5);
++            if(book==null)return;
++            double alpha=m.opacity*(mine?.91:.68)*(SceneOptions.current.flash?1.:.73);
++            double yaw=atan2(-m.nx,-m.nz);
++            var act=new CelestialStage.Act(ctx,book,new Vec3d(m.x,m.y,m.z),5,2,yaw,
++                    m.age,1.,m.age/3.4,m.scale,alpha,false,mine,0);
++            act.tilt(asin(max(-1,min(1,m.ny))));
++            RegaliaScore.bladePetals(act,critical || i>=2);
++        }
+     }
+ 
+     /** Submit once after the other meshes, before LightBatch acquires the shared builder. */
+@@ -100,6 +124,8 @@
+                        (float)(scale*m.nx),(float)(scale*m.ny),(float)(scale*m.nz),0,
+                        (float)(m.x-cx),(float)(m.y-cy),(float)(m.z-cz),1);
+             paint(m,lod);
++            if(m.spell==502 && m.reaction==0 && m.victim>=0)
++                BladeWind.impact(batch,matrix,m.age,alpha*(SceneOptions.current.flash?1:.73),lod);
+         }
+         @Override void triangle(int rgb,double opacity,double x,double y,double z,
+                                 double a,double b,double c,double i,double j,double k){
+--- a/mod/src/client/java/com/douluo/ui/client/ContactAccentPool.java
++++ b/mod/src/client/java/com/douluo/ui/client/ContactAccentPool.java
+@@ -6,7 +6,7 @@
+ /** Small, world-independent set of contact planes. No actor, world or particle handles. */
+ final class ContactAccentPool {
+     static final class Mark {
+-        int actor,victim,family,reaction,element,tint,tick,seed,priority;
++        int actor,victim,family,reaction,element,tint,tick,seed,priority,spell;
+         double start,life,x,y,z;
+         // Local X, local Y, then surface normal. Positive depth points out of the surface.
+         double ax,ay,az,bx,by,bz,nx,ny,nz;
+@@ -66,6 +66,10 @@
+ 
+     void offer(int tick,int actor,int victim,double x,double y,double z,double dx,double dy,double dz,
+                int family,int reaction,int element,int tint,float strength,boolean local,double distance){
++        offer(tick,actor,victim,x,y,z,dx,dy,dz,family,reaction,element,tint,strength,local,distance,0);
++    }
++    void offer(int tick,int actor,int victim,double x,double y,double z,double dx,double dy,double dz,
++               int family,int reaction,int element,int tint,float strength,boolean local,double distance,int spell){
+         if(!Double.isFinite(x*x+y*y+z*z+dx*dx+dy*dy+dz*dz+distance) ||
+                 !Float.isFinite(strength) || family<1 || family>5 || reaction<0 || reaction>5 ||
+                 distance>(local?46:34) || abs(x)>3.1e7 || abs(z)>3.1e7 || abs(y)>1e6)return;
+@@ -80,7 +84,7 @@
+                 continue;
+             }
+             boolean same=m.actor==actor;
+-            if(same && tick-m.tick<=1 && (victim>=0 && m.victim==victim || m.distance2(x,y,z)<.21)){
++            if(same && tick-m.tick<=1 && (victim>=0 && m.victim==victim || (!(spell==502 && victim>=0 && m.victim>=0) && m.distance2(x,y,z)<.21))){
+                 // Collapse a weapon, its enchantment and a simultaneous tile hit.
+                 if(priority<=m.priority){
+                     if(m.element==0 && element!=0)m.residue(element);
+@@ -100,7 +104,7 @@
+             }
+             if(weakest==null || merit(m,tick)<merit(weakest,tick))weakest=m;
+         }
+-        if(byActor>=(local?4:2)){
++        if(byActor>=(spell==502 && victim>=0?5:local?4:2)){
+             if(own==null || own.priority>=priority)return;
+             vacant=own;
+         }else if(total>=6){
+@@ -111,7 +115,7 @@
+             vacant=weakest;
+         }
+         Mark m=vacant;
+-        m.actor=actor;m.victim=victim;m.family=family;m.reaction=reaction;
++        m.spell=spell;m.actor=actor;m.victim=victim;m.family=family;m.reaction=reaction;
+         m.x=x;m.y=y;m.z=z;m.frame(dx,dy,dz);
+         m.strength=strength;m.tint=tint&0xffffff;m.tick=tick;m.start=max(clock,tick);
+         m.priority=priority;m.seed=tick*137+actor*523+victim*179+family*71;
+--- a/mod/src/client/java/com/douluo/ui/client/FacetBatch.java
++++ b/mod/src/client/java/com/douluo/ui/client/FacetBatch.java
+@@ -13,6 +13,22 @@
+     static void init(){
+         net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback.EVENT.register(event ->
+                 event.register(new net.minecraft.util.Identifier("douluoui","facets"),VertexFormats.POSITION_COLOR,s->armour=s));
++    }
++    // When a shader pack owns the hand pass, join its buffer instead of drawing
++    // a separate colour shader before that pass has been composed.
++    private static final net.minecraft.util.Identifier HAND_WHITE =
++            new net.minecraft.util.Identifier("minecraft","textures/misc/white.png");
++    private VertexConsumer hand;
++    private org.joml.Matrix3f handNormal;
++    private int handLight;
++    FacetBatch(net.minecraft.client.util.math.MatrixStack.Entry entry,VertexConsumerProvider buffers,int light){
++        view=entry.getPositionMatrix();camera=Vec3d.ZERO;transparent=false;buffer=null;
++        hand=buffers.getBuffer(RenderLayer.getEntityCutoutNoCull(HAND_WHITE));
++        handNormal=entry.getNormalMatrix();handLight=light;
++    }
++    private void handVertex(Vector3f p,int r,int g,int b,float u,float v){
++        hand.vertex(view,p.x,p.y,p.z).color(r,g,b,alpha).texture(u,v)
++                .overlay(OverlayTexture.DEFAULT_UV).light(handLight).normal(handNormal,n.x,n.y,n.z).next();
+     }
+     private final Matrix4f view;
+     private final Vec3d camera;
+@@ -55,7 +71,13 @@
+         n.normalize();
+         double f=light*(.76+.22*n.y+.19*Math.abs(n.x*.65+n.z*.76));
+         int r=(int)Math.min(255,(rgb>>16&255)*f),g=(int)Math.min(255,(rgb>>8&255)*f),bl=(int)Math.min(255,(rgb&255)*f);
+-        vertex(a,r,g,bl);vertex(b,r,g,bl);vertex(c,r,g,bl);
++        if(hand!=null){
++            // Entity layers consume quads. Repeat the last corner to preserve this triangle.
++            handVertex(a,r,g,bl,0,0);handVertex(b,r,g,bl,1,0);
++            handVertex(c,r,g,bl,1,1);handVertex(c,r,g,bl,1,1);
++        }else{
++            vertex(a,r,g,bl);vertex(b,r,g,bl);vertex(c,r,g,bl);
++        }
+     }
+     void tri(Matrix4f m,int color,double x,double y,double z,double u,double v,double w,double i,double j,double k){
+         face(point(m,0,x,y,z),point(m,1,u,v,w),point(m,2,i,j,k),color,1.06);
+@@ -116,6 +138,7 @@
+         plate(local,color,0,len*.5,0,r,len*.5,r,end/r,detail==0?4:7);
+     }
+     @Override public void close(){
++        if(hand!=null)return;
+         BufferBuilder.BuiltBuffer built=buffer.endNullable();
+         if(built==null)return;
+         var previous=RenderSystem.getShader();
+--- a/mod/src/client/java/com/douluo/ui/client/GripSolver.java
++++ b/mod/src/client/java/com/douluo/ui/client/GripSolver.java
+@@ -12,6 +12,8 @@
+ /** A two-link solve on top of authored torso, hip, wrist and foot keys.
+  * Targets are actor-local. They never move the entity or widen the server hit. */
+ final class GripSolver {
++    final CastBody cast=new CastBody();
++    final CastHands glove=new CastHands();
+     final PoseImpact impact=new PoseImpact();
+     private final Vector3f goal=new Vector3f(),axis=new Vector3f(),normal=new Vector3f();
+     private final Vector3f pole=new Vector3f(),origin=new Vector3f(),elbow=new Vector3f();
+@@ -336,6 +338,7 @@
+             float floor=claw?.194f:.153f;
+             x=sign*max(sign*x,floor+(clearance-floor)*fade((y-(claw?1.22f:1.26f))/.22f));
+             goal.set(x,y,z);
++            CastHands.palm(cast,goal,side);
+             if(w==1 && side==0){
+                 // The camera looks down the haft rather than into its broad head.
+                 // Solve the near hand and the butt together. Clamping each palm
+@@ -377,6 +380,7 @@
+             // Clear the leading vambrace on a low, outward draw.
+             float lift=.24f*fade(-dx);
+             axis.set(dx*.91f+.16f*swing,.25f+dy*.98f+lift,.65f+.56f*dz);
++            CastHands.line(cast,axis);
+             axis.lerp(pivot.set(-.07f,.67f,.93f),1-cameraEdge);
+             axis.normalize();
+             float depth=socket.m32()+.186f;
+@@ -398,7 +402,9 @@
+         for(int i=RARM;i<=OFF;i++){
+             if(i>LHAND && i<WEAPON)continue;
+             var m=b[i];
+-            if(clawSide)m.m31(m.m31()-.008f).m32(m.m32()+.092f);
++            if(w==5 && !clawSide && (i>=LARM&&i<=LHAND||i==OFF))
++                m.m31(m.m31()+.009f).m32(m.m32()+.061f);
++            else if(clawSide)m.m31(m.m31()-.008f).m32(m.m32()+.092f);
+             else m.m31(m.m31()-.054f).m32(m.m32()+.135f);
+         }
+     }
+--- a/mod/src/client/java/com/douluo/ui/client/ImpactFootprintArt.java
++++ b/mod/src/client/java/com/douluo/ui/client/ImpactFootprintArt.java
+@@ -37,9 +37,17 @@
+             for(int i=0;i<casts.size() && remaining>0;i++){
+                 var cast=casts.get(i);
+                 double drive=cast.energy(time);
+-                if(drive<.02 || cast.shape.count==0)continue;
++                if(drive<.02 || cast.shape.count==0 && cast.shape.wind==null)continue;
+                 int n=min(remaining,cast.shape.count);
+                 int color=cast.rgb&0xffffff;
++                if(cast.shape.wind!=null){
++                    if(!cast.local && FrameBudget.critical())continue;
++                    if(batch==null)batch=new FacetBatch(ctx,true);
++                    cast.shape.wind.draw(batch,eye,time-cast.first,!ctx.camera().isThirdPerson(),
++                            cast.local,cast.local?lod:0,SceneOptions.current.flash);
++                    remaining-=min(remaining,cast.local?9:5);
++                    continue; // The blade has its own travelling silhouette, never light the full path early.
++                }
+                 for(int k=0;k<n;k++){
+                     // If the budget shrinks, distribute what remains around the
+                     // entire perimeter, never just the near half of a circle.
+--- a/mod/src/client/java/com/douluo/ui/client/ImpactFootprintShape.java
++++ b/mod/src/client/java/com/douluo/ui/client/ImpactFootprintShape.java
+@@ -28,6 +28,7 @@
+     final Intent intent;
+     final Vec3d origin,eye,packet;
+     final int code;
++    final BladeWind wind;
+     final Tile[] tiles=new Tile[42];
+     int count;
+     Vec3d center,cap;
+@@ -38,6 +39,7 @@
+ 
+     ImpactFootprintShape(int spirit,CombatBook.Skill skill,Vec3d feet,Vec3d to,double eyeHeight){
+         code=spirit*100+skill.slot();g=skill.geometry();
++        wind=code==502?new BladeWind():null;
+         origin=feet;packet=to;
+         eye=feet.add(0,eyeHeight,0);
+         intent=skill.damage().hits()>0?Intent.STRIKE:code==1602?Intent.CONTROL:
+@@ -137,6 +139,7 @@
+         Vec3d direction=cap.subtract(eye);
+         double length=direction.length();
+         radius=g.halfWidth();
++        if(wind!=null)wind.bake(eye,cap,radius,sight,level);
+         if(length<.17 || radius<=0)return;
+         Vec3d f=direction.multiply(1/length);
+         double horizontal=f.horizontalLength();
+--- a/mod/src/client/java/com/douluo/ui/client/ImpactStage.java
++++ b/mod/src/client/java/com/douluo/ui/client/ImpactStage.java
+@@ -35,7 +35,7 @@
+                         !matches(instance,actor,caster) || !matches(instance,victim,target) || mc.isPaused())return;
+                 boolean local=actor==mc.player.getId() || victim==mc.player.getId();
+                 ImpactMotion.receive(actor,victim,point,axis,family,reaction,strength);
+-                ContactAccent.receive(actor,victim,point,axis,family,reaction,element,tint,strength);
++                ContactAccent.receive(actor,victim,point,axis,family,reaction,element,tint,strength,spell);
+                 ImpactAudio.contact(actor,victim,point,family,reaction,element,strength,raw,spell,armor,local);
+             });
+         });
+--- a/mod/src/client/java/com/douluo/ui/client/MartialRig.java
++++ b/mod/src/client/java/com/douluo/ui/client/MartialRig.java
+@@ -232,6 +232,7 @@
+             boolean armId=id==PlayerBones.RARM || id==PlayerBones.RELBOW || id==PlayerBones.LARM || id==PlayerBones.LELBOW;
+             omitted[i]=first && (id>=0?!(hand || (clawFirst && handId)):(b.parent<0 || omitted[b.parent]));
+             if(clawFirst && armId)omitted[i]=true;
++            if(first && pose.castGlove && id==PlayerBones.LHAND)omitted[i]=true;
+             if(using!=0){
+                 boolean right=id==PlayerBones.WEAPON || id>=PlayerBones.RARM && id<=PlayerBones.RHAND;
+                 boolean left=id==PlayerBones.OFF || id>=PlayerBones.LARM && id<=PlayerBones.LHAND;
+@@ -255,6 +256,10 @@
+                         pose.bind[PlayerBones.LHAND].m32()).translate(0,first?.09f:.154f,first?.056f:.123f);
+                 if(first)m.scale(.57f);
+             }else m.translate(b.x,b.y,b.z);
++            if(first && pose.castGlove && (id==PlayerBones.LELBOW || id==PlayerBones.RELBOW))
++                m.scale(.76f,1f,.76f);
++            if(first && pose.castGlove && (id==PlayerBones.LARM || id==PlayerBones.RARM))
++                m.scale(.72f,1f,.72f);
+             if(b.name.startsWith("orbit"))m.rotateY(age*(i%2==0?.053f:-.034f));
+             if(b.name.startsWith("crown"))m.rotateZ(age*.038f);
+             if(b.name.startsWith("wingSpider"))m.rotateX((float)Math.sin(age*.18+i*.31)*.14f);
+--- a/mod/src/client/java/com/douluo/ui/client/MartialScore.java
++++ b/mod/src/client/java/com/douluo/ui/client/MartialScore.java
+@@ -747,9 +747,12 @@
+         m(5,1,10,Whip, // 七杀剑斩
+             k(Pluck,Cover,Brow,Scythe),k(Turn,Hip,Guard,ArcL),k(Slip,Drive,Wing,Rim),
+             k(Back,Sweep,Cast,ArcR),k(Step,Waist,Close,TuckR));
+-        m(5,2,12,Steel, // 剑气纵横
+-            k(Ready,Guard,Close,Pin),k(Fold,Brow,GripH,Bar),k(Bow,Point,Seal,Blade),
+-            k(Turn,Thrust,Cup,Nose),k(Brace,Guard,Rib,Gold));
++        m(5,2,12,new Rhythm(.19f,.635f,.36f,.77f,.175f), // 剑气纵横
++            k(new Base(21,31,5,10,52,10,0,-2,-6),new Palm(-13,-31,44,-61,22),Fan,new Edge(66,-28,58)),
++            k(new Base(-10,-54,13,-16,54,16,0,-6,6),new Palm(52,24,-14,70,36),Point,new Edge(-61,37,15)),
++            k(new Base(25,49,-13,25,71,11,0,-4,-9),new Palm(8,-10,83,-56,21),Trail,new Edge(19,-18,-51)),
++            k(new Base(27,54,-14,25,74,12,0,-5,-11),new Palm(-33,-32,43,-119,22),Wing,new Edge(79,-24,-90)),
++            k(Step,Rib,Cast,new Edge(-26,21,16)));
+         m(5,3,13,Wave, // 七杀剑意
+             k(Hush,LowF,Seal,Scar),k(Low,Floor,Rib,Plow),k(Leap,Raise,Trail,Split),
+             k(Hover,High,Waist,Sky),k(Step,Ear,Cup,Tilt));
+--- a/mod/src/client/java/com/douluo/ui/client/PlayerBones.java
++++ b/mod/src/client/java/com/douluo/ui/client/PlayerBones.java
+@@ -19,6 +19,7 @@
+     static final int HIP=0,CHEST=1,HEAD=2,RARM=3,RELBOW=4,RHAND=5,LARM=6,LELBOW=7,LHAND=8,
+             RLEG=9,RKNEE=10,RFOOT=11,LLEG=12,LKNEE=13,LFOOT=14,WEAPON=15,OFF=16;
+     static final float UNIT=1f/16, DEG=(float)(Math.PI/180);
++    boolean castGlove;
+     int ornaments;
+     float wingSpread,wingBeat,bank;
+     final Matrix4f[] bind=new Matrix4f[17];
+@@ -170,11 +171,14 @@
+                           float r,float g,float b,boolean first){
+         for(Part shape:parts){
+             if(first && (shape.joint<RARM || shape.joint>LHAND))continue;
++            if(first && castGlove && shape.joint==LHAND)continue;
+             if(shape.toggle!=null && !p.isPartVisible(shape.toggle))continue;
+             matrices.push();
+             var en=matrices.peek();
+             en.getPositionMatrix().mul(bind[shape.joint]).rotateX((float)Math.PI);
+             en.getNormalMatrix().mul(normal.set(bind[shape.joint])).rotateX((float)Math.PI);
++            if(first && castGlove && shape.joint>=RARM && shape.joint<=LHAND)
++                en.getPositionMatrix().scale(.77f,1f,.77f);
+             shape.box.renderCuboid(en,out,light,overlay,r,g,b,1);
+             matrices.pop();
+         }
+--- a/mod/src/client/java/com/douluo/ui/client/PlayerStage.java
++++ b/mod/src/client/java/com/douluo/ui/client/PlayerStage.java
+@@ -207,6 +207,10 @@
+                 impact.body(visual,p.isOnGround());
+                 visible=visual;
+             }
++            boolean poseActive=standing && flight==null && using==0 && !p.hasVehicle() && !p.isClimbing() &&
++                    !p.isUsingRiptide() && !p.isFallFlying() && !MantleStage.eating(p) && !p.isTouchingWater();
++            grip.cast.sample(w,seq,frame,poseActive,stride);
++            if(grip.cast.enabled)grip.cast.torso(visible);
+             var key=first?grip.cameraPose(visible,handKey):visible;
+             float pitch=first?0:p.getPitch(dt)*look*(flight==null?1:1-.60f*flight.air(age));
+             bones.solve(key,PlayerBones.slim(p),pitch,first?0:turn*(1-aim)*look,0,first);
+@@ -214,6 +218,8 @@
+                     Math.abs(MathHelper.wrapDegrees(key[18]))<55){
+                 bones.plant(flight==null?Math.max(0,key[22]*.01f):0,flight==null?1:1-flight.air(age));
+             }
++            grip.cast.stance(bones.bind,key,!first && poseActive && p.isOnGround() && p.getPose()==EntityPose.STANDING);
++            grip.cast.collar(bones.bind,first);
+             if(using!=0)grip.item(bones.bind,p,key,dt,first);
+             else if(!MantleStage.eating(p) && (action>0 || flight==null && standing && !p.hasVehicle() && !p.isClimbing()))
+                 grip.apply(bones.bind,w,seq,frame,pitch,first,key);
+@@ -400,14 +406,23 @@
+         stack.scale(.85f,.85f,.85f);
+         var rig=(b.outfit!=0 || b.seq!=0)?b.binder.rig():null;
+         boolean clawFirst=rig!=null && rig.isClaw();
++        b.bones.castGlove=CastHands.active(b.w,true,b.using,rig!=null && !clawFirst && !MantleStage.eating(p));
+         // 兽武魂利爪：跳过原版皮肤手臂，只画骨骼利爪，防止被皮肤手臂/旧取景挡住。
+         if(!clawFirst)b.bones.paint(p,stack,buffers,light,true,b.outfit>0);
+         else b.bones.paint(p,stack,buffers,light,true,true,true);
+         held(p,b,stack,buffers,light,false);held(p,b,stack,buffers,light,true);
++        boolean shaderHands=rig!=null && FrameBudget.iris();
++        if(shaderHands){
++            try(var batch=new FacetBatch(stack.peek(),buffers,light)){
++                rig.equip(batch,FIRST_IDENTITY,b.bones,SceneDirector.time()+dt,true,b.using);
++                if(b.bones.castGlove)b.grip.glove.show(batch,b.bones.bind,b.grip.cast);
++            }
++        }
+         buffers.draw();
+-        if(rig!=null && !Tessellator.getInstance().getBuffer().isBuilding()){
++        if(rig!=null && !shaderHands && !Tessellator.getInstance().getBuffer().isBuilding()){
+             try(var batch=new FacetBatch(stack.peek().getPositionMatrix())){
+                 rig.equip(batch,FIRST_IDENTITY,b.bones,SceneDirector.time()+dt,true,b.using);
++                if(b.bones.castGlove)b.grip.glove.show(batch,b.bones.bind,b.grip.cast);
+             }
+         }
+         if(b.outfit>0 || b.seq!=0 || MantleStage.eating(p))
+--- a/mod/src/client/java/com/douluo/ui/client/RegaliaScore.java
++++ b/mod/src/client/java/com/douluo/ui/client/RegaliaScore.java
+@@ -85,6 +85,27 @@
+             }
+         }
+     }
++    /** An outer pair peels away from the blade. A delayed, thinner pair folds back. */
++    static void bladePetals(Act a,boolean lean){
++        double t=a.age;
++        double bloom=ramp(-.2,.81,t)*(1-ramp(1.02,3.32,t));
++        double fan=.16+.84*bloom;
++        double light=(.61+.39*ramp(0,.41,t))*(1-ramp(1.06,3.28,t));
++        for(int sign:D){
++            a.opacity=light;
++            a.place(2,sign*.567*fan,-sign*.32*fan,.07+.31*bloom,
++                    .89*fan,.71*fan,.67*fan,.11,sign*(.21+.177*bloom),sign*(1.21+.32*bloom));
++        }
++        if(!lean && t>.15){
++            double inner=ramp(.15,1.,t)*(1-ramp(1.06,2.81,t));
++            for(int sign:D){
++                a.opacity=light*.71*inner;
++                a.place(2,-sign*.282*inner,-sign*.126*inner,-.145+.2*inner,
++                        .60*inner,.45*inner,.49*inner,-.15,sign*.29,sign*(.38+.61*inner));
++            }
++        }
++        a.opacity=1.;
++    }
+     private static void sword(Act a){
+         double w=a.wind,p=a.release,t=a.age;
+         switch(a.slot){
+@@ -94,8 +115,9 @@
+                 a.piece(3,.491-.613*w,.078,.172,.79,.171,yaw+.44,.264);
+             }
+             case 2->{
+-                a.place(3,0,.014,.617*p,.918,.831,1.393,-.028,.032,.682*w+1.133*p);
+-                for(int d:D)a.place(2,.527*d,.04-.384*d,-.29,.693,.651,.634,.113,.274*d,1.33*d);
++                // The hand holds the only physical weapon. BladeWind renders the travelling
++                // pressure edge at the collision footprint. Contact blossoms are server driven.
++                return;
+             }
+             case 3->{
+                 a.body(0,.168-.143*p,-.211,.787,.774+.791*w,.027,t*.131);
+--- a/mod/src/client/java/com/douluo/ui/client/Shoulder.java
++++ b/mod/src/client/java/com/douluo/ui/client/Shoulder.java
+@@ -21,7 +21,7 @@
+     static void tick(MinecraftClient c){
+         if(!SceneOptions.current.camera || !SceneOptions.current.shoulder){reset();return;}
+         boolean form=SceneDirector.embodied(c.player);
+-        boolean active=CombatInput.locked() || form;
++        boolean active=CombatHud.combat() || CombatInput.locked() || form;
+         previous=amount;last=strength;
+         amount=MathHelper.lerp(.23f,amount,active?1:0);
+         strength=MathHelper.lerp(.16f,strength,form?1:0);
+@@ -51,10 +51,10 @@
+         Vec3d pivot=original.add(axis.multiply(r));
+         double weight=blend*BossStage.ease(.83,3.8,r);
+         double rise=(.18+.31*extension)*weight;
+-        double reach=(.35+1.32*extension)*weight;
++        double reach=(.10+1.32*extension)*weight;
+         // A nearly axial camera hides the enemy behind the player's head.
+         // Offset along camera-right and converge at the actual selected depth.
+-        double side=(.94+.23*extension)*weight*(1-BossStage.ease(52,81,abs(pitch)));
++        double side=(1.21+.13*extension)*weight*(1-BossStage.ease(52,81,abs(pitch)));
+         double az=toRadians(yaw);
+         Vec3d goal=original.add(-cos(az)*side,rise,-sin(az)*side).subtract(axis.multiply(reach));
+         double safe=weight>0?CinematicLens.clearance(player,pivot,goal):1;
+--- a/mod/src/client/java/com/douluo/ui/client/SkillEffectInfo.java
++++ b/mod/src/client/java/com/douluo/ui/client/SkillEffectInfo.java
+@@ -16,7 +16,8 @@
+         var s=CombatBook.skill(w,k);
+         var d=s.damage(); var g=s.geometry();
+         var lines=new ArrayList<String>();
+-        if(d.hits()>0)lines.add("本体 "+d.perHit()+" × "+d.hits()+" 段"
++        if(w==5 && k==2)lines.add("依次造成 64 / 48 / 32 / 24 / 16 基础伤害");
++        else if(d.hits()>0)lines.add("本体 "+d.perHit()+" × "+d.hits()+" 段"
+             +(d.dotSeconds()>0?"，续伤 "+d.dotPerSecond()+" × "+d.dotSeconds()+" 秒":"")
+             +"，合计 "+d.full()+" 基础伤害");
+         if(s.echo()>0)lines.add("独立副弹 "+s.echo()+"，只命中一个敌人");
+@@ -31,7 +32,7 @@
+         };
+         lines.add(range+"，上限 "+s.targetCap()+" 个目标");
+         lines.add("起手 "+s.startupTicks()/20.0+" 秒"+(d.hits()>1?"，段间隔 "+d.intervalTicks()/20.0+" 秒":""));
+-        if(d.hits()>0&&s.targetCap()>1)lines.add("次目标承受本体的 "+s.secondaryPct()+"%");
++        if((w!=5 || k!=2)&&d.hits()>0&&s.targetCap()>1)lines.add("次目标承受本体的 "+s.secondaryPct()+"%");
+         lines.add(s.effects());
+         if(k==7) lines.add("第七环解锁，真身 15 秒，后续武魂攻击增伤 20%");
+         return lines.toArray(new String[0]);
+--- a/mod/src/client/java/com/douluo/ui/client/SpiritJournal.java
++++ b/mod/src/client/java/com/douluo/ui/client/SpiritJournal.java
+@@ -134,8 +134,9 @@
+         var skill=CombatBook.skill(weapon,slot);var budget=skill.damage();
+         fit(d,"["+KeyCaps.label(KeyCaps.skill(slot))+"] "+skill.name(),x,165,122,GREEN);
+         fit(d,"魂力 "+skill.mp()+"   冷却 "+seconds(skill.cdTicks())+" 秒   前摇 "+skill.startupTicks()+" 刻",329,165,178,PAPER);
+-        fit(d,"直伤  "+budget.perHit()+" × "+budget.hits()+"      持续  "+budget.dotPerSecond()+" × "+budget.dotSeconds()+" 秒     追击  "+skill.echo(),x,184,306,PAPER);
+-        fit(d,area(skill.geometry())+"     至多 "+skill.targetCap()+" 目标     次目标 "+skill.secondaryPct()+"%",x,203,306,DIM);
++        if(weapon==5 && slot==2)fit(d,"依次命中  64 / 48 / 32 / 24 / 16   每个目标只算一次",x,184,306,PAPER);
++        else fit(d,"直伤  "+budget.perHit()+" × "+budget.hits()+"      持续  "+budget.dotPerSecond()+" × "+budget.dotSeconds()+" 秒     追击  "+skill.echo(),x,184,306,PAPER);
++        fit(d,area(skill.geometry())+"     至多 "+skill.targetCap()+" 目标"+(weapon==5 && slot==2?"     按剑锋接触顺序":"     次目标 "+skill.secondaryPct()+"%"),x,203,306,DIM);
+         paragraph(d,skill.effects(),x,221,306,0xb0d7cd,3);
+     }
+     static String seconds(int t){return t%20==0?Integer.toString(t/20):Float.toString(t/20f);}
+--- a/mod/src/client/java/com/douluo/ui/client/SpiritSurfaces.java
++++ b/mod/src/client/java/com/douluo/ui/client/SpiritSurfaces.java
+@@ -27,6 +27,34 @@
+         final Vec3d start;
+         Vec3d end;
+         ImpactFootprint footprint;
++        int[] bladeVictims;
++        int bladeCount;
++        double stopAt=Double.POSITIVE_INFINITY;
++        boolean cut(){
++            return footprint!=null && footprint.shape.code==502 && !repeat;
++        }
++        /** A server contact changes only the cue. Never infer hits from a client-side cast. */
++        void touch(int victim,Vec3d contact){
++            if(bladeVictims==null)bladeVictims=new int[5];
++            for(int i=0;i<bladeCount;i++)if(bladeVictims[i]==victim)return;
++            if(bladeCount>=5)return;
++            bladeVictims[bladeCount++]=victim;
++            Vec3d eye=footprint.shape.eye, v=end.subtract(eye);
++            if(bladeCount==5){
++                double distance=max(0,contact.subtract(eye).dotProduct(v.normalize()));
++                stopAt=min(stopAt,distance);
++            }
++            var wake=footprint.shape.wind;
++            if(wake!=null){
++                wake.narrow(bladeCount,stopAt);
++                wake.respond(contact,max(0.,now()-footprint.first));
++            }
++        }
++        double bladeTip(double post){
++            double d=com.douluo.ui.SwordFlight.front(post);
++            double form=.68+1.33*smooth(-7.5,-1.24,post);
++            return min(stopAt,min(footprint.shape.eye.distanceTo(end),max(form,d)));
++        }
+         boolean repeat;
+         final int at,active,duration,kind,rgb,mark,weapon,slot;
+         final double radius;
+@@ -62,6 +90,14 @@
+                 var e=world==null?null:world.getEntityById(ownerId);
+                 if(e!=null && e.getUuid().equals(attached))return e.getLerpedPos(d).add(anchor);
+             }
++            if(cut()){
++                var eye=footprint.shape.eye;
++                double post=now()+d-at-active;
++                double tip=bladeTip(post);
++                Vec3d dir=end.subtract(eye).normalize();
++                Vec3d base=start.lerp(eye,smooth(-1.27,.16,post));
++                return base.add(dir.multiply(tip));
++            }
+             if(start==end || repeat || now()-at>=active)return end;
+             double t=now()-at+(double)d;
+             return start.lerp(end,footprint==null?smooth(0,active,t):ImpactFootprint.advance(t/max(1,active)));
+@@ -70,6 +106,7 @@
+             if(emitted || now()<at+active || now()>at+active+2)return;
+             if(footprint!=null && footprint.shape.code==1605 && now()<at+active+2)return;
+             emitted=true;
++            if(cut())return; // Footprint advances with the edge. No early flash at 20 blocks.
+             if(footprint==null || footprint.shape.intent==ImpactFootprintShape.Intent.STRIKE)
+                 GroundImprint.touch(this);
+             // Optional editor layer. Keep the character, warning and lighting independent.
+@@ -281,6 +318,16 @@
+         return u*u*(3-2*u);
+     }
+     static List<Cue> events(){return CUES;}
++    static void bladeContact(int actor,int victim,Vec3d point){
++        for(int i=CUES.size()-1;i>=0;i--){
++            var c=CUES.get(i);
++            if(!c.cut() || c.footprint.actor!=actor)continue;
++            int dt=now()-c.footprint.first;
++            if(dt< -2 || dt>7)continue;
++            c.touch(victim,point);
++            return;
++        }
++    }
+     static void render(SceneFrame ctx){
+         ImpactFootprint.render(ctx);
+         if(CUES.isEmpty() && !MeditationStage.active())return;
+--- a/mod/src/main/java/com/douluo/ui/ImpactEvents.java
++++ b/mod/src/main/java/com/douluo/ui/ImpactEvents.java
+@@ -91,6 +91,12 @@
+     private static Vec3d center(LivingEntity target){
+         return target.getPos().add(0,target.getHeight()*.58,0);
+     }
++    // The same surface sample selected by the sweep drives the contact effect.
++    static void swordContact(ServerPlayerEntity p,LivingEntity e,Vec3d point,Vec3d axis,int attr,float force){
++        emit(p,e,point,axis,family(5,2),CONTACT,element(5,2,attr),SpiritStyle.of(5).accent(),
++                force,-1,SwordFlight.CODE,e.getArmor()>5);
++    }
++
+     static void strike(ServerPlayerEntity p,LivingEntity e,StrikeArea path,int w,int slot,int attr,float force){
+         Vec3d point=StrikeArea.contactPoint(p,e,56,true);
+         if(point==null)point=center(e);
+--- a/mod/src/main/java/com/douluo/ui/SkillCastController.java
++++ b/mod/src/main/java/com/douluo/ui/SkillCastController.java
+@@ -22,6 +22,7 @@
+     final boolean form;
+     final Vec3d aim;
+     private int next;
++    private double swordLimit=20.;
+     int shatterPoise;
+     private boolean triggered;
+     private UUID primary;
+@@ -64,7 +65,7 @@
+                 || !f.active() || (skill.slot()==7 && !seventhRing(caster)))return false;
+         int elapsed=f.now()-start;
+         CombatBook.Budget d=skill.damage();
+-        if(elapsed<skill.startupTicks()+next*d.intervalTicks())return true;
++        if(elapsed<skill.startupTicks()+next*(code==SwordFlight.CODE?1:d.intervalTicks()))return true;
+         boolean initial=next==0;
+         if(initial){
+             if(caster.squaredDistanceTo(path.origin())>64){
+@@ -95,6 +96,7 @@
+             SkillEffects.activate(this);
+             if(d.hits()==0 && attr>0){f.savedElement=attr;f.saveUntil=f.now()+100;}
+         }
++        if(code==SwordFlight.CODE)return swordStep(next++);
+         StrikeArea active=swept==null?path:swept;
+         if(!initial && (code==103 || code==206)){
+             direction+=MathHelper.clamp(MathHelper.wrapDegrees(caster.getYaw()-direction),code==103?-45:-10,code==103?45:10);
+@@ -152,4 +154,44 @@
+         next++;
+         return next<d.hits();
+     }
++
++    /** Travel one newly reached slice. Do not cache victims or force a hit on the lock target. */
++    private boolean swordStep(int step){
++        Vec3d eye=path.eye(),beam=path.beamEnd(),axis=beam.subtract(eye).normalize();
++        swordLimit=Math.min(swordLimit,StrikeArea.limit(caster,eye,beam).distanceTo(eye));
++        int cap=Math.min(SwordFlight.MAX_TARGETS,skill.targetCap());
++        CombatBook.Budget d=skill.damage();
++        float force=(float)Math.min(1.46,.72+Math.min(.43,d.perHit()/370.)+.034);
++        boolean stopped=false;
++        for(var contact:path.swordSlice(caster,debuffed,step,swordLimit)){
++            var target=contact.target();
++            if(!target.isAlive() || target.isRemoved() || debuffed.contains(target.getUuid()))continue;
++            int index=debuffed.size();
++            double raw=d.perHit()*scale*SwordFlight.multiplier(index);
++            if(raw<=0 || !hit(caster,target,raw,1))continue;
++            boolean main=index==0;
++            debuffed.add(target.getUuid());
++            if(main)primary=target.getUuid();
++            ImpactEvents.swordContact(caster,target,contact.point(),axis,main?attr:0,main?force:force*.66f);
++            if(target.isAlive()){
++                SkillEffects.impact(this,target,main,true,true,0);
++                if(main && !triggered){
++                    triggered=true;
++                    ElementSystem.trigger(f,target,attr,d.full()*scale);
++                }
++            }
++            if(debuffed.size()>=cap){
++                swordLimit=contact.distance();
++                stopped=true;
++                break;
++            }
++        }
++        if(!stopped && step<SwordFlight.LAST_STEP && swordLimit>SwordFlight.front(step)+1e-7)return true;
++        Vec3d tip=eye.add(axis.multiply(swordLimit));
++        StrikeArea clipped=new StrikeArea(path.area(),path.origin(),eye,tip.subtract(0,.95,0),path.forward(),null);
++        if(!stopped && swordLimit<path.area().length()-.001)ImpactEvents.wall(caster,clipped,aim,5,2,attr,force);
++        if(swordLimit>.01 && (!debuffed.isEmpty() || aim.y<.52))
++            CombatGround.hero(caster,5,2,clipped,null);
++        return false;
++    }
+ }
+--- a/mod/src/main/java/com/douluo/ui/StrikeArea.java
++++ b/mod/src/main/java/com/douluo/ui/StrikeArea.java
+@@ -254,6 +254,37 @@
+         }
+         return false;
+     }
++    /** Only skill 502 consumes this ordering. A swept contact belongs to one range slice only. */
++    record SwordContact(LivingEntity target,Vec3d point,double distance){}
++    List<SwordContact> swordSlice(ServerPlayerEntity actor,Set<UUID> used,int step,double farLimit){
++        Vec3d ray=beamEnd().subtract(eye);
++        double length=Math.min(farLimit,ray.length());
++        if(length<1e-5 || !Double.isFinite(length))return List.of();
++        Vec3d axis=ray.normalize();
++        double before=SwordFlight.front(step-1);
++        double after=Math.min(length,SwordFlight.front(step));
++        if(after<=before)return List.of();
++        // Server boss volumes may extend beyond the actor AABB. The existing search margin is 14 blocks.
++        Box areaOfInterest=new Box(eye.add(axis.multiply(before)),eye.add(axis.multiply(after))).expand(14+area.halfWidth());
++        List<LivingEntity> possible=actor.getServerWorld().getEntitiesByClass(LivingEntity.class,areaOfInterest,
++                e->enemy(actor,e) && !used.contains(e.getUuid()));
++        var hits=new ArrayList<SwordContact>();
++        for(LivingEntity target:possible){
++            Vec3d closest=null;
++            double along=Double.POSITIVE_INFINITY;
++            for(Box body:BossBattle.boxes(target)){
++                Vec3d hit=DragonSweep.contact(eye,axis,length,area.halfWidth(),body);
++                if(hit==null)continue;
++                double distance=Math.max(0,axis.dotProduct(hit.subtract(eye)));
++                if(SwordFlight.stepAt(distance)!=step || distance>=along || !visible(actor,eye,hit))continue;
++                along=distance;closest=hit;
++            }
++            if(closest!=null)hits.add(new SwordContact(target,closest,along));
++        }
++        hits.sort(Comparator.comparingDouble(SwordContact::distance).thenComparingInt(h->h.target().getId()));
++        return hits;
++    }
++
+     List<LivingEntity> hits(ServerPlayerEntity actor,int cap) {
+         if(area.shape().equals("自") || area.shape().equals("友") || area.shape().equals("群"))return List.of();
+         double r=area.extent()+area.radius()+14;
+--- /dev/null
++++ b/mod/src/main/java/com/douluo/ui/SwordFlight.java
+@@ -0,0 +1,28 @@
++package com.douluo.ui;
++
++/** The server samples the leading edge each tick. The display uses the same curve between ticks. */
++public final class SwordFlight {
++    private SwordFlight(){}
++    public static final int CODE=502;
++    public static final int LAST_STEP=3;
++    public static final int MAX_TARGETS=5;
++    public static double front(double sinceStrike){
++        double x=Math.min(4.,Math.max(0.,sinceStrike+1.));
++        return Math.min(20.,x*(4.875+.125*x));
++    }
++    public static double multiplier(int order){
++        return switch(order){
++            case 0->1.;
++            case 1->.75;
++            case 2->.5;
++            case 3->.375;
++            case 4->.25;
++            default->0.;
++        };
++    }
++    public static int stepAt(double distance){
++        if(!Double.isFinite(distance) || distance<0 || distance>20.+1e-7)return -1;
++        for(int i=0;i<=LAST_STEP;i++)if(distance<=front(i)+1e-7)return i;
++        return -1;
++    }
++}
+--- a/mod/src/main/resources/data/douluoui/combat.json
++++ b/mod/src/main/resources/data/douluoui/combat.json
+@@ -2708,15 +2708,15 @@
+           "echo": 0,
+           "mp": 9,
+           "cdTicks": 80,
+-          "startupTicks": 5,
++          "startupTicks": 8,
+           "geometry": {
+             "shape": "线",
+             "length": 20.0,
+             "halfWidth": 1.8
+           },
+-          "targetCap": 3,
++          "targetCap": 5,
+           "secondaryPct": 50,
+-          "effects": "主目标完整64，侧目标各32，飞剑只播特效"
++          "effects": "按剑路先后命中，依次造成64、48、32、24、16点基础伤害，最多5个不同目标。"
+         },
+         {
+           "id": "w5_s3",

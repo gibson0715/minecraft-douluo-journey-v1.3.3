@@ -1,0 +1,341 @@
+{
+  "samples": 1119,
+  "duration": 18.65,
+  "fps": 60,
+  "size": 13409428,
+  "scenes": [
+    {
+      "name": "提前转身",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        42
+      ],
+      "hold": 0.16
+    },
+    {
+      "name": "出刃后转",
+      "start": 2.283333333333333,
+      "rate": 1,
+      "ticks": [
+        0,
+        42
+      ],
+      "hold": 0.16
+    },
+    {
+      "name": "同一步侧闪",
+      "start": 4.566666666666666,
+      "rate": 0.25,
+      "ticks": [
+        16,
+        39
+      ],
+      "hold": 0.27
+    },
+    {
+      "name": "同一剑返撩",
+      "start": 9.45,
+      "rate": 0.25,
+      "ticks": [
+        22,
+        41
+      ],
+      "hold": 0.26
+    },
+    {
+      "name": "第一人称",
+      "start": 13.533333333333333,
+      "rate": 0.5,
+      "ticks": [
+        17,
+        42
+      ],
+      "hold": 0.18
+    },
+    {
+      "name": "不再点按",
+      "start": 16.233333333333334,
+      "rate": 0.5,
+      "ticks": [
+        16,
+        38
+      ],
+      "hold": 0.2
+    }
+  ],
+  "preview": "c04b11fbf7ed0129f2027ce7a18bd5d5b780506e8f329af7bf607ba1e444d073",
+  "sha": "66e139888b6b1a80d4498640cd8cdf5bef35104297e5195b938dbedccf03cc08",
+  "scope": "Offline WebGL and simulated inputs. Real-time SFX rescheduled on slow replay.",
+  "events": [
+    {
+      "shot": 1,
+      "tag": "提前转身",
+      "sample": "attack3",
+      "time": 0.372,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 1,
+      "tag": "提前转身",
+      "sample": "parry3",
+      "time": 0.55,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 1,
+      "tag": "提前转身",
+      "sample": "wind_groundHeel",
+      "time": 0.657,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 1,
+      "tag": "提前转身",
+      "sample": "wind1",
+      "time": 0.82065,
+      "deltaFrame": 0.239
+    },
+    {
+      "shot": 1,
+      "tag": "提前转身",
+      "sample": "iron3",
+      "time": 0.95465,
+      "deltaFrame": 0.279,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 1,
+      "tag": "提前转身",
+      "sample": "wind_clothL",
+      "time": 1.0375,
+      "deltaFrame": 0.25
+    },
+    {
+      "shot": 1,
+      "tag": "提前转身",
+      "sample": "wind_groundHeel",
+      "time": 1.38635,
+      "deltaFrame": 0.181
+    },
+    {
+      "shot": 1,
+      "tag": "提前转身",
+      "sample": "wind1",
+      "time": 1.486825,
+      "deltaFrame": 0.2095
+    },
+    {
+      "shot": 1,
+      "tag": "提前转身",
+      "sample": "iron1",
+      "time": 1.612325,
+      "deltaFrame": -0.2605,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 2,
+      "tag": "出刃后转",
+      "sample": "attack3",
+      "time": 2.655333,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 2,
+      "tag": "出刃后转",
+      "sample": "parry3",
+      "time": 2.833333,
+      "deltaFrame": -0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 2,
+      "tag": "出刃后转",
+      "sample": "wind_groundHeel",
+      "time": 2.940333,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 2,
+      "tag": "出刃后转",
+      "sample": "wind1",
+      "time": 3.103984,
+      "deltaFrame": 0.239
+    },
+    {
+      "shot": 2,
+      "tag": "出刃后转",
+      "sample": "iron3",
+      "time": 3.237984,
+      "deltaFrame": 0.279,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 2,
+      "tag": "出刃后转",
+      "sample": "wind_clothL",
+      "time": 3.320834,
+      "deltaFrame": 0.25
+    },
+    {
+      "shot": 2,
+      "tag": "出刃后转",
+      "sample": "wind_groundHeel",
+      "time": 3.669684,
+      "deltaFrame": 0.181
+    },
+    {
+      "shot": 2,
+      "tag": "出刃后转",
+      "sample": "wind2",
+      "time": 3.813598,
+      "deltaFrame": -0.1841
+    },
+    {
+      "shot": 2,
+      "tag": "出刃后转",
+      "sample": "iron1",
+      "time": 3.926598,
+      "deltaFrame": -0.4041,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 3,
+      "tag": "同一步侧闪",
+      "sample": "wind1",
+      "time": 4.649268,
+      "deltaFrame": -0.0439
+    },
+    {
+      "shot": 3,
+      "tag": "同一步侧闪",
+      "sample": "iron3",
+      "time": 5.185268,
+      "deltaFrame": 0.1161,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 3,
+      "tag": "同一步侧闪",
+      "sample": "wind_clothL",
+      "time": 5.516668,
+      "deltaFrame": 0.0001
+    },
+    {
+      "shot": 3,
+      "tag": "同一步侧闪",
+      "sample": "wind_groundHeel",
+      "time": 6.912068,
+      "deltaFrame": -0.2759
+    },
+    {
+      "shot": 3,
+      "tag": "同一步侧闪",
+      "sample": "wind1",
+      "time": 7.313965,
+      "deltaFrame": -0.1621
+    },
+    {
+      "shot": 3,
+      "tag": "同一步侧闪",
+      "sample": "iron1",
+      "time": 7.815965,
+      "deltaFrame": -0.0421,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 4,
+      "tag": "同一剑返撩",
+      "sample": "wind_groundHeel",
+      "time": 10.595401,
+      "deltaFrame": -0.2759
+    },
+    {
+      "shot": 4,
+      "tag": "同一剑返撩",
+      "sample": "wind2",
+      "time": 11.152127,
+      "deltaFrame": 0.1276
+    },
+    {
+      "shot": 4,
+      "tag": "同一剑返撩",
+      "sample": "iron2",
+      "time": 11.604127,
+      "deltaFrame": 0.2476,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "iron3",
+      "time": 13.742634,
+      "deltaFrame": -0.442,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind_clothL",
+      "time": 13.908334,
+      "deltaFrame": -0.5
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind_groundHeel",
+      "time": 14.606034,
+      "deltaFrame": 0.362
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind2",
+      "time": 14.893863,
+      "deltaFrame": -0.3682
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "iron1",
+      "time": 15.119863,
+      "deltaFrame": 0.1918,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 6,
+      "tag": "不再点按",
+      "sample": "wind1",
+      "time": 16.274634,
+      "deltaFrame": 0.478
+    },
+    {
+      "shot": 6,
+      "tag": "不再点按",
+      "sample": "iron3",
+      "time": 16.542634,
+      "deltaFrame": -0.442,
+      "arrival_ms": 0.042
+    },
+    {
+      "shot": 6,
+      "tag": "不再点按",
+      "sample": "wind_clothL",
+      "time": 16.708334,
+      "deltaFrame": -0.5
+    },
+    {
+      "shot": 6,
+      "tag": "不再点按",
+      "sample": "wind_groundHeel",
+      "time": 17.406034,
+      "deltaFrame": 0.362
+    }
+  ],
+  "sameDecodedVideo": "SHA256=4a0efec081ff11a798b1e47e66008b5158a4adbc59aea175f1ece7666178c555",
+  "peak": 0.834784209728241,
+  "onsetMs": 0.10416666666666667,
+  "aacSamples": 896000
+}

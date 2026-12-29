@@ -1,0 +1,24 @@
+PASS  settled ring has no path light
+PASS  combat at rest
+PASS  peaceful pursuit has guide light
+PASS  combat pursuit 18.0
+PASS  combat pursuit 24.0
+PASS  combat pursuit 24.01
+PASS  combat pursuit 26.0
+PASS  12 straight but 26 along the wall
+PASS  26 minus 3 before a fold begins
+PASS  finish a previously latched fold only once
+PASS  narrow space combat=true
+PASS  narrow space combat=false
+PASS  expand only after both constraints end
+PASS  behind blocked, right side free
+PASS  missing trace cannot prove distance
+PASS  combat does not shorten rise
+PASS  another ring occupies slot
+PASS  offline owner
+PASS  permission withdrawn
+PASS  stale fold ignored for UNASSIGNED
+PASS  stale fold ignored for ASSIGNED_TO_OTHER
+PASS  stale fold ignored for ABSORBED
+PASS  stale fold ignored for IN_STORAGE
+23 combat-follow checks passed

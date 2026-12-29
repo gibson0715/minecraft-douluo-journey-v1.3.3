@@ -1,0 +1,165 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;">
+<title>斗罗之旅 · 交手与退场图录</title>
+<style>
+:root{color-scheme:dark;--bg:#09141d;--paper:#0f202c;--fg:#edf4f3;--quiet:#a1b6c2;--line:#263d4b;--amber:#edc992;--ice:#93d6d0;--tone:#95e3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}button,input,select{font:inherit;color:inherit;max-width:100%;border:1px solid var(--line);border-radius:5px;background-color:#0b1a26;padding:7px 11px}button,select,input[type=checkbox]{cursor:pointer}button:hover{background:#193644}input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--ice);outline-offset:-2px}input[type=checkbox]{accent-color:var(--ice);width:16px;height:16px;vertical-align:-3px}
+h1,h2,p{margin:0}h1,h2{font-family:"FangSong","STFangsong","SimSun",serif;font-weight:bold;letter-spacing:.04em}code,.mono,pre{font-family:"Cascadia Mono",Consolas,monospace}code,pre{color:var(--ice);overflow-wrap:anywhere;white-space:pre-wrap}small,.soft{font-size:13px;color:var(--quiet)}
+header{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 clamp(15px,3vw,50px);background:#0d1b26}header svg{width:42px;color:var(--amber);flex-shrink:0}header h1{font-size:23px}header span{letter-spacing:.15em;font-size:12px;color:var(--amber)}header .version{margin-left:auto;color:var(--quiet);letter-spacing:.02em;font:13px/1.5 Consolas,monospace;text-align:right}
+main{display:grid;grid-template-columns:clamp(316px,28vw,438px) minmax(0,1fr);max-width:1720px;margin:auto}
+aside,#reading{height:calc(100vh - 74px);height:calc(100dvh - 74px);min-width:0}
+aside{overflow:hidden;display:flex;flex-direction:column;border-right:1px solid var(--line);background:#0b1822}
+.filters{padding:19px 17px 10px;border-bottom:1px solid var(--line)}.filterBar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filterBar select{min-width:0;width:100%;font-size:14px}
+.search{display:flex;position:relative;margin-bottom:10px}.search svg{position:absolute;left:12px;top:13px;color:var(--quiet)}#q{width:100%;padding-left:39px;height:46px;background:#122632}#q::placeholder{color:#abc2cd}
+label{font-size:14px;cursor:pointer}#meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px}#clear{background:transparent;border:none;color:var(--ice);font-size:13px;padding:4px 0}#clear:hover{text-decoration:underline}
+#hits{overflow-y:auto;scrollbar-color:#305165 #0b1822;flex:1}
+.hit{display:grid;grid-template-columns:8px 1fr;gap:0 13px;width:100%;border:0;border-radius:0;border-bottom:1px solid #19303d;background:none;text-align:left;padding:11px 19px 10px;align-items:center}.hit .dot{height:7px;width:7px;transform:rotate(45deg);grid-row:span 2;background:var(--dot)}.hit b{font-size:15px;font-weight:500;overflow-wrap:anywhere}.hit small{display:flex;justify-content:space-between;gap:8px;font-size:12px;align-items:center}.hit.current{box-shadow:inset 3px 0 0 var(--dot);background:#193241}.hit.current b{color:#fff}
+#reading{overflow:auto;scrollbar-color:#365262 #0a1620}
+article{padding:clamp(22px,3.5vw,56px);max-width:1100px;margin:0 auto}#banner{position:relative;border-bottom:1px solid var(--line);padding-bottom:20px}
+#banner .identity{display:flex;align-items:center;gap:12px;color:var(--amber);font-size:14px;flex-wrap:wrap}#id{margin-left:auto;display:flex;align-items:center;font:14px Consolas,monospace;color:var(--quiet)}
+h2{font-size:clamp(26px,2.8vw,40px);line-height:1.4;margin:10px 0 14px}#lead{color:#f2f8fb;font-size:clamp(17px,1.36vw,21px);max-width:39em;line-height:1.78;padding-left:15px;border-left:2px solid var(--tone)}
+#terms{margin-top:13px;color:var(--quiet);display:flex;align-items:center;gap:7px 18px;flex-wrap:wrap;font-size:13px}#material{font-size:15px;color:var(--tone);font-weight:600}
+.block{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:12px 0}.block b{font-weight:500;color:var(--ice);letter-spacing:.05em}.block p{min-width:0;overflow-wrap:anywhere}.block+.block{border-top:1px solid #1b303d}
+#fields{margin:15px 0 20px}.sim{border:1px solid #385261;position:relative;padding:18px 21px;background:#10232f;border-radius:5px}.simhead{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap}.sim h3{font:600 17px "Microsoft YaHei",sans-serif;margin:0;color:var(--amber)}
+#buttons{display:flex;gap:9px 16px;flex-wrap:wrap;align-items:center;margin:12px 0 7px}#buttons label{display:flex;gap:5px;align-items:center;color:#bfd2db}#buttons select{padding:6px 8px;font-size:14px}#result{font-size:15px;line-height:1.83;color:#eff4f5}#result b{color:var(--tone);font-weight:500}
+#snapshot{padding:14px 0 16px;border-top:1px solid var(--line);margin-top:22px;overflow-wrap:anywhere}#snap{color:#c0d0d8;font-size:14px}#compare{color:#eeca98;margin:8px 0 0}#related{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#related button{padding:6px 10px;color:var(--ice);font-size:14px}summary{cursor:pointer;color:var(--quiet);padding:6px 0}details{font-size:14px}pre{padding:13px;background:#06101b;border-radius:4px;font-size:13px;overflow-wrap:anywhere}
+#empty{text-align:center;padding:60px 20px;color:var(--quiet)}.foot{font-size:13px;color:var(--quiet);padding-top:14px}.foot span{color:var(--amber)}
+[hidden]{display:none!important}
+@media(max-width:830px){header{height:66px;gap:10px}header svg{width:32px}header h1{font-size:20px}header .version{font-size:11px}header span{font-size:11px}main{display:block}aside,#reading{height:auto;overflow:visible}aside{border:0}.filters{padding:12px 14px 6px}#hits{flex:none;max-height:174px;border-bottom:1px solid var(--line)}article{padding:20px 16px}.hit{padding:7px 16px}#id{margin:0;font-size:13px}.block{display:block}.block b{display:block;font-size:14px;margin-bottom:4px}.sim{padding:14px 15px}#buttons label{flex-wrap:wrap}#fields{margin:6px 0 12px}.simhead{gap:3px}.block p{line-height:1.75}#version{display:none}}
+@media(max-width:380px){header{padding:0 12px}header h1{font-size:18px}#meta{flex-wrap:wrap;font-size:12px}label{font-size:13px}.filterBar select{padding:7px}#banner .identity{gap:4px 9px}}
+</style></head><body>
+<header>
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="24" cy="24" r="19" stroke-dasharray="15 3 9 3"/><path d="m24 2 3 23-3 12-3-12zM17 28l7 5 7-5m-7 5v12M4 24h7m26 0h7"/><ellipse cx="24" cy="24" rx="21" ry="7" transform="rotate(-35 24 24)"/></svg>
+<div><span>斗罗之旅　／　战斗设计</span><h1>交手与退场图录</h1></div>
+<div class="version">R206 – 243　·　v0.5<br><span id="version">离线查表　/　设计参考</span></div>
+</header>
+<main>
+<aside aria-label="筛选动作">
+<div class="filters">
+<div class="search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="查动作" placeholder="招式、施放者、编号或介质" autocomplete="off"></div>
+<div class="filterBar"><select id="by" aria-label="施放者"><option value="">全部施放者</option></select><select id="group" aria-label="动作分类"><option value="">全部分类</option></select></div>
+<div id="meta"><small id="count" role="status"></small><label><input type="checkbox" id="different">仅看版本差异</label><button id="clear" type="button">重置</button></div>
+</div><div id="hits" aria-label="检索结果"></div></aside>
+<div id="reading"><article id="entry">
+<div id="banner"><div class="identity"><span id="who"></span><span id="groupName"></span><span id="id"></span></div>
+<h2 id="title"></h2><p id="lead"></p>
+<div id="terms"><span id="material"></span><span id="status"></span><span id="num"></span></div></div>
+<div id="fields"><div class="block"><b>收尾建议</b><p id="finish"></p></div>
+<div class="block"><b>声音方向</b><p id="sound"></p></div>
+<div class="block"><b>判定要点</b><p id="rule"></p></div></div>
+<section class="sim"><div class="simhead"><h3>试算一次接触</h3><small>仅推演显示规则，不运行游戏</small></div>
+<div id="buttons">
+<label>目标<select id="target"><option value="enemy">普通血肉</option><option value="stone">石质敌人</option><option value="armor">只打到护甲</option><option value="story">剧情败退</option><option value="player">玩家</option></select></label>
+<label>结果<select id="outcome"><option value="kill">普通击杀</option><option value="crit">暴击击杀</option><option value="break">破韧击杀</option><option value="both">两者同时击杀</option><option value="hit">未击杀</option><option value="miss">挥空或闪避</option></select></label>
+<label id="passRow">实中刃数<select id="passes"></select></label>
+<label><input type="checkbox" id="blood" checked> 血迹</label><label><input type="checkbox" id="split" checked> 身体碎裂</label></div>
+<p id="result" aria-live="polite"></p>
+</section>
+<div id="snapshot">
+<div id="snap"></div><div id="compare"></div><div id="related"></div></div>
+<details id="more"><summary>展开数据字段与版本来源</summary><pre id="raw"></pre></details>
+<div class="foot"><span id="refs"></span><p>招式名、段数和数值来自表格快照。每招收尾、音色和模拟输出供实现者试调。最终伤害、掉落与转阶段以游戏逻辑端结果为准。</p></div>
+</article>
+<div id="empty" hidden>没有符合条件的记录。换一个词，或重置筛选。</div>
+</div></main>
+<script>'use strict';
+const model=/*CATALOG*/;
+const $=s=>document.getElementById(s), rows=model.rows, byId=new Map(rows.map(x=>[x.id,x]));
+function put(id,str){$(id).textContent=str}
+function unique(key){return [...new Set(rows.map(r=>r[key]))]}
+for(const name of unique('owner'))$('by').add(new Option(name,name));
+for(const name of unique('group'))$('group').add(new Option(name+' · '+model.counts[name],name));
+function diff(r){return Object.keys(r.diff).length>0}
+function match(r,q){
+ return (!$('by').value||r.owner===$('by').value)&&(!$('group').value||r.group===$('group').value)&&(!$('different').checked||diff(r))&&q.every(s=>[r.id,r.name,r.owner,r.material,r.group,r.refs].join(' ').toLowerCase().includes(s))
+}
+let id='w5_s2',chosen=null,filtered=[];
+function textNode(tag,txt){const e=document.createElement(tag);e.textContent=txt;return e}
+function route(r,state){
+ const {target:t,outcome:o,blood,split,passes}=state,k=r.kind;
+ if(k==='U')return '本体没有直接伤害。只显示已经生效的增益、控制或护层。'+(r.main.echo?'要看敌方结算，请点下方的回响条目。':'不生成敌人退场。');
+ if(o==='miss')return '没有目标接触。只留挥动声和经过的轨迹，不播切入、血迹、退场或命中弧光。';
+ if(t==='armor')return '只有甲面凹痕、擦响或护层碎光。未触到血肉，不播放切入、血雾或身体分离。';
+ if(t==='player')return '按实际格挡、吸收、受击和落地结果表现。可救起的角色保留身体，玩家死亡服从复活逻辑。';
+ if(o==='hit')return (t==='stone'?'受力点可见崩屑，无血色。':blood&&['A','P','C'].includes(k)?'触到血肉时留短促细弧和切入声。':'只显本次接触与受力。')+' 未达到终结条件，不消融，也不接管镜头。';
+ if(t==='story')return '本体完整。'+({A:'护体顺实际刃线剖开。',H:'护体先压凹再震裂。',L:'雷光钻入护体后从内崩开。'}[k]||'护体承接致命招式的受力和介质。')+' 确认剧情败退后才接 CG。独立跳过仍到同一对白。';
+ if(k==='X')return '先读取实际段的元素，再取对应介质。元素未确认只留压力和受力方向，不猜是冰还是火。';
+ const strong=['crit','break','both'].includes(o),rock=t==='stone';
+ const air=!blood?'血迹关闭，保留非血色飞灰。':rock?'石屑、石粉，无血雾。':k==='L'?'焦黑剥落为主，血雾退到次要，余电入地。':strong?'一股明显血雾。':'一缕很薄的血雾。';
+ const cut=(k==='A')?(passes>1?'沿该目标实中的 '+passes+' 道刃路交切，片数看交点。':strong?'两大轮廓，切口附少量小片。':'一刀两段。'):k==='P'?'沿真实刺入方向退散，不横切。':k==='C'?'只在实际抓痕剥落，不按爪影数切身。':k==='H'?'先压再弹，有真实落点才起尘。':k==='L'?'接点导入，短绷后内爆。':'沿本招接触方向与介质退场。';
+ const phase=({kill:'',crit:'干脆迸开。',break:'先绷紧，再崩开。',both:'快亮接蓄压，合成一次，镜头不双震。'})[o];
+ return phase+(split?cut:'保持单一轮廓消融。')+air+' 飞灰从消散边缘脱离。'
+}
+function interactive(){
+ if(!chosen)return;
+ const k=chosen.kind;const strike=$('outcome').value;
+ const cut=k==='A'&&chosen.segments>1&&!['armor','player'].includes($('target').value)&&strike!=='miss'&&strike!=='hit';
+ $('passRow').hidden=!cut;
+ $('buttons').hidden=k==='U';
+ put('result',route(chosen,{target:$('target').value,outcome:strike,blood:$('blood').checked,split:$('split').checked,passes:cut?Number($('passes').value):1}));
+}
+function labelGE(d){return d.shape+' '+Object.entries(d).filter(([k])=>k!=='shape').map(([k,v])=>({radius:'半径',reach:'距离',length:'长',halfWidth:'半宽',angleDeg:'角度',inner:'内径',outer:'外径'}[k]||k)+' '+v).join(' / ')}
+function snap(r){
+ const a=r.main,parts=['主分支 '+model.main.slice(0,7)];
+ if(r.group==='魂技')parts.push('起手 '+a.startupTicks+' 刻', '目标上限 '+a.targetCap,'每段基础 '+a.damage.perHit, labelGE(a.geometry));
+ else if(a.basic)parts.push('普攻基准 '+a.basic.base,'资源 '+a.meter+' '+a.limit,'输入段 '+a.step);
+ else if(a.scene)parts.push(a.scene.title,r.group==='试炼普攻'?'普攻表值 '+a.basicPct+'%':'大招表值 '+a.bigPct+'%',r.group==='试炼普攻'?'':labelGE(a.geometry));
+ else if(r.group==='魂骨')parts.push('部位 '+a.part);
+ else if(r.group==='回响')parts.push('初段回响表值 '+a.echo);
+ else if(r.group==='持续伤害')parts.push('每秒 '+a.dotPerSecond+'，持续 '+a.dotSeconds+' 秒');
+ else parts.push('表值 '+(a.basicPct??a.domainPct??a.pct)+'%',a.geom?labelGE(a.geom):'');
+ put('snap',parts.filter(Boolean).join('　·　')+(a.effects?'。'+a.effects:''));
+ const alt=diff(r)?'本地试验树 '+model.compare.slice(0,7)+' 有差异　'+Object.entries(r.diff).map(([k,v])=>k==='geometry'?labelGE(v):k==='effects'?v:k+' '+JSON.stringify(v)).join('，'):'';
+ put('compare',alt);
+ $('compare').hidden=!alt;
+ put('raw',JSON.stringify({主分支:model.main,原表:a,试验树:model.compare,试验树差异:r.diff},null,2));
+ const source=a.source||r.id;
+ $('related').replaceChildren();
+ for(const next of [source,source+'.echo',source+'.tick']){
+  if(next===r.id||!byId.has(next))continue;
+  const b=textNode('button','查看 '+byId.get(next).name+' →');b.onclick=()=>{reset(next)};$('related').append(b)
+ }
+}
+function show(r,manual=false){
+ const prev=chosen;chosen=r;
+ $('entry').hidden=!r;$('empty').hidden=!!r;if(!r)return;
+ id=r.id;document.documentElement.style.setProperty('--tone',r.accent&&/^#[0-9A-F]{6}$/i.test(r.accent)?r.accent:'#9fdbda');
+ for(const el of $('hits').querySelectorAll('button')){
+  const cur=el.dataset.key===id;el.classList.toggle('current',cur);el.setAttribute('aria-pressed',String(cur));
+ }
+ for(const [id,txt]of Object.entries({who:r.owner,groupName:r.group,id:r.id,title:r.name,lead:r.cue,material:r.material,status:r.status,
+ num:r.segments===null?'':(r.group==='魂技'||r.group==='首领招式'?'主表段数 ':'独立事件 ')+r.segments,finish:r.finish,sound:r.sound,rule:r.decision,refs:r.refs}))put(id,txt);
+ $('passes').replaceChildren();for(let i=1;i<=Math.max(1,r.segments||1);i++)$('passes').add(new Option(i+' 道',''+i));
+ const incoming=x=>x&&/^(首领|试炼)/.test(x.group);
+ if(!prev||incoming(r)!==incoming(prev))$('target').value=incoming(r)?'player':'enemy';
+ if(!prev||prev.id!==r.id)$('more').open=false;
+ snap(r);interactive();$('reading').scrollTop=0;
+ if(manual&&matchMedia('(max-width:830px)').matches)$('reading').scrollIntoView({block:'start'})
+}
+function refresh(){
+ const q=$('q').value.trim().toLowerCase().split(/\s+/);
+ filtered=rows.filter(r=>match(r,q));
+ const exact=filtered.find(r=>r.id===$('q').value.trim().toLowerCase()||r.name===$('q').value.trim());
+ const best=exact||filtered.find(r=>r.id===id)||filtered[0];
+ put('count',filtered.length+' / '+rows.length+' 条');
+ const box=document.createDocumentFragment();
+ for(const r of filtered){
+  const b=textNode('button','');b.type='button';b.className='hit';b.dataset.key=r.id;
+  b.style.setProperty('--dot',r.accent||'#83C7C4');const dot=textNode('span','');dot.className='dot';
+  const note=textNode('small','');note.append(textNode('span',r.owner+' · '+r.group),textNode('span',diff(r)?'版本差异':r.material));
+  b.append(dot,textNode('b',r.name),note);b.onclick=()=>show(r,true);box.appendChild(b)
+ }
+ $('hits').replaceChildren(box);show(best);
+ const matchEl=$('hits').querySelector('.current');$('hits').scrollTop=matchEl?matchEl.getBoundingClientRect().top-$('hits').getBoundingClientRect().top+$('hits').scrollTop-68:0;
+}
+function reset(sel='w5_s2'){
+ id=sel;$('q').value='';$('by').value='';$('group').value='';$('different').checked=false;
+ if(sel==='w5_s2'){$('target').value='enemy';$('outcome').value='kill';$('blood').checked=true;$('split').checked=true}
+ refresh()
+}
+$('clear').onclick=()=>reset();$('q').oninput=refresh;
+for(const k of ['by','group','different'])$(k).onchange=refresh;
+for(const k of ['target','outcome','passes','blood','split'])$(k).onchange=interactive;
+if(byId.has(location.hash.slice(1)))id=location.hash.slice(1);
+refresh();
+</script></body></html>

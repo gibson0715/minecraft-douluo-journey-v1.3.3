@@ -1,0 +1,204 @@
+{
+  "samples": 962,
+  "duration": 16.033333333333335,
+  "fps": 60,
+  "size": 11348537,
+  "scenes": [
+    {
+      "name": "正面回刺",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        35
+      ],
+      "hold": 0.1
+    },
+    {
+      "name": "同帧对照",
+      "start": 1.8666666666666667,
+      "rate": 0.25,
+      "ticks": [
+        16,
+        30
+      ],
+      "hold": 0.19
+    },
+    {
+      "name": "轻敌受力",
+      "start": 4.866666666666666,
+      "rate": 0.125,
+      "ticks": [
+        17,
+        29.75
+      ],
+      "hold": 0.15
+    },
+    {
+      "name": "剑尖离身",
+      "start": 10.133333333333333,
+      "rate": 0.25,
+      "ticks": [
+        17,
+        27
+      ],
+      "hold": 0.11
+    },
+    {
+      "name": "第一人称",
+      "start": 12.266666666666667,
+      "rate": 1,
+      "ticks": [
+        0,
+        35
+      ],
+      "hold": 0.09
+    },
+    {
+      "name": "对手闪开",
+      "start": 14.116666666666667,
+      "rate": 1,
+      "ticks": [
+        0,
+        35
+      ],
+      "hold": 0.15
+    }
+  ],
+  "preview": "45ee96d3adc6f4e93f8b03b6a31a67b2620b21fd72150d9e9d59fec220b05a1b",
+  "sha": "46d0f0a1e45f9b7e86274d6cf48798d273c10f6cbf766963377a597f3ed29a40",
+  "scope": "Offline WebGL and simulated inputs. Real-time SFX rescheduled on slow replay.",
+  "events": [
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "attack3",
+      "time": 0.372,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "parry3",
+      "time": 0.55,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "wind_groundHeel",
+      "time": 0.657,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "wind1",
+      "time": 0.809354,
+      "deltaFrame": -0.4388
+    },
+    {
+      "shot": 1,
+      "tag": "正面回刺",
+      "sample": "flesh1",
+      "time": 0.943354,
+      "deltaFrame": -0.3988,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 2,
+      "tag": "同帧对照",
+      "sample": "wind1",
+      "time": 1.904083,
+      "deltaFrame": 0.245
+    },
+    {
+      "shot": 2,
+      "tag": "同帧对照",
+      "sample": "flesh1",
+      "time": 2.440083,
+      "deltaFrame": 0.405,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 3,
+      "tag": "轻敌受力",
+      "sample": "flesh1",
+      "time": 5.613499,
+      "deltaFrame": -0.1901,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 4,
+      "tag": "剑尖离身",
+      "sample": "flesh1",
+      "time": 10.506749,
+      "deltaFrame": 0.405,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "attack1",
+      "time": 12.671667,
+      "deltaFrame": 0.3
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "parry1",
+      "time": 12.816667,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind1",
+      "time": 13.025732,
+      "deltaFrame": -0.4561
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "flesh1",
+      "time": 13.159732,
+      "deltaFrame": -0.4161,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "attack3",
+      "time": 14.488667,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "parry3",
+      "time": 14.666667,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "wind_groundHeel",
+      "time": 14.773667,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "wind1",
+      "time": 14.963167,
+      "deltaFrame": -0.21
+    }
+  ],
+  "sameDecodedVideo": "SHA256=86c0f73ab9a7e039f745981693d80e6477548eeeafb536859c2333c5291b5ac4",
+  "peak": 0.8808293342590332,
+  "onsetMs": 0.10416666666666667,
+  "aacSamples": 770048
+}

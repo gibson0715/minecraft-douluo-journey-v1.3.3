@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>天衡 · 第八环落印 | 斗罗之旅</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#071019;--text:#e5edf3;--faint:#a0b5c5;--sea:#95e1d3;--gold:#f3c387;--rule:#2a4354;--plate:#101f2b;--pct:0%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+main{width:min(1200px,calc(100vw - 40px),max(810px,(100dvh - 231px)*1.77778));margin:auto;padding:12px 0 20px}
+header,.line,.pack,.time,.title,.keys{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{min-height:61px;padding-bottom:10px}
+.title{gap:14px}
+h1{font:600 28px/1.2 "STZhongsong",SimSun,serif;letter-spacing:.11em;margin:0;color:#f9d299}
+.sub{font-size:15px;letter-spacing:.1em}
+small,.hint{font-size:12px;color:var(--faint)}
+small{display:block;letter-spacing:.08em}
+button,select{color:inherit;background:transparent;border:1px solid var(--rule);border-radius:5px;font:inherit;min-height:32px;cursor:pointer;padding:3px 11px;white-space:nowrap}
+select{background-color:var(--plate);padding:3px 5px}
+button:hover,select:hover{border-color:var(--sea);background:#17303e}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{color:var(--sea);border-color:#498888;background:#143039}
+#arena{width:100%;aspect-ratio:16/9;display:block;cursor:grab;touch-action:pan-y;background:#0d1b26}
+#arena:active{cursor:grabbing}
+.space{position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
+#problem{padding:10px 12px;background:#672a1e;color:white;margin:0}
+.inset{position:absolute;bottom:0;left:0;right:0;padding:32px 17px 10px;display:flex;align-items:end;justify-content:space-between;pointer-events:none;background:linear-gradient(transparent,#030c14c9);font-size:13px}
+#phase{letter-spacing:.14em;color:#fae0af}#clock{font:13px/1.3 Consolas,monospace;font-variant-numeric:tabular-nums;color:#e0ebff}
+#seek{appearance:none;display:block;width:100%;height:22px;margin:2px 0 1px;cursor:ew-resize;background:transparent;accent-color:var(--sea)}
+#seek::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--sea) var(--pct),#294051 var(--pct))}
+#seek::-webkit-slider-thumb{appearance:none;display:block;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:#b8faf0;box-shadow:0 0 7px #7ee0d488}
+#jumps{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:0 0 9px}
+#jumps button{font-size:13px;min-height:31px;padding:3px 0;border-color:transparent;color:#c3d2df}
+#jumps b{margin-right:6px;color:#96acbd;font-weight:400;font:12px Consolas,monospace}
+#jumps button[aria-current=true]{color:var(--gold);background:#262626;border-color:#745e47}
+#jumps button[aria-current=true] b{color:var(--gold)}
+#play{background:var(--sea);border-color:var(--sea);color:#071820;font-weight:600;min-width:69px}
+#play:hover{background:white}
+#prev,#next{padding:0 8px;font-size:15px}
+label{display:inline-flex;align-items:center;gap:6px;color:var(--faint);font-size:13px}
+label select{color:var(--text)}
+footer{border-top:1px solid #213544;margin-top:12px;padding-top:9px;display:flex;gap:12px;justify-content:space-between}
+#note{color:#c3d0d8}
+@media(max-width:920px){
+ main{width:calc(100% - 24px);padding-top:9px}
+ .pack,.keys{gap:6px}button{padding:3px 8px}
+ #jumps b{display:block;margin:0 0 1px}
+ .keys button{min-height:34px}
+ footer{flex-wrap:wrap;gap:4px}
+}
+@media(max-width:570px){
+ main{width:calc(100% - 16px)}
+ header{gap:8px;padding-bottom:8px}
+ .sub{font-size:14px}h1{font-size:25px}
+ .title{gap:8px}
+ .pack{gap:5px}
+ #jumps{grid-template-columns:repeat(3,1fr);gap:4px}
+ #jumps b{display:inline;margin-right:4px;font-size:11px}
+ #jumps button{font-size:12px}
+ #clock{font-size:11px}
+ .inset{padding:13px 8px 5px;font-size:11px}
+ #play{min-width:48px}
+ button,select{padding:3px 6px;font-size:13px}
+ .keys{gap:5px}
+ label{font-size:12px}
+ .hint{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="title"><h1>天衡</h1><div><div class="sub">第八环 · 落印</div><small>斗罗之旅　/　离线演出试样</small></div></div>
+<div class="pack" role="group" aria-label="落环演出">
+<button id="old">原落环</button><button id="lite">轻量</button><button id="rich" aria-pressed="true">落印</button>
+<button id="dark" aria-pressed="false">暗场</button>
+</div>
+</header>
+<p id="problem" hidden role="alert">此浏览器未能启动 WebGL 2，可直接播放配套 MP4。</p>
+<div class="space">
+<canvas id="arena" width="1280" height="720" tabindex="0" aria-label="未吸收魂环分光入体，在腕上凝成手镯，再展开为第八环。可左右拖动环视。"></canvas>
+<div class="inset"><span id="phase">背环分光</span><span id="clock">0.00 / 10.30 秒</span></div>
+</div>
+<input id="seek" type="range" min="0" max="412" value="0" step="1" aria-label="时间轴，每格 0.025 秒">
+<nav id="jumps" aria-label="跳到动作">
+<button data-t="95"><b>4.75</b>凝镯</button><button data-t="134"><b>6.70</b>悬停</button><button data-t="151"><b>7.55</b>压落</button><button data-t="154.5"><b>7.73</b>落印</button><button data-t="160"><b>8.00</b>回响</button><button data-t="197"><b>9.85</b>归位</button>
+</nav>
+<div class="line">
+<div class="keys"><button id="play">暂停</button><button id="replay">看落环</button><button id="restart">从头看</button><button id="prev" aria-label="前一帧" title="前一帧">‹</button><button id="next" aria-label="后一帧" title="后一帧">›</button>
+<select id="speed" aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select><button id="repeat">循环</button></div>
+<div class="pack"><label>镜头<select id="lens"><option value="0">随动作</option><option value="1">正面</option><option value="2">背侧</option><option value="3">腕部</option></select></label><label>环色<select id="tone"></select></label><button id="align">回正</button></div>
+</div>
+<footer class="hint"><span id="note">默认从凝镯播起。第八环落印只演示光效，不产生伤害，也不读写存档。</span><span>拖动环视　·　空格播放 / 暂停　·　← → 逐帧</span></footer>
+</main>
+<script>/*SOURCE*/</script>
+</body></html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>连锋 · 回刺接三连 / 七杀剑</title>
+<style>
+:root{color-scheme:dark;--paper:#f3eee3;--gold:#f4c37e;--ink:#08131d;--line:#2a3c49;--mist:#a6bac7;--ice:#86dace}
+*{box-sizing:border-box}html,body{margin:0}body{background:radial-gradient(ellipse at 52% -18%,#1b2f3e,transparent 67%),#07111a;color:var(--paper);font:14px/1.45 'Microsoft YaHei UI','PingFang SC',sans-serif}
+main{width:min(1400px,96vw);margin:auto;padding:21px 0}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:10px}
+.k{font:600 11px/1.5 Consolas,monospace;letter-spacing:.16em;color:var(--ice)}h1{font-size:25px;line-height:1.05;margin:.22em 0 0;letter-spacing:.06em}h1 span{font-weight:400;color:var(--mist);font-size:16px;letter-spacing:.05em;margin-left:12px}
+.stamp{font-size:12px;letter-spacing:.04em;text-align:right;color:var(--mist)}.stamp strong{color:var(--gold);font-weight:500}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:19px;align-items:start}
+.player{min-width:0;background:#0c1c28;box-shadow:0 16px 70px #01091266;border:1px solid #2b424f}
+.scene{display:block;position:relative;aspect-ratio:16/9;overflow:hidden}canvas{display:block;width:100%;height:auto}
+.top{position:absolute;inset:0 0 auto;padding:13px 17px 22px;display:flex;justify-content:space-between;gap:9px;font-size:13px;pointer-events:none;background:linear-gradient(#030b18b8,transparent);text-shadow:0 1px 2px #03070e}
+#point{color:var(--gold);font-weight:600}#status{color:#e5f5f4;text-align:right}
+.badge{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:4px 12px;border:1px solid #ffa77970;border-radius:3px;color:#ffd696;font-size:16px;background:#101620cc;pointer-events:none}.badge:empty{display:none}
+.seek{position:relative;height:45px;margin:0 20px}.line{position:absolute;top:14px;width:100%;height:3px;background:#263e51}.line i{display:block;background:var(--ice);height:100%}
+input[type=range]{width:calc(100% + 14px);margin:0;position:absolute;height:24px;left:-7px;top:4px;z-index:3;cursor:pointer;accent-color:var(--ice);opacity:.04}
+#pin{position:absolute;width:10px;height:10px;background:var(--ice);top:10.5px;border-radius:50%;transform:translateX(-50%)}
+.ticks button{position:absolute;transform:translateX(-50%);border:0;padding:0 5px;top:21px;background:none;font-size:11px;height:21px;white-space:nowrap}.ticks button::before{content:"";position:absolute;top:-11px;height:10px;width:2px;left:50%;background:var(--gold)}
+.nav{padding:10px 15px 12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px solid #22323e}
+button,select{font:inherit;color:#c3d1db;cursor:pointer;border:1px solid #324553;background:#142634;padding:7px 10px;line-height:1.32;border-radius:4px;min-height:34px;text-align:center;-webkit-tap-highlight-color:transparent}
+button:hover,select:hover{border-color:var(--ice);color:white;background:#1e3542}button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+button.active{border-color:#61a69e;background:#163d43;color:#c1fff3}button:disabled,select:disabled{opacity:.38;cursor:default}.nav button,.nav select{padding:6px 9px;font-size:13px}.primary,.primary:hover{background:#f6c980;color:#271905;font-weight:700;border:1px solid #ffd297;min-width:97px}
+.clock{font:13px/1.5 Consolas,monospace;color:#b7d3dc;margin-left:auto}
+aside{padding:0 2px}section{border-top:1px solid var(--line);padding:12px 0 14px}section:first-child{padding-top:0;border-top:0}
+h2{font-size:13px;line-height:1.5;color:#91b5c5;letter-spacing:.1em;margin:0 0 8px;font-weight:600}section .set{display:flex;gap:5px;flex-wrap:wrap}.set button{flex:1 0 auto;font-size:13px}.set button[data-m=parry]{font-weight:600}
+#tries{font-size:14px;display:block;margin:8px 0 0;width:100%;padding:9px;border:1px solid #9c7141;color:#f6ce88;background:#2a2522}
+#tries.live{background:#f6c980;color:#201813}#tries:active{transform:translateY(1px)}
+#explain,#challenge,.hint,footer{color:#a7bcc9;font-size:12px;line-height:1.75}#challenge{margin:7px 0 0}.hint{padding:10px 16px;border-top:1px solid #223747;min-height:41px}.hint b{color:#e4c695;font-weight:500}footer{border-top:1px solid var(--line);padding:12px 0 0;margin-top:12px;display:flex;gap:14px;justify-content:space-between}
+@media(max-width:940px){.panel{grid-template-columns:1fr;gap:16px}aside{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}section{padding:4px 0;border:none}.top{font-size:12px;padding:8px}h1{font-size:21px}}
+@media(max-width:610px){main{padding-top:10px}aside{grid-template-columns:1fr}.stamp{display:none}.nav{padding:7px;gap:4px}h1 span{font-size:13px}footer{display:block}.clock{font-size:11px}.badge{font-size:12px;bottom:5px}.hint{padding:7px 10px}}
+#arena{touch-action:manipulation;cursor:crosshair}.shortcut{display:flex;gap:5px;margin-top:9px}.shortcut button{flex:1;padding:6px;font-size:13px}
+#live{border-color:#a97945;color:#ffd39c}#guard{color:#ffe0b4;width:100%;border-color:#af9066;background:#2a2724;margin-top:8px}#guard.active{background:#cba363;color:#101112}
+#result{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0;border-top:1px solid var(--line);padding:10px 17px}
+#result span{color:var(--mist);font-size:12px}#result b{font-size:14px;color:var(--gold);font-weight:500;display:block;margin-top:2px}
+details{color:#b8cdd2;font-size:13px;padding:10px 0}summary{color:#d9bd8b;cursor:pointer}details p{margin:10px 0;max-width:86em;line-height:1.75}
+aside section{padding:9px 0}aside .set button{padding:7px}h2{margin-bottom:6px}.wide{overflow-wrap:anywhere}
+@media(max-width:610px){#result{padding:8px}#result b{font-size:12px}.top{font-size:11px}.badge{white-space:nowrap}}
+#release{color:#8af1d9}#badge.open{border-color:#75e6ca99;color:#9bf9e1;background:#14302ecc}
+#badge.miss{border-color:#f38e7c;color:#ffae9d}
+#result{grid-template-columns:repeat(4,1fr)}
+#result b{font-variant-numeric:tabular-nums}
+#bloodbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:9px 16px;color:#bed2dc;font-size:12px}
+#bloodbar .set{display:flex;gap:4px;flex-wrap:wrap} #bloodbar button,#bloodbar select{font-size:12px;padding:4px 8px;min-height:28px} #bloodbar label{margin-left:auto}
+#badge{white-space:nowrap;transition:background-color .08s}
+.ticks button{line-height:15px;min-height:22px} .ticks button[data-gate]{color:#8af1d9}
+.ticks button[data-gate]::before{background:#7edbc6}
+@media(max-width:730px){#result{grid-template-columns:repeat(2,1fr)}#bloodbar label{margin-left:0}.ticks button{font-size:10px;padding:0}}
+#pullbar{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:9px 16px;color:#bfd2da;font-size:12px;flex-wrap:wrap}
+#pullbar button{font-size:12px;min-height:28px;padding:4px 9px} #pullbar i{flex:1}#pullbar span{padding-right:4px}
+@media(max-width:615px){#pullbar{gap:3px;padding:6px} #pullbar i{display:none}.ticks button{font-size:10px}}
+#bodybar{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:9px 16px;color:#f4c37e;font-size:12px;flex-wrap:wrap;background:#162b39}
+#bodybar button{font-size:12px;min-height:28px;padding:4px 9px}#bodybar i{flex:1}#bodybar span{padding-right:4px}
+#bodybar button:disabled{color:#7e8d96}
+@media(max-width:660px){#bodybar{gap:4px;padding:6px}#bodybar i{display:none}}
+#track{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:1px;background:#203545;border-top:1px solid var(--line)}
+#track button{font-size:13px;border:none;border-radius:0;background:#12212d;padding:10px 4px;color:#879cab}
+#track button span{display:block;font-size:11px;margin-top:4px;font-variant-numeric:tabular-nums}
+#track .past{color:#c5dadd}#track .now{color:#fff3d9;background:#193641;box-shadow:inset 0 2px var(--gold)}
+#track button:hover{background:#1b3543}#track .ok{color:var(--ice)} #track .no{color:#ffb4a0}
+#reply{width:100%;margin:7px 0;font-size:14px;padding:10px;color:#fdd299;border-color:#896230;background:#2d281f}
+#reply.hot{background:#164138;color:#d7fff0;border-color:#80d0b5}
+#reply:disabled{opacity:.65}#challenge{margin:0;min-height:54px}
+#summary{padding:12px 15px;font-size:13px;color:#b5c9d7;line-height:1.5}#point,#status{font-size:12px}
+#bloodbar{border-top:0;padding:0 0 7px}#bloodbar label{margin:0}#bloodbar select{min-width:98px}
+#status{color:#c5e9df}.nav{padding:10px}.nav button{padding:6px 10px}
+@media(max-width:685px){#track{grid-template-columns:repeat(4,1fr)}.top{padding:7px 10px}#point,#status{font-size:10px}.badge{bottom:4px;font-size:12px}#track button{font-size:11px}#track button span{font-size:10px}.ticks button{font-size:10px}.ticks button:nth-child(2){display:none}}
+</style></head><body>
+<main>
+<header><div><div class="k">DOULUO　 /　 RIPOSTE　 05</div><h1>连锋<span>回刺接三连　/　七杀剑</span></h1></div>
+<div class="stamp"><strong>离线动作试样</strong><br>本地素材试听　/　无游戏结算</div></header>
+<div class="panel"><div class="player">
+<div class="scene"><canvas id="arena" width="1280" height="720" aria-label="七杀剑双人对练"></canvas><div class="top"><b id="point"></b><span id="status"></span></div><div class="badge" id="badge"></div></div>
+<div class="seek"><div class="line"><i id="progress"></i></div><i id="pin"></i><div id="ticks" class="ticks"></div><input id="seek" aria-label="时间轴" type="range" min="0" max="51" step=".01"></div>
+<div class="nav">
+<button id="play" class="primary">有声播放</button><button id="restart">从头看</button>
+<button id="back" title="左方向键">−1 帧</button><button id="next" title="右方向键">+1 帧</button>
+<select id="speed" aria-label="播放速度"><option value="1">正常速度</option><option value=".5">半速</option><option value=".25">四分之一速</option></select>
+<button id="mute">静音</button><button id="fx" title="保留已选新版火花，点按可隐藏">关闭火花</button><span class="clock" id="clock"></span>
+</div><div id="track" aria-label="各次攻击"></div><div id="summary"></div></div>
+<aside>
+<section><h2>01　看招式</h2>
+<div class="set"><button data-sc="through">命中续招</button><button data-sc="missed">挥空重起</button><button data-sc="stop">只出回刺</button><button data-sc="two">停在返撩</button><button data-sc="escape">返撩被躲</button><button data-sc="before">提前按住</button></div></section>
+<section><h2>02　自己接招</h2><div class="set"><button id="practiceHit">练命中</button><button id="practiceMiss">练挥空</button></div>
+<button id="reply" disabled>普攻　/　J</button>
+<div id="challenge" role="status" aria-live="polite">点一次出一剑。练习会自动接刀，等对方刀尖弹开再按 J 或点画面。建议先用四分之一速。</div>
+</section>
+<section><h2>03　机位</h2><div class="set"><button data-v="0">全景</button><button data-v="6">正侧面</button><button data-v="3">越肩</button><button data-v="2">第一人称</button><button data-v="1">近景</button><button data-v="4">俯视</button></div></section>
+<section><h2>04　来刀与表现</h2>
+<div class="set"><button data-h="0">轻斜斩</button><button data-h="1">重纵劈</button></div>
+<div id="bloodbar"><label>血迹　<select id="blood"><option value="full">完整</option><option value="mid">轻量</option><option value="off">关闭</option></select></label></div>
+</section></aside></div>
+<details><summary>怎么看清回刺、平刺与返撩的区别？</summary>
+<p>对手先出刀。等两刃真正弹开后，蓝方点一次普攻才出振刀反击「回刺」。回刺刺中，抽剑时再按一次接「返撩」，再点一次接「截月」。回刺扎空，另一次普攻从水平「平刺」重新算第一剑。重起时先转向已侧移的对手，出刃以后不再拐弯。这一版只演示地面普通轻敌，暴击挑空等情况下仍由原有规则决定第三剑。</p>
+<p>演示用的是预先排好的按键。点「练命中」或「练挥空」后，只有接刀自动完成，之后每一剑都要自己按。提前按住不能触发回刺。出剑时短按下一剑可以排队一次。松手重按才能再出一剑。练习暂停后可继续，拖动时间轴或点击下方招式会切到该次练习的回看。</p>
+<p>下方各格可以跳到相交时刻或挥空时刻。每剑按剑刃与当前躯干的接触单独判断。只有接触才有切入声、卡肉和血迹。动作时间、步幅和续按时间只适用于试样，实际命中须由游戏逻辑确认。</p>
+</details><footer><span>空格 暂停或播放　 ·　← → 逐帧　 ·　练习时点画面或按 J</span><span>R281–282　/　离线动作对照</span></footer></main>
+<script>'use strict';
+/*GAME*/
+/*SOUND*/
+/*UI*/
+</script></body></html>

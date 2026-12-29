@@ -1,0 +1,396 @@
+{
+ "samples": 1179,
+ "duration": 19.65,
+ "fps": 60,
+ "size": 22340395,
+ "scenes": [
+  {
+   "name": "振刀",
+   "start": 0.0,
+   "rate": 1,
+   "ticks": [
+    0,
+    51
+   ],
+   "hold": 0.045
+  },
+  {
+   "name": "第一人称",
+   "start": 2.6166666666666667,
+   "rate": 1,
+   "ticks": [
+    3,
+    49
+   ],
+   "hold": 0.045
+  },
+  {
+   "name": "火花同帧",
+   "start": 4.983333333333333,
+   "rate": 0.25,
+   "ticks": [
+    8.4,
+    18.9
+   ],
+   "hold": 0.055
+  },
+  {
+   "name": "两种接法",
+   "start": 7.15,
+   "rate": 0.3333333333333333,
+   "ticks": [
+    17.7,
+    29.1
+   ],
+   "hold": 0.05
+  },
+  {
+   "name": "纵劈",
+   "start": 8.933333333333334,
+   "rate": 0.3333333333333333,
+   "ticks": [
+    31,
+    48
+   ],
+   "hold": 0.025
+  },
+  {
+   "name": "普通格挡",
+   "start": 11.533333333333333,
+   "rate": 1,
+   "ticks": [
+    0,
+    50
+   ],
+   "hold": 0.065
+  },
+  {
+   "name": "血肉",
+   "start": 14.116666666666667,
+   "rate": 1,
+   "ticks": [
+    0,
+    35
+   ],
+   "hold": 0.064
+  },
+  {
+   "name": "铁甲",
+   "start": 15.95,
+   "rate": 1,
+   "ticks": [
+    0,
+    35
+   ],
+   "hold": 0.064
+  },
+  {
+   "name": "挥空",
+   "start": 17.783333333333335,
+   "rate": 1,
+   "ticks": [
+    0,
+    35
+   ],
+   "hold": 0.1
+  }
+ ],
+ "preview": "e033cf957c2acecccdcfbba346b87afed8ec734a89271df504348d2c7c3862d1",
+ "sha": "da654a1e6aeb85e4b8ac4330394ea7fc83183d1e4676cc90e559bbc6ba6c5b97",
+ "scope": "Local original offline action preview with supplied samples. No game capture.",
+ "sound": "48 kHz mono AAC; transients and wind only",
+ "hashSilent": "fc5345cdf4500cd8428fb93fce18e88d30da59bb621c79bbad498269b7eb0bce",
+ "bytesReady": 22604112,
+ "cues": [
+  {
+   "ch": 1,
+   "scene": "振刀",
+   "time": 0.405,
+   "sample": "attack1",
+   "deltaFrame": -0.3000000000000007
+  },
+  {
+   "ch": 1,
+   "scene": "振刀",
+   "time": 0.55,
+   "sample": "parry1",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 1,
+   "scene": "振刀",
+   "time": 0.988,
+   "sample": "attack2",
+   "deltaFrame": -0.28000000000000114
+  },
+  {
+   "ch": 1,
+   "scene": "振刀",
+   "time": 1.1,
+   "sample": "parry2",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.08
+  },
+  {
+   "ch": 1,
+   "scene": "振刀",
+   "time": 1.672,
+   "sample": "attack3",
+   "deltaFrame": -0.3199999999999932
+  },
+  {
+   "ch": 1,
+   "scene": "振刀",
+   "time": 1.85,
+   "sample": "parry3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.08
+  },
+  {
+   "ch": 2,
+   "scene": "第一人称",
+   "time": 2.871667,
+   "sample": "attack1",
+   "deltaFrame": -0.30000000000001137
+  },
+  {
+   "ch": 2,
+   "scene": "第一人称",
+   "time": 3.016667,
+   "sample": "parry1",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 2,
+   "scene": "第一人称",
+   "time": 3.454667,
+   "sample": "attack2",
+   "deltaFrame": -0.28000000000000114
+  },
+  {
+   "ch": 2,
+   "scene": "第一人称",
+   "time": 3.566667,
+   "sample": "parry2",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.08
+  },
+  {
+   "ch": 2,
+   "scene": "第一人称",
+   "time": 4.138667,
+   "sample": "attack3",
+   "deltaFrame": -0.3199999999999932
+  },
+  {
+   "ch": 2,
+   "scene": "第一人称",
+   "time": 4.316667,
+   "sample": "parry3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.1
+  },
+  {
+   "ch": 3,
+   "scene": "火花同帧",
+   "time": 5.503333,
+   "sample": "parry1",
+   "deltaFrame": -0.19999999999998863,
+   "arrival_ms": 0.04
+  },
+  {
+   "ch": 4,
+   "scene": "两种接法",
+   "time": 7.459,
+   "sample": "attack2",
+   "deltaFrame": 0.45999999999997954
+  },
+  {
+   "ch": 4,
+   "scene": "两种接法",
+   "time": 7.795,
+   "sample": "parry2",
+   "deltaFrame": 0.30000000000001137,
+   "arrival_ms": 0.08
+  },
+  {
+   "ch": 5,
+   "scene": "纵劈",
+   "time": 9.299333,
+   "sample": "attack3",
+   "deltaFrame": 0.03999999999996362
+  },
+  {
+   "ch": 5,
+   "scene": "纵劈",
+   "time": 9.833333,
+   "sample": "parry3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.1
+  },
+  {
+   "ch": 6,
+   "scene": "普通格挡",
+   "time": 11.938333,
+   "sample": "attack1",
+   "deltaFrame": -0.2999999999999545
+  },
+  {
+   "ch": 6,
+   "scene": "普通格挡",
+   "time": 12.083333,
+   "sample": "catch1",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.04
+  },
+  {
+   "ch": 6,
+   "scene": "普通格挡",
+   "time": 12.521333,
+   "sample": "attack2",
+   "deltaFrame": -0.2799999999999727
+  },
+  {
+   "ch": 6,
+   "scene": "普通格挡",
+   "time": 12.633333,
+   "sample": "catch2",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.04
+  },
+  {
+   "ch": 6,
+   "scene": "普通格挡",
+   "time": 13.205333,
+   "sample": "attack3",
+   "deltaFrame": -0.32000000000005
+  },
+  {
+   "ch": 6,
+   "scene": "普通格挡",
+   "time": 13.383333,
+   "sample": "catch3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.08
+  },
+  {
+   "ch": 7,
+   "scene": "血肉",
+   "time": 14.182667,
+   "sample": "wind1",
+   "deltaFrame": 0.03999999999996362
+  },
+  {
+   "ch": 7,
+   "scene": "血肉",
+   "time": 14.316667,
+   "sample": "flesh1",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 7,
+   "scene": "血肉",
+   "time": 14.653667,
+   "sample": "wind2",
+   "deltaFrame": -0.22000000000002728
+  },
+  {
+   "ch": 7,
+   "scene": "血肉",
+   "time": 14.766667,
+   "sample": "flesh2",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.17
+  },
+  {
+   "ch": 7,
+   "scene": "血肉",
+   "time": 15.140667,
+   "sample": "wind3",
+   "deltaFrame": -0.44000000000005457
+  },
+  {
+   "ch": 7,
+   "scene": "血肉",
+   "time": 15.266667,
+   "sample": "flesh3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.0
+  },
+  {
+   "ch": 8,
+   "scene": "铁甲",
+   "time": 16.016,
+   "sample": "wind1",
+   "deltaFrame": 0.03999999999996362
+  },
+  {
+   "ch": 8,
+   "scene": "铁甲",
+   "time": 16.15,
+   "sample": "iron1",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.06
+  },
+  {
+   "ch": 8,
+   "scene": "铁甲",
+   "time": 16.487,
+   "sample": "wind2",
+   "deltaFrame": -0.22000000000002728
+  },
+  {
+   "ch": 8,
+   "scene": "铁甲",
+   "time": 16.6,
+   "sample": "iron2",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.08
+  },
+  {
+   "ch": 8,
+   "scene": "铁甲",
+   "time": 16.974,
+   "sample": "wind3",
+   "deltaFrame": -0.44000000000005457
+  },
+  {
+   "ch": 8,
+   "scene": "铁甲",
+   "time": 17.1,
+   "sample": "iron3",
+   "deltaFrame": 0.0,
+   "arrival_ms": 0.0
+  },
+  {
+   "ch": 9,
+   "scene": "挥空",
+   "time": 17.849333,
+   "sample": "wind1",
+   "deltaFrame": 0.03999999999996362
+  },
+  {
+   "ch": 9,
+   "scene": "挥空",
+   "time": 18.320333,
+   "sample": "wind2",
+   "deltaFrame": -0.22000000000002728
+  },
+  {
+   "ch": 9,
+   "scene": "挥空",
+   "time": 18.807333,
+   "sample": "wind3",
+   "deltaFrame": -0.44000000000005457
+  }
+ ],
+ "peak": 0.8802192807197571,
+ "onsetMs": 0.16666666666666666,
+ "durationCheck": [
+  1179,
+  19.65
+ ]
+}

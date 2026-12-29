@@ -1,0 +1,49 @@
+{
+  "html": "4dba0bde0a69546ff96b42ac937299d8d0a33b82210b568fa4d69aa31c14cb67",
+  "scope": "WebGL 2 reference with authored breadcrumbs, not Minecraft",
+  "checks": {
+    "default": true,
+    "slider 2399": true,
+    "slider 2400": true,
+    "slider 2401": true,
+    "slider 2600": true,
+    "fixed camera 0": true,
+    "button 0": true,
+    "fixed camera 1": true,
+    "button 1": true,
+    "fixed camera 2": true,
+    "button 2": true,
+    "fixed camera 3": true,
+    "button 3": true,
+    "fixed camera 4": true,
+    "button 4": true,
+    "close view": true,
+    "full wall": true,
+    "optional trail": true,
+    "mirror": true,
+    "step": true,
+    "play pause": true,
+    "width 1440": true,
+    "width 1024": true,
+    "width 800": true,
+    "width 390": true,
+    "width 320": true,
+    "posed vertices outside wall 3": true,
+    "posed vertices outside wall 4": true,
+    "browser": true
+  },
+  "route": {
+    "samples": 13834,
+    "margin": 0.0817532000000003,
+    "checks": [
+      "12 vs 23.99 24 24.01 26",
+      "remaining 26 - 3",
+      "no active streak through wall",
+      "clear ring, full shader margin",
+      "stable turn",
+      "mirrored side",
+      "low narrow passage",
+      "recover full size"
+    ]
+  }
+}

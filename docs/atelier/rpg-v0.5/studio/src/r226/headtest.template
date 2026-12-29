@@ -1,0 +1,56 @@
+const DATA={acts:require('./acts.json'),rig:[]};const floats=x=>new Float32Array(Uint8Array.from(atob(x),a=>a.charCodeAt(0)).buffer);
+const mesh=DATA.rig.map(([n,i,p,x,y,z,b])=>({n,i,p,x,y,z,v:floats(b)}));
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),len=v=>Math.hypot(...v),norm=v=>v.map(x=>x/len(v)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const I=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+const modify=(m,x=0,y=0,z=0,w=1,h=1,d=1)=>{let a=m.slice();for(let k=0;k<3;k++){a[k+12]+=x*m[k]+y*m[k+4]+z*m[k+8];a[k]*=w;a[k+4]*=h;a[k+8]*=d}return a};
+
+/*CURRENT_FIGHT_JS*/
+
+
+const ok=require("node:assert/strict");
+let n=0,air=0,kills=0,contact=0,peakHeight=0,maxLength=0,minimum=10,step=0;
+for(const result of ['crit','break','both','normal'])for(const final of ['crit','break','both','normal'])for(const input of ['pre','tap','edge','late','none','both'])for(const finish of ['live','cut','charged','shock','burn','toxin','frost'])for(const avoid of ['no','two','three'])for(const split of [true,false])for(const strength of ['off','mid','full']){
+ const c={result,final,input,finish,avoid,split,strength,profile:'mixed',field:'chain'},Q=scene(c);
+ const valid=input!=='none'&&avoid==='no', jump=result!=='normal'&&avoid!=='two'&&input!=='none'&&input!=='late',kind=jump?result==='crit'?'hop':input==='edge'?'side':'front':'ground',death=valid&&finish!=='live',plain=['cut','charged'].includes(finish);
+ ok.equal(Q.v.take,kind);
+ ok.equal(Q.v.fatal,death);ok.equal(Q.v.strong,final!=='normal');
+ if(death){
+  kills++;
+  ok.equal(deathClock(Q.v.lethal-1e-4,Q).marked,false);
+  ok.equal(deathClock(Q.v.lethal,Q).marked,true);
+  if(plain&&jump){
+   ok.equal(deathClock(Q.third+.02,Q).type,'carried');
+   ok.equal(deathClock(Q.floor-.0001,Q).breakNow,false);
+   ok.deepEqual(score(34,Q),[500,15,0]);
+  }
+  if(!plain){ok.ok(Q.v.lethal>Q.third);ok.equal(deathClock(Q.v.burst+1,Q).type,split?'element':'fade')}
+  if(plain&&split)ok.equal(deathClock(Q.v.burst+.01,Q).type,final==='normal'?'slice':'burst');
+ }else ok.equal(deathClock(39,Q).marked,false);
+ if(!jump)ok.equal(spinAt(18.7,Q).roll,0);
+ if(input==='edge')ok.equal(spinAt(17.99,Q).height,0);
+ if(jump)air++;
+ n++;
+}
+let cameras=[{eye:[-5.99,2.17,1.35],tar:[0,1.88,1.14],fov:40.9},{eye:[-5.77,2.44,-1.45],tar:[0,1.81,1.16],fov:40.32}];
+for(let m of cameras){let d=norm(sub(m.tar,m.eye)),r=norm(cross(d,[0,1,0])),u=cross(r,d);m.y=v=>dot(u,sub(v,m.eye))/dot(d,sub(v,m.eye))/Math.tan(m.fov*Math.PI/360);m.max=-1;m.min=1}
+for(const part of ['left','right','belly','chest'])for(const result of ['normal','crit','break','both'])for(const input of ['pre','tap','edge','late','none']){
+ const Q=scene({part,result,input});
+ for(const [t,p] of contacts(39,Q)){
+  let a=aero(t,Q),e=sub(p,a.g),L=len(e);maxLength=Math.max(maxLength,L);minimum=Math.min(minimum,L);contact++;
+  ok.ok(L<1.57&&L>.295,[part,result,input,t,L].join(','));ok.ok(dot(norm(e),a.axis)>.999)
+ }
+ let last;
+ for(let j=0;j<=320;j++){
+  const t=j/8,a=aero(t,Q);
+  ok.ok(a.dat.every(Number.isFinite));
+  if(t>=13)ok.ok(a.tip[1]>.014,[part,result,input,t,a.tip[1]]);
+  peakHeight=Math.max(peakHeight,a.tip[1]);
+  for(let cam of cameras){const h=cam.y(a.tip);cam.max=Math.max(cam.max,h);cam.min=Math.min(cam.min,h)}
+  if(last)step=Math.max(step,len(sub(a.tip,last)));last=a.tip
+ }
+}
+const options=[{id:7,dist:3,angle:2,visible:true},{id:9,dist:1,angle:1,visible:true},{id:3,dist:2,angle:3,visible:true},{id:4,dist:.2,angle:0,visible:false}];
+ok.deepEqual(nearestTwo(options),[9,7]);ok.deepEqual(nearestTwo(options.reverse()),[9,7]);ok.deepEqual(nearestTwo([]),[]);
+const result={cases:n,air,kills,checks:contact,peakHeight,maximumMotionPerEighthTick:step,contactRange:[minimum,maxLength],cameras};
+console.log(JSON.stringify(result));
+require("fs").writeFileSync(require('path').join(__dirname,'checked.json'),JSON.stringify(result,null,2))

@@ -1,0 +1,31 @@
+{
+  "scope": "local reference, not game result",
+  "commit": "3e2faa88bc7acc30f20062496f25c4c3cfdd3ea2",
+  "file": "mod/src/main/resources/data/douluoui/combat.json",
+  "sha256": "5c8741ee172af0e67a89eeb56c295e768b4c9640eb4a20db3e1abcc663395a9b",
+  "skill": {
+    "id": "w5_s8",
+    "slot": 8,
+    "name": "移山填海",
+    "oldName": "移山填海",
+    "damage": {
+      "perHit": 248,
+      "hits": 1,
+      "intervalTicks": 0,
+      "dotPerSecond": 0,
+      "dotSeconds": 0
+    },
+    "echo": 0,
+    "mp": 31,
+    "cdTicks": 440,
+    "startupTicks": 10,
+    "geometry": {
+      "shape": "扇",
+      "radius": 16.0,
+      "angleDeg": 100.0
+    },
+    "targetCap": 6,
+    "secondaryPct": 75,
+    "effects": "末端定身1秒，剑印目标额外破韧12"
+  }
+}

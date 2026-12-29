@@ -1,0 +1,50 @@
+{
+  "samples": 964,
+  "duration": 24.1,
+  "fps": 40,
+  "size": 3689029,
+  "scenes": [
+    {
+      "name": "循光绕墙 · 20 格",
+      "sec": 0.0,
+      "rate": 1.0,
+      "from": 0,
+      "to": 80,
+      "hold_frames": 6
+    },
+    {
+      "name": "恰好 24 格 · 保持整环",
+      "sec": 4.175,
+      "rate": 1.0,
+      "from": 0,
+      "to": 91,
+      "hold_frames": 7
+    },
+    {
+      "name": "实际 26 格 · 短光回位",
+      "sec": 8.925,
+      "rate": 1.0,
+      "from": 0,
+      "to": 67,
+      "hold_frames": 8
+    },
+    {
+      "name": "背贴墙 · 侧后让位",
+      "sec": 12.5,
+      "rate": 1.0,
+      "from": 0,
+      "to": 102,
+      "hold_frames": 6
+    },
+    {
+      "name": "一格矿道 · 低悬与复原",
+      "sec": 17.775,
+      "rate": 1.0,
+      "from": 0,
+      "to": 123,
+      "hold_frames": 6
+    }
+  ],
+  "preview": "4dba0bde0a69546ff96b42ac937299d8d0a33b82210b568fa4d69aa31c14cb67",
+  "sha": "4cc876960a9d48e12b2a18dbe5a30b32b3e06fc305295e18f9681a147c4c2812"
+}

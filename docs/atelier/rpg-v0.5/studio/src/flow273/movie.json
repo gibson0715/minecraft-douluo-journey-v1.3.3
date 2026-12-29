@@ -1,0 +1,31 @@
+{
+  "samples": 711,
+  "duration": 17.775,
+  "fps": 40,
+  "size": 19174734,
+  "scenes": [
+    {
+      "name": "原速跟拍",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        112
+      ],
+      "hold": 0.45
+    },
+    {
+      "name": "半速固定",
+      "start": 6.075,
+      "rate": 0.5,
+      "ticks": [
+        0,
+        112
+      ],
+      "hold": 0.475
+    }
+  ],
+  "preview": "18039464c204eb39d77f129cba6b42d7a2d498fe11f295a00b54aad2c002a654",
+  "sha": "875d4242886898400dd05711ddd0736e5510d3de7c4d62b459ba950946f21879",
+  "scope": "Offline WebGL study only, no sound"
+}

@@ -1,0 +1,22 @@
+{
+  "frameCount": 485,
+  "frameRate": 40,
+  "frameContentUnchanged": true,
+  "source": "Sound / original non-musical effects, cue sync and reverb mix",
+  "videoSeconds": 12.125,
+  "audioHz": 48000,
+  "decodedSamples": 582656,
+  "impactSeconds": [
+    3.05,
+    8.95
+  ],
+  "peakSeconds": [
+    3.05244,
+    8.95675
+  ],
+  "levelMax": 0.747589111328125,
+  "silentVideoHash": "a12848e9de016b21c05cbf00579970e2721f7b7a36790cb2cbc17b4916c89dad",
+  "withAudioHash": "58d7738f8a58580710dc0fd435317be1863717f53cff7bd2b71837976bd6e766",
+  "mixHash": "483d1e8e94a0afdc101fa11ab6e92ba8a7ba812f84ea24bf53647e223e465b27",
+  "scope": "Offline preview, no active game audio."
+}

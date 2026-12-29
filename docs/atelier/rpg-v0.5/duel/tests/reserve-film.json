@@ -1,0 +1,267 @@
+{
+  "samples": 1057,
+  "duration": 17.616666666666667,
+  "fps": 60,
+  "size": 10316584,
+  "scenes": [
+    {
+      "name": "出剑时预按",
+      "start": 0.0,
+      "rate": 0.5,
+      "ticks": [
+        30,
+        67
+      ],
+      "hold": 0.15
+    },
+    {
+      "name": "完整侧甲",
+      "start": 3.8666666666666667,
+      "rate": 0.5,
+      "ticks": [
+        41,
+        65
+      ],
+      "hold": 0.15
+    },
+    {
+      "name": "同一预按",
+      "start": 6.433333333333334,
+      "rate": 0.25,
+      "ticks": [
+        42,
+        61
+      ],
+      "hold": 0.2
+    },
+    {
+      "name": "第三次弹开",
+      "start": 10.45,
+      "rate": 0.5,
+      "ticks": [
+        40,
+        59
+      ],
+      "hold": 0.16
+    },
+    {
+      "name": "挥空收剑",
+      "start": 12.533333333333333,
+      "rate": 0.5,
+      "ticks": [
+        40,
+        60
+      ],
+      "hold": 0.18
+    },
+    {
+      "name": "重新点按",
+      "start": 14.733333333333333,
+      "rate": 0.5,
+      "ticks": [
+        42,
+        69
+      ],
+      "hold": 0.16
+    }
+  ],
+  "preview": "1998ce48af51bb280e69ee3b0e8024cd412779bc307e8d8df1e0d2a6d52e58b0",
+  "sha": "a2855f8e05955b2bcd67925790cd094a9c23a2c2b80569f3c1ea0badc9f40086",
+  "scope": "Offline WebGL and simulated inputs. Real-time SFX rescheduled on slow replay.",
+  "events": [
+    {
+      "shot": 1,
+      "tag": "出剑时预按",
+      "sample": "wind2",
+      "time": 0.06053,
+      "deltaFrame": -0.3682
+    },
+    {
+      "shot": 1,
+      "tag": "出剑时预按",
+      "sample": "iron1",
+      "time": 0.28653,
+      "deltaFrame": 0.1918,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 1,
+      "tag": "出剑时预按",
+      "sample": "wind_clothR",
+      "time": 0.57053,
+      "deltaFrame": 0.2318
+    },
+    {
+      "shot": 1,
+      "tag": "出剑时预按",
+      "sample": "wind_groundHeel",
+      "time": 1.26823,
+      "deltaFrame": 0.0938
+    },
+    {
+      "shot": 1,
+      "tag": "出剑时预按",
+      "sample": "wind2",
+      "time": 1.557215,
+      "deltaFrame": 0.4329
+    },
+    {
+      "shot": 1,
+      "tag": "出剑时预按",
+      "sample": "flesh2",
+      "time": 1.783215,
+      "deltaFrame": -0.0071,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 1,
+      "tag": "出剑时预按",
+      "sample": "wind3",
+      "time": 2.544016,
+      "deltaFrame": -0.359
+    },
+    {
+      "shot": 1,
+      "tag": "出剑时预按",
+      "sample": "iron2",
+      "time": 2.795016,
+      "deltaFrame": -0.299,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 2,
+      "tag": "完整侧甲",
+      "sample": "wind_groundHeel",
+      "time": 4.034897,
+      "deltaFrame": 0.0938
+    },
+    {
+      "shot": 2,
+      "tag": "完整侧甲",
+      "sample": "wind2",
+      "time": 4.323882,
+      "deltaFrame": 0.4329
+    },
+    {
+      "shot": 2,
+      "tag": "完整侧甲",
+      "sample": "iron2",
+      "time": 4.549882,
+      "deltaFrame": -0.0071,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 2,
+      "tag": "完整侧甲",
+      "sample": "wind1",
+      "time": 5.239109,
+      "deltaFrame": 0.3465
+    },
+    {
+      "shot": 2,
+      "tag": "完整侧甲",
+      "sample": "iron2",
+      "time": 5.490109,
+      "deltaFrame": 0.4065,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 3,
+      "tag": "同一预按",
+      "sample": "wind_groundHeel",
+      "time": 6.569793,
+      "deltaFrame": 0.1876
+    },
+    {
+      "shot": 3,
+      "tag": "同一预按",
+      "sample": "wind2",
+      "time": 7.147764,
+      "deltaFrame": -0.1342
+    },
+    {
+      "shot": 3,
+      "tag": "同一预按",
+      "sample": "flesh2",
+      "time": 7.599764,
+      "deltaFrame": -0.0142,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 3,
+      "tag": "同一预按",
+      "sample": "wind3",
+      "time": 9.121366,
+      "deltaFrame": 0.282
+    },
+    {
+      "shot": 3,
+      "tag": "同一预按",
+      "sample": "iron2",
+      "time": 9.623366,
+      "deltaFrame": 0.402,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 4,
+      "tag": "第三次弹开",
+      "sample": "wind_groundHeel",
+      "time": 10.71823,
+      "deltaFrame": 0.0938
+    },
+    {
+      "shot": 4,
+      "tag": "第三次弹开",
+      "sample": "wind2",
+      "time": 11.006059,
+      "deltaFrame": 0.3636
+    },
+    {
+      "shot": 4,
+      "tag": "第三次弹开",
+      "sample": "iron1",
+      "time": 11.232059,
+      "deltaFrame": -0.0764,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 5,
+      "tag": "挥空收剑",
+      "sample": "wind_groundHeel",
+      "time": 12.801563,
+      "deltaFrame": 0.0938
+    },
+    {
+      "shot": 5,
+      "tag": "挥空收剑",
+      "sample": "wind2",
+      "time": 13.126863,
+      "deltaFrame": -0.3882
+    },
+    {
+      "shot": 6,
+      "tag": "重新点按",
+      "sample": "wind_groundHeel",
+      "time": 14.801563,
+      "deltaFrame": 0.0938
+    },
+    {
+      "shot": 6,
+      "tag": "重新点按",
+      "sample": "wind2",
+      "time": 15.126863,
+      "deltaFrame": -0.3882
+    },
+    {
+      "shot": 6,
+      "tag": "重新点按",
+      "sample": "wind1",
+      "time": 16.238863,
+      "deltaFrame": 0.3318
+    }
+  ],
+  "sameDecodedVideo": "SHA256=b4f8b11c610b33e847d55c5fa7328ddfe57652e927f88d8d07bc1717f8857e83",
+  "peak": 0.7794418931007385,
+  "onsetMs": 0.1875,
+  "aacSamples": 845824
+}

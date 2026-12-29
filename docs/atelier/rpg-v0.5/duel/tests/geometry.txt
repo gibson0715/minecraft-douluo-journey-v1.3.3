@@ -1,0 +1,15 @@
+parry 0 [[10.76,11.52],[21.94,23.84],[36.76,37.92]]
+parry 1 [[10.76,13.18],[21.94,24.66],[36.76,39.48]]
+parry 2 [[10.76,12.28],[21.94,23.9],[36.76,39.04]]
+catch 0 [[10.76,12.1],[21.94,22.52],[36.76,38.7]]
+catch 1 [[10.76,13.4],[21.94,24.18],[36.76,39.9]]
+catch 2 [[10.76,12.7],[21.94,23.32],[36.76,39.56]]
+diagonal last touch 1.28 accept from 2
+front exit ms 97.287 in/out 1 1
+wall exit ms 97.287 in/out 1 1
+vertical last touch 2.24 accept from 3
+front exit ms 87.776 in/out 1 1
+wall exit ms 87.776 in/out 1 1
+R280 diagonal root drop 0.0890 heel slide 0.4620 shoulder recovery 0.1742 single contact; guards and misses unchanged
+R280 vertical root drop 0.0890 heel slide 0.5590 shoulder recovery 0.1492 single contact; guards and misses unchanged
+PASS geometry, input edges, contact, exit, wall and recorded cues

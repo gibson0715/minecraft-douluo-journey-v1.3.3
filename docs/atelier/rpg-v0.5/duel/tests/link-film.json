@@ -1,0 +1,444 @@
+{
+  "samples": 1342,
+  "duration": 22.366666666666667,
+  "fps": 60,
+  "size": 15441008,
+  "scenes": [
+    {
+      "name": "回刺接三连",
+      "start": 0.0,
+      "rate": 1,
+      "ticks": [
+        0,
+        49
+      ],
+      "hold": 0.12
+    },
+    {
+      "name": "挥空重起",
+      "start": 2.5833333333333335,
+      "rate": 1,
+      "ticks": [
+        0,
+        58
+      ],
+      "hold": 0.17
+    },
+    {
+      "name": "从低到高",
+      "start": 5.666666666666667,
+      "rate": 0.25,
+      "ticks": [
+        16,
+        45
+      ],
+      "hold": 0.12
+    },
+    {
+      "name": "重新瞄准",
+      "start": 11.6,
+      "rate": 0.5,
+      "ticks": [
+        16,
+        54
+      ],
+      "hold": 0.14
+    },
+    {
+      "name": "第一人称",
+      "start": 15.55,
+      "rate": 1,
+      "ticks": [
+        0,
+        49
+      ],
+      "hold": 0.12
+    },
+    {
+      "name": "对手闪开",
+      "start": 18.133333333333333,
+      "rate": 0.5,
+      "ticks": [
+        15,
+        38
+      ],
+      "hold": 0.11
+    },
+    {
+      "name": "只点一次",
+      "start": 20.566666666666666,
+      "rate": 1,
+      "ticks": [
+        0,
+        32
+      ],
+      "hold": 0.18
+    }
+  ],
+  "preview": "d2a21c0c1e9398fecf90826e7770b8d7b40f537f9350f9df43ae5cb254dd0444",
+  "sha": "295d1a9e2384f471c30e6b7e2658e1625ae12bec529770a51da03ed255928a39",
+  "scope": "Offline WebGL and simulated inputs. Real-time SFX rescheduled on slow replay.",
+  "events": [
+    {
+      "shot": 1,
+      "tag": "回刺接三连",
+      "sample": "attack3",
+      "time": 0.372,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 1,
+      "tag": "回刺接三连",
+      "sample": "parry3",
+      "time": 0.55,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 1,
+      "tag": "回刺接三连",
+      "sample": "wind_groundHeel",
+      "time": 0.657,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 1,
+      "tag": "回刺接三连",
+      "sample": "wind1",
+      "time": 0.809354,
+      "deltaFrame": -0.4388
+    },
+    {
+      "shot": 1,
+      "tag": "回刺接三连",
+      "sample": "flesh1",
+      "time": 0.943354,
+      "deltaFrame": -0.3988,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 1,
+      "tag": "回刺接三连",
+      "sample": "wind2",
+      "time": 1.273242,
+      "deltaFrame": 0.3945
+    },
+    {
+      "shot": 1,
+      "tag": "回刺接三连",
+      "sample": "flesh2",
+      "time": 1.386242,
+      "deltaFrame": 0.1745,
+      "arrival_ms": 0.167
+    },
+    {
+      "shot": 1,
+      "tag": "回刺接三连",
+      "sample": "wind3",
+      "time": 1.745391,
+      "deltaFrame": -0.2766
+    },
+    {
+      "shot": 1,
+      "tag": "回刺接三连",
+      "sample": "flesh3",
+      "time": 1.871391,
+      "deltaFrame": 0.2834,
+      "arrival_ms": 0.0
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "attack3",
+      "time": 2.955333,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "parry3",
+      "time": 3.133333,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "wind_groundHeel",
+      "time": 3.240333,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "wind1",
+      "time": 3.429833,
+      "deltaFrame": -0.21
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "wind1",
+      "time": 3.835672,
+      "deltaFrame": 0.1403
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "flesh1",
+      "time": 3.969672,
+      "deltaFrame": 0.1803,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "wind2",
+      "time": 4.368096,
+      "deltaFrame": 0.0858
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "flesh2",
+      "time": 4.481096,
+      "deltaFrame": -0.1342,
+      "arrival_ms": 0.167
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "wind3",
+      "time": 4.839084,
+      "deltaFrame": 0.345
+    },
+    {
+      "shot": 2,
+      "tag": "挥空重起",
+      "sample": "flesh3",
+      "time": 4.965084,
+      "deltaFrame": -0.095,
+      "arrival_ms": 0.0
+    },
+    {
+      "shot": 3,
+      "tag": "从低到高",
+      "sample": "wind1",
+      "time": 5.704083,
+      "deltaFrame": 0.245
+    },
+    {
+      "shot": 3,
+      "tag": "从低到高",
+      "sample": "flesh1",
+      "time": 6.240083,
+      "deltaFrame": 0.405,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 3,
+      "tag": "从低到高",
+      "sample": "wind2",
+      "time": 7.559637,
+      "deltaFrame": -0.4218
+    },
+    {
+      "shot": 3,
+      "tag": "从低到高",
+      "sample": "flesh2",
+      "time": 8.011637,
+      "deltaFrame": -0.3018,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 3,
+      "tag": "从低到高",
+      "sample": "wind3",
+      "time": 9.44823,
+      "deltaFrame": -0.1062
+    },
+    {
+      "shot": 3,
+      "tag": "从低到高",
+      "sample": "flesh3",
+      "time": 9.95223,
+      "deltaFrame": 0.1338,
+      "arrival_ms": 0.646
+    },
+    {
+      "shot": 4,
+      "tag": "重新瞄准",
+      "sample": "wind1",
+      "time": 11.693,
+      "deltaFrame": -0.42
+    },
+    {
+      "shot": 4,
+      "tag": "重新瞄准",
+      "sample": "wind1",
+      "time": 12.504677,
+      "deltaFrame": 0.2806
+    },
+    {
+      "shot": 4,
+      "tag": "重新瞄准",
+      "sample": "flesh1",
+      "time": 12.772677,
+      "deltaFrame": 0.3606,
+      "arrival_ms": 0.083
+    },
+    {
+      "shot": 4,
+      "tag": "重新瞄准",
+      "sample": "wind2",
+      "time": 13.569526,
+      "deltaFrame": 0.1716
+    },
+    {
+      "shot": 4,
+      "tag": "重新瞄准",
+      "sample": "flesh2",
+      "time": 13.795526,
+      "deltaFrame": -0.2684,
+      "arrival_ms": 0.188
+    },
+    {
+      "shot": 4,
+      "tag": "重新瞄准",
+      "sample": "wind3",
+      "time": 14.511501,
+      "deltaFrame": -0.3099
+    },
+    {
+      "shot": 4,
+      "tag": "重新瞄准",
+      "sample": "flesh3",
+      "time": 14.763501,
+      "deltaFrame": -0.1899,
+      "arrival_ms": 0.646
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "attack1",
+      "time": 15.955,
+      "deltaFrame": 0.3
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "parry1",
+      "time": 16.1,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind1",
+      "time": 16.309065,
+      "deltaFrame": -0.4561
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "flesh1",
+      "time": 16.443065,
+      "deltaFrame": -0.4161,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind2",
+      "time": 16.772865,
+      "deltaFrame": 0.3719
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "flesh2",
+      "time": 16.885865,
+      "deltaFrame": 0.1519,
+      "arrival_ms": 0.167
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "wind3",
+      "time": 17.244436,
+      "deltaFrame": -0.3339
+    },
+    {
+      "shot": 5,
+      "tag": "第一人称",
+      "sample": "flesh3",
+      "time": 17.370436,
+      "deltaFrame": 0.2261,
+      "arrival_ms": 0.0
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "wind1",
+      "time": 18.252041,
+      "deltaFrame": 0.1225
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "flesh1",
+      "time": 18.520041,
+      "deltaFrame": 0.2025,
+      "arrival_ms": 0.062
+    },
+    {
+      "shot": 6,
+      "tag": "对手闪开",
+      "sample": "wind2",
+      "time": 19.211041,
+      "deltaFrame": -0.3375
+    },
+    {
+      "shot": 7,
+      "tag": "只点一次",
+      "sample": "attack3",
+      "time": 20.938667,
+      "deltaFrame": 0.32
+    },
+    {
+      "shot": 7,
+      "tag": "只点一次",
+      "sample": "parry3",
+      "time": 21.116667,
+      "deltaFrame": 0.0,
+      "arrival_ms": 0.104
+    },
+    {
+      "shot": 7,
+      "tag": "只点一次",
+      "sample": "wind_groundHeel",
+      "time": 21.223667,
+      "deltaFrame": 0.42
+    },
+    {
+      "shot": 7,
+      "tag": "只点一次",
+      "sample": "wind1",
+      "time": 21.376021,
+      "deltaFrame": -0.4388
+    },
+    {
+      "shot": 7,
+      "tag": "只点一次",
+      "sample": "flesh1",
+      "time": 21.510021,
+      "deltaFrame": -0.3988,
+      "arrival_ms": 0.062
+    }
+  ],
+  "sameDecodedVideo": "SHA256=5295f48c3b9aa18e66afdf19440ce75f7dc61a85ed2a98a63990b159933bf3c3",
+  "peak": 0.8694626688957214,
+  "onsetMs": 0.6458333333333334,
+  "aacSamples": 1074176
+}
